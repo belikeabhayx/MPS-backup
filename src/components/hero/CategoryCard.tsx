@@ -7,12 +7,40 @@ type Props = {
 };
 
 export default function CategoryCard({ title, description, large }: Props) {
+  if (large) {
+    return (
+      <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-[502px] h-[220px]">
+        {/* Decorative circle background */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] rounded-full bg-[#1e2a6e]" />
+
+        {/* Left engine image */}
+        <img
+          src="/hero/engine.png"
+          alt="Engine"
+          className="absolute h-[140px] w-[300px] bottom-[-15px] left-[-75px]"
+        />
+
+        {/* Right engine image */}
+        <img
+          src="/hero/engine.png"
+          alt="Engine"
+          className="absolute h-[140px] w-[300px] bottom-[-15px] right-[-85px]"
+        />
+
+        {/* Content */}
+        <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
+          <h3 className="text-[32px] font-semibold mb-6">{title}</h3>
+
+          <Button className="flex justify-between rounded-sm  items-center bg-white text-[#263586] px-6 py-2 font-medium hover:bg-slate-100 min-w-[170px]">
+            Shop Now <span className="ml-2">→</span>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div
-      className={`relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg ${
-        large ? "w-[502px] h-[220px]" : "w-[244px] h-[269px]"
-      }`}
-    >
+    <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-[244px] h-[269px]">
       <div className="relative z-10 p-6 h-full flex flex-col">
         <h3 className="text-[32px] font-semibold mb-3">{title}</h3>
 
@@ -20,7 +48,7 @@ export default function CategoryCard({ title, description, large }: Props) {
           <p className="text-sm text-white/80 mb-auto">{description}</p>
         )}
 
-        <Button className="mt-4 w-full flex justify-between items-center bg-white text-indigo-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-100">
+        <Button className="mt-4 w-full flex justify-between rounded-sm items-center bg-white text-indigo-700 px-4 py-2 font-medium hover:bg-slate-100">
           Shop Now <span>→</span>
         </Button>
       </div>
@@ -28,7 +56,7 @@ export default function CategoryCard({ title, description, large }: Props) {
       <img
         src="/hero/engine.png"
         alt="Engine"
-        className="absolute h-[176px] w-[230px] top-[124px] left-[100px] opacity-90"
+        className="absolute h-[176px] w-[230px] top-[124px] left-[100px]"
       />
     </div>
   );
