@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Button } from "../ui/button";
 
 type Props = {
@@ -14,17 +15,21 @@ export default function CategoryCard({ title, description, large }: Props) {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] rounded-full bg-[#1e2a6e]" />
 
         {/* Left engine image */}
-        <img
+        <Image
           src="/hero/engine.png"
           alt="Engine"
-          className="absolute h-[140px] w-[300px] bottom-[-15px] left-[-75px]"
+          className="absolute bottom-[-15px] left-[-75px]"
+          width={300}
+          height={140}
         />
 
         {/* Right engine image */}
-        <img
+        <Image
           src="/hero/engine.png"
           alt="Engine"
-          className="absolute h-[140px] w-[300px] bottom-[-15px] right-[-85px]"
+          className="absolute bottom-[-15px] right-[-85px]"
+          width={300}
+          height={140}
         />
 
         {/* Content */}
@@ -53,10 +58,12 @@ export default function CategoryCard({ title, description, large }: Props) {
         </Button>
       </div>
 
-      <img
+      <Image
         src="/hero/engine.png"
         alt="Engine"
-        className="absolute h-[176px] w-[230px] top-[124px] left-[100px]"
+        className="absolute top-[124px] left-[100px]"
+        width={230}
+        height={176}
       />
     </div>
   );

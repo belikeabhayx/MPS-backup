@@ -1,5 +1,6 @@
 import PartsFinder from "./PartsFinder";
 import CategoryCard from "./CategoryCard";
+import Image from "next/image";
 
 export default function Hero() {
   return (
@@ -7,10 +8,13 @@ export default function Hero() {
       <div className="flex flex-col lg:flex-row justify-center gap-6">
         {/* Left Cards */}
         <div className="relative rounded-lg overflow-hidden shadow-lg w-[762px] h-[506px] shrink-0">
-          <img
+          <Image
             src="/hero/right.jpg"
             alt="Warehouse"
-            className="absolute inset-0 w-full h-full object-cover"
+            fill
+            className="object-cover"
+            priority
+            sizes="(max-width: 768px) 100vw, 50vw"
           />
 
           <div className="relative z-10 bg-black/40 p-8 h-full flex flex-col justify-between">
