@@ -12,7 +12,7 @@ export default function Home() {
       <Navbar />
       <NavMenu />
       <Hero />
-      {/* <BrowseCategories /> */}
+      <BrowseCategories />
     </div>
   );
 }

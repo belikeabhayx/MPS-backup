@@ -9,7 +9,7 @@ import {
 
 export default function PartsFinder() {
   return (
-    <div className="bg-indigo-600/80 backdrop-blur rounded-xl p-6 mt-6">
+    <div className="bg-[linear-gradient(130.61deg,#263586_11.08%,#E5E9FF_106.5%)] backdrop-blur rounded-sm p-6 mt-6">
       <p className="text-xs text-white/70 uppercase mb-1">Find parts quickly</p>
       <h3 className="text-white font-semibold mb-4">Parts Finder</h3>
 
@@ -28,11 +28,11 @@ export default function PartsFinder() {
         )}
       </div>
 
-      <Button className="mt-4 w-full bg-orange-400 hover:bg-orange-500 transition text-black font-semibold py-3 rounded-lg">
+      <Button className="mt-4 w-full bg-[#FF9900] hover:bg-orange-500 transition text-black font-semibold py-3 rounded-lg">
         SEARCH PARTS
       </Button>
 
-      <p className="text-xs text-white/70 mt-2 text-center">
+      <p className="text-xs text-black mt-2 text-center opacity-85">
         Unsure? Send us a photo of your engine plate – we will help you.
       </p>
     </div>

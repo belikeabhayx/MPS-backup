@@ -18,7 +18,7 @@ export default function CategoryCard({ title, description, large }: Props) {
         <Image
           src="/hero/engine.png"
           alt="Engine"
-          className="absolute bottom-[-22px] left-[-75px]"
+          className="absolute bottom-[-72px] left-[-75px]"
           width={300}
           height={140}
         />
@@ -27,14 +27,14 @@ export default function CategoryCard({ title, description, large }: Props) {
         <Image
           src="/hero/engine.png"
           alt="Engine"
-          className="absolute bottom-[-22px] right-[-85px]"
+          className="absolute bottom-[-72px] right-[-85px]"
           width={300}
           height={140}
         />
 
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
-          <h3 className="text-[32px] font-semibold mb-6">{title}</h3>
+          <h3 className="text-[32px] font-serif font-light mb-6">{title}</h3>
 
           <Button className="flex justify-between rounded-sm  items-center bg-white text-[#263586] px-6 py-2 font-medium hover:bg-slate-100 min-w-[170px]">
             Shop Now <span className="ml-2">→</span>
@@ -47,10 +47,10 @@ export default function CategoryCard({ title, description, large }: Props) {
   return (
     <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-[244px] h-[269px]">
       <div className="relative z-10 p-6 h-full flex flex-col">
-        <h3 className="text-[32px] font-semibold mb-3">{title}</h3>
+        <h3 className="text-[32px] font-serif font-light mb-3">{title}</h3>
 
         {description && (
-          <p className="text-sm text-white/80 mb-auto">{description}</p>
+          <p className="text-sm mb-auto font-satoshi">{description}</p>
         )}
 
         <Button className="mt-4 w-full flex justify-between rounded-sm items-center bg-white text-indigo-700 px-4 py-2 font-medium hover:bg-slate-100">

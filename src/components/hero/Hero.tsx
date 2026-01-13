@@ -32,7 +32,7 @@ export default function Hero() {
         </div>
 
         {/* Right Cards */}
-        <div className="flex flex-col gap-6 w-[502px]">
+        <div className="flex flex-col gap-4 w-[502px]">
           <div className="flex flex-row gap-[14px]">
             <CategoryCard
               title="Engine Parts"
