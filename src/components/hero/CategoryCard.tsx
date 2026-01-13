@@ -1,3 +1,5 @@
+import { Button } from "../ui/button";
+
 type Props = {
   title: string;
   description?: string;
@@ -7,26 +9,26 @@ type Props = {
 export default function CategoryCard({ title, description, large }: Props) {
   return (
     <div
-      className={`relative rounded-2xl bg-indigo-700 text-white overflow-hidden p-6 shadow-lg ${
+      className={`relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg ${
         large ? "w-[502px] h-[220px]" : "w-[244px] h-[269px]"
       }`}
     >
-      <div className="relative z-10">
-        <h3 className="text-2xl font-semibold">{title}</h3>
+      <div className="relative z-10 p-6 h-full flex flex-col">
+        <h3 className="text-[32px] font-semibold mb-3">{title}</h3>
 
         {description && (
-          <p className="text-sm text-white/80 mt-2">{description}</p>
+          <p className="text-sm text-white/80 mb-auto">{description}</p>
         )}
 
-        <button className="mt-4 inline-flex items-center gap-2 bg-white text-indigo-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-100">
-          Shop Now →
-        </button>
+        <Button className="mt-4 w-full flex justify-between items-center bg-white text-indigo-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-100">
+          Shop Now <span>→</span>
+        </Button>
       </div>
 
       <img
-        src="/engine.png"
+        src="/hero/engine.png"
         alt="Engine"
-        className="absolute bottom-0 right-0 w-32 opacity-90"
+        className="absolute h-[176px] w-[230px] top-[124px] left-[100px] opacity-90"
       />
     </div>
   );

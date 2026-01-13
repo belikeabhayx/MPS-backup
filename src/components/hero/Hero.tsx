@@ -8,7 +8,7 @@ export default function Hero() {
         {/* Left Cards */}
         <div className="relative rounded-lg overflow-hidden shadow-lg w-[762px] h-[506px] shrink-0">
           <img
-            src="/hero-bg.jpg"
+            src="/hero/right.jpg"
             alt="Warehouse"
             className="absolute inset-0 w-full h-full object-cover"
           />
