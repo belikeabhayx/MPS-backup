@@ -18,7 +18,7 @@ export default function CategoryCard({ title, description, large }: Props) {
         <Image
           src="/hero/engine.png"
           alt="Engine"
-          className="absolute bottom-[-15px] left-[-75px]"
+          className="absolute bottom-[-22px] left-[-75px]"
           width={300}
           height={140}
         />
@@ -27,7 +27,7 @@ export default function CategoryCard({ title, description, large }: Props) {
         <Image
           src="/hero/engine.png"
           alt="Engine"
-          className="absolute bottom-[-15px] right-[-85px]"
+          className="absolute bottom-[-22px] right-[-85px]"
           width={300}
           height={140}
         />
@@ -61,7 +61,7 @@ export default function CategoryCard({ title, description, large }: Props) {
       <Image
         src="/hero/engine.png"
         alt="Engine"
-        className="absolute top-[124px] left-[100px]"
+        className="absolute top-[132px] left-[100px]"
         width={230}
         height={176}
       />
