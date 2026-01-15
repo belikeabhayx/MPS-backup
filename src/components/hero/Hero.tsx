@@ -5,7 +5,7 @@ import Image from "next/image";
 export default function Hero() {
   return (
     <section className="max-w-[1440px] mx-auto px-4 py-10">
-      <div className="flex flex-col lg:flex-row justify-center gap-6">
+      <div className="flex flex-col lg:flex-row justify-center gap-3">
         {/* Left Cards */}
         <div className="relative rounded-lg overflow-hidden shadow-lg w-[762px] h-[506px] shrink-0">
           <Image
@@ -17,12 +17,12 @@ export default function Hero() {
             sizes="(max-width: 768px) 100vw, 50vw"
           />
 
-          <div className="relative z-10 bg-black/40 p-8 h-full flex flex-col justify-between">
+          <div className="relative z-10 bg-black/40 p-4 h-full flex flex-col justify-between">
             <div>
-              <p className="text-sm tracking-widest text-white/80 uppercase">
+              <p className="text-sm tracking-widest text-white uppercase font-satoshi font-bold">
                 Marine Part System
               </p>
-              <h1 className="text-4xl font-bold text-white mt-2">
+              <h1 className="text-4xl font-bold text-white mt-2 font-serif">
                 Built to keep you running!
               </h1>
             </div>
@@ -32,8 +32,8 @@ export default function Hero() {
         </div>
 
         {/* Right Cards */}
-        <div className="flex flex-col gap-4 w-[502px]">
-          <div className="flex flex-row gap-[14px]">
+        <div className="flex flex-col gap-3 w-[502px]">
+          <div className="flex flex-row gap-3">
             <CategoryCard
               title="Engine Parts"
               description="All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."
