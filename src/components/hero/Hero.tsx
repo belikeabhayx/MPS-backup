@@ -4,10 +4,10 @@ import Image from "next/image";
 
 export default function Hero() {
   return (
-    <section className="max-w-[1440px] mx-auto px-4 py-10">
+    <section className="max-w-7xl mx-auto px-4 py-10">
       <div className="flex flex-col lg:flex-row justify-center gap-3">
         {/* Left Cards */}
-        <div className="relative rounded-lg overflow-hidden shadow-lg w-[762px] h-[506px] shrink-0">
+        <div className="relative rounded-lg overflow-hidden shadow-lg w-[747px] h-[506px] shrink-0">
           <Image
             src="/hero/right.jpg"
             alt="Warehouse"
@@ -32,7 +32,7 @@ export default function Hero() {
         </div>
 
         {/* Right Cards */}
-        <div className="flex flex-col gap-3 w-[502px]">
+        <div className="flex flex-col gap-[14px] w-[486px]">
           <div className="flex flex-row gap-3">
             <CategoryCard
               title="Engine Parts"
