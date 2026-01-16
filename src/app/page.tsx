@@ -3,6 +3,7 @@ import Hero from "@/components/hero/Hero";
 import NavMenu from "@/components/navbar/nav-menu";
 import Navbar from "@/components/navbar/navbar";
 import UpperStrip from "@/components/navbar/upperStrip";
+import TrustCompanies from "@/components/trustedCompanies/trust";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
         <Hero />
         <BrowseCategories />
       </div>
+      <TrustCompanies/>
     </div>
   );
 }

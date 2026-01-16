@@ -1,0 +1,38 @@
+import React from 'react'
+import Image from 'next/image'
+
+const TrustCompanies = () => {
+    const companies = [
+        { name: 'Volvo Penta', src: '/trust/volvo.png', width: 150, height: 86 },
+        { name: 'Yanmar', src: '/trust/yanmar.png', width: 150, height: 86 },
+        { name: 'Vetus', src: '/trust/vetus.png', width: 150, height: 86 },
+        { name: 'Nanni', src: '/trust/nani.png', width: 150, height: 86 },
+    ]
+
+    return (
+        <section className="w-full py-16 bg-white">
+            <div className="container mx-auto px-4">
+                <h2 className="text-center font-satoshi text-gray-500 text-md font-medium tracking-wider uppercase mb-12">
+                    Trusted by professionals worldwide
+                </h2>
+
+                <div className="flex flex-wrap justify-center items-center gap-12 md:gap-20">
+                    {companies.map((company) => (
+                        <div key={company.name} className="relative h-10 w-32 md:w-40">
+                            <Image
+                                src={company.src}
+                                alt={company.name}
+                                width={company.width}
+                                height={company.height}
+                                className="object-contain"
+                                sizes="(max-width: 768px) 128px, 160px"
+                            />
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    )
+}
+
+export default TrustCompanies
