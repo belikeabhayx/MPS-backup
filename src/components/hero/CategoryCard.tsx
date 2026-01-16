@@ -10,7 +10,7 @@ type Props = {
 export default function CategoryCard({ title, description, large }: Props) {
   if (large) {
     return (
-      <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-[502px] h-[220px]">
+      <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-[484px] h-[223px]">
         {/* Decorative circle background */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] rounded-full bg-[#1e2a6e]" />
 
@@ -45,7 +45,7 @@ export default function CategoryCard({ title, description, large }: Props) {
   }
 
   return (
-    <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-[244px] h-[269px]">
+    <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg h-[269px]">
       <div className="relative z-10 p-6 h-full flex flex-col">
         <h3 className="text-[32px] font-serif font-light mb-3">{title}</h3>
 
