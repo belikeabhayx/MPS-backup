@@ -19,7 +19,7 @@ export default function Hero() {
 
           <div className="relative z-10 bg-black/40 p-4 h-full flex flex-col justify-between">
             <div>
-              <p className="text-sm tracking-widest text-white uppercase font-satoshi font-bold">
+              <p className="text-sm tracking-widest text-white uppercase font-satoshi font-bold mt-4">
                 Marine Part System
               </p>
               <h1 className="text-4xl font-bold text-white mt-2 font-serif">
