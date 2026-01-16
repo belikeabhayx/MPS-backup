@@ -10,7 +10,7 @@ const TrustCompanies = () => {
     ]
 
     return (
-        <section className="w-full py-16 bg-white">
+        <section className="w-full py-16 bg-white mt-10">
             <div className="container mx-auto px-4">
                 <h2 className="text-center font-satoshi text-gray-500 text-md font-medium tracking-wider uppercase mb-12">
                     Trusted by professionals worldwide

@@ -1,3 +1,4 @@
+import FeaturedProduct from "@/components/featuredProduct/featuredProduct";
 import BrowseCategories from "@/components/hero/BrowseCategories";
 import Hero from "@/components/hero/Hero";
 import NavMenu from "@/components/navbar/nav-menu";
@@ -16,6 +17,7 @@ export default function Home() {
         <BrowseCategories />
       </div>
       <TrustCompanies/>
+      <FeaturedProduct/>
     </div>
   );
 }
