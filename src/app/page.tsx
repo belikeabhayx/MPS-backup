@@ -7,6 +7,7 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import TrustCompanies from "@/components/trustedCompanies/trust";
 import PopularCategories from "@/components/category/category";
 import TestimonialCarousel from "@/components/testimonials/testimonials";
+import Updates from "@/components/updates/updates";
 
 export default function Home() {
   return (
@@ -20,8 +21,9 @@ export default function Home() {
       </div>
       <TrustCompanies />
       <FeaturedProduct />
-      <PopularCategories/>
-      <TestimonialCarousel/>
+      <PopularCategories />
+      <TestimonialCarousel />
+      <Updates />
     </div>
   );
 }
