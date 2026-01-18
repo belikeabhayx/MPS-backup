@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
@@ -13,6 +13,10 @@ interface BlogPost {
 
 const BlogCarousel: React.FC = () => {
     const swiperRef = useRef<HTMLDivElement>(null);
+    const sliderTrackRef = useRef<HTMLDivElement>(null);
+    const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
+    const [scrollProgress, setScrollProgress] = useState(0);
+    const [isDraggingSlider, setIsDraggingSlider] = useState(false);
 
     const blogPosts: BlogPost[] = [
         {
@@ -38,10 +42,8 @@ const BlogCarousel: React.FC = () => {
     ];
 
     useEffect(() => {
-        let swiperInstance: Swiper | null = null;
-
         if (swiperRef.current) {
-            swiperInstance = new Swiper(swiperRef.current, {
+            const swiper = new Swiper(swiperRef.current, {
                 modules: [FreeMode],
                 slidesPerView: 'auto',
                 spaceBetween: 32,
@@ -62,19 +64,58 @@ const BlogCarousel: React.FC = () => {
                         spaceBetween: 60,
                     },
                 },
+                on: {
+                    progress: (s) => {
+                        setScrollProgress(s.progress);
+                    },
+                },
             });
+            setSwiperInstance(swiper);
+
+            return () => {
+                swiper.destroy();
+            };
+        }
+    }, []);
+
+    const handleSliderMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+        setIsDraggingSlider(true);
+        updateSlider(e.clientX);
+    };
+
+    const updateSlider = (clientX: number) => {
+        if (!sliderTrackRef.current || !swiperInstance) return;
+        const rect = sliderTrackRef.current.getBoundingClientRect();
+        const percentage = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        swiperInstance.setProgress(percentage, 0);
+    };
+
+    useEffect(() => {
+        const handleMouseMove = (e: MouseEvent) => {
+            if (isDraggingSlider) {
+                e.preventDefault();
+                updateSlider(e.clientX);
+            }
+        };
+
+        const handleMouseUp = () => {
+            setIsDraggingSlider(false);
+        };
+
+        if (isDraggingSlider) {
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleMouseUp);
         }
 
         return () => {
-            if (swiperInstance) {
-                swiperInstance.destroy();
-            }
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
         };
-    }, []);
+    }, [isDraggingSlider, swiperInstance]);
 
     return (
         <div className="w-full bg-white px-4 mb-72">
-            <div className="max-w-7xl mx-auto">
+            <div className="max-w-7xl mx-auto pb-16">
                 {/* Header */}
                 <div className="text-center mb-12">
                     <h2 className="text-[64px] font-serif text-[#000000]">Blogs</h2>
@@ -112,6 +153,21 @@ const BlogCarousel: React.FC = () => {
                             </div>
                         ))}
                     </div>
+                </div>
+
+                {/* Slider Control */}
+                <div
+                    ref={sliderTrackRef}
+                    className={`w-[1024px] h-1.5 bg-gray-100 rounded-full mt-30 mx-auto overflow-hidden relative select-none ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
+                    onMouseDown={handleSliderMouseDown}
+                >
+                    <div
+                        className={`h-full bg-[#2e3b84]/20 w-1/2 rounded-full absolute top-0 left-0 hover:bg-[#2e3b84]/30 transition-colors ${isDraggingSlider ? 'bg-[#2e3b84]/40' : ''}`}
+                        style={{
+                            transform: `translateX(${scrollProgress * 100}%)`,
+                            willChange: 'transform'
+                        }}
+                    ></div>
                 </div>
             </div>
         </div>

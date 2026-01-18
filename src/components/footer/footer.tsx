@@ -6,7 +6,7 @@ import CTA from './cta';
 
 const Footer = () => {
     return (
-        <footer className="relative mt-32" style={{ background: 'linear-gradient(180deg, #263586 0%, #090D20 100%)' }}>
+        <footer className="relative" style={{ background: 'linear-gradient(180deg, #263586 0%, #090D20 100%)' }}>
             {/* Orange CTA Card */}
             <CTA />
 
