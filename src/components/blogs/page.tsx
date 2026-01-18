@@ -73,7 +73,7 @@ const BlogCarousel: React.FC = () => {
     }, []);
 
     return (
-        <div className="w-full bg-white px-4 mb-36">
+        <div className="w-full bg-white px-4 mb-72">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="text-center mb-12">
