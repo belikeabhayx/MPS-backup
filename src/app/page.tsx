@@ -9,6 +9,7 @@ import Inventory from "@/components/inventory/inventory";
 import PopularCategories from "@/components/category/category";
 import TestimonialCarousel from "@/components/testimonials/testimonials";
 import Updates from "@/components/updates/updates";
+import BlogCarousel from "@/components/blogs/page";
 
 export default function Home() {
   return (
@@ -27,6 +28,7 @@ export default function Home() {
       <TestimonialCarousel />
       <Updates />
       <Inventory />
+      <BlogCarousel/>
     </div>
   );
 }
