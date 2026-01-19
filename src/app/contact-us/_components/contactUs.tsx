@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export default function ContactUsPage() {
     return (
-        <div className="h-[640px] bg-[#F7F8FB] pt-8 pb-16 mb-72">
+        <div className="h-[640px] bg-[#F7F8FB] pt-8 pb-16 mb-56">
             <div className="max-w-7xl mx-auto px-4 md:px-8">
 
                 {/* Breadcrumb */}
