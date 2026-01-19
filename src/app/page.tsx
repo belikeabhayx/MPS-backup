@@ -1,9 +1,6 @@
 import FeaturedProduct from "@/components/featuredProduct/featuredProduct";
 import BrowseCategories from "@/components/hero/BrowseCategories";
 import Hero from "@/components/hero/Hero";
-import NavMenu from "@/components/navbar/nav-menu";
-import Navbar from "@/components/navbar/navbar";
-import UpperStrip from "@/components/navbar/upperStrip";
 import TrustCompanies from "@/components/trustedCompanies/trust";
 import Inventory from "@/components/inventory/inventory";
 import PopularCategories from "@/components/category/category";
@@ -15,22 +12,18 @@ import Footer from "@/components/footer/footer";
 export default function Home() {
   return (
     <div>
-      <UpperStrip />
-      <Navbar />
-      <NavMenu />
       <div className="bg-[#F7F8FB]">
         <Hero />
         <BrowseCategories />
       </div>
       <TrustCompanies />
-     
       <FeaturedProduct />
       <PopularCategories />
       <TestimonialCarousel />
       <Updates />
       <Inventory />
-      <BlogCarousel/>
-      <Footer/>
+      <BlogCarousel />
+     
     </div>
   );
 }
