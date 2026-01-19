@@ -45,7 +45,7 @@ export default function ProductPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white font-sans text-gray-900 pb-[400px]">
+        <div className="min-h-screen bg-white font-sans text-gray-900 pb-[40px]">
             <div className="max-w-fit mx-auto px-6 flex flex-col lg:flex-row">
 
                 {/* Left Column: Image Gallery */}
