@@ -162,7 +162,7 @@ const Feedback: React.FC = () => {
     };
 
     return (
-        <div className="w-full py-16 px-4 font-satoshi bg-white mb-72">
+        <div className="w-full py-16 px-4 font-satoshi bg-white">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">

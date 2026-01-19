@@ -5,7 +5,7 @@ import "./globals.css";
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
-import Footer from "@/components/footer/footer";
+import Footer from "@/components/footer/homeFooter";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -58,7 +58,6 @@ export default function RootLayout({
         <Navbar />
         <NavMenu />
         {children}
-        <Footer />
       </body>
     </html>
   );
