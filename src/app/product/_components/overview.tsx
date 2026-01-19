@@ -13,7 +13,7 @@ export default function Overview() {
     ];
 
     return (
-        <section className="w-full bg-white mb-72">
+        <section className="w-full bg-white mb-5">
             <div className="max-w-7xl mx-auto px-6">
 
                 {/* Tabs Navigation */}
