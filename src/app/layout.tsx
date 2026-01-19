@@ -2,10 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Noto_Serif } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
-import UpperStrip from "@/components/navbar/upperStrip";
-import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
-import Footer from "@/components/footer/homeFooter";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -54,9 +50,8 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${notoSerif.variable} ${satoshi.variable} antialiased`}
       >
-        <UpperStrip />
-        <Navbar />
-        <NavMenu />
+      
+        
         {children}
       </body>
     </html>

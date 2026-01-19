@@ -8,10 +8,16 @@ import TestimonialCarousel from "@/components/testimonials/testimonials";
 import Updates from "@/components/updates/updates";
 import BlogCarousel from "@/components/blogs/page";
 import Footer from "@/components/footer/homeFooter";
+import UpperStrip from "@/components/navbar/upperStrip";
+import Navbar from "@/components/navbar/navbar";
+import NavMenu from "@/components/navbar/nav-menu";
 
 export default function Home() {
   return (
     <div>
+      <UpperStrip />
+      <Navbar />
+      <NavMenu />
       <div className="bg-[#F7F8FB]">
         <Hero />
         <BrowseCategories />
