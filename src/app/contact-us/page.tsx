@@ -4,10 +4,12 @@ import NavMenu from '@/components/navbar/nav-menu'
 import NormalFooter from '@/components/footer/footer'
 import ContactUs from '../product/_components/contactUs'
 import { MapSection } from './_components/map'
+import UpperStrip from "@/components/navbar/upperStrip";
 
 const page = () => {
     return (
         <div>
+            <UpperStrip />
             <Navbar />
             <NavMenu />
             <ContactUsPage />
