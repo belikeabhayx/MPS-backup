@@ -1,4 +1,3 @@
-import React from 'react'
 import Image from 'next/image'
 
 const TrustCompanies = () => {
@@ -10,16 +9,19 @@ const TrustCompanies = () => {
     ]
 
     return (
-        <section className="w-full py-16 bg-white mt-10">
+        <section className="w-full py-16 bg-white lg:mt-10">
             <div className="container mx-auto px-4">
                 <h2 className="text-center font-satoshi text-gray-500 text-md font-medium tracking-wider uppercase mb-12">
                     Trusted by professionals worldwide
                 </h2>
 
-                <div className="flex flex-wrap justify-center items-center gap-12 md:gap-20">
+                <div className="flex items-center justify-between gap-6">
                     {companies.map((company) => (
-                        <div key={company.name} className="relative h-10 w-32 md:w-40">
-                            <Image
+                        <div
+                            key={company.name}
+                            className="relative h-8 w-20 sm:w-24 md:w-32 lg:w-40"
+                        >
+                             <Image
                                 src={company.src}
                                 alt={company.name}
                                 width={company.width}
