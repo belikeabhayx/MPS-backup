@@ -10,7 +10,7 @@ type Props = {
 export default function CategoryCard({ title, description, large }: Props) {
   if (large) {
     return (
-      <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-[484px] h-[223px]">
+      <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-full lg:w-[484px] h-[223px]">
         {/* Decorative circle background */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] rounded-full bg-[#1e2a6e]" />
 
@@ -34,10 +34,10 @@ export default function CategoryCard({ title, description, large }: Props) {
 
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
-          <h3 className="text-[32px] font-serif font-light mb-6">{title}</h3>
+          <h3 className="text-xl lg:text-[32px] font-serif font-light mb-6">{title}</h3>
 
           <Button className="flex justify-between rounded-sm  items-center bg-white text-[#263586] px-6 py-2 font-medium hover:bg-slate-100 min-w-[170px]">
-            Shop Now <span className="ml-2">→</span>
+            Shop Now <span className="hidden lg:inline ml-2">→</span>
           </Button>
         </div>
       </div>
@@ -47,7 +47,7 @@ export default function CategoryCard({ title, description, large }: Props) {
   return (
     <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg h-[269px]">
       <div className="relative z-10 p-6 h-full flex flex-col">
-        <h3 className="text-[32px] font-serif font-light mb-3">{title}</h3>
+        <h3 className="text-xl lg:text-[32px] font-serif font-light mb-3">{title}</h3>
 
         {description && (
           <p className="text-sm mb-auto font-satoshi">{description}</p>
@@ -61,7 +61,7 @@ export default function CategoryCard({ title, description, large }: Props) {
       <Image
         src="/hero/engine.png"
         alt="Engine"
-        className="absolute top-[132px] left-[100px]"
+        className="absolute top-[132px] left-2 lg:left-[100px]"
         width={230}
         height={176}
       />
