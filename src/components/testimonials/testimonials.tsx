@@ -155,50 +155,48 @@ const TestimonialCarousel: React.FC = () => {
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="text-center mb-12">
-                    <h2 className="text-5xl font-serif mb-4">
+                    <h2 className="text-2xl md:text-5xl font-serif mb-4">
                         Our customers
                         <br />
                         are satisfied
                     </h2>
-                    <div className="flex items-center justify-center gap-2 text-[#00000099] font-satoshi">
+                    <div className="flex items-center justify-center gap-2 text-[#00000099] font-satoshi text-sm md:text-base">
                         <span>Customers rate us with</span>
                         <div className="flex gap-1">
                             {[...Array(5)].map((_, i) => (
-                                <svg key={i} className="w-5 h-5 text-blue-600 fill-current" viewBox="0 0 20 20">
+                                <svg key={i} className="w-5 h-5 fill-current" viewBox="0 0 20 20">
                                     <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
                                 </svg>
                             ))}
                         </div>
-                        <span className="font-semibold">4.8 / 5</span>
                     </div>
-                    <p className="text-gray-500 mt-1">based on hundreds of reviews.</p>
+                    <p className="mt-1 text-sm md:text-base text-[#00000099]">4.8 / 5 based on hundreds of reviews.</p>
                 </div>
 
                 {/* Swiper Carousel */}
-                <div ref={swiperRef} className="swiper overflow-hidden pb-14!">
+                <div ref={swiperRef} className="swiper overflow-visible pb-14">
                     <div className="swiper-wrapper">
                         {testimonials.map((testimonial) => (
                             <div
                                 key={testimonial.id}
-                                className="swiper-slide"
-                                style={{ width: '500px', maxWidth: '90vw' }}
+                                className="swiper-slide !w-[calc(90vw-32px)] sm:!w-[500px]"
                             >
-                                <div className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
-                                    <h3 className="text-2xl font-medium text-[#263586] mb-4 font-satoshi">
+                                <div className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow w-full max-w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
+                                    <h3 className="text-xl md:text-2xl font-medium text-[#263586] mb-4 font-satoshi">
                                         {testimonial.title}
                                     </h3>
-                                    <p className="text-[#000000] mb-8 leading-relaxed h-[120px] font-satoshi">
-                                        <span>Fastest</span> delivery I've ever experienced! Placed my order{' '}
-                                        <span>Thursday lunchtime, had the motor mounts in my hands</span>{' '}
-                                        {testimonial.content.includes('10:16') ? '10:16' : '10:15'}{' '}
-                                        <span>...Very fast delivery and clear communication.</span>
+                                    <p className="text-[#000000] mb-8 leading-relaxed h-[120px] font-satoshi text-sm md:text-base">
+                                        Fastest delivery I've ever experienced! Placed my order
+                                        Thursday lunchtime, had the motor mounts in my hands
+                                        {testimonial.content.includes('10:16') ? '10:16' : '10:15'}
+                                        ...Very fast delivery and clear communication.
                                     </p>
 
                                     <div className="flex items-center gap-4 mb-5">
                                         <img
                                             src={testimonial.avatar}
                                             alt={testimonial.author}
-                                            className="w-16 h-16 rounded-full object-cover"
+                                            className="w-12 md:w-16 h-12 md:h-16 rounded-full object-cover"
                                         />
                                         <div className="flex-1">
                                             {renderStars(testimonial.rating)}
@@ -217,7 +215,7 @@ const TestimonialCarousel: React.FC = () => {
                 {/* Slider Control */}
                 <div
                     ref={sliderTrackRef}
-                    className={`w-[1024px] h-1.5 bg-gray-100 rounded-full mt-8 mx-auto overflow-hidden relative select-none ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
+                    className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-8 mx-auto overflow-hidden relative select-none ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
                     onMouseDown={handleSliderMouseDown}
                 >
                     <div

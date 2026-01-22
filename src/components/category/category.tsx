@@ -14,14 +14,14 @@ const PopularCategories = () => {
                     <p className="text-slate-500 text-lg max-w-md font-satoshi">Quick access to the brands and <br /> systems you work with most.</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
                     {/* Featured Category Card - Engine Parts */}
-                    <Card className="h-[337px] w-[244px] border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
+                    <Card className="h-[337px] w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
                         <div className="absolute w-[182px] text-center top-0 left-6 bg-[#3b4b8c] text-white text-[10px] font-bold px-3 py-1.5 rounded-b-md z-10 tracking-wider">
                             FEATURED CATEGORY
                         </div>
 
-                        <div className="pt-14 px-4 pb-2">
+                        <div className="pt-14 px-4 pb-2 relative z-10">
                             <h3 className="text-3xl text-slate-900 mb-3 font-serif">Engine Parts</h3>
                             <p className="text-slate-500 text-sm mb-4 font-satoshi">
                                 All core components around your marine engine: cooling, exhaust, fuel, gaskets and more.
@@ -47,8 +47,8 @@ const PopularCategories = () => {
 
                     {/* Service Parts Cards */}
                     {[1, 2, 3].map((item) => (
-                        <Card key={item} className="h-[337px] w-[244px] border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
-                            <div className="pt-14 px-4 pb-2">
+                        <Card key={item} className="h-[337px] w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
+                            <div className="pt-14 px-4 pb-2 relative z-10">
                                 <h3 className="text-3xl font-serif text-slate-900 mb-3">Service Parts</h3>
                                 <p className="text-slate-500 text-sm mb-4 font-satoshi">
                                     Filters, oils, belts, impellers and complete service kits for your servicing.
