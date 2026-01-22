@@ -114,7 +114,7 @@ const BlogCarousel: React.FC = () => {
     }, [isDraggingSlider, swiperInstance]);
 
     return (
-        <div className="w-full bg-white px-4 mb-72">
+        <div className="w-full bg-white px-4 mb-[350px] md:mb-72">
             <div className="max-w-7xl mx-auto pb-16">
                 {/* Header */}
                 <div className="text-center mb-12">
@@ -158,7 +158,7 @@ const BlogCarousel: React.FC = () => {
                 {/* Slider Control */}
                 <div
                     ref={sliderTrackRef}
-                    className={`w-[1024px] h-1.5 bg-gray-100 rounded-full mt-30 mx-auto overflow-hidden relative select-none ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
+                    className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-12 md:mt-20 lg:mt-30 mx-auto overflow-hidden relative select-none px-4 sm:px-6 md:px-8 ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
                     onMouseDown={handleSliderMouseDown}
                 >
                     <div
