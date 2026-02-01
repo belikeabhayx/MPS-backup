@@ -46,7 +46,7 @@ export default function ProductPage() {
 
     return (
         <div className="min-h-screen bg-white font-sans text-gray-900 pb-[40px]">
-            <div className="max-w-fit mx-auto px-6 flex flex-col lg:flex-row">
+            <div className="max-w-fit mx-auto md:px-6 flex flex-col lg:flex-row">
 
                 {/* Left Column: Image Gallery */}
                 <div className="relative w-full lg:w-[810px] lg:h-[810px] shrink-0">
@@ -109,7 +109,7 @@ export default function ProductPage() {
                     </div>
 
                     {/* Title */}
-                    <h1 className="text-3xl lg:text-4xl font-serif font-bold text-gray-900 leading-tight">
+                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-gray-900 leading-tight">
                         {product.title}
                     </h1>
 
@@ -135,10 +135,10 @@ export default function ProductPage() {
 
                     {/* Actions */}
                     <div className="flex flex-col gap-4 mt-4">
-                        <div className="flex flex-wrap gap-3">
+                        <div className="flex flex-col md:flex-row gap-3 w-full">
 
                             {/* Quantity */}
-                            <div className="flex items-center border border-gray-300 bg-white h-[48px] rounded-lg">
+                            <div className="flex items-center justify-between md:justify-start border border-gray-300 bg-white h-[48px] rounded-lg w-full md:w-auto">
                                 <button
                                     onClick={() => handleQuantityChange("dec")}
                                     className="px-4 h-full hover:bg-gray-50 text-gray-600 transition-colors"
@@ -160,18 +160,18 @@ export default function ProductPage() {
                             </div>
 
                             {/* Add to Cart */}
-                            <Button className="flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm">
+                            <Button className="w-full md:w-auto md:flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm">
                                 + Add to cart
                             </Button>
 
                             {/* Buy Now */}
-                            <Button variant="outline" className="flex-1 border-[#263586] border-2 text-[#263586] h-[48px] font-medium text-sm hover:bg-blue-50">
+                            <Button variant="outline" className="w-full md:w-auto md:flex-1 border-[#263586] border-2 text-[#263586] h-[48px] font-medium text-sm hover:bg-blue-50">
                                 Buy Now
                             </Button>
                         </div>
 
                         {/* Shipping Info */}
-                        <div className="flex items-start gap-2 text-[#16A34A] text-xs p-3 w-[512px] h-[42px] bg-white rounded-2xl">
+                        <div className="flex items-start gap-2 text-[#16A34A] text-xs p-3 w-full max-w-[512px] h-auto min-h-[42px] bg-white rounded-2xl">
                             <Truck className="w-5 h-5 shrink-0 mt-0.5" />
                             <span className="leading-relaxed">Ships Monday if ordered before 16:00 (Benelux and most EU destinations).</span>
                         </div>
@@ -183,7 +183,7 @@ export default function ProductPage() {
                     </div>
 
                     {/* Specs Table */}
-                    <div className="rounded-2xl overflow-hidden grid grid-cols-[240px_1fr] w-[510px] h-[133px]">
+                    <div className="rounded-2xl overflow-hidden grid grid-cols-[240px_1fr] w-full max-w-[510px] h-auto min-h-[133px]">
                         {/* Row 1 */}
                         <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
                             Condition:
@@ -218,12 +218,12 @@ export default function ProductPage() {
                     </div>
 
                     {/* Help Section */}
-                    <div className="border border-gray-300 px-3 py-2 flex items-center gap-3 bg-white w-[501px] min-h-[42px] font-satoshi rounded-full">
+                    <div className="border border-gray-300 px-3 py-2 flex items-center gap-3 bg-white w-full max-w-[501px] h-auto min-h-[42px] font-satoshi rounded-full">
                         <div className="bg-black text-white rounded-full p-1.5 shrink-0 flex items-center justify-center">
                             <HelpCircle className="w-4 h-4" />
                         </div>
                         <div>
-                            <p className="text-sm text-[#00000099] leading-snug">
+                            <p className="text-xs md:text-sm text-[#00000099] leading-snug">
                                 Not sure if this filter fits your engine? Send us your engine serial number — we will confirm before you order.
                             </p>
                         </div>

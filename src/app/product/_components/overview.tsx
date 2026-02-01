@@ -14,18 +14,19 @@ export default function Overview() {
 
     return (
         <section className="w-full bg-white mb-5">
-            <div className="max-w-7xl mx-auto px-6">
-
+            <div className="max-w-7xl mx-auto  md:px-6">
                 {/* Tabs Navigation */}
-                <div className="flex justify-center border-b border-gray-200 mb-12">
-                    <div className="flex gap-8">
+                <div className="flex justify-start md:justify-center border-b border-gray-200 mb-8 md:mb-12">
+                    <div className="flex gap-6 md:gap-8 px-1">
                         {tabs.map((tab) => (
                             <button
                                 key={tab.name}
                                 onClick={() => setActiveTab(tab.name)}
                                 className={cn(
-                                    "pb-4 text-[28px] font-serif font-bold text-[#999999] transition-colors relative hover:text-gray-600",
-                                    activeTab === tab.name && "text-black border-b-2 border-black -mb-px" // -mb-px to sit on top of the bottom border
+                                    "pb-3 md:pb-4 md:text-[28px] font-serif font-bold transition-colors relative hover:text-gray-600 whitespace-nowrap shrink-0",
+                                    activeTab === tab.name
+                                        ? "text-lg text-black border-b-2 border-black -mb-px" // Active state
+                                        : "text-sm text-[#999999]" // Inactive state
                                 )}
                             >
                                 {tab.label}
@@ -35,7 +36,7 @@ export default function Overview() {
                 </div>
 
                 {/* Tab Content */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-start">
 
                     {/* Left Column: Text Content */}
                     <div className="space-y-6 font-satoshi">
@@ -81,11 +82,11 @@ export default function Overview() {
                     </div>
 
                     {/* Right Column: Image */}
-                    <div className="relative bg-white border border-gray-100 rounded-xl p-8 flex items-center justify-center min-h-[400px]">
+                    <div className="relative bg-white border border-[#0000000D] rounded-xl p-6 md:p-8 flex items-center justify-center min-h-[300px] md:min-h-[400px]">
                         <img
                             src="/product.png"
                             alt="Product Overview"
-                            className="w-full h-auto max-h-[350px] object-contain mix-blend-multiply"
+                            className="w-full h-auto max-h-[250px] md:max-h-[350px] object-contain mix-blend-multiply"
                         />
                     </div>
 

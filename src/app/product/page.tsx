@@ -13,12 +13,14 @@ const page = () => {
   return (
     <div>
       <Navbar />
-      <NavMenu />
+      <div className='hidden md:block'>
+        <NavMenu />
+      </div>
       <ProductPage />
       <Overview />
+      <SuggestedProduct />
       <Feedback />
       <ContactUs />
-      <SuggestedProduct />
       <NormalFooter />
     </div>
   )
