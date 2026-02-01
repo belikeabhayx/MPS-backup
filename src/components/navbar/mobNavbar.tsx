@@ -1,0 +1,58 @@
+import React from "react";
+import { Menu, ShoppingCart, Search, ChevronDown } from "lucide-react";
+
+const MobileNavbar = () => {
+    return (
+        <div className="w-full bg-white flex flex-col items-center pb-4 pt-4 md:hidden">
+            {/* Top Row: Menu | Logo | Language | Cart */}
+            <div className="w-full px-4 flex items-center justify-between">
+                {/* Left: Menu & Logo */}
+                <div className="flex items-center gap-4">
+                    <Menu className="w-8 h-8 text-[#2b2f7f]" />
+                    <img
+                        src="/logo.png"
+                        alt="MPS"
+                        className="h-[35px] w-auto object-contain"
+                    />
+                </div>
+
+                {/* Right: Language & Cart */}
+                <div className="flex items-center gap-4">
+
+                    {/* Language Selector */}
+                    <div className="flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium">
+                        {/* British Flag */}
+                        <div className="relative w-5 h-3.5 bg-blue-900 overflow-hidden border border-gray-200">
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <div className="w-full h-[2px] bg-red-600 rotate-12 absolute scale-150"></div>
+                                <div className="w-full h-[2px] bg-red-600 -rotate-12 absolute scale-150"></div>
+                                <div className="w-full h-1 bg-white absolute"></div>
+                                <div className="h-full w-1 bg-white absolute"></div>
+                                <div className="w-full h-[6px] bg-red-600 absolute"></div>
+                                <div className="h-full w-[6px] bg-red-600 absolute"></div>
+                            </div>
+                        </div>
+                        <span>En</span>
+                        <ChevronDown className="w-3.5 h-3.5 mt-px" />
+                    </div>
+
+                    <ShoppingCart className="w-7 h-7 text-[#2b2f7f]" />
+                </div>
+            </div>
+
+            {/* Bottom Row: Search Bar */}
+            <div className="w-full px-4 mt-4">
+                <div className="relative w-full">
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
+                    <input
+                        type="text"
+                        placeholder="Search products"
+                        className="w-full bg-[#FAFAFC] border border-[#F1F1F5] rounded-xl px-12 py-3 text-sm outline-none placeholder:text-[#9A9AB0] focus:border-blue-300"
+                    />
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default MobileNavbar;

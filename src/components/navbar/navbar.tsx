@@ -1,10 +1,11 @@
 import { Heart, ShoppingCart, User, Search } from "lucide-react";
+import MobileNavbar from "./mobNavbar";
 
 export default function Navbar() {
   return (
-    <header className="w-full border-b bg-white h-[78px]">
-      <div className="mx-auto flex h-[78px] max-w-7xl items-center justify-between px-6">
-        
+    <header className="w-full border-b bg-white md:h-[78px]">
+      <div className="hidden md:flex mx-auto h-[78px] max-w-7xl items-center justify-between px-6">
+
         {/* Logo */}
         <div className="flex items-center gap-2">
           <img
@@ -44,6 +45,9 @@ export default function Navbar() {
           </div>
         </div>
       </div>
+
+      {/* Mobile Navbar */}
+      <MobileNavbar />
     </header>
   );
 }
