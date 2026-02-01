@@ -7,6 +7,7 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer'
+import Footer from '@/components/footer/homeFooter';
 // Mock Data matching the image
 const products = [
     {
@@ -80,10 +81,14 @@ const products = [
 const CategoryPage = () => {
     return (
         <>
-            <UpperStrip />
+            <div className="hidden md:block">
+                <UpperStrip />
+            </div>
             <Navbar />
-            <NavMenu />
-            <div className="bg-white min-h-screen pb-20 mt-10">
+            <div className="hidden md:block">
+                <NavMenu />
+            </div>
+            <div className="bg-white min-h-screen pb-20 mt-10 mb-72">
                 <div className="container mx-auto px-4 max-w-7xl">
                     <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
 
@@ -113,7 +118,7 @@ const CategoryPage = () => {
                             <SortDropdown />
 
                             {/* Product Grid */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">
                                 {products.map((product) => (
                                     <ProductCard key={product.id} {...product} />
                                 ))}
@@ -125,7 +130,7 @@ const CategoryPage = () => {
                     </div>
                 </div>
             </div>
-            <NormalFooter />
+            <Footer />
         </>
     )
 }

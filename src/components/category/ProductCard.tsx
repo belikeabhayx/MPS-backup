@@ -91,7 +91,7 @@ const ProductCard = ({
                     )}
                 </div>
 
-                <Button className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
+                <Button className="w-full h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
                     + Add to cart
                 </Button>
             </CardContent>

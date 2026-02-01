@@ -15,9 +15,13 @@ import NavMenu from "@/components/navbar/nav-menu";
 export default function Home() {
   return (
     <div>
-      <UpperStrip />
+      <div className="hidden md:block">
+        <UpperStrip />
+      </div>
       <Navbar />
-      <NavMenu />
+      <div className="hidden md:block">
+        <NavMenu />
+      </div>
       <div className="bg-[#F7F8FB]">
         <Hero />
         <BrowseCategories />
