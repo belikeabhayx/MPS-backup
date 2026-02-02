@@ -6,15 +6,16 @@ import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import Footer from "@/components/footer/homeFooter";
 import NormalFooter from '@/components/footer/footer';
+import ContactUs from '../product/_components/contactUs';
 
 const LegalPage = () => {
   return (
-    <div className="bg-[#F7F8FB] min-h-screen">
+    <>
       <UpperStrip />
       <Navbar />
       <NavMenu />
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto max-w-7xl px-4 py-8">
         {/* Breadcrumb */}
         <div className="text-sm text-gray-500 mb-8">
           <Link href="/" className="hover:text-blue-600">Home</Link>
@@ -25,62 +26,62 @@ const LegalPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Sidebar */}
           <div className="col-span-1 lg:col-span-3 space-y-8">
-            <div className="bg-white rounded-lg p-6 shadow-sm">
-              <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-4">NAVIGATE</h3>
-              <nav className="flex flex-col space-y-3">
-                <Link href="/legal-page" className="text-blue-600 font-medium bg-blue-50 -mx-6 px-6 py-2 border-l-4 border-blue-600">
+            <div className="bg-[#F7F8FB] border border-[#26358626] rounded-lg p-6 shadow-sm w-[241px] h-[296px]">
+              <h3 className="text-xs font-medium text-[#00000099] uppercase tracking-wider font-satoshi">NAVIGATE</h3>
+              <nav className="flex flex-col space-y-3 font-serif text-[#263586] font-medium text-md mt-6">
+                <Link href="/legal-page" className="py-1">
                   Privacy Policy
                 </Link>
-                <Link href="#" className="text-gray-600 hover:text-blue-600 font-medium px-2 py-1">
+                <Link href="#" className="py-1">
                   About us
                 </Link>
-                <Link href="#" className="text-gray-600 hover:text-blue-600 font-medium px-2 py-1">
+                <Link href="#" className="py-1">
                   Cookie policy
                 </Link>
-                <Link href="#" className="text-gray-600 hover:text-blue-600 font-medium px-2 py-1">
+                <Link href="#" className="py-1">
                   Payment & delivery
                 </Link>
               </nav>
             </div>
 
-            <PartNotFoundCTA />
+            <PartNotFoundCTA className="h-[296px]" />
           </div>
 
           {/* Content */}
-          <div className="col-span-1 lg:col-span-9 bg-white rounded-lg p-8 lg:p-12 shadow-sm text-gray-700 leading-relaxed">
+          <div className="col-span-1 lg:col-span-9 bg-white rounded-lg px-12 text-[#00000099] font-satoshi font-medium text-lg mb-5">
             <div className="mb-8">
-              <p className="text-gray-500 mb-4">Effective Date: May 26, 2025</p>
+              <p>Effective Date: May 26, 2025</p>
               <p>
                 At De Vries Marine (trading as MarinePartSystem), we respect your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you visit or make a purchase from marinepartsystem.com.
               </p>
             </div>
 
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Information We Collect</h2>
-              <p className="mb-4">We collect the following types of information:</p>
-              <ul className="list-disc pl-5 space-y-2">
+              <h2 >Information We Collect</h2>
+              <p >We collect the following types of information:</p>
+              <ul className="list-disc pl-5">
                 <li>
-                  <strong className="text-gray-900">Personal Identification Information:</strong> Name, email address, phone number, billing and shipping addresses.
+                  <span>Personal Identification Information:</span> Name, email address, phone number, billing and shipping addresses.
                 </li>
                 <li>
-                  <strong className="text-gray-900">Payment Information:</strong> Data related to payment processing through Mollie Payments, including iDEAL, PayPal, credit cards, and others.
+                  <span>Payment Information:</span> Data related to payment processing through Mollie Payments, including iDEAL, PayPal, credit cards, and others.
                 </li>
                 <li>
-                  <strong className="text-gray-900">Technical Information:</strong> IP addresses, browser type, referring pages, and time spent on the site.
+                  <span>Technical Information:</span> IP addresses, browser type, referring pages, and time spent on the site.
                 </li>
                 <li>
-                  <strong className="text-gray-900">Cookies & Tracking Data:</strong> Information about your browsing behavior, including pages visited, frequency of visits, and interactions with our website.
+                  <span>Cookies & Tracking Data:</span> Information about your browsing behavior, including pages visited, frequency of visits, and interactions with our website.
                 </li>
                 <li>
-                  <strong className="text-gray-900">Marketing Data:</strong> Information you provide when signing up for newsletters, promotional emails, or abandoned cart reminders.
+                  <span>Marketing Data:</span> Information you provide when signing up for newsletters, promotional emails, or abandoned cart reminders.
                 </li>
               </ul>
             </div>
 
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">How We Use Your Information</h2>
-              <p className="mb-4">Your data is used to:</p>
-              <ul className="list-disc pl-5 space-y-2">
+              <h2 >How We Use Your Information</h2>
+              <p >Your data is used to:</p>
+              <ul className="list-disc pl-5">
                 <li>Process and fulfill your orders.</li>
                 <li>Communicate with you about your orders and customer support.</li>
                 <li>Improve our website and personalize your shopping experience.</li>
@@ -91,20 +92,20 @@ const LegalPage = () => {
             </div>
 
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Sharing Your Information</h2>
-              <p className="mb-4">We may share your information with trusted third parties, including:</p>
-              <ul className="list-disc pl-5 space-y-2">
+              <h2 className="  ">Sharing Your Information</h2>
+              <p >We may share your information with trusted third parties, including:</p>
+              <ul className="list-disc pl-5 ">
                 <li>
-                  <strong className="text-gray-900">Payment Processors:</strong> Mollie Payments to securely process your payments.
+                  <span>Payment Processors:</span> Mollie Payments to securely process your payments.
                 </li>
                 <li>
-                  <strong className="text-gray-900">Shipping Providers:</strong> DHL and PostNL to deliver your orders.
+                  <span>Shipping Providers:</span> DHL and PostNL to deliver your orders.
                 </li>
                 <li>
-                  <strong className="text-gray-900">Analytics and Advertising Providers:</strong> Google Analytics and Google Ads to analyze and improve our services and marketing.
+                  <span>Analytics and Advertising Providers:</span> Google Analytics and Google Ads to analyze and improve our services and marketing.
                 </li>
                 <li>
-                  <strong className="text-gray-900">Marketing Service Providers:</strong> For email marketing and customer engagement.
+                  <span>Marketing Service Providers:</span> For email marketing and customer engagement.
                 </li>
               </ul>
               <p className="mt-4">
@@ -113,14 +114,14 @@ const LegalPage = () => {
             </div>
 
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Cookies and Tracking Technologies</h2>
-              <p className="mb-4">We use cookies to:</p>
-              <ul className="list-disc pl-5 space-y-2">
+              <h2 className="  ">Cookies and Tracking Technologies</h2>
+              <p >We use cookies to:</p>
+              <ul className="list-disc pl-5 ">
                 <li>Remember your preferences and login status.</li>
                 <li>Analyze site usage and performance via Google Analytics.</li>
                 <li>Deliver personalized advertising through Google Ads.</li>
               </ul>
-              <p className="mt-4 mb-4">
+              <p className="mt-4 ">
                 By using our website, you consent to our use of cookies. You can disable cookies through your browser settings; however, some features of the website may not function properly if cookies are disabled.
               </p>
               <p>
@@ -129,9 +130,9 @@ const LegalPage = () => {
             </div>
 
             <div className="mb-8">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Your Privacy Rights</h2>
-              <p className="mb-4">Depending on your location, you may have rights under applicable data protection laws, including:</p>
-              <ul className="list-disc pl-5 space-y-2">
+              <h2 className="  ">Your Privacy Rights</h2>
+              <p >Depending on your location, you may have rights under applicable data protection laws, including:</p>
+              <ul className="list-disc pl-5 ">
                 <li>Accessing the personal data we hold about you.</li>
                 <li>Requesting corrections or deletion of your personal data.</li>
                 <li>Opting out of marketing communications.</li>
@@ -140,15 +141,15 @@ const LegalPage = () => {
             </div>
 
             <div>
-              <p className="mb-4">To exercise these rights, please contact us at:</p>
+              <p >To exercise these rights, please contact us at:</p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>
-                  <a href="mailto:info@marinepartsystem.com" className="text-gray-900 underline hover:text-blue-600">
+                  <a href="mailto:info@marinepartsystem.com" className=" underline hover:text-blue-600">
                     info@marinepartsystem.com
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+31682439981" className="text-gray-900 underline hover:text-blue-600">
+                  <a href="tel:+31682439981" className=" underline hover:text-blue-600">
                     +31 682439981
                   </a>
                 </li>
@@ -157,9 +158,10 @@ const LegalPage = () => {
           </div>
         </div>
       </div>
+       <ContactUs />
 
       <NormalFooter />
-    </div>
+    </>
   );
 };
 
