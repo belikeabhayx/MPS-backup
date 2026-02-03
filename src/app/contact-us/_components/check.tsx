@@ -1,0 +1,44 @@
+import Image from 'next/image';
+import React from 'react';
+import Link from 'next/link';
+
+const Check = () => {
+    return (
+        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 my-16">
+            <div className="w-full md:h-[286px] bg-[#F57C00] rounded-[20px] p-6 md:px-12 md:py-0 flex flex-col md:flex-row items-center gap-8 md:gap-12 overflow-hidden">
+                {/* Image Section */}
+                <div className="relative w-full md:w-auto h-auto md:h-full flex-shrink-0 flex items-center justify-center md:justify-start py-6 md:py-0">
+                    <div className="w-[233px] h-[233px] relative overflow-hidden rounded-[20px]">
+                        <Image
+                            src="/fac.jpg"
+                            alt="Warehouse assortment"
+                            fill
+                            className="object-cover"
+                        />
+                    </div>
+                </div>
+
+                {/* Content Section */}
+                <div className="w-full flex flex-col gap-4 text-left justify-center md:h-full py-6 md:py-0">
+                    <h2 className="text-3xl md:text-5xl font-serif text-[#1A1A1A] pr-4">
+                        Check our assortment
+                    </h2>
+                    <p className="text-[#1A1A1A] text-base md:text-lg max-w-[600px] line-clamp-3 md:line-clamp-none">
+                        Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.
+                    </p>
+
+                    <div className="flex flex-col sm:flex-row gap-4 mt-2">
+                        <Link href="/contact-us" className="bg-[#2B3B81] text-white px-6 py-2.5 rounded-lg font-medium text-center hover:bg-[#202d63] transition-colors min-w-[140px]">
+                            Get in touch
+                        </Link>
+                        <button className="bg-white text-[#2B3B81] px-6 py-2.5 rounded-lg font-medium text-center hover:bg-gray-50 transition-colors min-w-[140px]">
+                            Reach out
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default Check;

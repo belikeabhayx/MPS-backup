@@ -2,7 +2,7 @@ import React from "react";
 
 export const MapSection = () => {
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-12">
+        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 py-12 ">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
                 {/* Main Address */}
                 <div className="flex flex-col gap-6">
