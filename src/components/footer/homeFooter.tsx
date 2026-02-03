@@ -4,11 +4,15 @@ import Link from 'next/link';
 import { Facebook, Linkedin, Twitter } from 'lucide-react';
 import CTA from './cta';
 
-const Footer = () => {
+interface FooterProps {
+    ctaBackground?: string;
+}
+
+const Footer = ({ ctaBackground }: FooterProps) => {
     return (
         <footer className="relative" style={{ background: 'linear-gradient(180deg, #263586 0%, #090D20 100%)' }}>
             {/* Orange CTA Card */}
-            <CTA />
+            <CTA background={ctaBackground} />
 
             {/* Main Footer Content */}
             <div className="container mx-auto px-4 pt-40 pb-8 text-white max-w-7xl">

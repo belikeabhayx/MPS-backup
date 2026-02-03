@@ -1,5 +1,6 @@
 import React from "react";
 import { Menu, ShoppingCart, Search, ChevronDown } from "lucide-react";
+import Link from "next/link";
 
 const MobileNavbar = () => {
     return (
@@ -9,11 +10,13 @@ const MobileNavbar = () => {
                 {/* Left: Menu & Logo */}
                 <div className="flex items-center gap-4">
                     <Menu className="w-8 h-8 text-[#2b2f7f]" />
-                    <img
-                        src="/logo.png"
-                        alt="MPS"
-                        className="h-[35px] w-auto object-contain"
-                    />
+                    <Link href="/">
+                        <img
+                            src="/logo.png"
+                            alt="MPS"
+                            className="h-[35px] w-auto object-contain"
+                        />
+                    </Link>
                 </div>
 
                 {/* Right: Language & Cart */}

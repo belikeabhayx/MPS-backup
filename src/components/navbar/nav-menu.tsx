@@ -1,12 +1,13 @@
 'use client'
 import { useState } from "react";
+import Link from "next/link";
 
 export default function Navbar() {
   const [open, setOpen] = useState<string | null>(null);
 
   const menus = [
-    { name: "Home" },
-    { name: "All products" },
+    { name: "Home", href: "/" },
+    { name: "All products", href: "/category" },
     {
       name: "Around the engine",
       key: "around",
@@ -27,8 +28,8 @@ export default function Navbar() {
       key: "engines",
       items: ["Diesel Engines", "Petrol Engines"],
     },
-    { name: "Contact us" },
-    { name: "About us" },
+    { name: "Contact us", href: "/contact-us" },
+    { name: "About us", href: "/about-us" },
   ];
 
   return (
@@ -42,10 +43,16 @@ export default function Navbar() {
               onMouseEnter={() => menu.key && setOpen(menu.key)}
               onMouseLeave={() => setOpen(null)}
             >
-              <div className="flex items-center gap-1">
-                {menu.name}
-                {menu.items && <span className="text-xs">▾</span>}
-              </div>
+              {menu.href ? (
+                <Link href={menu.href} className="flex items-center gap-1">
+                  {menu.name}
+                </Link>
+              ) : (
+                <div className="flex items-center gap-1">
+                  {menu.name}
+                  {menu.items && <span className="text-xs">▾</span>}
+                </div>
+              )}
 
               {/* Dropdown */}
               {menu.items && open === menu.key && (

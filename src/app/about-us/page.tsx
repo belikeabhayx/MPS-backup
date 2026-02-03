@@ -1,23 +1,25 @@
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
-import NormalFooter from "@/components/footer/footer";
 import Banner from "./_components/banner";
-import FloatingCard from "./_components/floatingCard";
+import Expertise from "./_components/expertise";
+import Timeline from "./_components/timeline";
+import Footer from "@/components/footer/homeFooter";
 
 const page = () => {
     return (
         <div>
-            <UpperStrip />
-            <Navbar />
-            <NavMenu />
-            <div className="relative">
-                <Banner />
-                <div className="absolute -bottom-70 left-0 right-0 z-40">
-                    <FloatingCard />
-                </div>
+            <div className="hidden md:block">
+                <UpperStrip />
             </div>
-            <NormalFooter />
+            <Navbar />
+            <div className="hidden md:block">
+                <NavMenu />
+            </div>
+            <Banner />
+            <Timeline />
+            <Expertise />
+            <Footer ctaBackground="#F7F8FB"/>
         </div>
     )
 }

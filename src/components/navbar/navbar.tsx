@@ -1,5 +1,6 @@
 import { Heart, ShoppingCart, User, Search } from "lucide-react";
 import MobileNavbar from "./mobNavbar";
+import Link from "next/link";
 
 export default function Navbar() {
   return (
@@ -8,11 +9,13 @@ export default function Navbar() {
 
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <img
-            src="/logo.png"
-            alt="MPS"
-            className="h-[53px] w-[132px]"
-          />
+          <Link href="/">
+            <img
+              src="/logo.png"
+              alt="MPS"
+              className="h-[53px] w-[132px]"
+            />
+          </Link>
         </div>
 
         <div className="flex items-center gap-6">
