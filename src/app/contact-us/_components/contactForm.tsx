@@ -5,7 +5,7 @@ import React from 'react'
 
 const ContactForm = () => {
     return (
-        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-[0_2px_20px_rgba(0,0,0,0.04)] mt-28 font-satoshi w-[471px] h-[660px]">
+        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-[0_2px_20px_rgba(0,0,0,0.04)] mt-8 md:mt-28 font-satoshi w-full md:max-w-[471px] h-auto md:min-h-[660px]">
             <form className="flex flex-col h-full gap-5">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="">

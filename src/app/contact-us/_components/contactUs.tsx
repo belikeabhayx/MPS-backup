@@ -3,11 +3,11 @@ import { Phone, MapPin, Clock } from "lucide-react";
 
 export default function ContactUsPage() {
     return (
-        <div className="h-[640px] bg-[#F7F8FB] pt-8 pb-16 mb-56">
+        <div className="h-auto lg:h-[640px] bg-[#F7F8FB] pt-8 pb-12 md:pb-16 mb-12 md:mb-56">
             <div className="max-w-7xl mx-auto px-4 md:px-8">
 
                 {/* Breadcrumb */}
-                <div className="text-sm text-muted-foreground mb-4">
+                <div className="text-sm text-muted-foreground mb-4 hidden md:block">
                     <span>Home</span> <span className="mx-1">/</span> <span className="text-foreground">Contact us</span>
                 </div>
 
@@ -16,7 +16,7 @@ export default function ContactUsPage() {
                     {/* Left Column: Contact Info */}
                     <div className="flex flex-col space-y-8 font-medium">
                         <div>
-                            <h1 className="text-4xl md:text-5xl font-serif text-[#263586] mb-8 font-medium">Contact us</h1>
+                            <h1 className="text-4xl md:text-5xl font-serif text-[#263586] mt-16 md:mt-0 mb-20 md:mb-8 font-medium text-center md:text-left">Contact us</h1>
 
                             <div className="space-y-6">
                                 {/* Reach out to us */}

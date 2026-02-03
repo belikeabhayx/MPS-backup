@@ -10,9 +10,13 @@ import Check from './_components/check'
 const page = () => {
     return (
         <div>
-            <UpperStrip />
+            <div className="hidden md:block">
+                <UpperStrip />
+            </div>
             <Navbar />
-            <NavMenu />
+            <div className="hidden md:block">
+                <NavMenu />
+            </div>
             <ContactUsPage />
             <TestiCard />
             <div className='bg-[#F7F8FB]'> <MapSection /></div>

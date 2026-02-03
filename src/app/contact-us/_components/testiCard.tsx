@@ -3,7 +3,7 @@ import { Star, ChevronRight } from 'lucide-react';
 
 const TestiCard = () => {
     return (
-        <div className="relative w-[442px] h-[232px] -top-[150px] left-[210px]">
+        <div className="relative w-full max-w-[350px] md:max-w-[442px] h-auto lg:h-[232px] mx-auto lg:mx-0 mt-0 lg:-top-[150px] lg:left-[210px] px-4 md:px-0 hidden md:block">
             <div className="bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
                 {/* Rating Section */}
                 <div className="flex items-center gap-2 mb-6">
@@ -37,7 +37,7 @@ const TestiCard = () => {
 
             {/* Navigation Arrow */}
             <button
-                className="absolute -right-6 top-1/2 -translate-y-1/2 bg-white border border-gray-200 rounded-full w-12 h-12 flex items-center justify-center shadow-sm hover:bg-gray-50 transition-colors cursor-pointer text-gray-900"
+                className="absolute -right-6 top-1/2 -translate-y-1/2 bg-white border border-gray-200 rounded-full w-12 h-12 hidden md:flex items-center justify-center shadow-sm hover:bg-gray-50 transition-colors cursor-pointer text-gray-900"
                 aria-label="Next styling"
             >
                 <ChevronRight className="w-6 h-6" />
