@@ -39,7 +39,7 @@ export default function Overview() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 items-start">
 
                     {/* Left Column: Text Content */}
-                    <div className="space-y-6 font-satoshi">
+                    <div className="space-y-6 font-satoshi p-6 md:p-0">
                         {activeTab === "Overview" && (
                             <div className="space-y-6">
                                 <div>
@@ -82,7 +82,7 @@ export default function Overview() {
                     </div>
 
                     {/* Right Column: Image */}
-                    <div className="relative bg-white border border-[#0000000D] rounded-xl p-6 md:p-8 flex items-center justify-center min-h-[300px] md:min-h-[400px]">
+                    <div className="relative bg-white border border-[#0000000D] m-6 md:m-0 p-6 md:p-8 flex items-center justify-center min-h-[300px] md:min-h-[400px]">
                         <img
                             src="/product.png"
                             alt="Product Overview"

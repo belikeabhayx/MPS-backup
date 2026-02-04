@@ -150,13 +150,13 @@ const SuggestedProduct = () => {
     }, [isDraggingSlider, isDraggingCards]);
 
     return (
-        <section className="py-16 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none">
+        <section className="md:py-16 py-10 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
-                <div>
-                    <h2 className="text-4xl md:text-5xl font-serif text-[#0f172a] mb-3">you may also like</h2>
-                    <p className="text-muted-foreground text-lg font-satoshi">A snapshot of what ships daily from our warehouse.</p>
+                <div className="w-full md:w-auto">
+                    <h2 className="text-2xl md:text-5xl font-serif text-[#0f172a] mb-3 text-center md:text-left">you may also like</h2>
+                    <p className="text-muted-foreground text-[14px] md:text-lg font-satoshi text-center md:text-left ">A snapshot of what ships daily from our warehouse.</p>
                 </div>
-                <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi">
+                <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi hidden md:block">
                     Browse all products <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
             </div>
@@ -168,20 +168,20 @@ const SuggestedProduct = () => {
                 className={`flex gap-6 overflow-x-auto pb-8 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden cursor-grab active:cursor-grabbing ${isDraggingCards ? 'snap-none' : 'snap-x snap-mandatory'}`}
             >
                 {products.map((product) => (
-                    <div key={product.id} className="min-w-[280px] sm:min-w-[45%] lg:min-w-[23%] shrink-0 snap-start">
+                    <div key={product.id} className="min-w-[180px] md:min-w-[280px] sm:min-w-[45%] lg:min-w-[23%] shrink-0 snap-start">
                         <Card
-                            className={`w-[292px] h-[447px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col ${isDraggingCards ? 'pointer-events-none' : ''
+                            className={`w-[180px] md:w-[292px] h-[259.85px] md:h-[447px] rounded-[4.65px] md:rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col ${isDraggingCards ? 'pointer-events-none' : ''
                                 }`}
                         >
                             {/* IMAGE */}
-                            <div className="relative mx-2 mt-2 rounded-xl h-[280px] flex items-center justify-center">
+                            <div className="relative mx-2 mt-2 rounded-xl h-[162px] md:h-[280px] flex items-center justify-center">
                                 {/* Sale badge */}
-                                <Badge className="absolute top-3 left-3 bg-[#5cb85c] text-white text-[10px] font-semibold px-2 py-1 rounded-md border-none shadow-sm">
+                                <Badge className="absolute top-3 left-3 bg-[#5cb85c] text-white text-[8px] md:text-[10px] font-semibold px-1.5 md:px-2 py-0.5 md:py-1 rounded-md border-none shadow-sm">
                                     SALE {product.sale}
                                 </Badge>
 
                                 {/* Logo */}
-                                <div className="absolute top-3 right-3 text-[#2e3b84] font-extrabold text-base tracking-tight">
+                                <div className="absolute top-3 right-3 text-[#2e3b84] font-extrabold text-[10px] md:text-base tracking-tight">
                                     MPS
                                 </div>
 
@@ -190,7 +190,7 @@ const SuggestedProduct = () => {
                                         src={product.image}
                                         alt={product.title}
                                         fill
-                                        className="rounded-2xl"
+                                        className="rounded-[4.65px] md:rounded-2xl"
                                     />
                                 </div>
 
@@ -203,28 +203,28 @@ const SuggestedProduct = () => {
                             </div>
 
                             {/* CONTENT */}
-                            <CardContent className="px-3 pt-2 pb-3 flex flex-col flex-1 font-satoshi">
-                                <p className="text-[10px] font-bold text-[#5cb85c] uppercase tracking-wide mb-1">
+                            <CardContent className="px-2 md:px-3 pt-1 md:pt-2 pb-2 md:pb-3 flex flex-col flex-1 font-satoshi">
+                                <p className="text-[8px] md:text-[10px] font-bold text-[#5cb85c] uppercase tracking-wide mb-0.5 md:mb-1">
                                     {product.condition}
                                 </p>
 
-                                <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0">
+                                <h3 className="text-[10px] md:text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-0.5 md:mb-1 shrink-0">
                                     {product.title}
                                 </h3>
 
-                                <p className="text-[11px] text-gray-400 mb-3">
+                                <p className="text-[8px] md:text-[11px] text-gray-400 mb-1 md:mb-3">
                                     {product.availability}
                                 </p>
 
-                                <div className="mt-auto mb-4 flex items-baseline gap-2">
-                                    <span className="text-[17px] font-bold text-[#f0ad4e]">
+                                <div className="mt-auto mb-2 md:mb-4 flex items-baseline gap-1 md:gap-2">
+                                    <span className="text-[12px] md:text-[17px] font-bold text-[#f0ad4e]">
                                         {new Intl.NumberFormat('en-IE', {
                                             style: 'currency',
                                             currency: 'EUR',
                                         }).format(product.price)}
                                     </span>
 
-                                    <span className="text-[12px] text-gray-400 line-through">
+                                    <span className="text-[9px] md:text-[12px] text-gray-400 line-through">
                                         {new Intl.NumberFormat('en-IE', {
                                             style: 'currency',
                                             currency: 'EUR',
@@ -232,7 +232,7 @@ const SuggestedProduct = () => {
                                     </span>
                                 </div>
 
-                                <Button className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
+                                <Button className="w-full md:w-[272px] h-[30px] md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
                                     + Add to cart
                                 </Button>
                             </CardContent>
@@ -244,7 +244,7 @@ const SuggestedProduct = () => {
             {/* Slider Control */}
             <div
                 ref={sliderTrackRef}
-                className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-8 mx-auto overflow-hidden relative select-none  ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
+                className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-8 mx-auto overflow-hidden relative select-none hidden md:block  ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
                 onMouseDown={handleSliderMouseDown}
             >
                 <div

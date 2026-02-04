@@ -17,7 +17,7 @@ interface Feedback {
     date: string;
 }
 
-const Feedback: React.FC = () => {
+const Feedback = () => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
@@ -162,20 +162,20 @@ const Feedback: React.FC = () => {
     };
 
     return (
-        <div className="w-full py-16 px-4 font-satoshi bg-white">
+        <div className="w-full md:py-16 py-10 px-4 font-satoshi bg-white">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
                     <div>
-                        <h2 className="text-[48px] md:text-5xl font-serif text-black mb-3 leading-tight">
+                        <h2 className="text-[24px] md:text-5xl font-serif text-black mb-3 leading-tight">
                             Leave feedback
                         </h2>
-                        <p className="text-gray-500 text-lg">
+                        <p className="text-gray-500 text-[14px] md:text-lg">
                             A snapshot of what ships daily from our warehouse.
                         </p>
                     </div>
-                    <Button variant="outline" className="rounded-md border-[#263586] text-[#263586] hover:bg-blue-50 px-6 py-5 h-auto text-base">
-                        Submit Feedback <ArrowRight className="ml-2 w-4 h-4" />
+                    <Button variant="outline" className="w-[148.82px] h-[35px] md:w-auto md:h-auto rounded-md border-[#263586] text-[#263586] hover:bg-blue-50 px-0 py-0 md:px-6 md:py-5 text-[12px] md:text-base flex items-center justify-center">
+                        Submit Feedback <ArrowRight className="ml-2 w-3 h-3 md:w-4 md:h-4" />
                     </Button>
                 </div>
 
@@ -188,7 +188,7 @@ const Feedback: React.FC = () => {
                                 className="swiper-slide"
                                 style={{ width: '480px', maxWidth: '90vw' }}
                             >
-                                <div className="bg-white rounded-[10px] p-8 border border-[#0000001A] flex flex-col justify-between w-[300px] md:w-[442px] h-[232px] hover:shadow-lg transition-shadow duration-300">
+                                <div className="bg-white rounded-[10px] p-6 md:p-8 border border-[#0000001A] flex flex-col justify-between w-[357px] md:w-[442px] h-[200px] md:h-[232px] hover:shadow-lg transition-shadow duration-300">
                                     {/* Top Rating */}
                                     <div className="flex items-center gap-3 mb-6">
                                         {renderStars(testimonial.rating)}
@@ -196,12 +196,12 @@ const Feedback: React.FC = () => {
                                     </div>
 
                                     {/* Content */}
-                                    <p className="text-[#000000] text-lg leading-relaxed mb-8 grow">
+                                    <p className="text-[#000000] text-sm md:text-lg leading-relaxed mb-8 grow">
                                         {testimonial.content}
                                     </p>
 
                                     {/* Footer */}
-                                    <div className="text-sm text-[#00000099] font-light mt-auto">
+                                    <div className="text-xs md:text-sm text-[#00000099] font-light mt-auto">
                                         {testimonial.author} {testimonial.isVerified && "(verified owner)"} {testimonial.date}
                                     </div>
                                 </div>
@@ -213,7 +213,7 @@ const Feedback: React.FC = () => {
                 {/* Slider Control */}
                 <div
                     ref={sliderTrackRef}
-                    className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-30 mx-auto overflow-hidden relative select-none ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
+                    className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-30 mx-auto overflow-hidden relative select-none hidden md:block ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
                     onMouseDown={handleSliderMouseDown}
                 >
                     <div
