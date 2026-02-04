@@ -1,15 +1,22 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import { Menu, ShoppingCart, Search, ChevronDown } from "lucide-react";
 import Link from "next/link";
+import MobileSidebar from "./MobileSidebar";
 
 const MobileNavbar = () => {
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
     return (
         <div className="w-full bg-white flex flex-col items-center pb-4 pt-4 md:hidden">
             {/* Top Row: Menu | Logo | Language | Cart */}
             <div className="w-full px-4 flex items-center justify-between">
                 {/* Left: Menu & Logo */}
                 <div className="flex items-center gap-4">
-                    <Menu className="w-8 h-8 text-[#2b2f7f]" />
+                    <button onClick={() => setIsSidebarOpen(true)}>
+                        <Menu className="w-8 h-8 text-[#2b2f7f]" />
+                    </button>
                     <Link href="/">
                         <img
                             src="/logo.png"
@@ -39,7 +46,9 @@ const MobileNavbar = () => {
                         <ChevronDown className="w-3.5 h-3.5 mt-px" />
                     </div>
 
-                    <ShoppingCart className="w-7 h-7 text-[#2b2f7f]" />
+                    <button>
+                        <ShoppingCart className="w-7 h-7 text-[#2b2f7f]" />
+                    </button>
                 </div>
             </div>
 
@@ -54,6 +63,8 @@ const MobileNavbar = () => {
                     />
                 </div>
             </div>
+
+            <MobileSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
         </div>
     );
 };
