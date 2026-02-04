@@ -118,7 +118,7 @@ const BlogCarousel: React.FC = () => {
             <div className="max-w-7xl mx-auto pb-16">
                 {/* Header */}
                 <div className="text-center mb-12">
-                    <h2 className="text-[64px] font-serif text-[#000000]">Blogs</h2>
+                    <h2 className="text-[24px] md:text-[64px] font-serif text-[#000000]">Blogs</h2>
                 </div>
 
                 {/* Swiper Carousel */}
@@ -127,11 +127,11 @@ const BlogCarousel: React.FC = () => {
                         {blogPosts.map((post) => (
                             <div
                                 key={post.id}
-                                className="swiper-slide"
+                                className="swiper-slide max-md:!w-[233px]"
                                 style={{ width: '373px', maxWidth: '90vw' }}
                             >
                                 <div className="group cursor-pointer h-full">
-                                    <div className="relative rounded-2xl overflow-hidden h-[455px]">
+                                    <div className="relative rounded-2xl overflow-hidden h-[283px] md:h-[455px]">
                                         {/* Image */}
                                         <img
                                             src={post.image}
@@ -144,7 +144,7 @@ const BlogCarousel: React.FC = () => {
 
                                         {/* Title */}
                                         <div className="absolute bottom-0 left-0 right-0 p-8">
-                                            <h3 className="text-white text-2xl font-serif leading-tight">
+                                            <h3 className="text-white text-[16px] md:text-2xl font-serif leading-tight">
                                                 {post.title}
                                             </h3>
                                         </div>

@@ -59,7 +59,7 @@ export default function PartsFinder() {
       </Button>
 
       <p className="text-xs text-black mt-2 text-center">
-        Unsure? Send us a photo of your engine plate – we will help you.
+        Unsure? Send us a photo of your engine <br className="block md:hidden"/> plate – we will help you.
       </p>
     </div>
   );
