@@ -15,8 +15,8 @@ const MobileFilterBar = () => {
     return (
         <>
             {/* Floating Action Bar */}
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 md:hidden">
-                <div className="flex items-center bg-[#FF9900] text-white rounded-full p-1 shadow-lg cursor-pointer">
+            <div className="sticky bottom-6 z-40 md:hidden w-full flex justify-center pointer-events-none">
+                <div className="flex items-center bg-[#FF9900] text-white rounded-full p-1 shadow-lg cursor-pointer pointer-events-auto">
                     <button
                         onClick={() => setActiveTab('filter')}
                         className="flex items-center gap-2 px-6 py-3 border-r border-orange-400 font-medium"

@@ -126,6 +126,8 @@ const CategoryPage = () => {
                                 ))}
                             </div>
 
+                            <MobileFilterBar />
+
                             {/* Pagination */}
                             <Pagination />
                         </div>
@@ -134,7 +136,7 @@ const CategoryPage = () => {
             </div>
             <Review />
             <div className='hidden md:block'>
-            <ContactUs />
+                <ContactUs />
             </div>
             <div className="hidden md:block">
                 <NormalFooter />
@@ -142,7 +144,6 @@ const CategoryPage = () => {
             <div className="block md:hidden">
                 <Footer />
             </div>
-            <MobileFilterBar />
         </>
     )
 }
