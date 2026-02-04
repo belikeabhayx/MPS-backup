@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import Link from 'next/link'
 
 const products = [
     {
@@ -156,9 +157,11 @@ const FeaturedProduct = () => {
                     <h2 className="text-4xl md:text-5xl font-serif text-[#0f172a] mb-3">Featured Products</h2>
                     <p className="text-muted-foreground text-lg font-satoshi">A snapshot of what ships daily from our warehouse.</p>
                 </div>
+                <Link href="/category">
                 <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi">
                     Browse all products <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
+                </Link>
             </div>
 
             <div
@@ -169,6 +172,7 @@ const FeaturedProduct = () => {
             >
                 {products.map((product) => (
                     <div key={product.id} className="min-w-[280px] sm:min-w-[45%] lg:min-w-[23%] shrink-0 snap-start">
+                        <Link href={`/product`}>
                         <Card
                             className={`w-[292px] h-[447px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col ${isDraggingCards ? 'pointer-events-none' : ''
                                 }`}
@@ -237,7 +241,7 @@ const FeaturedProduct = () => {
                                 </Button>
                             </CardContent>
                         </Card>
-
+                        </Link>
                     </div>
                 ))}
             </div>

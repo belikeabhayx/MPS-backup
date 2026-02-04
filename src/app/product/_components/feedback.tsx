@@ -213,7 +213,7 @@ const Feedback: React.FC = () => {
                 {/* Slider Control */}
                 <div
                     ref={sliderTrackRef}
-                    className={`w-[1024px] h-1.5 bg-gray-100 rounded-full mt-30 mx-auto overflow-hidden relative select-none ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
+                    className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-30 mx-auto overflow-hidden relative select-none ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
                     onMouseDown={handleSliderMouseDown}
                 >
                     <div
