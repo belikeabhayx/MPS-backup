@@ -1,13 +1,15 @@
-
 import FilterSidebar from '@/app/category/_components/FilterSidebar'
 import ProductCard from '@/components/category/ProductCard'
 import Pagination from '@/app/category/_components/Pagination'
 import SortDropdown from '@/app/category/_components/SortDropdown'
+import Review from '@/app/category/_components/review'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
-import NormalFooter from '@/components/footer/footer'
-import Footer from '@/components/footer/homeFooter';
+import NormalFooter from '@/components/footer/footer';
+import ContactUs from '../product/_components/contactUs';
+import MobileFilterBar from './_components/MobileFilterBar';
+import Footer from '@/components/footer/homeFooter'
 // Mock Data matching the image
 const products = [
     {
@@ -88,7 +90,7 @@ const CategoryPage = () => {
             <div className="hidden md:block">
                 <NavMenu />
             </div>
-            <div className="bg-white min-h-screen pb-20 mt-10 mb-72">
+            <div className="bg-white min-h-screen pb-20 mt-10">
                 <div className="container mx-auto px-4 max-w-7xl">
                     <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
 
@@ -107,8 +109,8 @@ const CategoryPage = () => {
                         <div className="flex-1">
                             {/* Header Section */}
                             <div className="mb-10">
-                                <h1 className="text-4xl md:text-5xl font-serif text-[#3b4b8c] mb-4">Around the engine</h1>
-                                <p className="text-[#00000099] text-lg font-medium leading-relaxed max-w-3xl font-satoshi">
+                                <h1 className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium">Around the engine</h1>
+                                <p className="text-[#00000099] text-sm md:text-lg font-medium leading-relaxed font-medium max-w-3xl font-satoshi">
                                     Oil filters for Volvo Penta, Yanmar, Vetus, Nanni and other marine diesel engines. Use the filters to
                                     quickly find the correct filter for your engine and keep your oil system in top condition.
                                 </p>
@@ -130,7 +132,17 @@ const CategoryPage = () => {
                     </div>
                 </div>
             </div>
-            <Footer />
+            <Review />
+            <div className='hidden md:block'>
+            <ContactUs />
+            </div>
+            <div className="hidden md:block">
+                <NormalFooter />
+            </div>
+            <div className="block md:hidden">
+                <Footer />
+            </div>
+            <MobileFilterBar />
         </>
     )
 }

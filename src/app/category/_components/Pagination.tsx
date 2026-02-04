@@ -3,11 +3,10 @@
 import React from 'react'
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { cn } from "@/lib/utils"
 
 const Pagination = () => {
     return (
-        <div className="flex justify-center items-center gap-2 mt-12 mb-8">
+        <div className="flex justify-center items-center gap-2 mt-12 mb-96 md:mb-8">
             {/* Previous - Hidden in design but good for accessibility or if explicitly needed later, design shows just numbers and Next */}
 
             <Button

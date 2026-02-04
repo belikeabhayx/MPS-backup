@@ -1,38 +1,33 @@
 "use client"
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Checkbox } from "@/components/ui/checkbox"
-import { Button } from "@/components/ui/button"
+import { Slider } from "@/components/ui/slider"
 
 const FilterSidebar = () => {
     // State for price range (mock)
     const [priceRange, setPriceRange] = useState([0, 200])
 
     return (
-        <div className="bg-[#F8FAFC] p-6 rounded-lg w-full max-w-xs">
+        <div className="bg-[#F8FAFC] p-6 rounded-lg w-full">
             <h2 className="text-xl font-serif text-slate-900 mb-6">Filter</h2>
 
             {/* Price Filter */}
             <div className="mb-8">
                 <h3 className="text-base font-medium text-slate-900 mb-4">Filter by price</h3>
                 <div className="relative pt-6 pb-2">
-                    {/* Visual Slider Mockup */}
-                    <div className="h-1 w-full bg-slate-200 rounded-full relative">
-                        <div className="absolute left-0 right-[10%] h-full bg-[#3b4b8c] rounded-full"></div>
-                        {/* Dot 1 (Left - Fixed at 0 for demo) */}
-                        <div className="absolute top-1/2 -translate-y-1/2 left-0 w-4 h-4 rounded-full bg-[#3b4b8c] border-2 border-white shadow-sm cursor-pointer"></div>
-                        {/* Dot 2 (Right - Fixed at 90% for demo) */}
-                        <div className="absolute top-1/2 -translate-y-1/2 right-[10%] w-4 h-4 rounded-full bg-[#3b4b8c] border-2 border-white shadow-sm cursor-pointer">
-                            {/* Price Label Notification Style */}
-                            <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-white px-2 py-1 rounded shadow-sm border border-slate-100 text-xs font-bold text-slate-700 whitespace-nowrap">
-                                €180
-                            </div>
-                        </div>
-                    </div>
+                    <Slider
+                        defaultValue={[0, 200]}
+                        max={200}
+                        step={1}
+                        value={priceRange}
+                        onValueChange={setPriceRange}
+                        className="my-4"
+                    />
                 </div>
                 <div className="flex justify-between text-slate-500 text-sm mt-2">
-                    <span>€0</span>
-                    <span>€200</span>
+                    <span>€{priceRange[0]}</span>
+                    <span>€{priceRange[1]}</span>
                 </div>
             </div>
 

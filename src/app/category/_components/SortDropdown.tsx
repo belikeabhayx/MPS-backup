@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const SortDropdown = () => {
     return (
-        <div className="flex items-center gap-3 mb-8">
+        <div className="hidden md:flex items-center gap-3 mb-8">
             <span className="text-slate-900 font-medium whitespace-nowrap">Sort by</span>
             <Select defaultValue="low-to-high">
                 <SelectTrigger className="w-[140px] h-10 border-slate-200 bg-white shadow-sm rounded-full font-medium">

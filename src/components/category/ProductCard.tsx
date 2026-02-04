@@ -33,7 +33,7 @@ const ProductCard = ({
     brandLogos
 }: ProductCardProps) => {
     return (
-        <Card className="group relative border border-slate-100 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-lg overflow-hidden flex flex-col">
+        <Card className="group relative border border-slate-100 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-lg overflow-hidden flex flex-col w-full h-full">
             {/* Badges */}
             <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
                 {isOnSale && (
@@ -44,12 +44,12 @@ const ProductCard = ({
             </div>
 
             {/* Image Area */}
-            <div className="relative h-48 w-full bg-slate-50 p-4 flex items-center justify-center">
+            <div className="relative w-full aspect-square mx-auto bg-slate-50 p-4 flex items-center justify-center">
                 <Image
                     src={image}
                     alt={title}
                     fill
-                    className="rounded-2xl"
+                    className="rounded-2xl object-contain p-2"
                 />
                 {/* Pagination dots simulation */}
                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
@@ -65,11 +65,11 @@ const ProductCard = ({
                     {condition}
                 </p>
 
-                <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0">
+                <h3 className="text-[10.92px] md:text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0">
                     {title}
                 </h3>
 
-                <p className="text-[11px] text-gray-400 mb-3">
+                <p className="text-[7.28px] md:text-[11px] text-gray-400 font-medium mb-3">
                     {availability}
                 </p>
 
@@ -91,7 +91,7 @@ const ProductCard = ({
                     )}
                 </div>
 
-                <Button className="w-full h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
+                <Button className="w-[158.12px] h-[27.9px] md:w-full md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
                     + Add to cart
                 </Button>
             </CardContent>
