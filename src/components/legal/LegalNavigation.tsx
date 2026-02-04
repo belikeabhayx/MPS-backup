@@ -67,7 +67,7 @@ const LegalNavigation = () => {
                 {/* Mobile Navigation (Dropdown) */}
                 {isOpen && (
                     <nav className={`${linkContainerClass} lg:hidden pb-2`}>
-                        {links.map((link) => (
+                        {links.filter(link => link.href !== activeLink.href).map((link) => (
                             <Link key={link.label} href={link.href} className="py-1 hover:text-[#263586aa] transition-colors">
                                 {link.label}
                             </Link>

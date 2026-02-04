@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 const Check = () => {
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 my-16">
+        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 mt-16 -mb-24 md:my-16 relative z-10">
             <div className="w-full md:h-[286px] bg-[#F57C00] rounded-[20px] p-6 md:px-12 md:py-0 flex flex-col md:flex-row items-center gap-8 md:gap-12 overflow-hidden">
                 {/* Image Section */}
                 <div className="relative w-full md:w-auto h-auto md:h-full flex-shrink-0 flex items-center justify-center md:justify-start py-6 md:py-0">
@@ -27,11 +27,11 @@ const Check = () => {
                         Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.
                     </p>
 
-                    <div className="flex flex-col sm:flex-row gap-4 mt-2">
-                        <Link href="/contact-us" className="bg-[#2B3B81] text-white px-6 py-2.5 rounded-lg font-medium text-center hover:bg-[#202d63] transition-colors min-w-[140px]">
+                    <div className="flex flex-row gap-4 mt-2">
+                        <Link href="/contact-us" className="bg-[#2B3B81] text-white px-6 py-2.5 rounded-lg font-medium text-center hover:bg-[#202d63] transition-colors flex-1 sm:flex-none min-w-0 sm:min-w-[140px]">
                             Get in touch
                         </Link>
-                        <button className="bg-white text-[#2B3B81] px-6 py-2.5 rounded-lg font-medium text-center hover:bg-gray-50 transition-colors min-w-[140px]">
+                        <button className="bg-white text-[#2B3B81] px-6 py-2.5 rounded-lg font-medium text-center hover:bg-gray-50 transition-colors flex-1 sm:flex-none min-w-0 sm:min-w-[140px]">
                             Reach out
                         </button>
                     </div>
