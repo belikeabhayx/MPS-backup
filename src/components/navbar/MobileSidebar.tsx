@@ -1,7 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import { User, LogOut, ChevronDown, X } from "lucide-react";
+import {
+    User,
+    Search,
+    Box,
+    LayoutGrid,
+    ChevronRight,
+    BookOpen,
+    HelpCircle,
+    FileText,
+    Headphones
+} from "lucide-react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -11,12 +21,6 @@ interface MobileSidebarProps {
 }
 
 const MobileSidebar = ({ isOpen, onClose }: MobileSidebarProps) => {
-    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
-
-    const toggleDropdown = (name: string) => {
-        setOpenDropdown(openDropdown === name ? null : name);
-    };
-
     return (
         <AnimatePresence>
             {isOpen && (
@@ -35,90 +39,106 @@ const MobileSidebar = ({ isOpen, onClose }: MobileSidebarProps) => {
                         initial={{ x: "-100%" }}
                         animate={{ x: 0 }}
                         exit={{ x: "-100%" }}
-                        transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                        className="fixed top-0 left-0 w-[85%] max-w-[320px] h-full bg-[#263586] z-50 overflow-y-auto text-white flex flex-col justify-between pb-8 shadow-xl"
+                        transition={{ type: "tween", duration: 0.3 }}
+                        className="fixed top-0 left-0 w-[85%] max-w-[320px] h-full bg-white z-50 overflow-y-auto text-[#0F0F0F] flex flex-col shadow-xl"
                     >
-                        <div className="p-6">
-                            {/* My Account Button */}
-                            <button className="w-full bg-white text-[#263586] text-[20px] flex items-center gap-3 px-4 py-3 rounded-md font-medium mb-8 text-base mt-16">
-                                <User className="w-5 h-5" />
-                                My account
-                            </button>
+                        {/* Header / Logo */}
+                        <div className="p-5 pb-0 flex items-center justify-between">
+                            <Link href="/" onClick={onClose}>
+                                <img
+                                    src="/logo.png"
+                                    alt="MPS"
+                                    className="h-[40px] w-auto object-contain"
+                                />
+                            </Link>
 
-                            {/* Navigation Links */}
-                            <nav className="flex flex-col gap-5 text-[20px]">
-                                <Link
-                                    href="/"
-                                    className="text-[17px] font-normal hover:text-gray-200"
-                                >
-                                    Home
-                                </Link>
-                                <Link
-                                    href="/products"
-                                    className="text-[17px] font-normal hover:text-gray-200"
-                                >
-                                    All products
-                                </Link>
+                        </div>
 
-                                {/* Dropdowns */}
-                                {[
-                                    { label: "Around the engine", id: "around-engine" },
-                                    { label: "Engine Parts", id: "engine-parts" },
-                                    { label: "Engine Service Parts", id: "service-parts" },
-                                    { label: "Engines", id: "engines" },
-                                ].map((item) => (
-                                    <div key={item.id}>
-                                        <button
-                                            onClick={() => toggleDropdown(item.id)}
-                                            className="w-full flex items-center justify-between text-[17px] font-normal hover:text-gray-200"
-                                        >
-                                            {item.label}
-                                            <ChevronDown
-                                                className={`w-5 h-5 transition-transform duration-200 ${openDropdown === item.id ? "rotate-180" : ""
-                                                    }`}
-                                            />
-                                        </button>
-                                        <AnimatePresence>
-                                            {openDropdown === item.id && (
-                                                <motion.div
-                                                    initial={{ height: 0, opacity: 0 }}
-                                                    animate={{ height: "auto", opacity: 1 }}
-                                                    exit={{ height: 0, opacity: 0 }}
-                                                    className="overflow-hidden"
-                                                >
-                                                    <div className="pl-4 mt-3 flex flex-col gap-3 text-[15px] text-gray-300">
-                                                        <Link href="#">Sample Link 1</Link>
-                                                        <Link href="#">Sample Link 2</Link>
-                                                        <Link href="#">Sample Link 3</Link>
-                                                    </div>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </div>
-                                ))}
+                        {/* Search Bar */}
+                        <div className="px-5 mt-6">
+                            <div className="relative w-full">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                <input
+                                    type="text"
+                                    placeholder="Search your products"
+                                    className="w-full bg-[#FAFAFC] border border-[#F1F1F5] rounded-lg pl-10 pr-4 py-2.5 text-sm outline-none placeholder:text-gray-400 focus:border-blue-300"
+                                />
+                            </div>
+                        </div>
 
+                        {/* Main Navigation */}
+                        <div className="px-5 mt-8 flex flex-col">
+                            <Link
+                                href="/products"
+                                onClick={onClose}
+                                className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
+                            >
+                                <Box className="w-5 h-5" />
+                                All Products
+                            </Link>
+
+                            <Link
+                                href="/categories"
+                                onClick={onClose}
+                                className="flex items-center justify-between py-3 text-[16px] font-medium text-[#0F0F0F]"
+                            >
+                                <div className="flex items-center gap-3">
+                                    <LayoutGrid className="w-5 h-5" />
+                                    Categories
+                                </div>
+                                <ChevronRight className="w-5 h-5 text-[#0F0F0F]" />
+                            </Link>
+                        </div>
+
+                        {/* Help & Info Section */}
+                        <div className="px-5 mt-8">
+                            <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
+                                HELP & INFO
+                            </h3>
+                            <div className="flex flex-col">
                                 <Link
-                                    href="/contact-us"
-                                    className="text-[17px] font-normal hover:text-gray-200"
+                                    href="/account"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
-                                    Contact us
+                                    <User className="w-5 h-5" />
+                                    Account
                                 </Link>
                                 <Link
                                     href="/about-us"
-                                    className="text-[17px] font-normal hover:text-gray-200"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
+                                    <BookOpen className="w-5 h-5" />
                                     About us
                                 </Link>
-                            </nav>
+                                <Link
+                                    href="/contact-us"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
+                                >
+                                    <HelpCircle className="w-5 h-5" />
+                                    Contact us
+                                </Link>
+                                <Link
+                                    href="/buying-guide"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
+                                >
+                                    <FileText className="w-5 h-5" />
+                                    Buying Guide
+                                </Link>
+                                <Link
+                                    href="/knowledge-base"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
+                                >
+                                    <Headphones className="w-5 h-5" />
+                                    Knowledge Base
+                                </Link>
+                            </div>
                         </div>
 
-                        {/* Logout Button */}
-                        <div className="px-6 mt-4">
-                            <button className="w-full bg-[#fa3f49] text-white flex items-center gap-3 px-4 py-3 rounded-md font-medium hover:bg-red-600 transition-colors">
-                                <LogOut className="w-5 h-5" />
-                                Logout
-                            </button>
-                        </div>
                     </motion.div>
                 </>
             )}
