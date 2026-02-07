@@ -1,6 +1,5 @@
-export interface WordPressPost {
+export interface BlogPost {
     id: number;
-    date: string;
     slug: string;
     title: {
         rendered: string;
@@ -8,77 +7,93 @@ export interface WordPressPost {
     excerpt: {
         rendered: string;
     };
-    content: {
-        rendered: string;
-    };
+    date: string;
     _embedded?: {
+        'wp:featuredmedia'?: Array<{
+            source_url: string;
+            alt_text?: string;
+        }>;
         author?: Array<{
             name: string;
-            avatar_urls: {
+            avatar_urls?: {
                 [key: string]: string;
             };
         }>;
-        'wp:featuredmedia'?: Array<{
-            source_url: string;
-        }>;
     };
-}
-
-export interface BlogPost {
-    id: number;
-    title: string;
-    description: string;
-    image: string;
-    author: {
-        name: string;
-        avatar: string;
-    };
-    date: string;
-    slug: string;
-}
-
-export interface BlogPostDetail extends BlogPost {
     content: string;
 }
 
+export interface StoreProduct {
+    id: number;
+    name: string;
+    slug: string;
+    permalink: string;
+    prices: {
+        price: string; // Minor units, e.g., "1195" for 11.95
+        regular_price: string;
+        sale_price: string;
+        currency_code: string;
+        currency_minor_unit: number;
+    };
+    images: Array<{
+        id: number;
+        src: string;
+        name: string;
+        alt: string;
+    }>;
+    attributes: Array<{
+        id: number;
+        name: string;
+        taxonomy: string;
+        terms: Array<{
+            id: number;
+            name: string;
+            slug: string;
+        }>;
+    }>;
+    is_in_stock: boolean;
+    is_on_backorder: boolean;
+    stock_status: string;
+    stock_availability: {
+        text: string;
+        class: string;
+    };
+}
+
+export interface ProductResult {
+    id: string;
+    title: string;
+    price: number;
+    originalPrice?: number;
+    image: string;
+    condition: 'New' | 'Used';
+    isOnSale: boolean;
+    salePercentage?: number;
+    availability: string;
+}
+
+export interface ProductResponse {
+    products: ProductResult[];
+    total: number;
+    totalPages: number;
+}
+
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
+const WC_STORE_URL = 'https://mps.digital-monkey.in/wp-json/wc/store/products';
+
 
 export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise<{ posts: BlogPost[], totalPages: number }> {
     try {
         const response = await fetch(`${WP_API_URL}?_embed&page=${page}&per_page=${perPage}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
-            const errorText = await response.text();
-            console.error(`Failed to fetch blogs. Status: ${response.status}, URL: ${response.url}, Response: ${errorText}`);
-            throw new Error(`Failed to fetch blogs: ${response.status} ${errorText}`);
+            throw new Error('Failed to fetch blogs');
         }
 
-        const totalPages = parseInt(response.headers.get('X-WP-TotalPages') || '1', 10);
-        const data: WordPressPost[] = await response.json();
+        const totalPagesHeader = response.headers.get('X-WP-TotalPages');
+        const totalPages = totalPagesHeader ? parseInt(totalPagesHeader, 10) : 0;
 
-        const posts = data.map((post) => {
-            // Strip HTML from excerpt
-            const description = post.excerpt.rendered.replace(/<[^>]+>/g, '').replace(/\[&hellip;\]/, '...');
-
-            return {
-                id: post.id,
-                title: post.title.rendered,
-                description: description,
-                // Use a fallback image if no featured media exists
-                image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&h=600&fit=crop',
-                author: {
-                    name: post._embedded?.author?.[0]?.name || 'Unknown',
-                    avatar: post._embedded?.author?.[0]?.avatar_urls?.['96'] || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&faces=1',
-                },
-                date: new Date(post.date).toLocaleDateString('en-GB', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                }),
-                slug: post.slug,
-            };
-        });
-
+        const posts: BlogPost[] = await response.json();
         return { posts, totalPages };
     } catch (error) {
         console.error('Error fetching blogs:', error);
@@ -86,42 +101,23 @@ export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise
     }
 }
 
-export async function getBlogPost(slug: string): Promise<BlogPostDetail | null> {
+export async function getBlogPost(slug: string): Promise<BlogPost | null> {
     try {
-        const response = await fetch(`${WP_API_URL}?_embed&slug=${slug}`, { next: { revalidate: 60 } });
+        const response = await fetch(`${WP_API_URL}?slug=${slug}&_embed`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
             throw new Error('Failed to fetch blog post');
         }
 
-        const data: WordPressPost[] = await response.json();
+        const posts: BlogPost[] = await response.json();
 
-        if (data.length === 0) {
-            return null;
+        if (posts.length > 0) {
+            return posts[0];
         }
 
-        const post = data[0];
-        const description = post.excerpt.rendered.replace(/<[^>]+>/g, '').replace(/\[&hellip;\]/, '...');
-
-        return {
-            id: post.id,
-            title: post.title.rendered,
-            description: description,
-            content: post.content.rendered,
-            image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&h=600&fit=crop',
-            author: {
-                name: post._embedded?.author?.[0]?.name || 'Unknown',
-                avatar: post._embedded?.author?.[0]?.avatar_urls?.['96'] || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&faces=1',
-            },
-            date: new Date(post.date).toLocaleDateString('en-GB', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-            }),
-            slug: post.slug,
-        };
+        return null;
     } catch (error) {
-        console.error(`Error fetching blog post with slug ${slug}:`, error);
+        console.error('Error fetching blog post:', error);
         return null;
     }
 }
@@ -158,5 +154,78 @@ export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
         }
     }
 
+
     return allSlugs;
+}
+
+export async function fetchProducts(query: string = '', page: number = 1, perPage: number = 24): Promise<ProductResponse> {
+    try {
+        const response = await fetch(`${WC_STORE_URL}?per_page=${perPage}&page=${page}&search=${encodeURIComponent(query)}`, { next: { revalidate: 60 } });
+
+        if (!response.ok) {
+            console.error(`Failed to fetch products: ${response.status}`);
+            return { products: [], total: 0, totalPages: 0 };
+        }
+
+        const total = parseInt(response.headers.get('u-total-rows') || response.headers.get('X-WP-Total') || '0', 10);
+        const totalPages = parseInt(response.headers.get('u-total-pages') || response.headers.get('X-WP-TotalPages') || '0', 10);
+        const data: StoreProduct[] = await response.json();
+
+        const products = data.map((product) => {
+            const image = product.images?.[0]?.src || '/product.png';
+
+            // Determine condition from attributes
+            let condition: 'New' | 'Used' = 'New';
+            const conditionAttr = product.attributes.find(attr => attr.name.toLowerCase() === 'condition');
+            if (conditionAttr) {
+                const conditionTerm = conditionAttr.terms?.[0]?.name?.toLowerCase();
+                if (conditionTerm && (conditionTerm.includes('used') || conditionTerm.includes('gebraucht'))) {
+                    condition = 'Used';
+                }
+            }
+
+            // Determine availability
+            let availability = "In Stock";
+            if (product.stock_availability?.text) {
+                if (product.stock_availability.text.includes("backorder")) {
+                    availability = `Available on backorder | ${product.stock_availability.text}`;
+                } else if (!product.is_in_stock) {
+                    availability = "Out of Stock";
+                } else {
+                    availability = product.stock_availability.text;
+                }
+            } else {
+                if (product.is_on_backorder) availability = "Available on backorder";
+                else if (!product.is_in_stock) availability = "Out of Stock";
+            }
+
+            // Price calculation (Store API returns minor units, e.g. 1195 for 11.95)
+            const currencyMinorUnit = product.prices.currency_minor_unit || 2;
+            const divisor = Math.pow(10, currencyMinorUnit);
+
+            const price = parseInt(product.prices.price) / divisor;
+            const regularPrice = parseInt(product.prices.regular_price) / divisor;
+            const salePrice = parseInt(product.prices.sale_price) / divisor;
+
+            const isOnSale = price < regularPrice;
+            const salePercentage = isOnSale ? Math.round(((regularPrice - price) / regularPrice) * 100) : undefined;
+
+            return {
+                id: product.id.toString(),
+                title: product.name,
+                price: price,
+                originalPrice: isOnSale ? regularPrice : undefined,
+                image: image,
+                condition: condition,
+                isOnSale: isOnSale,
+                salePercentage: salePercentage,
+                availability: availability
+            };
+        });
+
+        return { products, total, totalPages };
+    } catch (error) {
+        console.error('Error fetching products:', error);
+        return { products: [], total: 0, totalPages: 0 };
+    }
 }

@@ -1,5 +1,6 @@
-import { Heart, ShoppingCart, User, Search } from "lucide-react";
+import { Heart, ShoppingCart, User } from "lucide-react";
 import MobileNavbar from "./mobNavbar";
+import SearchInput from "./search-input";
 import Link from "next/link";
 
 export default function Navbar() {
@@ -20,14 +21,7 @@ export default function Navbar() {
 
         <div className="flex items-center gap-6">
           {/* Search */}
-          <div className="relative hidden md:block h-[39px] w-[337px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search your product"
-              className="w-full rounded-md border bg-gray-50 py-2 pl-10 pr-4 text-sm outline-none focus:border-blue-500"
-            />
-          </div>
+          <SearchInput />
 
           {/* Icons */}
           <div className="flex items-center gap-6 text-blue-900 h-[24px] w-[112px]">
