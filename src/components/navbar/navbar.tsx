@@ -1,4 +1,5 @@
 import { Heart, ShoppingCart, User } from "lucide-react";
+import { Suspense } from "react";
 import MobileNavbar from "./mobNavbar";
 import SearchInput from "./search-input";
 import Link from "next/link";
@@ -21,7 +22,9 @@ export default function Navbar() {
 
         <div className="flex items-center gap-6">
           {/* Search */}
-          <SearchInput />
+          <Suspense fallback={<div className="w-[337px] h-[39px]" />}>
+            <SearchInput />
+          </Suspense>
 
           {/* Icons */}
           <div className="flex items-center gap-6 text-blue-900 h-[24px] w-[112px]">
@@ -44,7 +47,9 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Navbar */}
-      <MobileNavbar />
+      <Suspense fallback={<div className="h-[60px]" />}>
+        <MobileNavbar />
+      </Suspense>
     </header>
   );
 }
