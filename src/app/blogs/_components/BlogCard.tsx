@@ -13,6 +13,7 @@ interface BlogPost {
         avatar: string;
     };
     date: string;
+    slug?: string;
 }
 
 interface BlogCardProps {
@@ -20,9 +21,9 @@ interface BlogCardProps {
 }
 
 const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
-    // Generate a slug from the title for demonstration purposes if not provided
+    // Generate a slug from the title if not provided
     // In a real app, the slug should be part of the post data
-    const slug = post.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const slug = post.slug || post.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 
     return (
         <Link href={`/blogs/${slug}`} className="block h-full">
