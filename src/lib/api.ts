@@ -28,6 +28,9 @@ export interface StoreProduct {
     name: string;
     slug: string;
     permalink: string;
+    description: string; // Added
+    short_description: string; // Added
+    sku: string; // Added
     prices: {
         price: string; // Minor units, e.g., "1195" for 11.95
         regular_price: string;
@@ -66,10 +69,16 @@ export interface ProductResult {
     price: number;
     originalPrice?: number;
     image: string;
+    images?: string[]; // Added: Support for multiple images
     condition: 'New' | 'Used';
     isOnSale: boolean;
     salePercentage?: number;
     availability: string;
+    description?: string; // Added: Description
+    shortDescription?: string; // Added: Short description
+    sku?: string; // Added: SKU
+    stockStatus?: string; // Added: Stock status
+    slug: string; // Added: Slug for dynamic routing
 }
 
 export interface ProductResponse {
@@ -173,6 +182,7 @@ export async function fetchProducts(query: string = '', page: number = 1, perPag
 
         const products = data.map((product) => {
             const image = product.images?.[0]?.src || '/product.png';
+            const images = product.images?.map(img => img.src) || ['/product.png']; // Map all images
 
             // Determine condition from attributes
             let condition: 'New' | 'Used' = 'New';
@@ -216,10 +226,16 @@ export async function fetchProducts(query: string = '', page: number = 1, perPag
                 price: price,
                 originalPrice: isOnSale ? regularPrice : undefined,
                 image: image,
+                images: images,
                 condition: condition,
                 isOnSale: isOnSale,
                 salePercentage: salePercentage,
-                availability: availability
+                availability: availability,
+                description: product.description || '', // Map description NOTE: StoreProduct interface needs description
+                shortDescription: product.short_description || '', // Map short description NOTE: StoreProduct interface needs short_description
+                sku: product.sku || '', // Map SKU NOTE: StoreProduct interface needs sku 
+                stockStatus: product.stock_status || '', // Map stock status
+                slug: product.slug
             };
         });
 
@@ -227,5 +243,97 @@ export async function fetchProducts(query: string = '', page: number = 1, perPag
     } catch (error) {
         console.error('Error fetching products:', error);
         return { products: [], total: 0, totalPages: 0 };
+    }
+}
+
+export async function fetchProductBySlug(slug: string): Promise<ProductResult | null> {
+    try {
+        console.log(`Fetching product with slug: ${slug}`);
+        // Search by slug. Since WC Store API doesn't support fetching single product by slug directly (only by ID), 
+        // we can use the 'slug' parameter if supported, or filter the results.
+        // However, standard WC API supports ?slug=...
+        // Let's try fetching by slug using the Store API's list endpoint and filtering, or use the core WC API if needed.
+        // Actually, WC Store API list endpoint supports 'slug' param in newer versions, but let's robustly check.
+        // If not, we might need to fetch all (or search) and filter.
+        // Optimization: Use `slug` parameter
+
+        const url = `${WC_STORE_URL}?slug=${slug}`;
+        console.log(`API URL: ${url}`);
+        const response = await fetch(url, { next: { revalidate: 60 } });
+
+        if (!response.ok) {
+            // Fallback: If slug param isn't supported, try standard search? No, slug is specific.
+            console.error(`Failed to fetch product by slug: ${slug}, Status: ${response.status}`);
+            return null;
+        }
+
+        const data: StoreProduct[] = await response.json();
+        console.log(`API Response data length: ${data ? data.length : 0}`);
+
+        if (data && data.length > 0) {
+            // Transform the first match
+            const product = data[0];
+            // Reuse the transformation logic or extract it to a helper if needed.
+            const image = product.images?.[0]?.src || '/product.png';
+            const images = product.images?.map(img => img.src) || ['/product.png'];
+
+            let condition: 'New' | 'Used' = 'New';
+            const conditionAttr = product.attributes.find(attr => attr.name.toLowerCase() === 'condition');
+            if (conditionAttr) {
+                const conditionTerm = conditionAttr.terms?.[0]?.name?.toLowerCase();
+                if (conditionTerm && (conditionTerm.includes('used') || conditionTerm.includes('gebraucht'))) {
+                    condition = 'Used';
+                }
+            }
+
+            let availability = "In Stock";
+            if (product.stock_availability?.text) {
+                if (product.stock_availability.text.includes("backorder")) {
+                    availability = `Available on backorder | ${product.stock_availability.text}`;
+                } else if (!product.is_in_stock) {
+                    availability = "Out of Stock";
+                } else {
+                    availability = product.stock_availability.text;
+                }
+            } else {
+                if (product.is_on_backorder) availability = "Available on backorder";
+                else if (!product.is_in_stock) availability = "Out of Stock";
+            }
+
+
+            const currencyMinorUnit = product.prices.currency_minor_unit || 2;
+            const divisor = Math.pow(10, currencyMinorUnit);
+
+            const price = parseInt(product.prices.price) / divisor;
+            const regularPrice = parseInt(product.prices.regular_price) / divisor;
+            const salePrice = parseInt(product.prices.sale_price) / divisor;
+
+            const isOnSale = price < regularPrice;
+            const salePercentage = isOnSale ? Math.round(((regularPrice - price) / regularPrice) * 100) : undefined;
+
+            return {
+                id: product.id.toString(),
+                title: product.name,
+                price: price,
+                originalPrice: isOnSale ? regularPrice : undefined,
+                image: image,
+                images: images,
+                condition: condition,
+                isOnSale: isOnSale,
+                salePercentage: salePercentage,
+                availability: availability,
+                description: product.description || '',
+                shortDescription: product.short_description || '',
+                sku: product.sku || '',
+                stockStatus: product.stock_status || '',
+                slug: product.slug
+            };
+        }
+
+        return null;
+
+    } catch (error) {
+        console.error(`Error fetching product by slug ${slug}:`, error);
+        return null;
     }
 }

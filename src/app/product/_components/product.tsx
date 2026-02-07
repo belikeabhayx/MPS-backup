@@ -10,31 +10,17 @@ import {
     HelpCircle,
     ChevronRight
 } from "lucide-react";
+import { ProductResult } from "@/lib/api";
 
-export default function ProductPage() {
+interface ProductPageProps {
+    product: ProductResult;
+}
+
+export default function ProductPage({ product }: ProductPageProps) {
     const [quantity, setQuantity] = useState(1);
     const [activeImage, setActiveImage] = useState(0);
 
-    // Mock data to match the screenshot
-    const product = {
-        title: "Chromed Brass Ball Valve 1\" | Stainless Steel Ball",
-        price: 11.95,
-        originalPrice: 13.95,
-        rating: 5,
-        reviewCount: "2,000+",
-        stockStatus: "In stock (can be backordered)",
-        description: "This original Volvo Penta oil filter is designed specifically for classic marine diesel engines in the 2000 and MD series. The high-quality filter element captures harmful particles and ensures a constant, clean oil flow for maximum engine protection.",
-        sku: "22057107",
-        brand: "Volvo Penta",
-        condition: "New",
-        type: "OEM",
-        images: [
-            "/product.png", // Placeholder 1
-            "https://placehold.co/600x600/ffffff/2B3481?text=View+2", // Placeholder 2
-            "https://placehold.co/600x600/ffffff/2B3481?text=View+3", // Placeholder 3
-            "https://placehold.co/600x600/ffffff/2B3481?text=View+4", // Placeholder 4
-        ]
-    };
+    const images = product.images && product.images.length > 0 ? product.images : [product.image];
 
     const handleQuantityChange = (type: "inc" | "dec") => {
         if (type === "dec" && quantity > 1) {
@@ -55,36 +41,36 @@ export default function ProductPage() {
 
                         {/* Main Image */}
                         <img
-                            src={product.images[activeImage]}
+                            src={images[activeImage]}
                             alt={product.title}
                             className="object-contain w-full h-full transition-transform duration-300 group-hover:scale-105"
                         />
 
                         {/* Next Arrow */}
-                        <button className="absolute right-4 top-1/2 -translate-y-1/2 bg-white rounded-full p-2 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors z-20">
-                            <ChevronRight className="w-5 h-5 text-gray-700" />
-                        </button>
+                        {images.length > 1 && (
+                            <button
+                                onClick={() => setActiveImage((prev) => (prev + 1) % images.length)}
+                                className="absolute right-4 top-1/2 -translate-y-1/2 bg-white rounded-full p-2 shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors z-20"
+                            >
+                                <ChevronRight className="w-5 h-5 text-gray-700" />
+                            </button>
+                        )}
 
                         {/* Thumbnails Overlay */}
-                        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-3 overflow-x-auto pb-2 p-2 max-w-full justify-center">
-                            {product.images.map((img, idx) => (
-                                <button
-                                    key={idx}
-                                    onClick={() => setActiveImage(idx)}
-                                    className={`w-16 h-16 border overflow-hidden bg-white p-1 shrink-0
-                      ${activeImage === idx ? 'border-[#2B3481] border-2 shadow-md' : 'border-gray-200 hover:border-gray-300'}`}
-                                >
-                                    <img src={img} alt={`View ${idx + 1}`} className="w-full h-full object-contain" />
-                                </button>
-                            ))}
-                            {/* Video Thumbnail Mock */}
-                            <button className="w-16 h-16 shrink-0 overflow-hidden bg-gray-900 flex items-center justify-center relative border border-gray-200">
-                                <div className="absolute inset-0 opacity-30 bg-gradient-to-br from-gray-700 to-gray-900"></div>
-                                <div className="w-8 h-8 rounded-full bg-white/90 flex items-center justify-center z-10">
-                                    <div className="w-0 h-0 border-t-[4px] border-t-transparent border-l-[8px] border-l-gray-800 border-b-[4px] border-b-transparent ml-0.5"></div>
-                                </div>
-                            </button>
-                        </div>
+                        {images.length > 1 && (
+                            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex gap-3 overflow-x-auto pb-2 p-2 max-w-full justify-center">
+                                {images.map((img, idx) => (
+                                    <button
+                                        key={idx}
+                                        onClick={() => setActiveImage(idx)}
+                                        className={`w-16 h-16 border overflow-hidden bg-white p-1 shrink-0
+                          ${activeImage === idx ? 'border-[#2B3481] border-2 shadow-md' : 'border-gray-200 hover:border-gray-300'}`}
+                                    >
+                                        <img src={img} alt={`View ${idx + 1}`} className="w-full h-full object-contain" />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -94,8 +80,8 @@ export default function ProductPage() {
                     {/* Breadcrumbs */}
                     <div className="py-2 text-xs text-gray-500">
                         <span className="hover:text-blue-900 cursor-pointer">Home</span> /
-                        <span className="hover:text-blue-900 cursor-pointer mx-1">Engine service parts</span> /
-                        <span className="text-gray-900 mx-1">Oil Filters</span>
+                        <span className="hover:text-blue-900 cursor-pointer mx-1">Products</span> /
+                        <span className="text-gray-900 mx-1">{product.title}</span>
                     </div>
 
                     {/* Rating */}
@@ -105,7 +91,7 @@ export default function ProductPage() {
                                 <Star key={i} className="w-4 h-4 fill-current" />
                             ))}
                         </div>
-                        <span className="text-sm text-black">Rated 5 star by {product.reviewCount} people</span>
+                        <span className="text-sm text-black">Rated 5 star by 2000+ people</span>
                     </div>
 
                     {/* Title */}
@@ -115,7 +101,7 @@ export default function ProductPage() {
 
                     {/* Description */}
                     <div className="text-gray-600 leading-6 text-md">
-                        <p className="mb-3 font-satoshi">{product.description}</p>
+                        <div className="mb-3 font-satoshi" dangerouslySetInnerHTML={{ __html: product.description || '' }} />
                         <a href="#" className="text-xs font-bold text-black underline hover:text-blue-900 transition-colors uppercase tracking-wide">
                             Know more
                         </a>
@@ -123,14 +109,22 @@ export default function ProductPage() {
 
                     {/* Price */}
                     <div className="flex items-baseline gap-3 mt-2">
-                        <span className="text-3xl font-bold text-[#2B3481]">€{product.price}</span>
-                        <span className="text-lg text-gray-400 line-through decoration-gray-400 decoration-1">€{product.originalPrice}</span>
+                        <span className="text-3xl font-bold text-[#2B3481]">
+                            {new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(product.price)}
+                        </span>
+                        {product.originalPrice && (
+                            <span className="text-lg text-gray-400 line-through decoration-gray-400 decoration-1">
+                                {new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(product.originalPrice)}
+                            </span>
+                        )}
                     </div>
 
                     {/* Stock Status */}
                     <div className="flex items-center gap-2 text-sm">
-                        <div className="w-3 h-3 rounded-full bg-green-500"></div>
-                        <span className="text-green-600 font-medium">{product.stockStatus}</span>
+                        <div className={`w-3 h-3 rounded-full ${product.availability === 'Out of Stock' ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                        <span className={`${product.availability === 'Out of Stock' ? 'text-red-600' : 'text-green-600'} font-medium`}>
+                            {product.availability}
+                        </span>
                     </div>
 
                     {/* Actions */}
@@ -189,7 +183,7 @@ export default function ProductPage() {
                             Condition:
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
-                            New
+                            {product.condition}
                         </div>
 
                         {/* Row 2 */}
@@ -213,7 +207,7 @@ export default function ProductPage() {
                             Part Number:
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
-                            22057107
+                            {product.sku || 'N/A'}
                         </div>
                     </div>
 

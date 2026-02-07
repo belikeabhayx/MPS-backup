@@ -11,8 +11,11 @@ import Footer from "@/components/footer/homeFooter";
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
+import { fetchProducts } from "@/lib/api";
 
-export default function Home() {
+export default async function Home() {
+  const { products } = await fetchProducts();
+
   return (
     <div>
       <div className="hidden md:block">
@@ -27,7 +30,7 @@ export default function Home() {
         <BrowseCategories />
       </div>
       <TrustCompanies />
-      <FeaturedProduct />
+      <FeaturedProduct products={products} />
       <PopularCategories />
       <TestimonialCarousel />
       <Updates />
@@ -37,3 +40,4 @@ export default function Home() {
     </div>
   );
 }
+
