@@ -4,11 +4,13 @@ import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
+import { fetchBlogs } from '@/lib/api';
 
 interface BlogPost {
     id: number;
     title: string;
     image: string;
+    link: string; // Added link for navigation
 }
 
 const BlogCarousel: React.FC = () => {
@@ -17,32 +19,29 @@ const BlogCarousel: React.FC = () => {
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
-
-    const blogPosts: BlogPost[] = [
-        {
-            id: 1,
-            title: "Should I Maintain My Marine Engine Even if I Rarely Use It?",
-            image: "https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=800&h=600&fit=crop"
-        },
-        {
-            id: 2,
-            title: "How to Find the Part You Need for Your Volvo Penta",
-            image: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&h=600&fit=crop"
-        },
-        {
-            id: 3,
-            title: "Volvo Penta D2 Series Maintenance & Common Faults",
-            image: "https://images.unsplash.com/photo-1581092160562-40aa08e78837?w=800&h=600&fit=crop"
-        },
-        {
-            id: 4,
-            title: "Understanding Your Volvo Penta Engine's Cooling System",
-            image: "https://images.unsplash.com/photo-1581092918056-0c4c3acd3789?w=800&h=600&fit=crop"
-        }
-    ];
+    const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
 
     useEffect(() => {
-        if (swiperRef.current) {
+        const loadBlogs = async () => {
+            try {
+                const { posts } = await fetchBlogs();
+                const formattedPosts = posts.map((post: any) => ({
+                    id: post.id,
+                    title: post.title.rendered,
+                    image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '/default.png',
+                    link: `/blogs/${post.slug}`
+                }));
+                setBlogPosts(formattedPosts);
+            } catch (error) {
+                console.error('Failed to fetch blogs:', error);
+            }
+        };
+
+        loadBlogs();
+    }, []);
+
+    useEffect(() => {
+        if (swiperRef.current && blogPosts.length > 0) {
             const swiper = new Swiper(swiperRef.current, {
                 modules: [FreeMode],
                 slidesPerView: 'auto',
@@ -76,7 +75,7 @@ const BlogCarousel: React.FC = () => {
                 swiper.destroy();
             };
         }
-    }, []);
+    }, [blogPosts]);
 
     const handleSliderMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
         setIsDraggingSlider(true);
@@ -113,6 +112,10 @@ const BlogCarousel: React.FC = () => {
         };
     }, [isDraggingSlider, swiperInstance]);
 
+    if (blogPosts.length === 0) {
+        return null; // Don't render if no posts
+    }
+
     return (
         <div className="w-full bg-white px-4 mb-[350px] md:mb-72">
             <div className="max-w-7xl mx-auto pb-16">
@@ -130,13 +133,13 @@ const BlogCarousel: React.FC = () => {
                                 className="swiper-slide max-md:!w-[233px]"
                                 style={{ width: '373px', maxWidth: '90vw' }}
                             >
-                                <div className="group cursor-pointer h-full">
+                                <a href={post.link} className="group cursor-pointer h-full block">
                                     <div className="relative rounded-2xl overflow-hidden h-[283px] md:h-[455px]">
                                         {/* Image */}
                                         <img
                                             src={post.image}
                                             alt={post.title}
-                                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                                         />
 
                                         {/* Gradient Overlay */}
@@ -149,7 +152,7 @@ const BlogCarousel: React.FC = () => {
                                             </h3>
                                         </div>
                                     </div>
-                                </div>
+                                </a>
                             </div>
                         ))}
                     </div>

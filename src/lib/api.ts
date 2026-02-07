@@ -20,7 +20,10 @@ export interface BlogPost {
             };
         }>;
     };
-    content: string;
+    content: {
+        rendered: string;
+        protected?: boolean;
+    };
 }
 
 export interface StoreProduct {

@@ -23,6 +23,14 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
         notFound();
     }
 
+    const featuredImage = post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '/default.png';
+    const authorName = post._embedded?.author?.[0]?.name || 'Unknown Author';
+    const date = new Date(post.date).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+
     return (
         <>
             <div className="hidden md:block">
@@ -36,10 +44,10 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
                 {/* Hero Image */}
                 <div className="w-[1280px] h-[400px] mx-auto md:h-[523px] rounded-[24px] relative mb-12 overflow-hidden">
                     <Image
-                        src={post.image}
-                        alt={post.title}
+                        src={featuredImage}
+                        alt={post.title.rendered}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                         priority
                     />
                 </div>
@@ -59,22 +67,22 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
                     {/* Main Content */}
                     <main className="prose prose-lg max-w-none text-gray-700">
                         <h1 className="text-4xl md:text-5xl font-serif text-black mb-6 leading-tight">
-                            {post.title}
+                            {post.title.rendered}
                         </h1>
 
                         <div className="flex items-center gap-4 mb-8 text-sm text-gray-500">
-                            <span>{post.date}</span>
+                            <span>{date}</span>
                             <span>•</span>
-                            <span>By {post.author.name}</span>
+                            <span>By {authorName}</span>
                         </div>
 
                         <div
                             className="text-lg leading-relaxed mb-8 blog-content"
-                            dangerouslySetInnerHTML={{ __html: post.content }}
+                            dangerouslySetInnerHTML={{ __html: post.content.rendered }}
                         />
 
 
-                        <ShareButtons title={post.title} slug={post.slug} />
+                        <ShareButtons title={post.title.rendered} slug={post.slug} />
                     </main>
                 </div>
             </div>
