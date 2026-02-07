@@ -3,10 +3,17 @@ import Footer from '@/components/footer/homeFooter';
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
-import { getBlogPost } from '@/lib/api';
+import { getBlogPost, getAllPostSlugs } from '@/lib/api';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import ShareButtons from './ShareButtons';
+
+export async function generateStaticParams() {
+    const posts = await getAllPostSlugs();
+    return posts.map((post) => ({
+        slug: post.slug,
+    }));
+}
 
 const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
     const { slug } = await params;

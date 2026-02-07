@@ -1,4 +1,3 @@
-import React from 'react'
 import BlogsHomepage from './_components/blogsHomepage'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";

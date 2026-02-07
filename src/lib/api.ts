@@ -45,7 +45,7 @@ const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 
 export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise<{ posts: BlogPost[], totalPages: number }> {
     try {
-        const response = await fetch(`${WP_API_URL}?_embed&page=${page}&per_page=${perPage}`);
+        const response = await fetch(`${WP_API_URL}?_embed&page=${page}&per_page=${perPage}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
             throw new Error('Failed to fetch blogs');
@@ -86,7 +86,7 @@ export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise
 
 export async function getBlogPost(slug: string): Promise<BlogPostDetail | null> {
     try {
-        const response = await fetch(`${WP_API_URL}?_embed&slug=${slug}`);
+        const response = await fetch(`${WP_API_URL}?_embed&slug=${slug}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
             throw new Error('Failed to fetch blog post');
@@ -122,4 +122,39 @@ export async function getBlogPost(slug: string): Promise<BlogPostDetail | null> 
         console.error(`Error fetching blog post with slug ${slug}:`, error);
         return null;
     }
+}
+
+export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
+    let allSlugs: { slug: string }[] = [];
+    let page = 1;
+    const perPage = 100;
+
+    while (true) {
+        try {
+            const response = await fetch(`${WP_API_URL}?_fields=slug&per_page=${perPage}&page=${page}`, { next: { revalidate: 60 } });
+
+            if (!response.ok) {
+                break;
+            }
+
+            const data = await response.json();
+
+            if (!Array.isArray(data) || data.length === 0) {
+                break;
+            }
+
+            allSlugs = [...allSlugs, ...data];
+
+            if (data.length < perPage) {
+                break;
+            }
+
+            page++;
+        } catch (error) {
+            console.error(`Error fetching slugs page ${page}:`, error);
+            break;
+        }
+    }
+
+    return allSlugs;
 }
