@@ -48,7 +48,9 @@ export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise
         const response = await fetch(`${WP_API_URL}?_embed&page=${page}&per_page=${perPage}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
-            throw new Error('Failed to fetch blogs');
+            const errorText = await response.text();
+            console.error(`Failed to fetch blogs. Status: ${response.status}, URL: ${response.url}, Response: ${errorText}`);
+            throw new Error(`Failed to fetch blogs: ${response.status} ${errorText}`);
         }
 
         const totalPages = parseInt(response.headers.get('X-WP-TotalPages') || '1', 10);

@@ -5,13 +5,8 @@ import NavMenu from "@/components/navbar/nav-menu";
 import Footer from '@/components/footer/homeFooter';
 import { fetchBlogs } from '@/lib/api';
 
-interface PageProps {
-    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}
-
-const page = async (props: PageProps) => {
-    const searchParams = await props.searchParams;
-    const page = typeof searchParams.page === 'string' ? parseInt(searchParams.page) : 1;
+const page = async () => {
+    const page = 1;
     const { posts, totalPages } = await fetchBlogs(page, 9);
 
     return (

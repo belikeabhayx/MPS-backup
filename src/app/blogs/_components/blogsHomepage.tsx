@@ -16,8 +16,11 @@ const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, curren
 
     const handlePageChange = (newPage: number) => {
         if (newPage >= 1 && newPage <= totalPages) {
-            router.push(`/blogs?page=${newPage}`);
-            // window.scrollTo({ top: 0, behavior: 'smooth' }); // Optional: might be handled by Next.js or need specific implementation
+            if (newPage === 1) {
+                router.push('/blogs');
+            } else {
+                router.push(`/blogs/page/${newPage}`);
+            }
         }
     };
 
