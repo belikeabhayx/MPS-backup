@@ -1,27 +1,23 @@
 'use client'
-import React, { useState } from 'react'
+import React from 'react'
 import BlogCard from './BlogCard'
-import { Button } from "@/components/ui/button"
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
-import { fetchBlogs } from '@/lib/api'
-import { Skeleton } from "@/components/ui/skeleton"
+import { useRouter } from 'next/navigation'
 import BlogPagination from './blogPagination'
+import { BlogPost } from '@/lib/api'
 
-const BlogsHomepage = () => {
-    const [page, setPage] = useState(1);
+interface BlogsHomepageProps {
+    posts: BlogPost[];
+    totalPages: number;
+    currentPage: number;
+}
 
-    const { data, isLoading, isError } = useQuery({
-        queryKey: ['blogs', page],
-        queryFn: () => fetchBlogs(page, 9),
-        placeholderData: keepPreviousData,
-    });
-
-    const totalPages = data?.totalPages || 1;
+const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, currentPage }) => {
+    const router = useRouter();
 
     const handlePageChange = (newPage: number) => {
         if (newPage >= 1 && newPage <= totalPages) {
-            setPage(newPage);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            router.push(`/blogs?page=${newPage}`);
+            // window.scrollTo({ top: 0, behavior: 'smooth' }); // Optional: might be handled by Next.js or need specific implementation
         }
     };
 
@@ -39,22 +35,12 @@ const BlogsHomepage = () => {
 
                 {/* Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16 lg:gap-y-28 mb-16">
-                    {isLoading && !data ? (
-                        // Skeleton loading state
-                        Array(6).fill(null).map((_, i) => (
-                            <div key={i} className="flex flex-col gap-4">
-                                <Skeleton className="h-[200px] w-full rounded-sm" />
-                                <Skeleton className="h-6 w-3/4" />
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-4 w-1/2" />
-                            </div>
-                        ))
-                    ) : isError ? (
-                        <div className="col-span-full text-center text-red-500 py-20">
-                            Failed to load blogs. Please try again later.
+                    {posts.length === 0 ? (
+                        <div className="col-span-full text-center text-gray-500 py-20">
+                            No blogs found.
                         </div>
                     ) : (
-                        data?.posts.map((post) => (
+                        posts.map((post) => (
                             <BlogCard key={post.id} post={post} />
                         ))
                     )}
@@ -63,7 +49,7 @@ const BlogsHomepage = () => {
                 {/* Pagination */}
                 <div className="mt-40">
                     <BlogPagination
-                        currentPage={page}
+                        currentPage={currentPage}
                         totalPages={totalPages}
                         onPageChange={handlePageChange}
                     />
