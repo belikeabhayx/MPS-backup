@@ -1,0 +1,129 @@
+import FilterSidebar from '@/app/product-category/_components/FilterSidebar'
+import ProductCard from '@/components/category/ProductCard'
+import Pagination from '@/app/product-category/_components/Pagination'
+import SortDropdown from '@/app/product-category/_components/SortDropdown'
+import Review from '@/app/product-category/_components/review'
+import UpperStrip from "@/components/navbar/upperStrip";
+import Navbar from "@/components/navbar/navbar";
+import NavMenu from "@/components/navbar/nav-menu";
+import NormalFooter from '@/components/footer/footer';
+import ContactUs from '../../product/_components/contactUs';
+import MobileFilterBar from '../_components/MobileFilterBar'; 
+import Footer from '@/components/footer/homeFooter'
+import { fetchProducts, fetchCategories, fetchBrands, fetchCategoryBySlug } from '@/lib/api'
+
+interface CategoryPageProps {
+    params: Promise<{ slug?: string[] }>;
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+const CategoryPage = async (props: CategoryPageProps) => {
+    const resolvedParams = await props.params;
+    const resolvedSearchParams = await props.searchParams;
+    const page = typeof resolvedSearchParams.page === 'string' ? parseInt(resolvedSearchParams.page) : 1;
+    const search = typeof resolvedSearchParams.search === 'string' ? resolvedSearchParams.search : '';
+    let categoryId = typeof resolvedSearchParams.category === 'string' ? parseInt(resolvedSearchParams.category) : undefined;
+    const brandId = typeof resolvedSearchParams.brand === 'string' ? parseInt(resolvedSearchParams.brand) : undefined;
+    const minPrice = typeof resolvedSearchParams.min_price === 'string' ? parseInt(resolvedSearchParams.min_price) : undefined;
+    const maxPrice = typeof resolvedSearchParams.max_price === 'string' ? parseInt(resolvedSearchParams.max_price) : undefined;
+    const orderBy = (typeof resolvedSearchParams.orderby === 'string' && ['date', 'price', 'popularity', 'rating'].includes(resolvedSearchParams.orderby))
+        ? resolvedSearchParams.orderby as 'date' | 'price' | 'popularity' | 'rating'
+        : 'date';
+    const order = (typeof resolvedSearchParams.order === 'string' && ['asc', 'desc'].includes(resolvedSearchParams.order))
+        ? resolvedSearchParams.order as 'asc' | 'desc'
+        : 'desc';
+
+    // Handle slug for category
+    let currentCategory = null;
+    if (resolvedParams.slug && resolvedParams.slug.length > 0) {
+        const categorySlug = resolvedParams.slug[resolvedParams.slug.length - 1];
+        currentCategory = await fetchCategoryBySlug(categorySlug);
+        if (currentCategory) {
+            categoryId = currentCategory.id;
+        }
+    }
+
+    // Fetch data in parallel
+    const [productsData, categories, brands] = await Promise.all([
+        fetchProducts(search, page, 12, categoryId, brandId, minPrice, maxPrice, orderBy, order),
+        fetchCategories(),
+        fetchBrands()
+    ]);
+
+    const { products, totalPages } = productsData;
+
+    return (
+        <>
+            <div className="hidden md:block">
+                <UpperStrip />
+            </div>
+            <Navbar />
+            <div className="hidden md:block">
+                <NavMenu />
+            </div>
+            <div className="bg-white min-h-screen pb-20 mt-10">
+                <div className="container mx-auto px-4 max-w-7xl">
+                    <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+
+                        {/* Sidebar */}
+                        <div className="hidden lg:block w-72 shrink-0">
+                            {/* BREADCRUMB MOCK (Visual only per design) - Dynamic breadcrumb could be added here later */}
+                            <div className="container mx-auto px-4 py-4 max-w-7xl">
+                                <p className="text-sm text-slate-400 font-satoshi">
+                                    Home / Product Category {currentCategory ? `/ ${currentCategory.name}` : ''}
+                                </p>
+                            </div>
+                            <FilterSidebar categories={categories} brands={brands} />
+                        </div>
+
+                        {/* Main Content */}
+                        <div className="flex-1">
+                            {/* Header Section */}
+                            <div className="mb-10">
+                                <h1 className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium">
+                                    {currentCategory ? currentCategory.name : 'All Products'}
+                                </h1>
+                                <p className="text-[#00000099] text-sm md:text-lg leading-relaxed font-medium max-w-3xl font-satoshi">
+                                    {currentCategory ? `Browse our selection of ${currentCategory.name}.` : 'Browse our comprehensive collection of marine parts and accessories.'}
+                                </p>
+                            </div>
+
+                            {/* Sort Controls */}
+                            <SortDropdown />
+
+                            {/* Product Grid */}
+                            <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">
+                                {products.length > 0 ? (
+                                    products.map((product) => (
+                                        <ProductCard key={product.id} {...product} />
+                                    ))
+                                ) : (
+                                    <div className="col-span-full py-10 text-center text-slate-500">
+                                        No products found.
+                                    </div>
+                                )}
+                            </div>
+
+                            <MobileFilterBar categories={categories} brands={brands} />
+
+                            {/* Pagination */}
+                            <Pagination totalPages={totalPages} />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <Review />
+            <div className='hidden md:block'>
+                <ContactUs />
+            </div>
+            <div className="hidden md:block">
+                <NormalFooter />
+            </div>
+            <div className="block md:hidden">
+                <Footer />
+            </div>
+        </>
+    )
+}
+
+export default CategoryPage

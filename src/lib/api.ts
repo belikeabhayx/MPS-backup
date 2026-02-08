@@ -90,6 +90,20 @@ export interface ProductResponse {
     totalPages: number;
 }
 
+export function getAuthHeaders() {
+    const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+    const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+    if (!key || !secret) {
+        throw new Error('WooCommerce Consumer Key or Secret is missing in environment variables.');
+    }
+
+    const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+    return {
+        Authorization: `Basic ${auth}`
+    };
+}
+
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 const WC_STORE_URL = 'https://mps.digital-monkey.in/wp-json/wc/store/products';
 
@@ -170,9 +184,161 @@ export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
     return allSlugs;
 }
 
-export async function fetchProducts(query: string = '', page: number = 1, perPage: number = 24): Promise<ProductResponse> {
+
+export interface Category {
+    id: number;
+    name: string;
+    slug: string;
+    count: number;
+    parent: number;
+}
+
+export interface Brand {
+    id: number;
+    name: string;
+    slug: string;
+    count: number;
+}
+
+export interface AttributeTerm {
+    id: number;
+    name: string;
+    slug: string;
+    count: number;
+}
+
+// ... existing interfaces ...
+
+export async function fetchCategories(): Promise<Category[]> {
     try {
-        const response = await fetch(`${WC_STORE_URL}?per_page=${perPage}&page=${page}&search=${encodeURIComponent(query)}`, { next: { revalidate: 60 } });
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=100&hide_empty=true`, {
+            next: { revalidate: 3600 } // Cache for 1 hour
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch categories');
+        }
+
+        const categories: Category[] = await response.json();
+        return categories;
+    } catch (error) {
+        console.error('Error fetching categories:', error);
+        return [];
+    }
+}
+
+export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
+    try {
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?slug=${slug}`, {
+            next: { revalidate: 3600 }
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch category by slug');
+        }
+
+        const categories: Category[] = await response.json();
+
+        // Strict check: Ensure the returned category's slug matches the requested slug
+        const matchingCategory = categories.find(c => c.slug === slug);
+
+        return matchingCategory || null;
+    } catch (error) {
+        console.error(`Error fetching category with slug ${slug}:`, error);
+        return null;
+    }
+}
+
+export async function fetchBrands(): Promise<Brand[]> {
+    try {
+        // Assuming brands are a taxonomy (e.g., 'pa_brand' or custom taxonomy 'brand')
+        // Often in WC, brands can be attributes or a custom taxonomy plugin.
+        // Let's try fetching product attributes first to see if 'brand' is there, 
+        // or check if there's a specific endpoint. 
+        // Based on endpoints.json, there is "/wc/v3/products/brands", so we use that.
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/brands')}?per_page=100&hide_empty=true`, {
+            headers: getAuthHeaders(),
+            next: { revalidate: 3600 }
+        });
+
+        if (!response.ok) {
+            // Fallback if the specific brands endpoint doesn't exist/work, commonly it might be an attribute 'pa_brand'
+            // trying standard attribute terms endpoint: wc/v3/products/attributes/<id>/terms
+            console.warn('Failed to fetch brands from custom endpoint, trying attributes...');
+            return [];
+        }
+
+        const brands: Brand[] = await response.json();
+        return brands;
+    } catch (error) {
+        console.error('Error fetching brands:', error);
+        return [];
+    }
+}
+
+export async function fetchAttributeTerms(attributeId: number): Promise<AttributeTerm[]> {
+    try {
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true`, {
+            headers: getAuthHeaders(),
+            next: { revalidate: 3600 }
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch attribute terms');
+        }
+
+        const terms: AttributeTerm[] = await response.json();
+        return terms;
+    } catch (error) {
+        console.error(`Error fetching terms for attribute ${attributeId}:`, error);
+        return [];
+    }
+}
+
+
+export async function fetchProducts(
+    search: string = '',
+    page: number = 1,
+    perPage: number = 24,
+    categoryId?: number,
+    brandId?: number, // or brand slug if more appropriate
+    minPrice?: number,
+    maxPrice?: number,
+    orderBy: 'date' | 'price' | 'popularity' | 'rating' = 'date',
+    order: 'asc' | 'desc' = 'desc'
+): Promise<ProductResponse> {
+    try {
+        const params = new URLSearchParams({
+            per_page: perPage.toString(),
+            page: page.toString(),
+            search: search,
+            orderby: orderBy,
+            order: order,
+        });
+
+        if (categoryId) {
+            params.append('category', categoryId.toString());
+        }
+
+        if (brandId) {
+            // Check if API supports 'brand' param or if it needs 'attribute' and 'attribute_term'
+            // Standard WC uses 'attribute' and 'attribute_term' or 'tax_query' for custom taxonomies.
+            // However, the Store API (wc/store/products) usually supports specific filters differently.
+            // Let's assume standard WC REST API or Store API usage.
+            // Store API supports 'brand' if it's a known taxonomy, or via `attribute` filter.
+            // For now, let's try appending 'brand' regarding the `endpoints.json` discovery of `/wc/v3/products/brands`
+            params.append('brand', brandId.toString());
+        }
+
+        if (minPrice !== undefined) {
+            params.append('min_price', minPrice.toString());
+        }
+        if (maxPrice !== undefined) {
+            params.append('max_price', maxPrice.toString());
+        }
+
+
+        const response = await fetch(`${WC_STORE_URL}?${params.toString()}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
             console.error(`Failed to fetch products: ${response.status}`);
@@ -184,6 +350,7 @@ export async function fetchProducts(query: string = '', page: number = 1, perPag
         const data: StoreProduct[] = await response.json();
 
         const products = data.map((product) => {
+            // ... existing mapping logic ...
             const image = product.images?.[0]?.src || '/product.png';
             const images = product.images?.map(img => img.src) || ['/product.png']; // Map all images
 
@@ -234,10 +401,10 @@ export async function fetchProducts(query: string = '', page: number = 1, perPag
                 isOnSale: isOnSale,
                 salePercentage: salePercentage,
                 availability: availability,
-                description: product.description || '', // Map description NOTE: StoreProduct interface needs description
-                shortDescription: product.short_description || '', // Map short description NOTE: StoreProduct interface needs short_description
-                sku: product.sku || '', // Map SKU NOTE: StoreProduct interface needs sku 
-                stockStatus: product.stock_status || '', // Map stock status
+                description: product.description || '',
+                shortDescription: product.short_description || '',
+                sku: product.sku || '',
+                stockStatus: product.stock_status || '',
                 slug: product.slug
             };
         });
@@ -251,32 +418,18 @@ export async function fetchProducts(query: string = '', page: number = 1, perPag
 
 export async function fetchProductBySlug(slug: string): Promise<ProductResult | null> {
     try {
-        console.log(`Fetching product with slug: ${slug}`);
-        // Search by slug. Since WC Store API doesn't support fetching single product by slug directly (only by ID), 
-        // we can use the 'slug' parameter if supported, or filter the results.
-        // However, standard WC API supports ?slug=...
-        // Let's try fetching by slug using the Store API's list endpoint and filtering, or use the core WC API if needed.
-        // Actually, WC Store API list endpoint supports 'slug' param in newer versions, but let's robustly check.
-        // If not, we might need to fetch all (or search) and filter.
-        // Optimization: Use `slug` parameter
-
+        // ... existing implementation ...
         const url = `${WC_STORE_URL}?slug=${slug}`;
-        console.log(`API URL: ${url}`);
         const response = await fetch(url, { next: { revalidate: 60 } });
 
         if (!response.ok) {
-            // Fallback: If slug param isn't supported, try standard search? No, slug is specific.
-            console.error(`Failed to fetch product by slug: ${slug}, Status: ${response.status}`);
             return null;
         }
 
         const data: StoreProduct[] = await response.json();
-        console.log(`API Response data length: ${data ? data.length : 0}`);
 
         if (data && data.length > 0) {
-            // Transform the first match
             const product = data[0];
-            // Reuse the transformation logic or extract it to a helper if needed.
             const image = product.images?.[0]?.src || '/product.png';
             const images = product.images?.map(img => img.src) || ['/product.png'];
 

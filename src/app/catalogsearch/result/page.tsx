@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/category/ProductCard';
-import Pagination from '@/app/category/_components/Pagination';
+import Pagination from '@/app/product-category/_components/Pagination';
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
@@ -15,18 +15,14 @@ import { fetchProducts, ProductResult } from '@/lib/api';
 function SearchResultsContent() {
     const searchParams = useSearchParams();
     const query = searchParams.get('q') || '';
+    const pageParam = searchParams.get('page');
+    const currentPage = pageParam ? parseInt(pageParam) : 1;
 
     const [products, setProducts] = useState<ProductResult[]>([]);
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
-    const [currentPage, setCurrentPage] = useState(1);
     const [loading, setLoading] = useState(true);
     const perPage = 24;
-
-    useEffect(() => {
-        // Reset to page 1 when query changes
-        setCurrentPage(1);
-    }, [query]);
 
     useEffect(() => {
         const loadProducts = async () => {
@@ -55,11 +51,6 @@ function SearchResultsContent() {
             setLoading(false);
         }
     }, [query, currentPage]);
-
-    const handlePageChange = (page: number) => {
-        setCurrentPage(page);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
 
     const startItem = (currentPage - 1) * perPage + 1;
     const endItem = Math.min(currentPage * perPage, total);
@@ -95,11 +86,7 @@ function SearchResultsContent() {
                             </div>
 
                             {totalPages > 1 && (
-                                <Pagination
-                                    currentPage={currentPage}
-                                    totalPages={totalPages}
-                                    onPageChange={handlePageChange}
-                                />
+                                <Pagination totalPages={totalPages} />
                             )}
                         </>
                     ) : (

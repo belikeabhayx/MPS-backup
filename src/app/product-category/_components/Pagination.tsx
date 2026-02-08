@@ -1,44 +1,44 @@
 "use client"
 
-import React from 'react'
+import { Suspense } from 'react'
 import { Button } from "@/components/ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useRouter, useSearchParams } from 'next/navigation'
 
 interface PaginationProps {
-    currentPage?: number;
     totalPages?: number;
-    onPageChange?: (page: number) => void;
+    // We don't need onPageChange prop anymore as we control via URL
 }
 
-const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }: PaginationProps) => {
-    // If no onPageChange is provided (legacy/mock usage), we essentially disable interaction or keep it static
+const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
+    const router = useRouter()
+    const searchParams = useSearchParams()
+
+    // Get current page from URL, default to 1
+    const currentPage = parseInt(searchParams.get('page') || '1');
+
     const handlePageChange = (page: number) => {
-        if (onPageChange && page >= 1 && page <= totalPages) {
-            onPageChange(page);
+        if (page >= 1 && page <= totalPages) {
+            const params = new URLSearchParams(searchParams.toString())
+            params.set('page', page.toString())
+            router.push(`?${params.toString()}`, { scroll: true })
         }
     };
 
-    if (totalPages <= 1 && !onPageChange) {
-        // Legacy mock render if needed, or just render nothing if single page?
-        // The original code rendered 1, 2, Next. Let's keep it somewhat similar if strictly no props, 
-        // but for our new usage we expect functional props.
-        // Actually, let's just make it purely functional. 
-        // If legacy usage passes nothing, it gets currentPage=1, totalPages=1.
-        // We should probably just render nothing or a single disabled button?
-        // Let's stick to a simple functional implementation.
+    if (totalPages <= 1) {
+        return null;
     }
 
     const renderPageNumbers = () => {
         const pages = [];
-        // Simple logic: show all if few, or window around current.
-        // For now, let's show simple window or just all if small.
-        // Given existing mock was simple, let's just show range around current.
-
         let startPage = Math.max(1, currentPage - 1);
         let endPage = Math.min(totalPages, currentPage + 1);
 
         if (currentPage === 1) endPage = Math.min(totalPages, 3);
         if (currentPage === totalPages) startPage = Math.max(1, totalPages - 2);
+
+        // Adjust for boundaries
+        if (startPage < 1) startPage = 1;
 
         for (let i = startPage; i <= endPage; i++) {
             pages.push(
@@ -77,6 +77,14 @@ const Pagination = ({ currentPage = 1, totalPages = 1, onPageChange }: Paginatio
                 Next <ChevronRight className="h-4 w-4" />
             </Button>
         </div>
+    )
+}
+
+const Pagination = (props: PaginationProps) => {
+    return (
+        <Suspense fallback={null}>
+            <PaginationContent {...props} />
+        </Suspense>
     )
 }
 

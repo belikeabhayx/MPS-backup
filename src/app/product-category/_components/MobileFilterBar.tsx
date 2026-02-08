@@ -1,12 +1,17 @@
 "use client"
 
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { SlidersHorizontal, ArrowUpDown, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import FilterSidebar from './FilterSidebar'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Category, Brand } from '@/lib/api'
 
-const MobileFilterBar = () => {
+interface MobileFilterBarProps {
+    categories?: Category[];
+    brands?: Brand[];
+}
+
+const MobileFilterBar = ({ categories = [], brands = [] }: MobileFilterBarProps) => {
     const [activeTab, setActiveTab] = useState<'filter' | 'sort' | null>(null)
 
     // Close handler
@@ -72,7 +77,7 @@ const MobileFilterBar = () => {
                             {activeTab === 'filter' ? (
                                 // Reuse existing sidebar component
                                 <div className="filter-sidebar-wrapper">
-                                    <FilterSidebar />
+                                    <FilterSidebar categories={categories} brands={brands} />
                                 </div>
                             ) : (
                                 // Sort Options
