@@ -8,7 +8,7 @@ import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
 import ContactUs from '../../product/_components/contactUs';
-import MobileFilterBar from '../_components/MobileFilterBar'; 
+import MobileFilterBar from '../_components/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts, fetchCategories, fetchBrands, fetchCategoryBySlug } from '@/lib/api'
 
@@ -43,14 +43,18 @@ const CategoryPage = async (props: CategoryPageProps) => {
         }
     }
 
+    const PER_PAGE = 12;
     // Fetch data in parallel
     const [productsData, categories, brands] = await Promise.all([
-        fetchProducts(search, page, 12, categoryId, brandId, minPrice, maxPrice, orderBy, order),
+        fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order),
         fetchCategories(),
         fetchBrands()
     ]);
 
-    const { products, totalPages } = productsData;
+    const { products, totalPages, total } = productsData;
+
+    const start = (page - 1) * PER_PAGE + 1;
+    const end = Math.min(page * PER_PAGE, total);
 
     return (
         <>
@@ -89,7 +93,12 @@ const CategoryPage = async (props: CategoryPageProps) => {
                             </div>
 
                             {/* Sort Controls */}
-                            <SortDropdown />
+                            <div className="flex flex-col md:flex-row justify-between items-center mb-8">
+                                <p className="text-sm text-slate-500 mb-4 md:mb-0 font-satoshi">
+                                    Showing {products.length > 0 ? start : 0}–{end} of {total} results
+                                </p>
+                                <SortDropdown />
+                            </div>
 
                             {/* Product Grid */}
                             <div className="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-6">

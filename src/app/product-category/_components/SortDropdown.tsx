@@ -33,7 +33,7 @@ const SortDropdownContent = () => {
     }
 
     return (
-        <div className="hidden md:flex items-center gap-3 mb-8">
+        <div className="hidden md:flex items-center gap-3">
             <span className="text-slate-900 font-medium whitespace-nowrap">Sort by</span>
             <Select value={currentSort} onValueChange={handleSortChange}>
                 <SelectTrigger className="w-[140px] h-10 border-slate-200 bg-white shadow-sm rounded-full font-medium">
