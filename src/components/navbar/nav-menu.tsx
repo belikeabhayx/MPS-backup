@@ -14,7 +14,7 @@ type MenuItem = {
 export default function Navbar() {
   const menus: MenuItem[] = [
     { name: "Home", href: "/" },
-    { name: "All products", href: "/category" },
+    { name: "All products", href: "/product-category" },
     {
       name: "Around The Engine",
       key: "around",
@@ -27,8 +27,8 @@ export default function Navbar() {
               name: "Exhaust System",
               key: "exhaust-system",
               items: [
-                { name: "Exhaust Hoses", href: "/category/exhaust-hoses" },
-                { name: "Waterlocks", href: "/category/waterlocks" }
+                { name: "Exhaust Hoses", href: "/product-category/exhaust-hoses" },
+                { name: "Waterlocks", href: "/product-category/waterlocks" }
               ]
             },
             {
@@ -53,10 +53,10 @@ export default function Navbar() {
           name: "Power On Board",
           key: "power-board",
           items: [
-            { name: "Battery Cable Tags", href: "/category/inverters" },
-            { name: "Battery Cables", href: "/category/batteries" },
-            { name: "Battery Main Switches", href: "/category/chargers" },
-            { name: "Fuses and Fuse Holders", href: "/category/chargers" }
+            { name: "Battery Cable Tags", href: "/product-category/inverters" },
+            { name: "Battery Cables", href: "/product-category/batteries" },
+            { name: "Battery Main Switches", href: "/product-category/chargers" },
+            { name: "Fuses and Fuse Holders", href: "/product-category/chargers" }
           ]
         }
       ],
@@ -65,42 +65,93 @@ export default function Navbar() {
       name: "Engine Parts",
       key: "parts",
       items: [
-        { name: "Cooling Systems" },
-        { name: "Electrical Systems" },
-        { name: "Engine Block" },
-        { name: "Engine Lubrication System" },
-        { name: "Engine Mounts" },
-        { name: "Exhaust System" },
+        {
+          name: "Cooling Systems",
+          href: "/product-category/cooling-systems",
+          key: "cooling-systems",
+          items: [
+            { name: "Circulation Pumps", href: "/product-category/water-hoses", key: "water-hoses" },
+            { name: "Heat Exchangers & Aftercoolers", href: "/product-category/water-hoses", key: "water-hoses" },
+            { name: "Water Pipes & Hoses", href: "/product-category/water-hoses", key: "water-hoses" },
+            { name: "Water Pumps", href: "/product-category/water-hoses", key: "water-hoses" },
+            { name: "Electrical Systems", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Engine Block", href: "/product-category/engine-block", key: "engine-block" },
+            { name: "Engine Lubrication System", href: "/product-category/engine-lubrication-system", key: "engine-lubrication-system" },
+            { name: "Engine Mounts", href: "/product-category/engine-mounts", key: "engine-mounts" },
+            { name: "Exhaust Systems", href: "/product-category/engine-mounts", key: "engine-mounts" },
+            { name: "Fuel Systems", href: "/product-category/engine-mounts", key: "engine-mounts" },
+          ]
+        },
+        {
+          name: "Electrical Systems",
+          href: "/product-category/electrical-systems",
+          key: "electrical-systems",
+          items: [
+            { name: "Alternators", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Control Units (EVC, MDI,ECU'S)", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Instrument Panels & Displays", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Sensors (Temperature, Pressure, Level, Flow, etc)", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Starter Motors", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Wiring Harnesses", href: "/product-category/electrical-systems", key: "electrical-systems" },
+          ]
+        },
+        {
+          name: "Engine Block", href: "/product-category/engine-block", key: "engine-block",
+          items: [
+            { name: "Crankshafts & Camshafts", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Cylinder Heads", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Flywheels & Flywheel Housings", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Pistons & Connecting Rods", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Valve Covers & Oil Sumps", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            { name: "Valves & Accessories", href: "/product-category/electrical-systems", key: "electrical-systems" },
+          ]
+        },
+        { name: "Engine Lubrication System", href: "/product-category/engine-lubrication-system", key: "engine-lubrication-system" },
+        { name: "Engine Mounts", href: "/product-category/engine-mounts", key: "engine-mounts" },
+        { name: "Exhaust System", href: "/product-category/exhaust-system", key: "exhaust-system" },
         { name: "Fuel System" }
       ],
     },
     {
       name: "Engine Service Parts",
       key: "service",
+      href: "/product-category/engine-service-parts",
       items: [
-        { name: "Oil Filter" },
-        { name: "Fuel Filters" },
-        { name: "Air Filters" },
-        { name: "Crankcase Ventilation Filters" },
-        { name: "Impellers" },
-        { name: "Thermostat" },
-        { name: "V-Belts" },
-        { name: "Service Kits" },
-        { name: "Anodes" },
-        { name: "Bellows" },
-        { name: "Stuffing Box" },
-        { name: "Maintenance & Repair Kits" },
-        { name: "Oils & Liquids" },
-        { name: "Other Maintenance Products" }
+        { name: "Oil Filter", href: "/product-category/oil-filter", key: "oil-filters" },
+        { name: "Fuel Filters", href: "/product-category/fuel-filters", key: "fuel-filters" },
+        { name: "Air Filters", href: "/product-category/air-filters", key: "air-filters" },
+        { name: "Crankcase Ventilation Filters", href: "/product-category/crankcase-ventilation-filters", key: "crankcase-ventilation-filters" },
+        { name: "Impellers", href: "/product-category/impellers", key: "impellers" },
+        { name: "Thermostat", href: "/product-category/thermostats", key: "thermostat" },
+        { name: "V-Belts", href: "/product-category/v-belts", key: "v-belts" },
+        { name: "Service Kits", href: "/product-category/service-kits", key: "service-kits" },
+        { name: "Anodes", href: "/product-category/anodes", key: "anodes" },
+        { name: "Bellows", href: "/product-category/bellows", key: "bellows" },
+        { name: "Stuffing Box", href: "/product-category/stuffing-box", key: "stuffing-box" },
+        {
+          name: "Maintenance & Repair Kits", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits", items: [
+            { name: "Engine Gaskets", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits" },
+            { name: "Saildrive Repair Kits", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits" },
+            { name: "Water Pump Parts", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits" },
+          ]
+        },
+        {
+          name: "Oils & Liquids", href: "/product-category/oils-liquids", key: "oils-liquids", items: [
+            { name: "Additives & Miscellaneous", href: "/product-category/oils-liquids", key: "oils-liquids" },
+            { name: "Coolant", href: "/product-category/oils-liquids", key: "oils-liquids" },
+            { name: "Oil", href: "/product-category/oils-liquids", key: "oils-liquids" },
+            { name: "Transmission Oil", href: "/product-category/oils-liquids", key: "oils-liquids" },
+          ]
+        },
+        {
+          name: "Other Maintenance Products", href: "/product-category/other-maintenance-products", key: "other-maintenance-products", items: [
+            { name: "Sealants, Lubricant & Paint", href: "/product-category/oils-liquids", key: "oils-liquids" }
+          ]
+        }
       ],
     },
     {
-      name: "Engines",
-      key: "engines",
-      items: [
-        { name: "Diesel Engines" },
-        { name: "Petrol Engines" }
-      ],
+      name: "Engines", href: "/product-category/engines",
     },
     { name: "Contact us", href: "/contact-us" },
     { name: "About us", href: "/about-us" },
