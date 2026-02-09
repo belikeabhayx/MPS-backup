@@ -10,7 +10,8 @@ import NormalFooter from '@/components/footer/footer';
 import ContactUs from '../../product/_components/contactUs';
 import MobileFilterBar from '../_components/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
-import { fetchProducts, fetchCategories, fetchBrands, fetchCategoryBySlug } from '@/lib/api'
+import { fetchProducts, fetchCategories, fetchCategoryBySlug } from '@/lib/api'
+import { fetchBrands } from '@/lib/actions'
 
 interface CategoryPageProps {
     params: Promise<{ slug?: string[] }>;

@@ -90,19 +90,7 @@ export interface ProductResponse {
     totalPages: number;
 }
 
-export function getAuthHeaders() {
-    const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
-    const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
-
-    if (!key || !secret) {
-        throw new Error('WooCommerce Consumer Key or Secret is missing in environment variables.');
-    }
-
-    const auth = Buffer.from(`${key}:${secret}`).toString('base64');
-    return {
-        Authorization: `Basic ${auth}`
-    };
-}
+// getAuthHeaders moved to actions.ts to ensure it only runs on the server
 
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 const WC_STORE_URL = 'https://mps.digital-monkey.in/wp-json/wc/store/products';
@@ -191,6 +179,8 @@ export interface Category {
     slug: string;
     count: number;
     parent: number;
+    description?: string;
+    link?: string;
 }
 
 export interface Brand {
@@ -198,6 +188,8 @@ export interface Brand {
     name: string;
     slug: string;
     count: number;
+    description?: string;
+    link?: string;
 }
 
 export interface AttributeTerm {
@@ -212,7 +204,7 @@ export interface AttributeTerm {
 export async function fetchCategories(): Promise<Category[]> {
     try {
         const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=100&hide_empty=true`, {
-            next: { revalidate: 3600 } // Cache for 1 hour
+            next: { revalidate: 86400 } // Cache for 24 hours
         });
 
         if (!response.ok) {
@@ -230,7 +222,7 @@ export async function fetchCategories(): Promise<Category[]> {
 export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
     try {
         const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?slug=${slug}`, {
-            next: { revalidate: 3600 }
+            next: { revalidate: 86400 }
         });
 
         if (!response.ok) {
@@ -249,51 +241,27 @@ export async function fetchCategoryBySlug(slug: string): Promise<Category | null
     }
 }
 
-export async function fetchBrands(): Promise<Brand[]> {
+export async function fetchSubCategories(parentId: number): Promise<Category[]> {
     try {
-        // Assuming brands are a taxonomy (e.g., 'pa_brand' or custom taxonomy 'brand')
-        // Often in WC, brands can be attributes or a custom taxonomy plugin.
-        // Let's try fetching product attributes first to see if 'brand' is there, 
-        // or check if there's a specific endpoint. 
-        // Based on endpoints.json, there is "/wc/v3/products/brands", so we use that.
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/brands')}?per_page=100&hide_empty=true`, {
-            headers: getAuthHeaders(),
-            next: { revalidate: 3600 }
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=100&hide_empty=true&parent=${parentId}`, {
+            next: { revalidate: 86400 }
         });
 
         if (!response.ok) {
-            // Fallback if the specific brands endpoint doesn't exist/work, commonly it might be an attribute 'pa_brand'
-            // trying standard attribute terms endpoint: wc/v3/products/attributes/<id>/terms
-            console.warn('Failed to fetch brands from custom endpoint, trying attributes...');
-            return [];
+            throw new Error(`Failed to fetch subcategories for parent ${parentId}`);
         }
 
-        const brands: Brand[] = await response.json();
-        return brands;
+        const categories: Category[] = await response.json();
+        return categories;
     } catch (error) {
-        console.error('Error fetching brands:', error);
+        console.error(`Error fetching subcategories for parent ${parentId}:`, error);
         return [];
     }
 }
 
-export async function fetchAttributeTerms(attributeId: number): Promise<AttributeTerm[]> {
-    try {
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true`, {
-            headers: getAuthHeaders(),
-            next: { revalidate: 3600 }
-        });
+// fetchBrands moved to actions.ts
 
-        if (!response.ok) {
-            throw new Error('Failed to fetch attribute terms');
-        }
-
-        const terms: AttributeTerm[] = await response.json();
-        return terms;
-    } catch (error) {
-        console.error(`Error fetching terms for attribute ${attributeId}:`, error);
-        return [];
-    }
-}
+// fetchAttributeTerms moved to actions.ts
 
 
 export async function fetchProducts(

@@ -1,3 +1,11 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { fetchSubCategories } from "@/lib/api";
+import { fetchBrands } from "@/lib/actions";
+import type { Brand } from "@/lib/api";
 import { Button } from "../ui/button";
 import {
   Select,
@@ -9,6 +17,62 @@ import {
 import { Input } from "../ui/input";
 
 export default function PartsFinder() {
+  const router = useRouter();
+  const [selectedBrandId, setSelectedBrandId] = useState<string>("");
+  const [selectedModelId, setSelectedModelId] = useState<string>("");
+  const [selectedGroupId, setSelectedGroupId] = useState<string>("");
+  const [partNo, setPartNo] = useState<string>("");
+
+  const { data: brands, isLoading: isLoadingBrands } = useQuery({
+    queryKey: ["brands"],
+    queryFn: () => fetchBrands(),
+  });
+
+  const { data: models, isLoading: isLoadingModels } = useQuery({
+    queryKey: ["subcategories", selectedBrandId],
+    queryFn: () => fetchSubCategories(Number(selectedBrandId)),
+    enabled: !!selectedBrandId,
+  });
+
+  const { data: groups, isLoading: isLoadingGroups } = useQuery({
+    queryKey: ["subcategories", selectedModelId],
+    queryFn: () => fetchSubCategories(Number(selectedModelId)),
+    enabled: !!selectedModelId,
+  });
+
+  const handleBrandChange = (value: string) => {
+    setSelectedBrandId(value);
+    setSelectedModelId("");
+    setSelectedGroupId("");
+  };
+
+  const handleModelChange = (value: string) => {
+    setSelectedModelId(value);
+    setSelectedGroupId("");
+  };
+
+  const handleSearch = () => {
+    // If part number is provided, prioritize site search
+    if (partNo.trim()) {
+      router.push(`/catalogsearch/result?q=${encodeURIComponent(partNo.trim())}`);
+      return;
+    }
+
+    // Otherwise, redirect to the most specific category
+    let slug = "";
+    if (selectedGroupId) {
+      slug = groups?.find((g) => g.id.toString() === selectedGroupId)?.slug || "";
+    } else if (selectedModelId) {
+      slug = models?.find((m) => m.id.toString() === selectedModelId)?.slug || "";
+    } else if (selectedBrandId) {
+      slug = brands?.find((b: Brand) => b.id.toString() === selectedBrandId)?.slug || "";
+    }
+
+    if (slug) {
+      router.push(`/product-category/${slug}`);
+    }
+  };
+
   return (
     <div className="bg-[linear-gradient(130.61deg,#263586_11.08%,#E5E9FF_106.5%)] rounded-2xl p-5 w-full h-auto">
       <p className="text-xs text-white/80 uppercase tracking-wide mb-1">
@@ -21,45 +85,79 @@ export default function PartsFinder() {
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 w-full">
-        <Select>
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition">
-            <SelectValue placeholder="Brand" className="text-white" />
+        <Select
+          onValueChange={handleBrandChange}
+          value={selectedBrandId}
+          disabled={isLoadingBrands}
+        >
+          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+            <SelectValue placeholder={isLoadingBrands ? "Loading..." : "Brand"} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="example">Example Brand</SelectItem>
+            {brands?.map((brand: Brand) => (
+              <SelectItem key={brand.id} value={brand.id.toString()}>
+                {brand.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
-        <Select>
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition">
-            <SelectValue placeholder="Engine / model" className="text-white" />
+        <Select
+          onValueChange={handleModelChange}
+          value={selectedModelId}
+          disabled={!selectedBrandId || isLoadingModels}
+        >
+          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+            <SelectValue
+              placeholder={isLoadingModels ? "Loading..." : "Engine / model"}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="example">Example Model</SelectItem>
+            {models?.map((model) => (
+              <SelectItem key={model.id} value={model.id.toString()}>
+                {model.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
-        <Select>
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition">
-            <SelectValue placeholder="Part group" className="text-white" />
+        <Select
+          onValueChange={setSelectedGroupId}
+          value={selectedGroupId}
+          disabled={!selectedModelId || isLoadingGroups}
+        >
+          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+            <SelectValue
+              placeholder={isLoadingGroups ? "Loading..." : "Part group"}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="example">Example Group</SelectItem>
+            {groups?.map((group) => (
+              <SelectItem key={group.id} value={group.id.toString()}>
+                {group.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
 
         <Input
           placeholder="Part no. (optional)"
+          value={partNo}
+          onChange={(e) => setPartNo(e.target.value)}
           className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] text-white placeholder:text-white/60 rounded-lg h-[42px] w-full text-sm"
         />
       </div>
 
-      <Button className="mt-2 w-full bg-[#FF9900] hover:bg-[#e68a00] text-black font-bold rounded-lg h-[50px] uppercase tracking-wide transition">
+      <Button
+        onClick={handleSearch}
+        className="mt-2 w-full bg-[#FF9900] hover:bg-[#e68a00] text-black font-bold rounded-lg h-[50px] uppercase tracking-wide transition"
+      >
         Search Parts
       </Button>
 
       <p className="text-xs text-black mt-2 text-center">
-        Unsure? Send us a photo of your engine <br className="block md:hidden"/> plate – we will help you.
+        Unsure? Send us a photo of your engine <br className="block md:hidden" />{" "}
+        plate – we will help you.
       </p>
     </div>
   );
