@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
+import { useCartStore } from '@/store/useCartStore'
 
 interface ProductCardProps {
     id: string
@@ -39,6 +40,7 @@ const ProductCard = ({
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
     const images = propImages && propImages.length > 0 ? propImages : [image];
+    const addToCart = useCartStore((state) => state.addToCart)
 
     const handleMouseEnter = () => {
         if (images.length > 1) {
@@ -133,6 +135,13 @@ const ProductCard = ({
                     onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
+                        addToCart({
+                            id,
+                            title,
+                            price,
+                            image: images[0],
+                            slug
+                        })
                     }}
                     className="w-[158.12px] h-[27.9px] md:w-full md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"
                 >

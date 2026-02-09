@@ -11,6 +11,7 @@ import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
+import { useCartStore } from '@/store/useCartStore';
 
 interface FeaturedProductProps {
     products: ProductResult[]
@@ -20,6 +21,7 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
+    const addToCart = useCartStore((state) => state.addToCart);
 
     const handleMouseEnter = () => {
         if (images.length > 1) {
@@ -114,7 +116,20 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
                         )}
                     </div>
 
-                    <Button className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
+                    <Button
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            addToCart({
+                                id: product.id,
+                                title: product.title,
+                                price: product.price,
+                                image: images[0],
+                                slug: product.slug
+                            });
+                        }}
+                        className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"
+                    >
                         + Add to cart
                     </Button>
                 </CardContent>

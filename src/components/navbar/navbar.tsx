@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import MobileNavbar from "./mobNavbar";
 import SearchInput from "./search-input";
 import Link from "next/link";
+import CartIndicator from "./cart-indicator";
+import CartSheet from "../cart/cart-sheet";
 
 export default function Navbar() {
   return (
@@ -36,12 +38,7 @@ export default function Navbar() {
               <Heart className="h-5 w-5" />
             </button>
 
-            <button className="relative hover:text-blue-600">
-              <ShoppingCart className="h-5 w-5" />
-              <span className="absolute -right-2 -top-2 flex h-4 w-4 items-center justify-center rounded-full bg-blue-600 text-xs text-white">
-                0
-              </span>
-            </button>
+            <CartIndicator />
           </div>
         </div>
       </div>
@@ -50,6 +47,7 @@ export default function Navbar() {
       <Suspense fallback={<div className="h-[60px]" />}>
         <MobileNavbar />
       </Suspense>
+      <CartSheet />
     </header>
   );
 }

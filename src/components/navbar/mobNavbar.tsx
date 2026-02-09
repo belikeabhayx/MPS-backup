@@ -5,6 +5,7 @@ import { Menu, ShoppingCart, Search, ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import MobileSidebar from "./MobileSidebar";
+import CartIndicator from "./cart-indicator";
 
 const MobileNavbar = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -50,9 +51,7 @@ const MobileNavbar = () => {
                         <ChevronDown className="w-3.5 h-3.5 mt-px" />
                     </div>
 
-                    <button>
-                        <ShoppingCart className="w-7 h-7 text-[#2b2f7f]" />
-                    </button>
+                    <CartIndicator iconClassName="w-7 h-7 text-[#2b2f7f]" />
                 </div>
             </div>
 

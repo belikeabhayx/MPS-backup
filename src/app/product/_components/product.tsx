@@ -11,6 +11,8 @@ import {
     ChevronRight
 } from "lucide-react";
 import { ProductResult } from "@/lib/api";
+import { useCartStore } from "@/store/useCartStore";
+import { useRouter } from "next/navigation";
 
 interface ProductPageProps {
     product: ProductResult;
@@ -19,6 +21,8 @@ interface ProductPageProps {
 export default function ProductPage({ product }: ProductPageProps) {
     const [quantity, setQuantity] = useState(1);
     const [activeImage, setActiveImage] = useState(0);
+    const addToCart = useCartStore((state) => state.addToCart);
+    const router = useRouter();
 
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
 
@@ -154,12 +158,40 @@ export default function ProductPage({ product }: ProductPageProps) {
                             </div>
 
                             {/* Add to Cart */}
-                            <Button className="w-full md:w-auto md:flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm">
+                            <Button
+                                onClick={() => {
+                                    for (let i = 0; i < quantity; i++) {
+                                        addToCart({
+                                            id: product.id,
+                                            title: product.title,
+                                            price: product.price,
+                                            image: images[0],
+                                            slug: product.slug
+                                        });
+                                    }
+                                }}
+                                className="w-full md:w-auto md:flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm"
+                            >
                                 + Add to cart
                             </Button>
 
                             {/* Buy Now */}
-                            <Button variant="outline" className="w-full md:w-auto md:flex-1 border-[#263586] border-2 text-[#263586] h-[48px] font-medium text-sm hover:bg-blue-50">
+                            <Button
+                                onClick={() => {
+                                    for (let i = 0; i < quantity; i++) {
+                                        addToCart({
+                                            id: product.id,
+                                            title: product.title,
+                                            price: product.price,
+                                            image: images[0],
+                                            slug: product.slug
+                                        });
+                                    }
+                                    router.push('/cart');
+                                }}
+                                variant="outline"
+                                className="w-full md:w-auto md:flex-1 border-[#263586] border-2 text-[#263586] h-[48px] font-medium text-sm hover:bg-blue-50"
+                            >
                                 Buy Now
                             </Button>
                         </div>
