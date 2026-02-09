@@ -65,9 +65,9 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
             <div className="hidden md:block">
                 <NavMenu />
             </div>
-            <div className="bg-white min-h-screen  font-sans mt-20 mb-56">
+            <div className="bg-white min-h-screen font-sans mt-8 md:mt-20 mb-24 md:mb-56">
                 {/* Hero Image */}
-                <div className="w-[1280px] h-[400px] mx-auto md:h-[523px] rounded-[24px] relative mb-12 overflow-hidden">
+                <div className="w-full max-w-[1280px] h-[250px] sm:h-[400px] mx-auto md:h-[523px] rounded-[24px] relative mb-12 overflow-hidden border border-gray-200">
                     <Image
                         src={featuredImage}
                         alt={post.title.rendered}
@@ -78,7 +78,7 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
                     />
                 </div>
 
-                <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-12 pb-20">
+                <div className="max-w-7xl mx-auto px-4 md:px-0 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-8 md:gap-12 pb-20">
                     {/* Sidebar Navigation */}
                     <aside className="hidden md:block">
                         <div className="sticky top-8 border border-[#26358626] p-4 rounded-lg">
@@ -91,12 +91,12 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
                     </aside>
 
                     {/* Main Content */}
-                    <main className="prose prose-lg max-w-none text-gray-700">
-                        <h1 className="text-4xl md:text-5xl font-serif text-black mb-6 leading-tight">
+                    <main className="prose md:prose-lg max-w-none text-gray-700">
+                        <h1 className="text-3xl md:text-5xl font-serif text-black md:ml-20 mb-6 leading-tight">
                             {post.title.rendered}
                         </h1>
 
-                        <div className="flex items-center gap-4 mb-8 text-sm text-gray-500">
+                        <div className="flex items-center gap-4 mb-8 text-sm text-gray-500 md:ml-20">
                             <span>{date}</span>
                             <span>•</span>
                             <span>By {authorName}</span>
