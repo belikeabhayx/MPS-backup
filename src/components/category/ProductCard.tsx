@@ -18,6 +18,7 @@ interface ProductCardProps {
     salePercentage?: number
     availability?: string
     brandLogos?: string
+    slug: string
 }
 
 const ProductCard = ({
@@ -30,7 +31,8 @@ const ProductCard = ({
     isOnSale,
     salePercentage,
     availability = "Available on backorder | Shipped in 3-4 days",
-    brandLogos
+    brandLogos,
+    slug
 }: ProductCardProps) => {
     return (
         <Card className="group relative border border-slate-100 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-lg overflow-hidden flex flex-col w-full h-full">
@@ -44,20 +46,22 @@ const ProductCard = ({
             </div>
 
             {/* Image Area */}
-            <div className="relative w-full aspect-square mx-auto bg-slate-50 p-4 flex items-center justify-center">
-                <Image
-                    src={image}
-                    alt={title}
-                    fill
-                    className="rounded-2xl object-contain p-2"
-                />
-                {/* Pagination dots simulation */}
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-                    <div className="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
-                    <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
-                    <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
+            <Link href={`/product/${slug}`} className="block">
+                <div className="relative w-full aspect-square mx-auto bg-slate-50 p-4 flex items-center justify-center">
+                    <Image
+                        src={image}
+                        alt={title}
+                        fill
+                        className="rounded-2xl object-contain p-2"
+                    />
+                    {/* Pagination dots simulation */}
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+                        <div className="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
+                        <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
+                        <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
+                    </div>
                 </div>
-            </div>
+            </Link>
 
             {/* Content */}
             <CardContent className="px-3 pt-2 pb-3 flex flex-col flex-1 font-satoshi">
@@ -65,9 +69,11 @@ const ProductCard = ({
                     {condition}
                 </p>
 
-                <h3 className="text-[10.92px] md:text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0">
-                    {title}
-                </h3>
+                <Link href={`/product/${slug}`}>
+                    <h3 className="text-[10.92px] md:text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0 hover:text-[#2e3b84] transition-colors">
+                        {title}
+                    </h3>
+                </Link>
 
                 <p className="text-[7.28px] md:text-[11px] text-gray-400 font-medium mb-3">
                     {availability}
@@ -91,7 +97,13 @@ const ProductCard = ({
                     )}
                 </div>
 
-                <Button className="w-[158.12px] h-[27.9px] md:w-full md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
+                <Button
+                    onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    }}
+                    className="w-[158.12px] h-[27.9px] md:w-full md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"
+                >
                     + Add to cart
                 </Button>
             </CardContent>
