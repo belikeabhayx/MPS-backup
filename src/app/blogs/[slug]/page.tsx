@@ -8,11 +8,36 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import ShareButtons from './ShareButtons';
 
+import type { Metadata } from 'next';
+
 export async function generateStaticParams() {
     const posts = await getAllPostSlugs();
     return posts.map((post) => ({
         slug: post.slug,
     }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+    const { slug } = await params;
+    const post = await getBlogPost(slug);
+
+    if (!post) {
+        return {
+            title: 'Post Not Found'
+        }
+    }
+
+    const featuredImage = post._embedded?.['wp:featuredmedia']?.[0]?.source_url;
+
+    return {
+        title: `${post.title.rendered} | Marine Spare Parts Blog`,
+        description: post.excerpt.rendered.replace(/<[^>]*>?/gm, '').slice(0, 160),
+        openGraph: {
+            title: post.title.rendered,
+            description: post.excerpt.rendered.replace(/<[^>]*>?/gm, '').slice(0, 160),
+            images: featuredImage ? [featuredImage] : [],
+        }
+    }
 }
 
 const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
@@ -49,6 +74,7 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
                         fill
                         className="object-contain"
                         priority
+                        sizes="(max-width: 1280px) 100vw, 1280px"
                     />
                 </div>
 

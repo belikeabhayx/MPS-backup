@@ -142,6 +142,7 @@ const FeaturedProduct = ({ products = [] }: FeaturedProductProps) => {
                                                 alt={product.title}
                                                 fill
                                                 className="rounded-2xl object-cover"
+                                                sizes="292px"
                                             />
                                         </div>
 
