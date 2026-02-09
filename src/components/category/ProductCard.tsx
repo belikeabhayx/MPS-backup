@@ -1,6 +1,6 @@
 "use client"
 
-import React from 'react'
+import React, { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Card, CardContent } from "@/components/ui/card"
@@ -13,6 +13,7 @@ interface ProductCardProps {
     price: number
     originalPrice?: number
     image: string
+    images?: string[]
     condition: 'New' | 'Used'
     isOnSale?: boolean
     salePercentage?: number
@@ -27,6 +28,7 @@ const ProductCard = ({
     price,
     originalPrice,
     image,
+    images: propImages,
     condition,
     isOnSale,
     salePercentage,
@@ -34,8 +36,32 @@ const ProductCard = ({
     brandLogos,
     slug
 }: ProductCardProps) => {
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const intervalRef = useRef<NodeJS.Timeout | null>(null);
+    const images = propImages && propImages.length > 0 ? propImages : [image];
+
+    const handleMouseEnter = () => {
+        if (images.length > 1) {
+            intervalRef.current = setInterval(() => {
+                setCurrentImageIndex((prev) => (prev + 1) % images.length);
+            }, 1000);
+        }
+    };
+
+    const handleMouseLeave = () => {
+        if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+        }
+        setCurrentImageIndex(0);
+    };
+
     return (
-        <Card className="group relative border border-slate-100 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-lg overflow-hidden flex flex-col w-full h-full">
+        <Card
+            className="group relative border border-slate-100 shadow-none hover:shadow-md transition-all duration-300 bg-white rounded-lg overflow-hidden flex flex-col w-full h-full"
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+        >
             {/* Badges */}
             <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
                 {isOnSale && (
@@ -49,17 +75,23 @@ const ProductCard = ({
             <Link href={`/product/${slug}`} className="block">
                 <div className="relative w-full aspect-square mx-auto bg-slate-50 p-4 flex items-center justify-center">
                     <Image
-                        src={image}
+                        src={images[currentImageIndex]}
                         alt={title}
                         fill
-                        className="rounded-2xl object-contain p-2"
+                        className="rounded-2xl object-contain p-2 transition-opacity duration-300"
                     />
                     {/* Pagination dots simulation */}
-                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
-                        <div className="w-1.5 h-1.5 rounded-full bg-slate-400"></div>
-                        <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
-                        <div className="w-1.5 h-1.5 rounded-full bg-slate-200"></div>
-                    </div>
+                    {images.length > 1 && (
+                        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1 z-10">
+                            {images.slice(0, 3).map((_, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${idx === currentImageIndex % 3 ? 'bg-slate-400' : 'bg-slate-200'
+                                        }`}
+                                />
+                            ))}
+                        </div>
+                    )}
                 </div>
             </Link>
 

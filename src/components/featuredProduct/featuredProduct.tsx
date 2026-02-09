@@ -1,4 +1,3 @@
-
 'use client'
 import React, { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
@@ -16,6 +15,113 @@ import 'swiper/css/free-mode';
 interface FeaturedProductProps {
     products: ProductResult[]
 }
+
+const ProductItem = ({ product }: { product: ProductResult }) => {
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const intervalRef = useRef<NodeJS.Timeout | null>(null);
+    const images = product.images && product.images.length > 0 ? product.images : [product.image];
+
+    const handleMouseEnter = () => {
+        if (images.length > 1) {
+            intervalRef.current = setInterval(() => {
+                setCurrentImageIndex((prev) => (prev + 1) % images.length);
+            }, 1000);
+        }
+    };
+
+    const handleMouseLeave = () => {
+        if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+        }
+        setCurrentImageIndex(0);
+    };
+
+    return (
+        <Link href={`/product/${product.slug}`}>
+            <Card
+                className="w-[292px] h-[447px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col group"
+                onMouseEnter={handleMouseEnter}
+                onMouseLeave={handleMouseLeave}
+            >
+                {/* IMAGE */}
+                <div className="relative mx-2 mt-2 rounded-xl h-[280px] flex items-center justify-center">
+                    {/* Sale badge */}
+                    {product.isOnSale && product.salePercentage && (
+                        <Badge className="absolute top-3 left-3 bg-[#5cb85c] text-white text-[10px] font-semibold px-2 py-1 rounded-md border-none shadow-sm z-10">
+                            SALE {product.salePercentage}%
+                        </Badge>
+                    )}
+
+                    {/* Logo */}
+                    <div className="absolute top-3 right-3 text-[#2e3b84] font-extrabold text-base tracking-tight z-10">
+                        MPS
+                    </div>
+
+                    <div className="relative w-full h-full transition-transform duration-300 group-hover:scale-105">
+                        <Image
+                            src={images[currentImageIndex]}
+                            alt={product.title}
+                            fill
+                            className="rounded-2xl object-cover"
+                            sizes="292px"
+                        />
+                    </div>
+
+                    {/* Pagination dots */}
+                    {images.length > 1 && (
+                        <div className="absolute bottom-3 flex gap-1.5 z-10">
+                            {images.slice(0, 3).map((_, idx) => (
+                                <span
+                                    key={idx}
+                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${idx === currentImageIndex % 3 ? 'bg-gray-500' : 'bg-gray-300'
+                                        }`}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </div>
+
+                {/* CONTENT */}
+                <CardContent className="px-3 pt-2 pb-3 flex flex-col flex-1 font-satoshi">
+                    <p className="text-[10px] font-bold text-[#5cb85c] uppercase tracking-wide mb-1">
+                        {product.condition}
+                    </p>
+
+                    <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0">
+                        {product.title}
+                    </h3>
+
+                    <p className="text-[11px] text-gray-400 mb-3">
+                        {product.availability}
+                    </p>
+
+                    <div className="mt-auto mb-4 flex items-baseline gap-2">
+                        <span className="text-[17px] font-bold text-[#f0ad4e]">
+                            {new Intl.NumberFormat('en-IE', {
+                                style: 'currency',
+                                currency: 'EUR',
+                            }).format(product.price)}
+                        </span>
+
+                        {product.originalPrice && (
+                            <span className="text-[12px] text-gray-400 line-through">
+                                {new Intl.NumberFormat('en-IE', {
+                                    style: 'currency',
+                                    currency: 'EUR',
+                                }).format(product.originalPrice)}
+                            </span>
+                        )}
+                    </div>
+
+                    <Button className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
+                        + Add to cart
+                    </Button>
+                </CardContent>
+            </Card>
+        </Link>
+    );
+};
 
 const FeaturedProduct = ({ products = [] }: FeaturedProductProps) => {
     const swiperRef = useRef<HTMLDivElement>(null);
@@ -118,80 +224,7 @@ const FeaturedProduct = ({ products = [] }: FeaturedProductProps) => {
                 <div className="swiper-wrapper pb-8">
                     {products.map((product) => (
                         <div key={product.id} className="swiper-slide w-auto!">
-                            <Link href={`/product/${product.slug}`}>
-                                <Card
-                                    className="w-[292px] h-[447px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col"
-                                >
-                                    {/* IMAGE */}
-                                    <div className="relative mx-2 mt-2 rounded-xl h-[280px] flex items-center justify-center">
-                                        {/* Sale badge */}
-                                        {product.isOnSale && product.salePercentage && (
-                                            <Badge className="absolute top-3 left-3 bg-[#5cb85c] text-white text-[10px] font-semibold px-2 py-1 rounded-md border-none shadow-sm z-10">
-                                                SALE {product.salePercentage}%
-                                            </Badge>
-                                        )}
-
-                                        {/* Logo */}
-                                        <div className="absolute top-3 right-3 text-[#2e3b84] font-extrabold text-base tracking-tight z-10">
-                                            MPS
-                                        </div>
-
-                                        <div className="relative w-full h-full transition-transform duration-300 group-hover:scale-105">
-                                            <Image
-                                                src={product.image}
-                                                alt={product.title}
-                                                fill
-                                                className="rounded-2xl object-cover"
-                                                sizes="292px"
-                                            />
-                                        </div>
-
-                                        {/* Pagination dots */}
-                                        <div className="absolute bottom-3 flex gap-1.5 z-10">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-gray-500" />
-                                            <span className="w-1.5 h-1.5 rounded-full bg-gray-300" />
-                                            <span className="w-1.5 h-1.5 rounded-full bg-gray-300" />
-                                        </div>
-                                    </div>
-
-                                    {/* CONTENT */}
-                                    <CardContent className="px-3 pt-2 pb-3 flex flex-col flex-1 font-satoshi">
-                                        <p className="text-[10px] font-bold text-[#5cb85c] uppercase tracking-wide mb-1">
-                                            {product.condition}
-                                        </p>
-
-                                        <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0">
-                                            {product.title}
-                                        </h3>
-
-                                        <p className="text-[11px] text-gray-400 mb-3">
-                                            {product.availability}
-                                        </p>
-
-                                        <div className="mt-auto mb-4 flex items-baseline gap-2">
-                                            <span className="text-[17px] font-bold text-[#f0ad4e]">
-                                                {new Intl.NumberFormat('en-IE', {
-                                                    style: 'currency',
-                                                    currency: 'EUR',
-                                                }).format(product.price)}
-                                            </span>
-
-                                            {product.originalPrice && (
-                                                <span className="text-[12px] text-gray-400 line-through">
-                                                    {new Intl.NumberFormat('en-IE', {
-                                                        style: 'currency',
-                                                        currency: 'EUR',
-                                                    }).format(product.originalPrice)}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        <Button className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
-                                            + Add to cart
-                                        </Button>
-                                    </CardContent>
-                                </Card>
-                            </Link>
+                            <ProductItem product={product} />
                         </div>
                     ))}
                 </div>
