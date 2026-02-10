@@ -1,6 +1,10 @@
 import Image from 'next/image'
 
-const ContactUs = () => {
+interface ContactUsProps {
+    productName: string;
+}
+
+const ContactUs = ({ productName }: ContactUsProps) => {
     return (
         <div className="container mx-auto md:px-4 max-w-7xl h-[286px] mb-96 md:mb-20">
             <div className="bg-[#F7F8FB] md:rounded-[2rem] p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12 w-full mx-auto">
@@ -17,7 +21,7 @@ const ContactUs = () => {
                     <div className="space-y-1">
                         <h2 className="text-2xl md:text-4xl font-serif text-[#1E2548] leading-[1.2]">
                             Have a question about <br className="hidden md:block" />
-                            {`{product name}`}? <br className="hidden md:block" />
+                            {productName}? <br className="hidden md:block" />
                             Please contact us
                         </h2>
                     </div>

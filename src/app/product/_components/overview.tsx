@@ -1,9 +1,21 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export default function Overview() {
+interface OverviewProps {
+    product: {
+        description?: string;
+        title: string;
+        images?: string[];
+        attributes?: Array<{
+            name: string;
+            terms: Array<{ name: string }>;
+        }>;
+    };
+}
+
+export default function Overview({ product }: OverviewProps) {
     const [activeTab, setActiveTab] = useState("Overview");
 
     const tabs = [
@@ -11,6 +23,10 @@ export default function Overview() {
         { name: "Description", label: "Description" },
         { name: "Compatibility", label: "Engine Compatibility" },
     ];
+
+    // Helper to find specific attributes if needed, or just display all in Overview
+    // For now, let's assume we display basic info in Overview and full description in Description.
+    // Compatibility might be a specific attribute or just part of description.
 
     return (
         <section className="w-full bg-white mb-5">
@@ -44,39 +60,38 @@ export default function Overview() {
                             <div className="space-y-6">
                                 <div>
                                     <h2 className="text-xl font-bold text-gray-900 mb-2">
-                                        Beschrijving Remeha Avanta Ace 28C CW4 (80/80)
+                                        {product.title}
                                     </h2>
                                     <p className="font-semibold text-gray-900">
-                                        Productinformatie
+                                        Product Information
                                     </p>
                                 </div>
 
-                                <ul className="space-y-3">
-                                    {[
-                                        "Geschikt voor: Gemiddelde tot grotere huishoudens",
-                                        "Woningtype: Tussen- of hoekwoning",
-                                        "Gemiddeld douche- of keukengebruik of voor het vullen van een kleiner bad (100-120 liter)",
-                                        "Cv-vermogen 50/30° C 6,3 – 26,1 kW",
-                                        "Maximale tapcapaciteit bij 40°C 13,4 l/min"
-                                    ].map((item, i) => (
-                                        <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                            <span>{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
+                                {product.attributes && product.attributes.length > 0 ? (
+                                    <ul className="space-y-3">
+                                        {product.attributes.map((attr, i) => (
+                                            <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
+                                                <span className="font-bold mr-1">{attr.name}:</span>
+                                                <span>{attr.terms.map(t => t.name).join(", ")}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="text-gray-600">No specific attributes available.</p>
+                                )}
                             </div>
                         )}
 
                         {activeTab === "Description" && (
-                            <div className="text-gray-600">
-                                <p>Additional description content would go here. Matching the style of the overview tab.</p>
+                            <div className="text-gray-600 leading-relaxed">
+                                <div dangerouslySetInnerHTML={{ __html: product.description || '<p>No description available.</p>' }} />
                             </div>
                         )}
 
                         {activeTab === "Compatibility" && (
                             <div className="text-gray-600">
-                                <p>Engine compatibility information would go here.</p>
+                                <p>Please check the description or contact us for detailed engine compatibility information.</p>
                             </div>
                         )}
                     </div>
@@ -84,8 +99,8 @@ export default function Overview() {
                     {/* Right Column: Image */}
                     <div className="relative bg-white border border-[#0000000D] m-6 md:m-0 p-6 md:p-8 flex items-center justify-center min-h-[300px] md:min-h-[400px]">
                         <img
-                            src="/product.png"
-                            alt="Product Overview"
+                            src={product.images?.[0] || "/product.png"}
+                            alt={product.title || "Product Overview"}
                             className="w-full h-auto max-h-[250px] md:max-h-[350px] object-contain mix-blend-multiply"
                         />
                     </div>

@@ -105,7 +105,7 @@ export default function ProductPage({ product }: ProductPageProps) {
 
                     {/* Description */}
                     <div className="text-gray-600 leading-6 text-md">
-                        <div className="mb-3 font-satoshi" dangerouslySetInnerHTML={{ __html: product.description || '' }} />
+                        <div className="mb-3 font-satoshi line-clamp-3" dangerouslySetInnerHTML={{ __html: product.description || '' }} />
                         <a href="#" className="text-xs font-bold text-black underline hover:text-blue-900 transition-colors uppercase tracking-wide">
                             Know more
                         </a>
@@ -199,7 +199,16 @@ export default function ProductPage({ product }: ProductPageProps) {
                         {/* Shipping Info */}
                         <div className="flex items-start gap-2 text-[#16A34A] text-xs p-3 w-full max-w-[512px] h-auto min-h-[42px] bg-white rounded-2xl">
                             <Truck className="w-5 h-5 shrink-0 mt-0.5" />
-                            <span className="leading-relaxed">Ships Monday if ordered before 16:00 (Benelux and most EU destinations).</span>
+                            <span className="leading-relaxed">{(() => {
+                                const now = new Date();
+                                const day = now.getDay(); // 0 = Sun, 1 = Mon...
+                                const hour = now.getHours();
+
+                                if (day === 0 || day === 6) return "Ships Monday (Benelux and most EU destinations).";
+                                if (day === 5 && hour >= 16) return "Ships Monday (Benelux and most EU destinations).";
+                                if (hour >= 16) return "Ships Tomorrow (Benelux and most EU destinations).";
+                                return "Ships Today if ordered before 16:00 (Benelux and most EU destinations).";
+                            })()}</span>
                         </div>
                     </div>
 
@@ -223,7 +232,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                             OEM or Aftermarket:
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
-                            OEM
+                            {product.attributes?.find(attr => attr.name.toLowerCase().includes('oem') || attr.name.toLowerCase().includes('brand'))?.terms?.[0]?.name || 'Aftermarket'}
                         </div>
 
                         {/* Row 3 */}
@@ -231,7 +240,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                             Brand:
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
-                            Volvo Penta
+                            {product.brands?.[0]?.name || product.attributes?.find(attr => attr.name.toLowerCase() === 'brand' || attr.name.toLowerCase() === 'manufacturer')?.terms?.[0]?.name || 'N/A'}
                         </div>
 
                         {/* Row 4 */}

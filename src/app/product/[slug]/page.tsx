@@ -6,9 +6,8 @@ import NormalFooter from '@/components/footer/footer'
 import SuggestedProduct from '../_components/suggestedProduct'
 import Navbar from '@/components/navbar/navbar'
 import NavMenu from '@/components/navbar/nav-menu'
-import { fetchProductBySlug } from '@/lib/api'
+import { fetchProductBySlug, fetchProducts } from '@/lib/api'
 import { notFound } from 'next/navigation'
-
 import type { Metadata } from 'next'
 
 interface PageProps {
@@ -40,6 +39,7 @@ export async function generateMetadata(
     }
 }
 
+
 const Page = async (props: PageProps) => {
     const params = await props.params;
     const product = await fetchProductBySlug(params.slug)
@@ -55,10 +55,10 @@ const Page = async (props: PageProps) => {
                 <NavMenu />
             </div>
             <ProductPage product={product} />
-            <Overview />
+            <Overview product={product} /> {/* Passed product */}
             <SuggestedProduct />
             <Feedback />
-            <ContactUs />
+            <ContactUs productName={product.title} /> {/* Passed product name */}
             <NormalFooter />
         </div>
     )

@@ -64,6 +64,12 @@ export interface StoreProduct {
         text: string;
         class: string;
     };
+    brands?: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        link: string;
+    }>;
 }
 
 export interface ProductResult {
@@ -82,6 +88,22 @@ export interface ProductResult {
     sku?: string; // Added: SKU
     stockStatus?: string; // Added: Stock status
     slug: string; // Added: Slug for dynamic routing
+    attributes?: Array<{
+        id: number;
+        name: string;
+        taxonomy: string;
+        terms: Array<{
+            id: number;
+            name: string;
+            slug: string;
+        }>;
+    }>;
+    brands?: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        link: string;
+    }>;
 }
 
 export interface ProductResponse {
@@ -373,7 +395,9 @@ export async function fetchProducts(
                 shortDescription: product.short_description || '',
                 sku: product.sku || '',
                 stockStatus: product.stock_status || '',
-                slug: product.slug
+                slug: product.slug,
+                attributes: product.attributes || [], // Added attributes
+                brands: product.brands || []
             };
         });
 
@@ -450,7 +474,9 @@ export async function fetchProductBySlug(slug: string): Promise<ProductResult | 
                 shortDescription: product.short_description || '',
                 sku: product.sku || '',
                 stockStatus: product.stock_status || '',
-                slug: product.slug
+                slug: product.slug,
+                attributes: product.attributes || [], // Added attributes
+                brands: product.brands || []
             };
         }
 
