@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { persist, createJSONStorage } from 'zustand/middleware'
 
 export interface CartItem {
     id: string
@@ -69,6 +69,15 @@ export const useCartStore = create<CartStore>()(
         }),
         {
             name: 'cart-storage',
+            storage: createJSONStorage(() => localStorage),
         }
     )
 )
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'cart-storage') {
+            useCartStore.persist.rehydrate()
+        }
+    })
+}
