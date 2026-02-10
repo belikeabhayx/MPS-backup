@@ -22,15 +22,23 @@ export default function ProductPage({ product }: ProductPageProps) {
     const [quantity, setQuantity] = useState(1);
     const [activeImage, setActiveImage] = useState(0);
     const addToCart = useCartStore((state) => state.addToCart);
+    const cartItems = useCartStore((state) => state.items);
     const router = useRouter();
 
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
+
+    const currentCartItem = cartItems.find(item => item.id === product.id);
+    const currentCartQuantity = currentCartItem?.quantity || 0;
+    const maxStock = product.stockQuantity ?? Infinity;
+    const availableToAdd = Math.max(0, maxStock - currentCartQuantity);
 
     const handleQuantityChange = (type: "inc" | "dec") => {
         if (type === "dec" && quantity > 1) {
             setQuantity(prev => prev - 1);
         } else if (type === "inc") {
-            setQuantity(prev => prev + 1);
+            if (quantity < availableToAdd) {
+                setQuantity(prev => prev + 1);
+            }
         }
     };
 
@@ -151,7 +159,8 @@ export default function ProductPage({ product }: ProductPageProps) {
                                 />
                                 <button
                                     onClick={() => handleQuantityChange("inc")}
-                                    className="px-4 h-full hover:bg-gray-50 text-gray-600 transition-colors"
+                                    disabled={quantity >= availableToAdd}
+                                    className={`px-4 h-full transition-colors ${quantity >= availableToAdd ? 'text-gray-300 cursor-not-allowed' : 'hover:bg-gray-50 text-gray-600'}`}
                                 >
                                     <Plus className="w-4 h-4" />
                                 </button>
@@ -160,13 +169,15 @@ export default function ProductPage({ product }: ProductPageProps) {
                             {/* Add to Cart */}
                             <Button
                                 onClick={() => {
+                                    if (quantity + currentCartQuantity > maxStock) return;
                                     for (let i = 0; i < quantity; i++) {
                                         addToCart({
                                             id: product.id,
                                             title: product.title,
                                             price: product.price,
                                             image: images[0],
-                                            slug: product.slug
+                                            slug: product.slug,
+                                            stockQuantity: product.stockQuantity ?? null
                                         });
                                     }
                                 }}
@@ -178,13 +189,15 @@ export default function ProductPage({ product }: ProductPageProps) {
                             {/* Buy Now */}
                             <Button
                                 onClick={() => {
+                                    if (quantity + currentCartQuantity > maxStock) return;
                                     for (let i = 0; i < quantity; i++) {
                                         addToCart({
                                             id: product.id,
                                             title: product.title,
                                             price: product.price,
                                             image: images[0],
-                                            slug: product.slug
+                                            slug: product.slug,
+                                            stockQuantity: product.stockQuantity ?? null
                                         });
                                     }
                                     router.push('/cart');

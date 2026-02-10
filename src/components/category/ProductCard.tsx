@@ -21,6 +21,7 @@ interface ProductCardProps {
     availability?: string
     brandLogos?: string
     slug: string
+    stockQuantity?: number | null
 }
 
 const ProductCard = ({
@@ -35,7 +36,8 @@ const ProductCard = ({
     salePercentage,
     availability = "Available on backorder | Shipped in 3-4 days",
     brandLogos,
-    slug
+    slug,
+    stockQuantity
 }: ProductCardProps) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -141,7 +143,8 @@ const ProductCard = ({
                             title,
                             price,
                             image: images[0],
-                            slug
+                            slug,
+                            stockQuantity: stockQuantity ?? null
                         })
                     }}
                     className="w-[158.12px] h-[27.9px] md:w-full md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"

@@ -59,6 +59,7 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
         shortDescription: product.short_description || '',
         sku: product.sku || '',
         stockStatus: product.stock_status || '',
+        stockQuantity: product.add_to_cart?.maximum ?? null,
         slug: product.slug,
         attributes: product.attributes || [],
         brands: product.brands || []
@@ -124,7 +125,17 @@ export async function fetchProducts(
         const totalPages = parseInt(response.headers.get('u-total-pages') || response.headers.get('X-WP-TotalPages') || '0', 10);
         const data: StoreProduct[] = await response.json();
 
-        const products = data.map(mapStoreProductToResult);
+        // Map to internal format
+        const allProducts = data.map(mapStoreProductToResult);
+
+        // Deduplicate by ID
+        const uniqueProductsMap = new Map<string, ProductResult>();
+        allProducts.forEach(p => {
+            if (!uniqueProductsMap.has(p.id)) {
+                uniqueProductsMap.set(p.id, p);
+            }
+        });
+        const products = Array.from(uniqueProductsMap.values());
 
         return { products, total, totalPages };
     } catch (error) {

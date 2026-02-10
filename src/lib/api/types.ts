@@ -70,6 +70,11 @@ export interface StoreProduct {
         slug: string;
         link: string;
     }>;
+    add_to_cart?: {
+        minimum: number;
+        maximum: number;
+        multiple_of: number;
+    };
 }
 
 export interface ProductResult {
@@ -87,6 +92,7 @@ export interface ProductResult {
     shortDescription?: string;
     sku?: string;
     stockStatus?: string;
+    stockQuantity?: number | null;
     slug: string;
     attributes?: Array<{
         id: number;

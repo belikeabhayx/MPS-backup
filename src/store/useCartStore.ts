@@ -8,6 +8,7 @@ export interface CartItem {
     image: string
     slug: string
     quantity: number
+    stockQuantity: number | null
 }
 
 interface CartStore {
@@ -33,6 +34,12 @@ export const useCartStore = create<CartStore>()(
                     const existingItem = state.items.find((item) => item.id === product.id)
                     let newItems;
                     if (existingItem) {
+                        // Check stock limit
+                        if (existingItem.stockQuantity !== null && existingItem.quantity >= existingItem.stockQuantity) {
+                            // Optionally return early or show error (UI should handle this ideally)
+                            return { items: state.items, isOpen: true };
+                        }
+
                         newItems = state.items.map((item) =>
                             item.id === product.id
                                 ? { ...item, quantity: item.quantity + 1 }
@@ -52,9 +59,15 @@ export const useCartStore = create<CartStore>()(
             updateQuantity: (productId, quantity) => {
                 if (quantity < 1) return
                 set((state) => ({
-                    items: state.items.map((item) =>
-                        item.id === productId ? { ...item, quantity } : item
-                    ),
+                    items: state.items.map((item) => {
+                        if (item.id === productId) {
+                            if (item.stockQuantity !== null && quantity > item.stockQuantity) {
+                                return item;
+                            }
+                            return { ...item, quantity };
+                        }
+                        return item;
+                    }),
                 }))
             },
             clearCart: () => {
