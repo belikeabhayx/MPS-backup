@@ -125,7 +125,8 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
                                 title: product.title,
                                 price: product.price,
                                 image: images[0],
-                                slug: product.slug
+                                slug: product.slug,
+                                stockQuantity: product.stockQuantity ?? null
                             });
                         }}
                         className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"

@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { useCartStore } from '@/store/useCartStore'
 
 const products = [
     {
@@ -15,7 +16,8 @@ const products = [
         image: "/volvo_penta_zinc_anode.png",
         condition: "NEW CONDITION",
         availability: "Available on backorder | Shipped in 3-4 days",
-        sale: "10%"
+        sale: "10%",
+        stockQuantity: 10
     },
     {
         id: 2,
@@ -25,7 +27,8 @@ const products = [
         image: "/volvo_penta_zinc_anode.png",
         condition: "NEW CONDITION",
         availability: "Available on backorder | Shipped in 3-4 days",
-        sale: "10%"
+        sale: "10%",
+        stockQuantity: 10
     },
     {
         id: 3,
@@ -35,7 +38,8 @@ const products = [
         image: "/volvo_penta_zinc_anode.png",
         condition: "NEW CONDITION",
         availability: "Available on backorder | Shipped in 3-4 days",
-        sale: "10%"
+        sale: "10%",
+        stockQuantity: 10
     },
     {
         id: 4,
@@ -45,7 +49,8 @@ const products = [
         image: "/volvo_penta_zinc_anode.png",
         condition: "NEW CONDITION",
         availability: "Available on backorder | Shipped in 3-4 days",
-        sale: "10%"
+        sale: "10%",
+        stockQuantity: 10
     },
     {
         id: 5,
@@ -55,7 +60,8 @@ const products = [
         image: "/volvo_penta_zinc_anode.png",
         condition: "NEW CONDITION",
         availability: "Available on backorder | Shipped in 3-4 days",
-        sale: "10%"
+        sale: "10%",
+        stockQuantity: 10
     }
 ]
 
@@ -65,6 +71,7 @@ const SuggestedProduct = () => {
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
     const [isDraggingCards, setIsDraggingCards] = useState(false);
+    const addToCart = useCartStore((state) => state.addToCart);
 
     // Refs for drag state to avoid dependency stale closures in event listeners
     const dragInfo = useRef({
@@ -232,7 +239,18 @@ const SuggestedProduct = () => {
                                     </span>
                                 </div>
 
-                                <Button className="w-full md:w-[272px] h-[30px] md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
+                                <Button
+                                    onClick={() => {
+                                        addToCart({
+                                            id: product.id.toString(),
+                                            title: product.title,
+                                            price: product.price,
+                                            image: product.image,
+                                            slug: 'volvo-penta-zinc-anode-855105', // dummy slug
+                                            stockQuantity: product.stockQuantity
+                                        })
+                                    }}
+                                    className="w-full md:w-[272px] h-[30px] md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5">
                                     + Add to cart
                                 </Button>
                             </CardContent>
