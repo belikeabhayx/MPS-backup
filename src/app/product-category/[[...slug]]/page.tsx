@@ -7,7 +7,7 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
-import ContactUs from '../../product/_components/contactUs';
+import ContactUs from '../../product/[slug]/_components/contactUs';
 import MobileFilterBar from '../_components/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts, fetchCategories, fetchCategoryBySlug } from '@/lib/api'

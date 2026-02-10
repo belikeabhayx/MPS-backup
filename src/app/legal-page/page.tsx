@@ -5,7 +5,7 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
-import ContactUs from '../product/_components/contactUs';
+import ContactUs from '../product/[slug]/_components/contactUs';
 import Content from './_components/content';
 
 const LegalPage = () => {
@@ -38,7 +38,7 @@ const LegalPage = () => {
           </div>
 
           {/* Content */}
-          <Content/>
+          <Content />
         </div>
       </div>
       <div className="block lg:hidden container mx-auto px-4 mb-8">
