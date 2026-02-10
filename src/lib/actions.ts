@@ -1,7 +1,6 @@
 "use server";
 
-import { Brand, Category, AttributeTerm } from "./api";
-import { unstable_cache } from "next/cache";
+import { Brand, Category, AttributeTerm } from "./api/types";
 
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 

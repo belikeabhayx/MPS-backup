@@ -44,7 +44,7 @@ const LegalPage = () => {
       <div className="block lg:hidden container mx-auto px-4 mb-8">
         <PartNotFoundCTA className="w-full h-auto min-h-[296px]" />
       </div>
-      <ContactUs />
+      <ContactUs productName="our products" />
 
       <NormalFooter />
     </>

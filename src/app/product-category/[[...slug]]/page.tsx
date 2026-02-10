@@ -124,7 +124,7 @@ const CategoryPage = async (props: CategoryPageProps) => {
             </div>
             <Review />
             <div className='hidden md:block'>
-                <ContactUs />
+                <ContactUs productName={currentCategory ? currentCategory.name : 'our products'} />
             </div>
             <div className="hidden md:block">
                 <NormalFooter />

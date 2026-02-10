@@ -117,7 +117,7 @@ export default function SearchResultPage() {
             </Suspense>
 
             <div className='hidden md:block'>
-                <ContactUs />
+                <ContactUs productName="our products" />
             </div>
             <div className="hidden md:block">
                 <NormalFooter />

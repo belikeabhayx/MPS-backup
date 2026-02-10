@@ -109,9 +109,10 @@ const ProductCard = ({
                     </h3>
                 </Link>
 
-                <p className="text-[7.28px] md:text-[11px] text-gray-400 font-medium mb-3">
-                    {availability}
-                </p>
+                <p
+                    className="text-[7.28px] md:text-[11px] text-gray-400 font-medium mb-3"
+                    dangerouslySetInnerHTML={{ __html: availability }}
+                />
 
                 <div className="mt-auto mb-4 flex items-baseline gap-2">
                     <span className="text-[17px] font-bold text-[#f0ad4e]">

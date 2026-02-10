@@ -1,0 +1,139 @@
+export interface BlogPost {
+    id: number;
+    slug: string;
+    title: {
+        rendered: string;
+    };
+    excerpt: {
+        rendered: string;
+    };
+    date: string;
+    _embedded?: {
+        'wp:featuredmedia'?: Array<{
+            source_url: string;
+            alt_text?: string;
+        }>;
+        author?: Array<{
+            name: string;
+            avatar_urls?: {
+                [key: string]: string;
+            };
+        }>;
+    };
+    content: {
+        rendered: string;
+        protected?: boolean;
+    };
+}
+
+export interface StoreProduct {
+    id: number;
+    name: string;
+    slug: string;
+    permalink: string;
+    description: string;
+    short_description: string;
+    sku: string;
+    prices: {
+        price: string; // Minor units, e.g., "1195" for 11.95
+        regular_price: string;
+        sale_price: string;
+        currency_code: string;
+        currency_minor_unit: number;
+    };
+    images: Array<{
+        id: number;
+        src: string;
+        name: string;
+        alt: string;
+    }>;
+    attributes: Array<{
+        id: number;
+        name: string;
+        taxonomy: string;
+        terms: Array<{
+            id: number;
+            name: string;
+            slug: string;
+        }>;
+    }>;
+    is_in_stock: boolean;
+    is_on_backorder: boolean;
+    stock_status: string;
+    stock_availability: {
+        text: string;
+        class: string;
+    };
+    brands?: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        link: string;
+    }>;
+}
+
+export interface ProductResult {
+    id: string;
+    title: string;
+    price: number;
+    originalPrice?: number;
+    image: string;
+    images?: string[];
+    condition: 'New' | 'Used';
+    isOnSale: boolean;
+    salePercentage?: number;
+    availability: string;
+    description?: string;
+    shortDescription?: string;
+    sku?: string;
+    stockStatus?: string;
+    slug: string;
+    attributes?: Array<{
+        id: number;
+        name: string;
+        taxonomy: string;
+        terms: Array<{
+            id: number;
+            name: string;
+            slug: string;
+        }>;
+    }>;
+    brands?: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        link: string;
+    }>;
+}
+
+export interface ProductResponse {
+    products: ProductResult[];
+    total: number;
+    totalPages: number;
+}
+
+export interface Category {
+    id: number;
+    name: string;
+    slug: string;
+    count: number;
+    parent: number;
+    description?: string;
+    link?: string;
+}
+
+export interface Brand {
+    id: number;
+    name: string;
+    slug: string;
+    count: number;
+    description?: string;
+    link?: string;
+}
+
+export interface AttributeTerm {
+    id: number;
+    name: string;
+    slug: string;
+    count: number;
+}
