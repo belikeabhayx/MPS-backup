@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
@@ -10,7 +10,16 @@ interface BlogPost {
     id: number;
     title: string;
     image: string;
-    link: string; // Added link for navigation
+    link: string;
+}
+
+interface WordpressPost {
+    id: number;
+    slug: string;
+    title: { rendered: string };
+    _embedded?: {
+        'wp:featuredmedia'?: Array<{ source_url: string }>;
+    };
 }
 
 const BlogCarousel: React.FC = () => {
@@ -20,12 +29,13 @@ const BlogCarousel: React.FC = () => {
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
     const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const loadBlogs = async () => {
             try {
                 const { posts } = await fetchBlogs();
-                const formattedPosts = posts.map((post: any) => ({
+                const formattedPosts = posts.map((post: WordpressPost) => ({
                     id: post.id,
                     title: post.title.rendered,
                     image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '/default.png',
@@ -34,6 +44,8 @@ const BlogCarousel: React.FC = () => {
                 setBlogPosts(formattedPosts);
             } catch (error) {
                 console.error('Failed to fetch blogs:', error);
+            } finally {
+                setLoading(false);
             }
         };
 
@@ -41,7 +53,7 @@ const BlogCarousel: React.FC = () => {
     }, []);
 
     useEffect(() => {
-        if (swiperRef.current && blogPosts.length > 0) {
+        if (!loading && swiperRef.current && blogPosts.length > 0) {
             const swiper = new Swiper(swiperRef.current, {
                 modules: [FreeMode],
                 slidesPerView: 'auto',
@@ -75,18 +87,19 @@ const BlogCarousel: React.FC = () => {
                 swiper.destroy();
             };
         }
-    }, [blogPosts]);
+    }, [blogPosts, loading]);
 
-    const handleSliderMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-        setIsDraggingSlider(true);
-        updateSlider(e.clientX);
-    };
-
-    const updateSlider = (clientX: number) => {
+    // Fix: wrapped in useCallback so the mousemove effect always sees the latest swiperInstance
+    const updateSlider = useCallback((clientX: number) => {
         if (!sliderTrackRef.current || !swiperInstance) return;
         const rect = sliderTrackRef.current.getBoundingClientRect();
         const percentage = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
         swiperInstance.setProgress(percentage, 0);
+    }, [swiperInstance]);
+
+    const handleSliderMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+        setIsDraggingSlider(true);
+        updateSlider(e.clientX);
     };
 
     useEffect(() => {
@@ -110,10 +123,11 @@ const BlogCarousel: React.FC = () => {
             window.removeEventListener('mousemove', handleMouseMove);
             window.removeEventListener('mouseup', handleMouseUp);
         };
-    }, [isDraggingSlider, swiperInstance]);
+        // Fix: updateSlider is now stable via useCallback, safe to include here
+    }, [isDraggingSlider, updateSlider]);
 
-    if (blogPosts.length === 0) {
-        return null; // Don't render if no posts
+    if (!loading && blogPosts.length === 0) {
+        return null;
     }
 
     return (
@@ -124,54 +138,82 @@ const BlogCarousel: React.FC = () => {
                     <h2 className="text-[24px] md:text-[64px] font-serif text-[#000000]">Blogs</h2>
                 </div>
 
-                {/* Swiper Carousel */}
-                <div ref={swiperRef} className="swiper overflow-hidden">
-                    <div className="swiper-wrapper">
-                        {blogPosts.map((post) => (
-                            <div
-                                key={post.id}
-                                className="swiper-slide max-md:!w-[233px]"
-                                style={{ width: '373px', maxWidth: '90vw' }}
-                            >
-                                <a href={post.link} className="group cursor-pointer h-full block">
-                                    <div className="relative rounded-2xl overflow-hidden h-[283px] md:h-[455px]">
-                                        {/* Image */}
-                                        <img
-                                            src={post.image}
-                                            alt={post.title}
-                                            className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                                        />
-
-                                        {/* Gradient Overlay */}
-                                        <div className="absolute inset-0 bg-linear-to-t from-blue-900/90 via-blue-900/50 to-transparent"></div>
-
-                                        {/* Title */}
+                {loading ? (
+                    // Skeleton Loader
+                    <div className="overflow-hidden">
+                        <div className="flex gap-8 overflow-hidden">
+                            {[1, 2, 3, 4].map((item) => (
+                                <div
+                                    key={item}
+                                    className="shrink-0 max-md:w-[233px]!"
+                                    style={{ width: '373px', maxWidth: '90vw' }}
+                                >
+                                    <div className="relative rounded-2xl overflow-hidden h-[283px] md:h-[455px] bg-gray-200 animate-pulse">
+                                        <div className="w-full h-full bg-gray-300" />
                                         <div className="absolute bottom-0 left-0 right-0 p-8">
-                                            <h3 className="text-white text-[16px] md:text-2xl font-serif leading-tight">
-                                                {post.title}
-                                            </h3>
+                                            <div className="h-6 md:h-8 bg-gray-400 rounded w-3/4 mb-2" />
+                                            <div className="h-6 md:h-8 bg-gray-400 rounded w-1/2" />
                                         </div>
                                     </div>
-                                </a>
-                            </div>
-                        ))}
+                                </div>
+                            ))}
+                        </div>
+                        <div className="w-full max-w-[1024px] h-1.5 bg-gray-200 rounded-full mt-12 md:mt-20 lg:mt-30 mx-auto animate-pulse" />
                     </div>
-                </div>
+                ) : (
+                    <>
+                        {/* Swiper Carousel */}
+                        <div ref={swiperRef} className="swiper overflow-hidden">
+                            <div className="swiper-wrapper">
+                                {blogPosts.map((post) => (
+                                    <div
+                                        key={post.id}
+                                        className="swiper-slide max-md:w-[233px]!"
+                                        style={{ width: '373px', maxWidth: '90vw' }}
+                                    >
+                                        <a href={post.link} className="group cursor-pointer h-full block">
+                                            <div className="relative rounded-2xl overflow-hidden h-[283px] md:h-[455px]">
+                                                {/* Fix: object-cover instead of object-contain to prevent gaps */}
+                                                <img
+                                                    src={post.image}
+                                                    alt={post.title}
+                                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                />
 
-                {/* Slider Control */}
-                <div
-                    ref={sliderTrackRef}
-                    className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-12 md:mt-20 lg:mt-30 mx-auto overflow-hidden relative select-none px-4 sm:px-6 md:px-8 ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
-                    onMouseDown={handleSliderMouseDown}
-                >
-                    <div
-                        className={`h-full bg-[#2e3b84]/20 w-1/2 rounded-full absolute top-0 left-0 hover:bg-[#2e3b84]/30 transition-colors ${isDraggingSlider ? 'bg-[#2e3b84]/40' : ''}`}
-                        style={{
-                            transform: `translateX(${scrollProgress * 100}%)`,
-                            willChange: 'transform'
-                        }}
-                    ></div>
-                </div>
+                                                {/* Gradient Overlay */}
+                                                <div className="absolute inset-0 bg-linear-to-t from-blue-900/90 via-blue-900/50 to-transparent"></div>
+
+                                                {/* Title */}
+                                                <div className="absolute bottom-0 left-0 right-0 p-8">
+                                                    <h3 className="text-white text-[16px] md:text-2xl font-serif leading-tight">
+                                                        {post.title}
+                                                    </h3>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Slider Control */}
+                        {/* Fix: removed overflow-hidden; thumb position math corrected so it stays within bounds */}
+                        <div
+                            ref={sliderTrackRef}
+                            className={`w-full max-w-[1024px] h-1.5 bg-gray-100 rounded-full mt-12 md:mt-20 lg:mt-30 mx-auto relative select-none px-4 sm:px-6 md:px-8 ${isDraggingSlider ? 'cursor-grabbing' : 'cursor-grab'}`}
+                            onMouseDown={handleSliderMouseDown}
+                        >
+                            {/* Fix: thumb is 50% wide, so translateX is capped at 50% to stay within the track */}
+                            <div
+                                className={`h-full bg-[#2e3b84]/20 w-1/2 rounded-full absolute top-0 left-0 hover:bg-[#2e3b84]/30 transition-colors ${isDraggingSlider ? 'bg-[#2e3b84]/40' : ''}`}
+                                style={{
+                                    transform: `translateX(${scrollProgress * 50}%)`,
+                                    willChange: 'transform'
+                                }}
+                            ></div>
+                        </div>
+                    </>
+                )}
             </div>
         </div>
     );
