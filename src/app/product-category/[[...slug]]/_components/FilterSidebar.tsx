@@ -102,15 +102,16 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             />
 
             {/* Brands Filter */}
-            <FilterCheckboxGroup
-                title="Filter by brands"
-                items={brands.map(b => ({ id: b.id, name: b.name, slug: b.slug || b.id.toString() }))}
-                selectedValue={selectedBrand}
-                onSelect={(value) => updateFilter('brand', value)}
-                idPrefix="brand"
-                showCount={false}
-                scrollable
-            />
+            {brands.length > 0 && (
+                <FilterCheckboxGroup
+                    title="Filter by brands"
+                    items={brands.map(b => ({ id: b.id, name: b.name, slug: b.slug || b.id.toString(), count: b.count }))}
+                    selectedValue={selectedBrand}
+                    onSelect={(value) => updateFilter('brand', value)}
+                    idPrefix="brand"
+                    scrollable
+                />
+            )}
 
             {/* Model Filter */}
             {models.length > 0 && (

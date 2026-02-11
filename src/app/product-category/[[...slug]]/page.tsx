@@ -11,7 +11,6 @@ import ContactUs from '@/components/contactUs/ContactUs';
 import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts, fetchCategories, fetchCategoryBySlug, fetchSubCategories, fetchCollectionData, fetchCategoryAttributeCounts } from '@/lib/api'
-import { fetchBrands } from '@/lib/actions'
 import { AttributeFilter } from '@/lib/api/products'
 
 
@@ -66,19 +65,19 @@ const CategoryPage = async (props: CategoryPageProps) => {
 
     const PER_PAGE = 12;
     // Fetch data in parallel
-    const [productsData, categories, brands, attrCounts, subcategories, priceRange] = await Promise.all([
+    const [productsData, categories, categoryData, subcategories, priceRange] = await Promise.all([
         fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters),
         fetchCategories(),
-        fetchBrands(),
         fetchCategoryAttributeCounts(categoryId),
         currentCategory ? fetchSubCategories(currentCategory.id) : Promise.resolve([]),
         fetchCollectionData(categoryId)
     ]);
 
-    // Extract per-taxonomy attribute terms with category-specific counts
-    const conditionTerms = attrCounts.get('pa_condition') || [];
-    const modelTerms = attrCounts.get('pa_model') || [];
-    const oemTerms = attrCounts.get('pa_oem-or-aftermarket') || [];
+    // Extract per-taxonomy attribute terms and brands with category-specific counts
+    const conditionTerms = categoryData.attributes.get('pa_condition') || [];
+    const modelTerms = categoryData.attributes.get('pa_model') || [];
+    const oemTerms = categoryData.attributes.get('pa_oem-or-aftermarket') || [];
+    const brands = categoryData.brands;
 
     const { products, totalPages, total } = productsData;
 

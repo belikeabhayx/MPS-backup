@@ -214,16 +214,19 @@ export async function fetchCollectionData(categoryId?: number): Promise<{ minPri
 }
 
 /**
- * Fetches ALL products in a category and computes attribute term counts.
- * Returns a Map where key = taxonomy slug (e.g. "pa_condition") and
- * value = array of AttributeTerm with counts specific to this category.
+ * Fetches ALL products in a category and computes attribute term + brand counts.
+ * Returns attributes (Map: taxonomy → AttributeTerm[]) and brands (Brand[]),
+ * all with counts specific to this category.
  */
 export async function fetchCategoryAttributeCounts(
     categoryId?: number
-): Promise<Map<string, import('./types').AttributeTerm[]>> {
-    const result = new Map<string, import('./types').AttributeTerm[]>();
+): Promise<{
+    attributes: Map<string, import('./types').AttributeTerm[]>;
+    brands: import('./types').Brand[];
+}> {
+    const emptyResult = { attributes: new Map<string, import('./types').AttributeTerm[]>(), brands: [] as import('./types').Brand[] };
 
-    if (!categoryId) return result;
+    if (!categoryId) return emptyResult;
 
     try {
         // Fetch all products in this category (up to 100)
@@ -236,30 +239,49 @@ export async function fetchCategoryAttributeCounts(
 
         const products: StoreProduct[] = await response.json();
 
-        // Count occurrences of each attribute term across all category products
-        // Structure: taxonomy -> termSlug -> { term data, count }
+        // --- Count attribute terms ---
         const countMap = new Map<string, Map<string, { id: number; name: string; slug: string; count: number }>>();
 
+        // --- Count brands ---
+        const brandMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
+
         for (const product of products) {
-            if (!product.attributes) continue;
+            // Count attributes
+            if (product.attributes) {
+                for (const attr of product.attributes) {
+                    const taxonomy = attr.taxonomy;
+                    if (!taxonomy) continue;
 
-            for (const attr of product.attributes) {
-                const taxonomy = attr.taxonomy; // e.g. "pa_condition"
-                if (!taxonomy) continue;
+                    if (!countMap.has(taxonomy)) {
+                        countMap.set(taxonomy, new Map());
+                    }
 
-                if (!countMap.has(taxonomy)) {
-                    countMap.set(taxonomy, new Map());
+                    const termMap = countMap.get(taxonomy)!;
+                    for (const term of attr.terms) {
+                        if (termMap.has(term.slug)) {
+                            termMap.get(term.slug)!.count++;
+                        } else {
+                            termMap.set(term.slug, {
+                                id: term.id,
+                                name: term.name,
+                                slug: term.slug,
+                                count: 1
+                            });
+                        }
+                    }
                 }
+            }
 
-                const termMap = countMap.get(taxonomy)!;
-                for (const term of attr.terms) {
-                    if (termMap.has(term.slug)) {
-                        termMap.get(term.slug)!.count++;
+            // Count brands
+            if (product.brands) {
+                for (const brand of product.brands) {
+                    if (brandMap.has(brand.id)) {
+                        brandMap.get(brand.id)!.count++;
                     } else {
-                        termMap.set(term.slug, {
-                            id: term.id,
-                            name: term.name,
-                            slug: term.slug,
+                        brandMap.set(brand.id, {
+                            id: brand.id,
+                            name: brand.name,
+                            slug: brand.slug,
                             count: 1
                         });
                     }
@@ -267,14 +289,17 @@ export async function fetchCategoryAttributeCounts(
             }
         }
 
-        // Convert to AttributeTerm arrays
+        // Convert to final structures
+        const attributes = new Map<string, import('./types').AttributeTerm[]>();
         for (const [taxonomy, termMap] of countMap) {
-            result.set(taxonomy, Array.from(termMap.values()));
+            attributes.set(taxonomy, Array.from(termMap.values()));
         }
 
-        return result;
+        const brands = Array.from(brandMap.values());
+
+        return { attributes, brands };
     } catch (error) {
         console.error('Error fetching category attribute counts:', error);
-        return result;
+        return emptyResult;
     }
 }
