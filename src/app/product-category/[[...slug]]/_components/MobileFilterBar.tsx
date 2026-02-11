@@ -4,14 +4,18 @@ import { useState } from 'react'
 import { SlidersHorizontal, ArrowUpDown, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import FilterSidebar from './FilterSidebar'
-import { Category, Brand } from '@/lib/api'
+import { Category, Brand, AttributeTerm } from '@/lib/api'
 
 interface MobileFilterBarProps {
     categories?: Category[];
     brands?: Brand[];
+    subcategories?: Category[];
+    models?: AttributeTerm[];
+    oemTypes?: AttributeTerm[];
+    priceRange?: { minPrice: number; maxPrice: number };
 }
 
-const MobileFilterBar = ({ categories = [], brands = [] }: MobileFilterBarProps) => {
+const MobileFilterBar = ({ categories = [], brands = [], subcategories = [], models = [], oemTypes = [], priceRange }: MobileFilterBarProps) => {
     const [activeTab, setActiveTab] = useState<'filter' | 'sort' | null>(null)
 
     // Close handler
@@ -77,7 +81,14 @@ const MobileFilterBar = ({ categories = [], brands = [] }: MobileFilterBarProps)
                             {activeTab === 'filter' ? (
                                 // Reuse existing sidebar component
                                 <div className="filter-sidebar-wrapper">
-                                    <FilterSidebar categories={categories} brands={brands} />
+                                    <FilterSidebar
+                                        categories={categories}
+                                        brands={brands}
+                                        subcategories={subcategories}
+                                        models={models}
+                                        oemTypes={oemTypes}
+                                        priceRange={priceRange}
+                                    />
                                 </div>
                             ) : (
                                 // Sort Options

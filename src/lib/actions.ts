@@ -71,3 +71,26 @@ export async function fetchAttributeTerms(attributeId: number): Promise<Attribut
         return [];
     }
 }
+
+export async function fetchProductAttributes(): Promise<{ id: number; name: string; slug: string }[]> {
+    try {
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/attributes')}?per_page=100`, {
+            headers: getAuthHeaders(),
+            next: { revalidate: 86400 }
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch product attributes');
+        }
+
+        const attributes = await response.json();
+        return attributes.map((a: { id: number; name: string; slug: string }) => ({
+            id: a.id,
+            name: a.name,
+            slug: a.slug
+        }));
+    } catch (error) {
+        console.error('Error fetching product attributes:', error);
+        return [];
+    }
+}

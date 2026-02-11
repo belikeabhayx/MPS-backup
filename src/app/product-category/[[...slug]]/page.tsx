@@ -1,17 +1,22 @@
-import FilterSidebar from '@/app/product-category/_components/FilterSidebar'
+import FilterSidebar from '@/app/product-category/[[...slug]]/_components/FilterSidebar'
 import ProductCard from '@/components/category/ProductCard'
-import Pagination from '@/app/product-category/_components/Pagination'
-import SortDropdown from '@/app/product-category/_components/SortDropdown'
-import Review from '@/app/product-category/_components/review'
+import Pagination from '@/app/product-category/[[...slug]]/_components/Pagination'
+import SortDropdown from '@/app/product-category/[[...slug]]/_components/SortDropdown'
+import Review from '@/app/product-category/[[...slug]]/_components/review'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
 import ContactUs from '../../product/[slug]/_components/contactUs';
-import MobileFilterBar from '../_components/MobileFilterBar';
+import MobileFilterBar from '@/app/product-category/[[...slug]]/_components/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
-import { fetchProducts, fetchCategories, fetchCategoryBySlug } from '@/lib/api'
-import { fetchBrands } from '@/lib/actions'
+import { fetchProducts, fetchCategories, fetchCategoryBySlug, fetchSubCategories, fetchCollectionData } from '@/lib/api'
+import { fetchBrands, fetchAttributeTerms } from '@/lib/actions'
+import { AttributeFilter } from '@/lib/api/products'
+
+// Known attribute IDs in WooCommerce
+const MODEL_ATTRIBUTE_ID = 22;
+const OEM_ATTRIBUTE_ID = 24;
 
 interface CategoryPageProps {
     params: Promise<{ slug?: string[] }>;
@@ -34,6 +39,19 @@ const CategoryPage = async (props: CategoryPageProps) => {
         ? resolvedSearchParams.order as 'asc' | 'desc'
         : 'desc';
 
+    // Parse attribute filter search params (attr_pa_model, attr_pa_oem-or-aftermarket)
+    const attrModelSlug = typeof resolvedSearchParams['attr_pa_model'] === 'string' ? resolvedSearchParams['attr_pa_model'] : undefined;
+    const attrOemSlug = typeof resolvedSearchParams['attr_pa_oem-or-aftermarket'] === 'string' ? resolvedSearchParams['attr_pa_oem-or-aftermarket'] : undefined;
+
+    // Build attribute filters array for the API
+    const attributeFilters: AttributeFilter[] = [];
+    if (attrModelSlug) {
+        attributeFilters.push({ attribute: 'pa_model', slug: attrModelSlug });
+    }
+    if (attrOemSlug) {
+        attributeFilters.push({ attribute: 'pa_oem-or-aftermarket', slug: attrOemSlug });
+    }
+
     // Handle slug for category
     let currentCategory = null;
     if (resolvedParams.slug && resolvedParams.slug.length > 0) {
@@ -46,10 +64,14 @@ const CategoryPage = async (props: CategoryPageProps) => {
 
     const PER_PAGE = 12;
     // Fetch data in parallel
-    const [productsData, categories, brands] = await Promise.all([
-        fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order),
+    const [productsData, categories, brands, modelTerms, oemTerms, subcategories, priceRange] = await Promise.all([
+        fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters),
         fetchCategories(),
-        fetchBrands()
+        fetchBrands(),
+        fetchAttributeTerms(MODEL_ATTRIBUTE_ID),
+        fetchAttributeTerms(OEM_ATTRIBUTE_ID),
+        currentCategory ? fetchSubCategories(currentCategory.id) : Promise.resolve([]),
+        fetchCollectionData(categoryId)
     ]);
 
     const { products, totalPages, total } = productsData;
@@ -78,7 +100,14 @@ const CategoryPage = async (props: CategoryPageProps) => {
                                     Home / Product Category {currentCategory ? `/ ${currentCategory.name}` : ''}
                                 </p>
                             </div>
-                            <FilterSidebar categories={categories} brands={brands} />
+                            <FilterSidebar
+                                categories={categories}
+                                brands={brands}
+                                subcategories={subcategories}
+                                models={modelTerms}
+                                oemTypes={oemTerms}
+                                priceRange={priceRange}
+                            />
                         </div>
 
                         {/* Main Content */}
@@ -114,7 +143,14 @@ const CategoryPage = async (props: CategoryPageProps) => {
                                 )}
                             </div>
 
-                            <MobileFilterBar categories={categories} brands={brands} />
+                            <MobileFilterBar
+                                categories={categories}
+                                brands={brands}
+                                subcategories={subcategories}
+                                models={modelTerms}
+                                oemTypes={oemTerms}
+                                priceRange={priceRange}
+                            />
 
                             {/* Pagination */}
                             <Pagination totalPages={totalPages} />

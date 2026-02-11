@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/category/ProductCard';
-import Pagination from '@/app/product-category/_components/Pagination';
+import Pagination from '@/app/product-category/[[...slug]]/_components/Pagination';
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";

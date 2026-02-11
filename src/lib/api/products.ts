@@ -66,6 +66,11 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
     };
 }
 
+export interface AttributeFilter {
+    attribute: string;  // taxonomy slug, e.g. "pa_model"
+    slug: string;       // term slug, e.g. "md21"
+}
+
 export async function fetchProducts(
     search: string = '',
     page: number = 1,
@@ -76,8 +81,7 @@ export async function fetchProducts(
     maxPrice?: number,
     orderBy: 'date' | 'price' | 'popularity' | 'rating' = 'date',
     order: 'asc' | 'desc' = 'desc',
-    attribute?: string,
-    attributeTermSlug?: string
+    attributeFilters: AttributeFilter[] = []
 ): Promise<ProductResponse> {
     try {
         const params = new URLSearchParams({
@@ -96,23 +100,22 @@ export async function fetchProducts(
             params.append('brand', brandId.toString());
         }
 
+        // WC Store API expects prices in minor currency units (cents for EUR)
+        // The slider/URL values are in euros, so multiply by 100
         if (minPrice !== undefined) {
-            params.append('min_price', minPrice.toString());
+            params.append('min_price', (minPrice * 100).toString());
         }
         if (maxPrice !== undefined) {
-            params.append('max_price', maxPrice.toString());
+            params.append('max_price', (maxPrice * 100).toString());
         }
 
-        if (attribute && attributeTermSlug) {
-            // WC Store API requires literal brackets in query keys.
-            // URLSearchParams encodes them as %5B/%5D which WooCommerce ignores.
-            // We append these manually to the URL string below.
-        }
-
+        // Build the URL, then append attribute filters with literal brackets
+        // WC Store API requires literal brackets in query keys.
+        // URLSearchParams encodes them as %5B/%5D which WooCommerce ignores.
         let url = `${WC_STORE_URL}?${params.toString()}`;
-        if (attribute && attributeTermSlug) {
-            url += `&attributes[0][attribute]=${encodeURIComponent(attribute)}&attributes[0][slug][0]=${encodeURIComponent(attributeTermSlug)}`;
-        }
+        attributeFilters.forEach((filter, index) => {
+            url += `&attributes[${index}][attribute]=${encodeURIComponent(filter.attribute)}&attributes[${index}][slug][0]=${encodeURIComponent(filter.slug)}`;
+        });
 
         const response = await fetch(url, { next: { revalidate: 60 } });
 
@@ -163,5 +166,49 @@ export async function fetchProductBySlug(slug: string): Promise<ProductResult | 
     } catch (error) {
         console.error(`Error fetching product by slug ${slug}:`, error);
         return null;
+    }
+}
+
+/**
+ * Fetches the actual price range (min/max) for products, optionally filtered by category.
+ * Uses two parallel API calls to get the cheapest and most expensive product.
+ * Returns prices in euros (converted from minor units / cents).
+ */
+export async function fetchCollectionData(categoryId?: number): Promise<{ minPrice: number; maxPrice: number }> {
+    try {
+        const baseUrl = new URL(WC_STORE_URL);
+        const params = new URLSearchParams({
+            per_page: '1',
+            orderby: 'price',
+        });
+        if (categoryId) {
+            params.set('category', categoryId.toString());
+        }
+
+        // Fetch cheapest and most expensive products in parallel
+        const [cheapestRes, expensiveRes] = await Promise.all([
+            fetch(`${baseUrl}?${params.toString()}&order=asc`, { next: { revalidate: 86400 } }),
+            fetch(`${baseUrl}?${params.toString()}&order=desc`, { next: { revalidate: 86400 } }),
+        ]);
+
+        if (!cheapestRes.ok || !expensiveRes.ok) {
+            throw new Error('Failed to fetch price range');
+        }
+
+        const cheapest: StoreProduct[] = await cheapestRes.json();
+        const expensive: StoreProduct[] = await expensiveRes.json();
+
+        // Extract prices (API returns in minor units / cents)
+        const minPrice = cheapest.length > 0
+            ? Math.floor(parseInt(cheapest[0].prices.price) / 100)
+            : 0;
+        const maxPrice = expensive.length > 0
+            ? Math.ceil(parseInt(expensive[0].prices.price) / 100)
+            : 2000;
+
+        return { minPrice, maxPrice };
+    } catch (error) {
+        console.error('Error fetching price range:', error);
+        return { minPrice: 0, maxPrice: 2000 };
     }
 }

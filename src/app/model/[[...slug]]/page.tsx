@@ -1,8 +1,8 @@
 import ModelFilterSidebar from '@/app/model/[[...slug]]/_components/ModelFilterSidebar'
 import ProductCard from '@/components/category/ProductCard'
-import Pagination from '@/app/product-category/_components/Pagination'
-import SortDropdown from '@/app/product-category/_components/SortDropdown'
-import Review from '@/app/product-category/_components/review'
+import Pagination from '@/app/product-category/[[...slug]]/_components/Pagination'
+import SortDropdown from '@/app/product-category/[[...slug]]/_components/SortDropdown'
+import Review from '@/app/product-category/[[...slug]]/_components/review'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
@@ -59,8 +59,7 @@ const ModelPage = async (props: ModelPageProps) => {
         undefined, // no category filter
         brandId, minPrice, maxPrice,
         orderBy, order,
-        modelSlug ? MODEL_TAXONOMY : undefined,
-        modelSlug
+        modelSlug ? [{ attribute: MODEL_TAXONOMY, slug: modelSlug }] : []
     );
 
     const { products, totalPages, total } = productsData;
