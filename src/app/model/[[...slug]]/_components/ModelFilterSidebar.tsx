@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, Suspense } from 'react'
-import { Checkbox } from "@/components/ui/checkbox"
-import { Slider } from "@/components/ui/slider"
+import { Suspense } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
 import { Brand, AttributeTerm } from '@/lib/api'
+import FilterCheckboxGroup from '@/components/listing/FilterCheckboxGroup'
+import PriceFilter from '@/components/listing/PriceFilter'
 
 interface ModelFilterSidebarProps {
     models: AttributeTerm[];
@@ -16,20 +16,14 @@ const ModelFilterSidebarContent = ({ models, brands }: ModelFilterSidebarProps) 
     const searchParams = useSearchParams()
     const pathname = usePathname()
 
-    // Initialize state from URL params
     const initialMinPrice = searchParams.get('min_price') ? parseInt(searchParams.get('min_price')!) : 0
     const initialMaxPrice = searchParams.get('max_price') ? parseInt(searchParams.get('max_price')!) : 200
-    const [priceRange, setPriceRange] = useState([initialMinPrice, initialMaxPrice])
 
     // Brand state
     const selectedBrand = searchParams.get('brand') ? parseInt(searchParams.get('brand')!) : null;
 
-    // Condition state
-    const selectedCondition = searchParams.get('condition') || null;
-
     // Model state — derive from the current URL slug
     const pathSegments = pathname.split('/').filter(Boolean);
-    // pathname = /model or /model/md21, so the model slug is the last segment after "model"
     const currentModelSlug = pathSegments.length > 1 ? pathSegments[pathSegments.length - 1] : null;
 
     // Update URL on filter change
@@ -40,31 +34,25 @@ const ModelFilterSidebarContent = ({ models, brands }: ModelFilterSidebarProps) 
         } else {
             params.set(key, value.toString())
         }
-        // Reset page to 1 on filter change
         params.set('page', '1')
-
         router.push(`${pathname}?${params.toString()}`, { scroll: false })
     }
 
     // Navigate to a model slug
-    const handleModelChange = (modelSlug: string, isChecked: boolean) => {
+    const handleModelChange = (value: string | number | null, checked: boolean) => {
         const params = new URLSearchParams(searchParams.toString())
         params.set('page', '1')
-        if (isChecked) {
-            router.push(`/model/${modelSlug}?${params.toString()}`, { scroll: false })
+        if (checked && value) {
+            router.push(`/model/${value}?${params.toString()}`, { scroll: false })
         } else {
             router.push(`/model?${params.toString()}`, { scroll: false })
         }
     }
 
-    const handlePriceChange = (value: number[]) => {
-        setPriceRange(value)
-    }
-
-    const applyPriceFilter = () => {
+    const applyPriceFilter = (min: number, max: number) => {
         const params = new URLSearchParams(searchParams.toString())
-        params.set('min_price', priceRange[0].toString())
-        params.set('max_price', priceRange[1].toString())
+        params.set('min_price', min.toString())
+        params.set('max_price', max.toString())
         params.set('page', '1')
         router.push(`${pathname}?${params.toString()}`, { scroll: false })
     }
@@ -74,104 +62,48 @@ const ModelFilterSidebarContent = ({ models, brands }: ModelFilterSidebarProps) 
             <h2 className="text-xl font-serif text-slate-900 mb-6">Filter</h2>
 
             {/* Price Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-4">Filter by price</h3>
-                <div className="relative pt-6 pb-2">
-                    <Slider
-                        defaultValue={[initialMinPrice, initialMaxPrice]}
-                        max={2000}
-                        step={10}
-                        value={priceRange}
-                        onValueChange={handlePriceChange}
-                        onValueCommit={applyPriceFilter}
-                        className="my-4"
-                    />
-                </div>
-                <div className="flex justify-between text-slate-500 text-sm mt-2">
-                    <span>€{priceRange[0]}</span>
-                    <span>€{priceRange[1]}</span>
-                </div>
-            </div>
+            <PriceFilter
+                initialMinPrice={initialMinPrice}
+                initialMaxPrice={initialMaxPrice}
+                rangeMin={0}
+                rangeMax={2000}
+                step={10}
+                onApply={applyPriceFilter}
+            />
 
-            {/* Condition Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-3">Filter by condition</h3>
-                <div className="space-y-3">
-                    <div className="flex items-center space-x-2">
-                        <Checkbox
-                            id="condition-new"
-                            checked={selectedCondition === 'new'}
-                            onChange={(e) => updateFilter('condition', e.target.checked ? 'new' : null)}
-                        />
-                        <label
-                            htmlFor="condition-new"
-                            className="text-sm font-satoshi text-slate-600 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            New
-                        </label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <Checkbox
-                            id="condition-used"
-                            checked={selectedCondition === 'used'}
-                            onChange={(e) => updateFilter('condition', e.target.checked ? 'used' : null)}
-                        />
-                        <label
-                            htmlFor="condition-used"
-                            className="text-sm font-satoshi text-slate-600 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            Used
-                        </label>
-                    </div>
-                </div>
-            </div>
+            {/* Condition Filter (hardcoded New/Used for model page) */}
+            <FilterCheckboxGroup
+                title="Filter by condition"
+                items={[
+                    { id: 'new', name: 'New', slug: 'new' },
+                    { id: 'used', name: 'Used', slug: 'used' },
+                ]}
+                selectedValue={searchParams.get('condition') || null}
+                onSelect={(value) => updateFilter('condition', value)}
+                idPrefix="condition"
+                showCount={false}
+            />
 
             {/* Models Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-3">Filter by model</h3>
-                <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-                    {models.map((model) => (
-                        <div key={model.id} className="flex items-center justify-between group cursor-pointer">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id={`model-${model.id}`}
-                                    checked={currentModelSlug === model.slug}
-                                    onChange={(e) => handleModelChange(model.slug, e.target.checked)}
-                                />
-                                <label
-                                    htmlFor={`model-${model.id}`}
-                                    className="text-sm font-satoshi text-slate-600 group-hover:text-[#3b4b8c] transition-colors"
-                                >
-                                    {model.name}
-                                </label>
-                            </div>
-                            <span className="text-xs text-slate-400 font-medium">({model.count})</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <FilterCheckboxGroup
+                title="Filter by model"
+                items={models}
+                selectedValue={currentModelSlug}
+                onSelect={handleModelChange}
+                idPrefix="model"
+                scrollable
+            />
 
             {/* Brands Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-3">Filter by brands</h3>
-                <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-                    {brands.map((brand) => (
-                        <div key={brand.id} className="flex items-center space-x-2">
-                            <Checkbox
-                                id={`brand-${brand.id}`}
-                                checked={selectedBrand === brand.id}
-                                onChange={(e) => updateFilter('brand', e.target.checked ? brand.id : null)}
-                            />
-                            <label
-                                htmlFor={`brand-${brand.id}`}
-                                className="text-sm font-satoshi text-slate-600"
-                            >
-                                {brand.name}
-                            </label>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <FilterCheckboxGroup
+                title="Filter by brands"
+                items={brands.map(b => ({ id: b.id, name: b.name, slug: b.slug || b.id.toString() }))}
+                selectedValue={selectedBrand}
+                onSelect={(value) => updateFilter('brand', value)}
+                idPrefix="brand"
+                showCount={false}
+                scrollable
+            />
         </div>
     )
 }

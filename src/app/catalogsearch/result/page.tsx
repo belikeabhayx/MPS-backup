@@ -3,12 +3,12 @@
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/category/ProductCard';
-import Pagination from '@/app/product-category/[[...slug]]/_components/Pagination';
+import Pagination from '@/components/listing/Pagination';
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
-import ContactUs from '@/app/product/[slug]/_components/contactUs';
+import ContactUs from '@/components/contactUs/ContactUs';
 import Footer from '@/components/footer/homeFooter';
 import { fetchProducts, ProductResult } from '@/lib/api';
 

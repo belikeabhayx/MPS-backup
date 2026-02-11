@@ -1,14 +1,14 @@
 import FilterSidebar from '@/app/product-category/[[...slug]]/_components/FilterSidebar'
 import ProductCard from '@/components/category/ProductCard'
-import Pagination from '@/app/product-category/[[...slug]]/_components/Pagination'
-import SortDropdown from '@/app/product-category/[[...slug]]/_components/SortDropdown'
-import Review from '@/app/product-category/[[...slug]]/_components/review'
+import Pagination from '@/components/listing/Pagination'
+import SortDropdown from '@/components/listing/SortDropdown'
+import Review from '@/components/listing/Review'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
-import ContactUs from '../../product/[slug]/_components/contactUs';
-import MobileFilterBar from '@/app/product-category/[[...slug]]/_components/MobileFilterBar';
+import ContactUs from '@/components/contactUs/ContactUs';
+import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts, fetchCategories, fetchCategoryBySlug, fetchSubCategories, fetchCollectionData, fetchCategoryAttributeCounts } from '@/lib/api'
 import { fetchBrands } from '@/lib/actions'
@@ -150,15 +150,17 @@ const CategoryPage = async (props: CategoryPageProps) => {
                                 )}
                             </div>
 
-                            <MobileFilterBar
-                                categories={categories}
-                                brands={brands}
-                                subcategories={subcategories}
-                                conditions={conditionTerms}
-                                models={modelTerms}
-                                oemTypes={oemTerms}
-                                priceRange={priceRange}
-                            />
+                            <MobileFilterBar>
+                                <FilterSidebar
+                                    categories={categories}
+                                    brands={brands}
+                                    subcategories={subcategories}
+                                    conditions={conditionTerms}
+                                    models={modelTerms}
+                                    oemTypes={oemTerms}
+                                    priceRange={priceRange}
+                                />
+                            </MobileFilterBar>
 
                             {/* Pagination */}
                             <Pagination totalPages={totalPages} />

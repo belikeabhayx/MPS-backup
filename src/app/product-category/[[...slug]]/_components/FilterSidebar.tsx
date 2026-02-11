@@ -1,10 +1,10 @@
 "use client"
 
-import { useState, Suspense } from 'react'
-import { Checkbox } from "@/components/ui/checkbox"
-import { Slider } from "@/components/ui/slider"
+import { Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Category, Brand, AttributeTerm } from '@/lib/api'
+import FilterCheckboxGroup from '@/components/listing/FilterCheckboxGroup'
+import PriceFilter from '@/components/listing/PriceFilter'
 
 interface FilterSidebarProps {
     categories: Category[];
@@ -24,18 +24,12 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
     const rangeMin = priceRange?.minPrice ?? 0;
     const rangeMax = priceRange?.maxPrice ?? 2000;
 
-    // Initialize state from URL params, clamped to the category's actual range
     const initialMinPrice = searchParams.get('min_price') ? parseInt(searchParams.get('min_price')!) : rangeMin;
     const initialMaxPrice = searchParams.get('max_price') ? parseInt(searchParams.get('max_price')!) : rangeMax;
-    const [priceRangeState, setPriceRangeState] = useState([initialMinPrice, initialMaxPrice])
 
-    // Category state
+    // Selected filter states
     const selectedCategory = searchParams.get('category') ? parseInt(searchParams.get('category')!) : null;
-
-    // Brand state
     const selectedBrand = searchParams.get('brand') ? parseInt(searchParams.get('brand')!) : null;
-
-    // Attribute filter states
     const selectedCondition = searchParams.get('attr_pa_condition') || null;
     const selectedModel = searchParams.get('attr_pa_model') || null;
     const selectedOem = searchParams.get('attr_pa_oem-or-aftermarket') || null;
@@ -48,20 +42,14 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
         } else {
             params.set(key, value.toString())
         }
-        // Reset page to 1 on filter change
         params.set('page', '1')
-
         router.push(`?${params.toString()}`, { scroll: false })
     }
 
-    const handlePriceChange = (value: number[]) => {
-        setPriceRangeState(value)
-    }
-
-    const applyPriceFilter = () => {
+    const applyPriceFilter = (min: number, max: number) => {
         const params = new URLSearchParams(searchParams.toString())
-        params.set('min_price', priceRangeState[0].toString())
-        params.set('max_price', priceRangeState[1].toString())
+        params.set('min_price', min.toString())
+        params.set('max_price', max.toString())
         params.set('page', '1')
         router.push(`?${params.toString()}`, { scroll: false })
     }
@@ -71,179 +59,80 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             <h2 className="text-xl font-serif text-slate-900 mb-6">Filter</h2>
 
             {/* Price Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-4">Filter by price</h3>
-                <div className="relative pt-6 pb-2">
-                    <Slider
-                        defaultValue={[initialMinPrice, initialMaxPrice]}
-                        min={rangeMin}
-                        max={rangeMax}
-                        step={1}
-                        value={priceRangeState}
-                        onValueChange={handlePriceChange}
-                        onValueCommit={applyPriceFilter}
-                        className="my-4"
-                    />
-                </div>
-                <div className="flex justify-between text-slate-500 text-sm mt-2">
-                    <span>€{priceRangeState[0]}</span>
-                    <span>€{priceRangeState[1]}</span>
-                </div>
-            </div>
+            <PriceFilter
+                initialMinPrice={initialMinPrice}
+                initialMaxPrice={initialMaxPrice}
+                rangeMin={rangeMin}
+                rangeMax={rangeMax}
+                step={1}
+                onApply={applyPriceFilter}
+            />
 
-            {/* Condition Filter — dynamically shown when condition terms exist */}
+            {/* Condition Filter */}
             {conditions.length > 0 && (
-                <div className="mb-8">
-                    <h3 className="text-base font-medium text-slate-900 mb-3">Filter by condition</h3>
-                    <div className="space-y-3">
-                        {conditions.map((condition) => (
-                            <div key={condition.id} className="flex items-center justify-between group cursor-pointer">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id={`condition-${condition.id}`}
-                                        checked={selectedCondition === condition.slug}
-                                        onChange={(e) => updateFilter('attr_pa_condition', e.target.checked ? condition.slug : null)}
-                                    />
-                                    <label
-                                        htmlFor={`condition-${condition.id}`}
-                                        className="text-sm font-satoshi text-slate-600 group-hover:text-[#3b4b8c] transition-colors"
-                                    >
-                                        {condition.name}
-                                    </label>
-                                </div>
-                                <span className="text-xs text-slate-400 font-medium">({condition.count})</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <FilterCheckboxGroup
+                    title="Filter by condition"
+                    items={conditions}
+                    selectedValue={selectedCondition}
+                    onSelect={(value) => updateFilter('attr_pa_condition', value)}
+                    idPrefix="condition"
+                />
             )}
 
-            {/* Subcategories Filter — only shown when viewing a parent category */}
+            {/* Subcategories Filter */}
             {subcategories.length > 0 && (
-                <div className="mb-8">
-                    <h3 className="text-base font-medium text-slate-900 mb-3">Subcategories</h3>
-                    <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-                        {subcategories.map((subcat) => (
-                            <div key={subcat.id} className="flex items-center justify-between group cursor-pointer">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id={`subcat-${subcat.id}`}
-                                        checked={selectedCategory === subcat.id}
-                                        onChange={(e) => updateFilter('category', e.target.checked ? subcat.id : null)}
-                                    />
-                                    <label
-                                        htmlFor={`subcat-${subcat.id}`}
-                                        className="text-sm font-satoshi text-slate-600 group-hover:text-[#3b4b8c] transition-colors"
-                                    >
-                                        {subcat.name}
-                                    </label>
-                                </div>
-                                <span className="text-xs text-slate-400 font-medium">({subcat.count})</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <FilterCheckboxGroup
+                    title="Subcategories"
+                    items={subcategories.map(s => ({ id: s.id, name: s.name, slug: s.slug, count: s.count }))}
+                    selectedValue={selectedCategory}
+                    onSelect={(value) => updateFilter('category', value)}
+                    idPrefix="subcat"
+                    scrollable
+                />
             )}
 
             {/* Categories Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-3">Filter by categories</h3>
-                <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-                    {categories.map((category) => (
-                        <div key={category.id} className="flex items-center justify-between group cursor-pointer">
-                            <div className="flex items-center space-x-2">
-                                <Checkbox
-                                    id={`cat-${category.id}`}
-                                    checked={selectedCategory === category.id}
-                                    onChange={(e) => updateFilter('category', e.target.checked ? category.id : null)}
-                                />
-                                <label
-                                    htmlFor={`cat-${category.id}`}
-                                    className="text-sm font-satoshi text-slate-600 group-hover:text-[#3b4b8c] transition-colors"
-                                >
-                                    {category.name}
-                                </label>
-                            </div>
-                            <span className="text-xs text-slate-400 font-medium">({category.count})</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <FilterCheckboxGroup
+                title="Filter by categories"
+                items={categories.map(c => ({ id: c.id, name: c.name, slug: c.slug, count: c.count }))}
+                selectedValue={selectedCategory}
+                onSelect={(value) => updateFilter('category', value)}
+                idPrefix="cat"
+                scrollable
+            />
 
             {/* Brands Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-3">Filter by brands</h3>
-                <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-                    {brands.map((brand) => (
-                        <div key={brand.id} className="flex items-center space-x-2">
-                            <Checkbox
-                                id={`brand-${brand.id}`}
-                                checked={selectedBrand === brand.id}
-                                onChange={(e) => updateFilter('brand', e.target.checked ? brand.id : null)}
-                            />
-                            <label
-                                htmlFor={`brand-${brand.id}`}
-                                className="text-sm font-satoshi text-slate-600"
-                            >
-                                {brand.name}
-                            </label>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <FilterCheckboxGroup
+                title="Filter by brands"
+                items={brands.map(b => ({ id: b.id, name: b.name, slug: b.slug || b.id.toString() }))}
+                selectedValue={selectedBrand}
+                onSelect={(value) => updateFilter('brand', value)}
+                idPrefix="brand"
+                showCount={false}
+                scrollable
+            />
 
-            {/* Model Filter — dynamically shown when model terms exist */}
+            {/* Model Filter */}
             {models.length > 0 && (
-                <div className="mb-8">
-                    <h3 className="text-base font-medium text-slate-900 mb-3">Filter by model</h3>
-                    <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
-                        {models.map((model) => (
-                            <div key={model.id} className="flex items-center justify-between group cursor-pointer">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id={`model-${model.id}`}
-                                        checked={selectedModel === model.slug}
-                                        onChange={(e) => updateFilter('attr_pa_model', e.target.checked ? model.slug : null)}
-                                    />
-                                    <label
-                                        htmlFor={`model-${model.id}`}
-                                        className="text-sm font-satoshi text-slate-600 group-hover:text-[#3b4b8c] transition-colors"
-                                    >
-                                        {model.name}
-                                    </label>
-                                </div>
-                                <span className="text-xs text-slate-400 font-medium">({model.count})</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <FilterCheckboxGroup
+                    title="Filter by model"
+                    items={models}
+                    selectedValue={selectedModel}
+                    onSelect={(value) => updateFilter('attr_pa_model', value)}
+                    idPrefix="model"
+                    scrollable
+                />
             )}
 
-            {/* OEM / Aftermarket Filter — dynamically shown when terms exist */}
+            {/* OEM / Aftermarket Filter */}
             {oemTypes.length > 0 && (
-                <div className="mb-8">
-                    <h3 className="text-base font-medium text-slate-900 mb-3">Filter by OEM / Aftermarket</h3>
-                    <div className="space-y-3">
-                        {oemTypes.map((oem) => (
-                            <div key={oem.id} className="flex items-center justify-between group cursor-pointer">
-                                <div className="flex items-center space-x-2">
-                                    <Checkbox
-                                        id={`oem-${oem.id}`}
-                                        checked={selectedOem === oem.slug}
-                                        onChange={(e) => updateFilter('attr_pa_oem-or-aftermarket', e.target.checked ? oem.slug : null)}
-                                    />
-                                    <label
-                                        htmlFor={`oem-${oem.id}`}
-                                        className="text-sm font-satoshi text-slate-600 group-hover:text-[#3b4b8c] transition-colors"
-                                    >
-                                        {oem.name}
-                                    </label>
-                                </div>
-                                <span className="text-xs text-slate-400 font-medium">({oem.count})</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <FilterCheckboxGroup
+                    title="Filter by OEM / Aftermarket"
+                    items={oemTypes}
+                    selectedValue={selectedOem}
+                    onSelect={(value) => updateFilter('attr_pa_oem-or-aftermarket', value)}
+                    idPrefix="oem"
+                />
             )}
         </div>
     )

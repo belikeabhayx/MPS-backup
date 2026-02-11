@@ -1,14 +1,14 @@
 import ModelFilterSidebar from '@/app/model/[[...slug]]/_components/ModelFilterSidebar'
 import ProductCard from '@/components/category/ProductCard'
-import Pagination from '@/app/product-category/[[...slug]]/_components/Pagination'
-import SortDropdown from '@/app/product-category/[[...slug]]/_components/SortDropdown'
-import Review from '@/app/product-category/[[...slug]]/_components/review'
+import Pagination from '@/components/listing/Pagination'
+import SortDropdown from '@/components/listing/SortDropdown'
+import Review from '@/components/listing/Review'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
-import ContactUs from '@/app/product/[slug]/_components/contactUs';
-import ModelMobileFilterBar from './_components/ModelMobileFilterBar';
+import ContactUs from '@/components/contactUs/ContactUs';
+import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts } from '@/lib/api'
 import { fetchBrands, fetchAttributeTerms } from '@/lib/actions'
@@ -124,7 +124,9 @@ const ModelPage = async (props: ModelPageProps) => {
                                 )}
                             </div>
 
-                            <ModelMobileFilterBar models={modelTerms} brands={brands} />
+                            <MobileFilterBar>
+                                <ModelFilterSidebar models={modelTerms} brands={brands} />
+                            </MobileFilterBar>
 
                             {/* Pagination */}
                             <Pagination totalPages={totalPages} />
