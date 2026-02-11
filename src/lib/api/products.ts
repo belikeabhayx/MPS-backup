@@ -212,3 +212,69 @@ export async function fetchCollectionData(categoryId?: number): Promise<{ minPri
         return { minPrice: 0, maxPrice: 2000 };
     }
 }
+
+/**
+ * Fetches ALL products in a category and computes attribute term counts.
+ * Returns a Map where key = taxonomy slug (e.g. "pa_condition") and
+ * value = array of AttributeTerm with counts specific to this category.
+ */
+export async function fetchCategoryAttributeCounts(
+    categoryId?: number
+): Promise<Map<string, import('./types').AttributeTerm[]>> {
+    const result = new Map<string, import('./types').AttributeTerm[]>();
+
+    if (!categoryId) return result;
+
+    try {
+        // Fetch all products in this category (up to 100)
+        const url = `${WC_STORE_URL}?category=${categoryId}&per_page=100`;
+        const response = await fetch(url, { next: { revalidate: 3600 } });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch category products for attribute counts');
+        }
+
+        const products: StoreProduct[] = await response.json();
+
+        // Count occurrences of each attribute term across all category products
+        // Structure: taxonomy -> termSlug -> { term data, count }
+        const countMap = new Map<string, Map<string, { id: number; name: string; slug: string; count: number }>>();
+
+        for (const product of products) {
+            if (!product.attributes) continue;
+
+            for (const attr of product.attributes) {
+                const taxonomy = attr.taxonomy; // e.g. "pa_condition"
+                if (!taxonomy) continue;
+
+                if (!countMap.has(taxonomy)) {
+                    countMap.set(taxonomy, new Map());
+                }
+
+                const termMap = countMap.get(taxonomy)!;
+                for (const term of attr.terms) {
+                    if (termMap.has(term.slug)) {
+                        termMap.get(term.slug)!.count++;
+                    } else {
+                        termMap.set(term.slug, {
+                            id: term.id,
+                            name: term.name,
+                            slug: term.slug,
+                            count: 1
+                        });
+                    }
+                }
+            }
+        }
+
+        // Convert to AttributeTerm arrays
+        for (const [taxonomy, termMap] of countMap) {
+            result.set(taxonomy, Array.from(termMap.values()));
+        }
+
+        return result;
+    } catch (error) {
+        console.error('Error fetching category attribute counts:', error);
+        return result;
+    }
+}

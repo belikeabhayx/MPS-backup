@@ -10,12 +10,13 @@ interface MobileFilterBarProps {
     categories?: Category[];
     brands?: Brand[];
     subcategories?: Category[];
+    conditions?: AttributeTerm[];
     models?: AttributeTerm[];
     oemTypes?: AttributeTerm[];
     priceRange?: { minPrice: number; maxPrice: number };
 }
 
-const MobileFilterBar = ({ categories = [], brands = [], subcategories = [], models = [], oemTypes = [], priceRange }: MobileFilterBarProps) => {
+const MobileFilterBar = ({ categories = [], brands = [], subcategories = [], conditions = [], models = [], oemTypes = [], priceRange }: MobileFilterBarProps) => {
     const [activeTab, setActiveTab] = useState<'filter' | 'sort' | null>(null)
 
     // Close handler
@@ -85,6 +86,7 @@ const MobileFilterBar = ({ categories = [], brands = [], subcategories = [], mod
                                         categories={categories}
                                         brands={brands}
                                         subcategories={subcategories}
+                                        conditions={conditions}
                                         models={models}
                                         oemTypes={oemTypes}
                                         priceRange={priceRange}

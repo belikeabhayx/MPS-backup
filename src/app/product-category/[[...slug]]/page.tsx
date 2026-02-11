@@ -10,13 +10,11 @@ import NormalFooter from '@/components/footer/footer';
 import ContactUs from '../../product/[slug]/_components/contactUs';
 import MobileFilterBar from '@/app/product-category/[[...slug]]/_components/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
-import { fetchProducts, fetchCategories, fetchCategoryBySlug, fetchSubCategories, fetchCollectionData } from '@/lib/api'
-import { fetchBrands, fetchAttributeTerms } from '@/lib/actions'
+import { fetchProducts, fetchCategories, fetchCategoryBySlug, fetchSubCategories, fetchCollectionData, fetchCategoryAttributeCounts } from '@/lib/api'
+import { fetchBrands } from '@/lib/actions'
 import { AttributeFilter } from '@/lib/api/products'
 
-// Known attribute IDs in WooCommerce
-const MODEL_ATTRIBUTE_ID = 22;
-const OEM_ATTRIBUTE_ID = 24;
+
 
 interface CategoryPageProps {
     params: Promise<{ slug?: string[] }>;
@@ -39,12 +37,16 @@ const CategoryPage = async (props: CategoryPageProps) => {
         ? resolvedSearchParams.order as 'asc' | 'desc'
         : 'desc';
 
-    // Parse attribute filter search params (attr_pa_model, attr_pa_oem-or-aftermarket)
+    // Parse attribute filter search params
+    const attrConditionSlug = typeof resolvedSearchParams['attr_pa_condition'] === 'string' ? resolvedSearchParams['attr_pa_condition'] : undefined;
     const attrModelSlug = typeof resolvedSearchParams['attr_pa_model'] === 'string' ? resolvedSearchParams['attr_pa_model'] : undefined;
     const attrOemSlug = typeof resolvedSearchParams['attr_pa_oem-or-aftermarket'] === 'string' ? resolvedSearchParams['attr_pa_oem-or-aftermarket'] : undefined;
 
     // Build attribute filters array for the API
     const attributeFilters: AttributeFilter[] = [];
+    if (attrConditionSlug) {
+        attributeFilters.push({ attribute: 'pa_condition', slug: attrConditionSlug });
+    }
     if (attrModelSlug) {
         attributeFilters.push({ attribute: 'pa_model', slug: attrModelSlug });
     }
@@ -64,15 +66,19 @@ const CategoryPage = async (props: CategoryPageProps) => {
 
     const PER_PAGE = 12;
     // Fetch data in parallel
-    const [productsData, categories, brands, modelTerms, oemTerms, subcategories, priceRange] = await Promise.all([
+    const [productsData, categories, brands, attrCounts, subcategories, priceRange] = await Promise.all([
         fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters),
         fetchCategories(),
         fetchBrands(),
-        fetchAttributeTerms(MODEL_ATTRIBUTE_ID),
-        fetchAttributeTerms(OEM_ATTRIBUTE_ID),
+        fetchCategoryAttributeCounts(categoryId),
         currentCategory ? fetchSubCategories(currentCategory.id) : Promise.resolve([]),
         fetchCollectionData(categoryId)
     ]);
+
+    // Extract per-taxonomy attribute terms with category-specific counts
+    const conditionTerms = attrCounts.get('pa_condition') || [];
+    const modelTerms = attrCounts.get('pa_model') || [];
+    const oemTerms = attrCounts.get('pa_oem-or-aftermarket') || [];
 
     const { products, totalPages, total } = productsData;
 
@@ -104,6 +110,7 @@ const CategoryPage = async (props: CategoryPageProps) => {
                                 categories={categories}
                                 brands={brands}
                                 subcategories={subcategories}
+                                conditions={conditionTerms}
                                 models={modelTerms}
                                 oemTypes={oemTerms}
                                 priceRange={priceRange}
@@ -147,6 +154,7 @@ const CategoryPage = async (props: CategoryPageProps) => {
                                 categories={categories}
                                 brands={brands}
                                 subcategories={subcategories}
+                                conditions={conditionTerms}
                                 models={modelTerms}
                                 oemTypes={oemTerms}
                                 priceRange={priceRange}

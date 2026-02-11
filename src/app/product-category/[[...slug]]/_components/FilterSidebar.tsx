@@ -10,12 +10,13 @@ interface FilterSidebarProps {
     categories: Category[];
     brands: Brand[];
     subcategories?: Category[];
+    conditions?: AttributeTerm[];
     models?: AttributeTerm[];
     oemTypes?: AttributeTerm[];
     priceRange?: { minPrice: number; maxPrice: number };
 }
 
-const FilterSidebarContent = ({ categories, brands, subcategories = [], models = [], oemTypes = [], priceRange }: FilterSidebarProps) => {
+const FilterSidebarContent = ({ categories, brands, subcategories = [], conditions = [], models = [], oemTypes = [], priceRange }: FilterSidebarProps) => {
     const router = useRouter()
     const searchParams = useSearchParams()
 
@@ -34,10 +35,8 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], models =
     // Brand state
     const selectedBrand = searchParams.get('brand') ? parseInt(searchParams.get('brand')!) : null;
 
-    // Condition state (assuming simple query param 'condition')
-    const selectedCondition = searchParams.get('condition') || null;
-
     // Attribute filter states
+    const selectedCondition = searchParams.get('attr_pa_condition') || null;
     const selectedModel = searchParams.get('attr_pa_model') || null;
     const selectedOem = searchParams.get('attr_pa_oem-or-aftermarket') || null;
 
@@ -92,51 +91,32 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], models =
                 </div>
             </div>
 
-            {/* Condition Filter */}
-            <div className="mb-8">
-                <h3 className="text-base font-medium text-slate-900 mb-3">Filter by condition</h3>
-                <div className="space-y-3">
-                    <div className="flex items-center space-x-2">
-                        <Checkbox
-                            id="condition-new"
-                            checked={selectedCondition === 'new'}
-                            onChange={(e) => updateFilter('condition', e.target.checked ? 'new' : null)}
-                        />
-                        <label
-                            htmlFor="condition-new"
-                            className="text-sm font-satoshi text-slate-600 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            New
-                        </label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <Checkbox
-                            id="condition-used"
-                            checked={selectedCondition === 'used'}
-                            onChange={(e) => updateFilter('condition', e.target.checked ? 'used' : null)}
-                        />
-                        <label
-                            htmlFor="condition-used"
-                            className="text-sm font-satoshi text-slate-600 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            Used
-                        </label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                        <Checkbox
-                            id="condition-refurbished"
-                            checked={selectedCondition === 'refurbished'}
-                            onChange={(e) => updateFilter('condition', e.target.checked ? 'refurbished' : null)}
-                        />
-                        <label
-                            htmlFor="condition-refurbished"
-                            className="text-sm font-satoshi text-slate-600 leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            Refurbished
-                        </label>
+            {/* Condition Filter — dynamically shown when condition terms exist */}
+            {conditions.length > 0 && (
+                <div className="mb-8">
+                    <h3 className="text-base font-medium text-slate-900 mb-3">Filter by condition</h3>
+                    <div className="space-y-3">
+                        {conditions.map((condition) => (
+                            <div key={condition.id} className="flex items-center justify-between group cursor-pointer">
+                                <div className="flex items-center space-x-2">
+                                    <Checkbox
+                                        id={`condition-${condition.id}`}
+                                        checked={selectedCondition === condition.slug}
+                                        onChange={(e) => updateFilter('attr_pa_condition', e.target.checked ? condition.slug : null)}
+                                    />
+                                    <label
+                                        htmlFor={`condition-${condition.id}`}
+                                        className="text-sm font-satoshi text-slate-600 group-hover:text-[#3b4b8c] transition-colors"
+                                    >
+                                        {condition.name}
+                                    </label>
+                                </div>
+                                <span className="text-xs text-slate-400 font-medium">({condition.count})</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
-            </div>
+            )}
 
             {/* Subcategories Filter — only shown when viewing a parent category */}
             {subcategories.length > 0 && (
