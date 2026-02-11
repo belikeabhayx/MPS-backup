@@ -1,7 +1,8 @@
 "use client"
 
-import { Suspense } from 'react'
+import { Suspense, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { Loader2 } from 'lucide-react'
 import { Category, Brand, AttributeTerm } from '@/lib/api'
 import FilterCheckboxGroup from '@/components/listing/FilterCheckboxGroup'
 import PriceFilter from '@/components/listing/PriceFilter'
@@ -19,6 +20,7 @@ interface FilterSidebarProps {
 const FilterSidebarContent = ({ categories, brands, subcategories = [], conditions = [], models = [], oemTypes = [], priceRange }: FilterSidebarProps) => {
     const router = useRouter()
     const searchParams = useSearchParams()
+    const [isPending, startTransition] = useTransition()
 
     // Dynamic price range from collection data, fallback to 0-2000
     const rangeMin = priceRange?.minPrice ?? 0;
@@ -43,7 +45,9 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             params.set(key, value.toString())
         }
         params.set('page', '1')
-        router.push(`?${params.toString()}`, { scroll: false })
+        startTransition(() => {
+            router.push(`?${params.toString()}`, { scroll: false })
+        })
     }
 
     const applyPriceFilter = (min: number, max: number) => {
@@ -51,11 +55,20 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
         params.set('min_price', min.toString())
         params.set('max_price', max.toString())
         params.set('page', '1')
-        router.push(`?${params.toString()}`, { scroll: false })
+        startTransition(() => {
+            router.push(`?${params.toString()}`, { scroll: false })
+        })
     }
 
+    console.log('Brands Data:', brands);
+
     return (
-        <div className="bg-[#F8FAFC] p-6 rounded-lg w-full">
+        <div className="bg-[#F8FAFC] p-6 rounded-lg w-full relative">
+            {isPending && (
+                <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center rounded-lg">
+                    <Loader2 className="w-8 h-8 animate-spin text-[#3b4b8c]" />
+                </div>
+            )}
             <h2 className="text-xl font-serif text-slate-900 mb-6">Filter</h2>
 
             {/* Price Filter */}
