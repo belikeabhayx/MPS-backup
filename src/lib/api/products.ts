@@ -226,15 +226,26 @@ export async function fetchCategoryAttributeCounts(
 }> {
     const emptyResult = { attributes: new Map<string, import('./types').AttributeTerm[]>(), brands: [] as import('./types').Brand[] };
 
-    if (!categoryId) return emptyResult;
+    if (!categoryId) {
+        // If no category is provided, fetch latest products to determine available filters
+        // We still limit to 100 to avoid performance issues
+    }
 
     try {
-        // Fetch all products in this category (up to 100)
-        const url = `${WC_STORE_URL}?category=${categoryId}&per_page=100`;
+        // Fetch products (up to 100) to determine attribute counts
+        const params = new URLSearchParams({
+            per_page: '100',
+        });
+
+        if (categoryId) {
+            params.append('category', categoryId.toString());
+        }
+
+        const url = `${WC_STORE_URL}?${params.toString()}`;
         const response = await fetch(url, { next: { revalidate: 3600 } });
 
         if (!response.ok) {
-            throw new Error('Failed to fetch category products for attribute counts');
+            throw new Error('Failed to fetch products for attribute counts');
         }
 
         const products: StoreProduct[] = await response.json();

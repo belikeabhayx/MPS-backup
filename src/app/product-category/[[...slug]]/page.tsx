@@ -1,4 +1,4 @@
-import FilterSidebar from '@/app/product-category/[[...slug]]/_components/FilterSidebar'
+import FilterSidebar from '@/components/listing/FilterSidebar'
 import ProductCard from '@/components/category/ProductCard'
 import Pagination from '@/components/listing/Pagination'
 import SortDropdown from '@/components/listing/SortDropdown'
