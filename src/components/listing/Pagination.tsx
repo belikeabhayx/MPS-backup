@@ -1,9 +1,16 @@
 "use client"
 
 import { Suspense } from 'react'
-import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useRouter, useSearchParams } from 'next/navigation'
+import {
+    Pagination as ShadcnPagination,
+    PaginationContent as ShadcnPaginationContent,
+    PaginationEllipsis,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from "@/components/ui/pagination"
 
 interface PaginationProps {
     totalPages?: number;
@@ -27,52 +34,99 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
         return null;
     }
 
-    const renderPageNumbers = () => {
-        const pages = [];
-        let startPage = Math.max(1, currentPage - 1);
-        let endPage = Math.min(totalPages, currentPage + 1);
+    // Logic to generate page numbers to display (copied from BlogPagination)
+    const generatePaginationItems = () => {
+        const pages: (number | string)[] = [];
 
-        if (currentPage === 1) endPage = Math.min(totalPages, 3);
-        if (currentPage === totalPages) startPage = Math.max(1, totalPages - 2);
-
-        if (startPage < 1) startPage = 1;
-
-        for (let i = startPage; i <= endPage; i++) {
-            pages.push(
-                <Button
-                    key={i}
-                    variant={i === currentPage ? "default" : "ghost"}
-                    className={`w-10 h-10 p-0 rounded-md font-medium text-sm ${i === currentPage ? "bg-[#3b4b8c] text-white hover:bg-[#2d3a6e]" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200"}`}
-                    onClick={() => handlePageChange(i)}
-                >
-                    {i}
-                </Button>
-            );
+        if (totalPages <= 7) {
+            // If 7 or fewer pages, show all
+            for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+            }
+        } else {
+            // Complex logic for > 7 pages
+            if (currentPage <= 4) {
+                // Near start: 1, 2, 3, 4, 5, ..., total
+                for (let i = 1; i <= 5; i++) {
+                    pages.push(i);
+                }
+                pages.push('ellipsis');
+                pages.push(totalPages);
+            } else if (currentPage >= totalPages - 3) {
+                // Near end: 1, ..., total-4, total-3, total-2, total-1, total
+                pages.push(1);
+                pages.push('ellipsis');
+                for (let i = totalPages - 4; i <= totalPages; i++) {
+                    pages.push(i);
+                }
+            } else {
+                // Middle: 1, ..., current-1, current, current+1, ..., total
+                pages.push(1);
+                pages.push('ellipsis');
+                pages.push(currentPage - 1);
+                pages.push(currentPage);
+                pages.push(currentPage + 1);
+                pages.push('ellipsis');
+                pages.push(totalPages);
+            }
         }
         return pages;
     };
 
+    const pages = generatePaginationItems();
+
     return (
-        <div className="flex justify-center items-center gap-2 mt-12 mb-96 md:mb-8">
-            <Button
-                variant="outline"
-                className="w-10 h-10 p-0 text-slate-600 rounded-md border-slate-200"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage <= 1}
-            >
-                <ChevronLeft className="h-4 w-4" />
-            </Button>
+        <div className="mt-12 mb-20 md:mb-8">
+            <ShadcnPagination>
+                <ShadcnPaginationContent>
+                    <PaginationItem>
+                        <PaginationPrevious
+                            href="#"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                if (currentPage > 1) handlePageChange(currentPage - 1);
+                            }}
+                            className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                        />
+                    </PaginationItem>
 
-            {renderPageNumbers()}
+                    {pages.map((page, index) => {
+                        if (page === 'ellipsis') {
+                            return (
+                                <PaginationItem key={`ellipsis-${index}`}>
+                                    <PaginationEllipsis />
+                                </PaginationItem>
+                            );
+                        }
 
-            <Button
-                variant="ghost"
-                className="h-10 px-4 text-slate-600 hover:bg-slate-100 hover:text-slate-900 rounded-md font-medium text-sm border border-slate-200 flex items-center gap-1"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage >= totalPages}
-            >
-                Next <ChevronRight className="h-4 w-4" />
-            </Button>
+                        return (
+                            <PaginationItem key={page}>
+                                <PaginationLink
+                                    href="#"
+                                    isActive={currentPage === page}
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        handlePageChange(page as number);
+                                    }}
+                                >
+                                    {page}
+                                </PaginationLink>
+                            </PaginationItem>
+                        );
+                    })}
+
+                    <PaginationItem>
+                        <PaginationNext
+                            href="#"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                if (currentPage < totalPages) handlePageChange(currentPage + 1);
+                            }}
+                            className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                        />
+                    </PaginationItem>
+                </ShadcnPaginationContent>
+            </ShadcnPagination>
         </div>
     )
 }
