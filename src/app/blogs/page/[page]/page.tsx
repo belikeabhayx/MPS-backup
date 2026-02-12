@@ -16,12 +16,7 @@ export async function generateStaticParams() {
     // Page 1 is handled by /blogs/page.tsx
     const params = [];
 
-    // We generate the first 10 pages statically to ensure fast initial load for recent blogs
-    // and avoid hitting API rate limits during build.
-    // The rest will be generated on-demand (ISR).
-    const maxStaticPages = Math.min(totalPages, 10);
-
-    for (let i = 2; i <= maxStaticPages; i++) {
+    for (let i = 2; i <= totalPages; i++) {
         params.push({ page: i.toString() });
     }
 
