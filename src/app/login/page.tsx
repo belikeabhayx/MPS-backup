@@ -1,10 +1,39 @@
+"use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { login } from "@/lib/auth-client";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
+    const router = useRouter();
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+
+    async function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        setError("");
+        setLoading(true);
+
+        const result = await login(username, password);
+
+        if (!result.success) {
+            setError(result.error);
+            setLoading(false);
+            return;
+        }
+
+        router.push("/");
+        router.refresh();
+    }
+
     return (
         <div className="grid min-h-screen w-full lg:grid-cols-2">
             {/* Left Column - Login Form */}
@@ -25,35 +54,66 @@ export default function LoginPage() {
                     {/* Intro Text */}
                     <div className="text-center space-y-2">
                         <p className="text-muted-foreground text-sm leading-relaxed">
-                            Lorem ipsum dolor sit amet consectetur. Nisl sed auctor convallis
-                            tellus ullamcorper quisque dolor tempor. Gravida fermentum
-                            volutpat scelerisque sed aliquet. Ultrices mauris at tincidunt.
+                            Sign in to your account to access your orders,
+                            wishlist, and exclusive deals on marine spare parts.
                         </p>
                     </div>
 
+                    {/* Error Message */}
+                    {error && (
+                        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                            {error}
+                        </div>
+                    )}
+
                     {/* Form */}
-                    <form className="space-y-6">
+                    <form className="space-y-6" onSubmit={handleSubmit}>
                         <div className="space-y-4">
                             <div className="space-y-2">
                                 <Input
-                                    id="email"
-                                    placeholder="E-mail"
-                                    type="email"
+                                    id="username"
+                                    placeholder="E-mail or Username"
+                                    type="text"
                                     autoCapitalize="none"
-                                    autoComplete="email"
+                                    autoComplete="username"
                                     autoCorrect="off"
                                     className="bg-muted/30 border-none h-12"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
+                                    disabled={loading}
+                                    required
                                 />
                             </div>
-                            <div className="space-y-2">
+                            <div className="relative">
                                 <Input
                                     id="password"
                                     placeholder="Password"
-                                    type="password"
+                                    type={showPassword ? "text" : "password"}
                                     autoCapitalize="none"
                                     autoComplete="current-password"
-                                    className="bg-muted/30 border-none h-12"
+                                    className="bg-muted/30 border-none h-12 pr-10"
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    disabled={loading}
+                                    required
                                 />
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    disabled={loading}
+                                >
+                                    {showPassword ? (
+                                        <EyeOff className="h-4 w-4 text-muted-foreground" />
+                                    ) : (
+                                        <Eye className="h-4 w-4 text-muted-foreground" />
+                                    )}
+                                    <span className="sr-only">
+                                        {showPassword ? "Hide password" : "Show password"}
+                                    </span>
+                                </Button>
                             </div>
                         </div>
 
@@ -66,8 +126,19 @@ export default function LoginPage() {
                             </Link>
                         </div>
 
-                        <Button className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90" type="submit">
-                            Login
+                        <Button
+                            className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
+                            type="submit"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Signing in...
+                                </>
+                            ) : (
+                                "Login"
+                            )}
                         </Button>
                     </form>
 

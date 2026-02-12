@@ -1,10 +1,11 @@
-import { Heart, ShoppingCart, User } from "lucide-react";
+import { Heart } from "lucide-react";
 import { Suspense } from "react";
 import MobileNavbar from "./mobNavbar";
 import SearchInput from "./search-input";
 import Link from "next/link";
 import CartIndicator from "./cart-indicator";
 import CartSheet from "../cart/cart-sheet";
+import AuthButton from "./AuthButton";
 
 export default function Navbar() {
   return (
@@ -29,10 +30,8 @@ export default function Navbar() {
           </Suspense>
 
           {/* Icons */}
-          <div className="flex items-center gap-6 text-blue-900 h-[24px] w-[112px]">
-            <button className="hover:text-blue-600">
-              <User className="h-5 w-5" />
-            </button>
+          <div className="flex items-center gap-6 text-blue-900">
+            <AuthButton />
 
             <button className="hover:text-blue-600">
               <Heart className="h-5 w-5" />

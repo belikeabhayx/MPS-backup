@@ -1,0 +1,83 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import { useAuth, logout } from "@/lib/auth-client";
+import { User, LogOut, ChevronDown } from "lucide-react";
+import Link from "next/link";
+
+export default function AuthButton() {
+    const { user, isPending } = useAuth();
+    const [open, setOpen] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    // Close dropdown on outside click
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    if (isPending) {
+        return (
+            <div className="h-5 w-5 animate-pulse rounded-full bg-blue-200" />
+        );
+    }
+
+    if (!user) {
+        return (
+            <Link href="/login" className="hover:text-blue-600" aria-label="Sign in">
+                <User className="h-5 w-5" />
+            </Link>
+        );
+    }
+
+    const initials = user.displayName
+        ? user.displayName.charAt(0).toUpperCase()
+        : user.email.charAt(0).toUpperCase();
+
+    return (
+        <div className="relative" ref={dropdownRef}>
+            <button
+                onClick={() => setOpen(!open)}
+                className="flex items-center gap-1 hover:text-blue-600 transition-colors"
+                aria-label="User menu"
+            >
+                <div className="h-7 w-7 rounded-full bg-[#2a3b8f] text-white flex items-center justify-center text-xs font-semibold">
+                    {initials}
+                </div>
+                <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
+            </button>
+
+            {open && (
+                <div className="absolute right-0 top-full mt-2 w-56 bg-white rounded-lg shadow-lg border py-2 z-50">
+                    {/* User info */}
+                    <div className="px-4 py-2 border-b">
+                        <p className="text-sm font-medium text-gray-900 truncate">
+                            {user.displayName}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">
+                            {user.email}
+                        </p>
+                    </div>
+
+                    {/* Sign out */}
+                    <button
+                        onClick={async () => {
+                            await logout();
+                            setOpen(false);
+                            window.location.href = "/";
+                        }}
+                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                    >
+                        <LogOut className="h-4 w-4" />
+                        Sign out
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}

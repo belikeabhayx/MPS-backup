@@ -1,0 +1,165 @@
+import { cookies } from "next/headers";
+
+const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL!;
+const COOKIE_NAME = "wp_auth_token";
+const COOKIE_MAX_AGE = 7 * 24 * 60 * 60; // 7 days
+
+export interface AuthUser {
+    email: string;
+    displayName: string;
+    nicename: string;
+}
+
+export interface AuthSession {
+    user: AuthUser;
+    token: string;
+}
+
+/**
+ * Authenticate with WordPress JWT endpoint
+ */
+export async function authenticateWithWP(
+    username: string,
+    password: string
+): Promise<{ success: true; data: AuthSession } | { success: false; error: string }> {
+    try {
+        const response = await fetch(`${WP_URL}/wp-json/jwt-auth/v1/token`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return {
+                success: false,
+                error: data.message
+                    ? data.message.replace(/<[^>]*>/g, "") // Strip HTML tags from WP error messages
+                    : "Invalid credentials",
+            };
+        }
+
+        return {
+            success: true,
+            data: {
+                user: {
+                    email: data.user_email,
+                    displayName: data.user_display_name,
+                    nicename: data.user_nicename,
+                },
+                token: data.token,
+            },
+        };
+    } catch {
+        return { success: false, error: "Failed to connect to authentication server" };
+    }
+}
+
+/**
+ * Register a new user with WooCommerce API
+ */
+export async function registerWithWP(
+    userData: {
+        email: string;
+        username: string;
+        password: string;
+        firstName: string;
+        lastName: string;
+    }
+): Promise<{ success: true; data?: any } | { success: false; error: string }> {
+    try {
+        const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+        if (!key || !secret) {
+            return { success: false, error: "Server configuration error" };
+        }
+
+        const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+
+        const response = await fetch(`${WP_URL}/wp-json/wc/v3/customers`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Basic ${auth}`
+            },
+            body: JSON.stringify({
+                email: userData.email,
+                username: userData.username,
+                password: userData.password,
+                first_name: userData.firstName,
+                last_name: userData.lastName,
+            }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return {
+                success: false,
+                error: data.message || "Registration failed",
+            };
+        }
+
+        return { success: true, data };
+    } catch {
+        return { success: false, error: "Failed to connect to registration server" };
+    }
+}
+
+/**
+ * Validate an existing JWT token with WordPress
+ */
+export async function validateToken(token: string): Promise<boolean> {
+    try {
+        const response = await fetch(`${WP_URL}/wp-json/jwt-auth/v1/token/validate`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        });
+        return response.ok;
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * Set the auth cookie with the JWT token and user data
+ */
+export async function setAuthCookie(session: AuthSession) {
+    const cookieStore = await cookies();
+    cookieStore.set(COOKIE_NAME, JSON.stringify(session), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: COOKIE_MAX_AGE,
+        path: "/",
+    });
+}
+
+/**
+ * Get the current auth session from cookie
+ */
+export async function getAuthSession(): Promise<AuthSession | null> {
+    const cookieStore = await cookies();
+    const cookie = cookieStore.get(COOKIE_NAME);
+
+    if (!cookie) return null;
+
+    try {
+        const session: AuthSession = JSON.parse(cookie.value);
+        return session;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Clear the auth cookie (logout)
+ */
+export async function clearAuthCookie() {
+    const cookieStore = await cookies();
+    cookieStore.delete(COOKIE_NAME);
+}
