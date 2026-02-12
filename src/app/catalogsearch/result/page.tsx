@@ -63,7 +63,7 @@ function SearchResultsContent() {
                     {/* Header Section */}
                     <div className="mb-4">
                         <h1 className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium">
-                            Search results for: '{query}'
+                            Search results for: &apos;{query}&apos;
                         </h1>
                         {!loading && total > 0 && (
                             <p className="text-[#00000099] text-sm md:text-lg font-medium leading-relaxed font-satoshi">

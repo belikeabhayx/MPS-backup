@@ -9,8 +9,6 @@ import {
     SheetContent,
     SheetHeader,
     SheetTitle,
-    SheetTrigger,
-    SheetFooter,
     SheetClose
 } from "@/components/ui/sheet"
 import { useCartStore } from "@/store/useCartStore"
@@ -21,6 +19,7 @@ export default function CartSheet() {
     const [isMounted, setIsMounted] = useState(false)
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         setIsMounted(true)
     }, [])
 

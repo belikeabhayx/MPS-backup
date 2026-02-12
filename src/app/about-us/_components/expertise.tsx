@@ -1,15 +1,17 @@
 import React from "react";
 import FeaturesCard from "./features-card";
+import Image from "next/image";
 
 export default function Expertise() {
     return (
         <section className="relative w-full h-[534px] py-24 bg-[#0a1023] text-white mb-[1200px] md:mb-[500px] ">
             {/* Background Image Layer */}
             <div className="absolute inset-0 z-0">
-                <img
+                <Image
                     src="/aboutUs/gloves.jpg"
                     alt="Volvo Penta Expertise"
-                    className="h-full w-full object-cover"
+                    fill
+                    className="object-cover"
                 />
 
                 {/* Gradient Overlay */}

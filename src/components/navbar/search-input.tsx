@@ -12,6 +12,7 @@ export default function SearchInput() {
     useEffect(() => {
         const q = searchParams.get("q");
         if (q) {
+            // eslint-disable-next-line react-hooks/exhaustive-deps
             setQuery(q);
         }
     }, [searchParams]);

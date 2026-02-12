@@ -1,6 +1,6 @@
 "use server";
 
-import { Brand, Category, AttributeTerm } from "./api/types";
+import { Brand, AttributeTerm } from "./api/types";
 
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 
@@ -33,7 +33,6 @@ export async function fetchBrands(): Promise<Brand[]> {
         }
 
         const brandsTaxonomy: Brand[] = await brandsResponse.json();
-        const brandSlugs = new Set(brandsTaxonomy.map(b => b.slug));
 
         console.log(`Successfully fetched ${brandsTaxonomy.length} brand taxonomy items.`);
         return brandsTaxonomy;

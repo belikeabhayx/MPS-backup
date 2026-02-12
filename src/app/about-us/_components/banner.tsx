@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export default function Banner() {
     return (
         <section className="relative w-full h-[427px] overflow-hidden bg-[#0a1023] text-white lg:pt-32  ">
@@ -6,13 +8,15 @@ export default function Banner() {
                 {/* Base dark color */}
                 <div className="absolute inset-0 bg-[#0a1023]" />
                 {/* Image placeholder - darker and blended */}
-                <img
+                <Image
                     src="/hero/right.jpg"
                     alt="Background"
-                    className="h-full w-full object-cover opacity-90"
+                    fill
+                    className="object-cover opacity-90"
+                    priority
                 />
                 {/* Gradient Overlays for depth */}
-                <div className="absolute inset-0 bg-gradient-to-b from-[#0a1023] via-[#0a1023]/80 to-[#0a1023]" />
+                <div className="absolute inset-0 bg-linear-to-b from-[#0a1023] via-[#0a1023]/80 to-[#0a1023]" />
             </div>
 
             <div className="container relative z-10 mx-auto h-full flex flex-col justify-center items-center px-6 md:px-12 lg:px-24 text-center">

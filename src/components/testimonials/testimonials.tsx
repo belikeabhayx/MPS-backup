@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useRef, useState } from 'react';
+import Image from "next/image";
 import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
@@ -179,25 +180,28 @@ const TestimonialCarousel: React.FC = () => {
                         {testimonials.map((testimonial) => (
                             <div
                                 key={testimonial.id}
-                                className="swiper-slide !w-[calc(90vw-32px)] sm:!w-[500px]"
+                                className="swiper-slide w-[calc(90vw-32px)]! sm:w-[500px]!"
                             >
                                 <div className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow w-full max-w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
                                     <h3 className="text-xl md:text-2xl font-medium text-[#263586] mb-4 font-satoshi">
                                         {testimonial.title}
                                     </h3>
                                     <p className="text-[#000000] mb-8 leading-relaxed h-[120px] font-satoshi text-sm md:text-base">
-                                        Fastest delivery I've ever experienced! Placed my order
+                                        Fastest delivery I&apos;ve ever experienced! Placed my order
                                         Thursday lunchtime, had the motor mounts in my hands
                                         {testimonial.content.includes('10:16') ? '10:16' : '10:15'}
                                         ...Very fast delivery and clear communication.
                                     </p>
 
                                     <div className="flex items-center gap-4 mb-5">
-                                        <img
-                                            src={testimonial.avatar}
-                                            alt={testimonial.author}
-                                            className="w-12 md:w-16 h-12 md:h-16 rounded-full object-cover"
-                                        />
+                                        <div className="relative w-12 md:w-16 h-12 md:h-16 shrink-0">
+                                            <Image
+                                                src={testimonial.avatar}
+                                                alt={testimonial.author}
+                                                fill
+                                                className="rounded-full object-cover"
+                                            />
+                                        </div>
                                         <div className="flex-1">
                                             {renderStars(testimonial.rating)}
                                             <p className="mt-2 text-[#263586]">
