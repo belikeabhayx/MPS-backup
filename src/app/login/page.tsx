@@ -87,7 +87,7 @@ export default function LoginPage() {
             {/* Right Column - Image */}
             <div className="hidden lg:block relative h-full bg-muted">
                 <Image
-                    src="/login/login.jpg"
+                    src="/login/login.avif"
                     alt="Warehouse"
                     fill
                     className="object-cover"

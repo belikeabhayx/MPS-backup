@@ -16,7 +16,7 @@ const CTA = ({ background = '#F57C00' }: CTAProps) => {
           {/* Circle Image Wrapper - Using a placeholder color since we don't have the image */}
           <div className="w-full h-full rounded-full overflow-hidden relative">
             <Image
-              src="/footer/pic.png"
+              src="/footer/pic.avif"
               alt="Support"
               fill
               className="object-cover"

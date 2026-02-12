@@ -13,7 +13,7 @@ const ContactUs = ({ productName }: ContactUsProps) => {
                     {/* Image Section */}
                     <div className="shrink-0 relative w-[233px] h-[233px]">
                         <div className="w-full h-full rounded-full overflow-hidden relative">
-                            <Image src="/footer/pic.png" alt="Support" fill className="object-cover" />
+                            <Image src="/footer/pic.avif" alt="Support" fill className="object-cover" />
                         </div>
                     </div>
 

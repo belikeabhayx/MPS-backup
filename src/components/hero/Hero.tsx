@@ -9,7 +9,7 @@ export default function Hero() {
         {/* Left Cards */}
         <div className="relative rounded-lg overflow-hidden shadow-lg w-full min-h-[506px] lg:flex-[3] xl:flex-none xl:w-[747px] lg:h-[506px] shrink-0">
           <Image
-            src="/hero/right.jpg"
+            src="/hero/right.avif"
             alt="Warehouse"
             fill
             className="object-cover"
