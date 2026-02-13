@@ -4,3 +4,6 @@ export * from './config';
 export * from './blogs';
 export * from './products';
 export * from './categories';
+// Do not export './customers' here as it contains server-only code (cookies)
+
+

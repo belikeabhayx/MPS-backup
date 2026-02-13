@@ -152,3 +152,36 @@ export interface ProductAttribute {
     order_by: string;
     has_archives: boolean;
 }
+
+export interface Customer {
+    id: number;
+    email: string;
+    first_name: string;
+    last_name: string;
+    username: string;
+    billing: {
+        first_name: string;
+        last_name: string;
+        company: string;
+        address_1: string;
+        address_2: string;
+        city: string;
+        state: string;
+        postcode: string;
+        country: string;
+        email: string;
+        phone: string;
+    };
+    shipping: {
+        first_name: string;
+        last_name: string;
+        company: string;
+        address_1: string;
+        address_2: string;
+        city: string;
+        state: string;
+        postcode: string;
+        country: string;
+    };
+    avatar_url: string;
+}

@@ -5,9 +5,10 @@ import { Facebook, Linkedin, X } from 'lucide-react';
 
 interface ShareButtonsProps {
     title: string;
+    slug: string;
 }
 
-const ShareButtons: React.FC<ShareButtonsProps> = ({ title }) => {
+const ShareButtons: React.FC<ShareButtonsProps> = ({ title, slug }) => {
     const [currentUrl, setCurrentUrl] = React.useState('');
 
     React.useEffect(() => {

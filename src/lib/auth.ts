@@ -5,6 +5,7 @@ const COOKIE_NAME = "wp_auth_token";
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60; // 7 days
 
 export interface AuthUser {
+    id: number;
     email: string;
     displayName: string;
     nicename: string;
@@ -44,6 +45,7 @@ export async function authenticateWithWP(
             success: true,
             data: {
                 user: {
+                    id: getUserIdFromToken(data.token),
                     email: data.user_email,
                     displayName: data.user_display_name,
                     nicename: data.user_nicename,
@@ -140,6 +142,18 @@ export async function setAuthCookie(session: AuthSession) {
 }
 
 /**
+ * Helper to extract user ID from JWT token
+ */
+function getUserIdFromToken(token: string): number {
+    try {
+        const payload = JSON.parse(Buffer.from(token.split('.')[1], 'base64').toString());
+        return payload.data?.user?.id ? parseInt(payload.data.user.id) : 0;
+    } catch {
+        return 0;
+    }
+}
+
+/**
  * Get the current auth session from cookie
  */
 export async function getAuthSession(): Promise<AuthSession | null> {
@@ -150,6 +164,12 @@ export async function getAuthSession(): Promise<AuthSession | null> {
 
     try {
         const session: AuthSession = JSON.parse(cookie.value);
+
+        // Backwards compatibility: if id is missing in session user object, extract it from token
+        if (!session.user.id && session.token) {
+            session.user.id = getUserIdFromToken(session.token);
+        }
+
         return session;
     } catch {
         return null;
