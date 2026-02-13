@@ -159,6 +159,7 @@ export interface Customer {
     first_name: string;
     last_name: string;
     username: string;
+    display_name?: string; // Mapped from 'name' in WP User API
     billing: {
         first_name: string;
         last_name: string;

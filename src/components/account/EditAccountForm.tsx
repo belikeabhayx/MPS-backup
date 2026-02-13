@@ -1,42 +1,96 @@
 "use client";
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Customer } from "@/lib/api/types";
 import { updateProfile } from "@/app/(auth)/my-account/edit-account/actions";
 
+// Define the validation schema
+const accountFormSchema = z.object({
+    firstName: z.string().min(1, "First name is required"),
+    lastName: z.string().min(1, "Last name is required"),
+    displayName: z.string().min(1, "Display name is required"),
+    email: z.string().email("Invalid email address"),
+    currentPassword: z.string().optional(),
+    newPassword: z.string().optional(),
+    confirmPassword: z.string().optional(),
+}).refine((data) => {
+    // If a new password is provided, confirm password must match
+    if (data.newPassword && data.newPassword !== data.confirmPassword) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+}).refine((data) => {
+    // If a new password is explicitly set (even if empty, but here it's undefined if empty usually, let's treat empty string as no change)
+    if (data.newPassword && data.newPassword.length > 0 && (!data.confirmPassword || data.confirmPassword.length === 0)) {
+        return false;
+    }
+    return true;
+}, {
+    message: "Please confirm your new password",
+    path: ["confirmPassword"],
+});
+
+type AccountFormValues = z.infer<typeof accountFormSchema>;
+
 interface EditAccountFormProps {
     customer: Customer | null;
 }
 
-function SubmitButton() {
-    const { pending } = useFormStatus();
-    return (
-        <Button
-            type="submit"
-            className="bg-[#263586] hover:bg-[#1e2a6a] text-white px-8 h-12 text-base font-medium rounded-md"
-            disabled={pending}
-        >
-            {pending ? "Saving..." : "Save changes"}
-        </Button>
-    );
-}
-
 export default function EditAccountForm({ customer }: EditAccountFormProps) {
-    const [state, setState] = useState<{ success: boolean; message: string } | null>(null);
+    const [serverState, setServerState] = useState<{ success: boolean; message: string } | null>(null);
 
-    async function clientAction(formData: FormData) {
+    const form = useForm<AccountFormValues>({
+        resolver: zodResolver(accountFormSchema),
+        defaultValues: {
+            firstName: customer?.first_name || "",
+            lastName: customer?.last_name || "",
+            displayName: customer?.display_name || customer?.username || "",
+            email: customer?.email || "",
+            currentPassword: "",
+            newPassword: "",
+            confirmPassword: "",
+        },
+    });
+
+    const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
+
+    async function onSubmit(data: AccountFormValues) {
+        setServerState(null);
+
+        const formData = new FormData();
+        formData.append("firstName", data.firstName);
+        formData.append("lastName", data.lastName);
+        formData.append("displayName", data.displayName);
+        formData.append("email", data.email);
+
+        if (data.currentPassword) formData.append("currentPassword", data.currentPassword);
+        if (data.newPassword) formData.append("newPassword", data.newPassword);
+        if (data.confirmPassword) formData.append("confirmPassword", data.confirmPassword);
+
         const result = await updateProfile(null, formData);
-        setState(result);
+        setServerState(result);
+
+        // Reset password fields on successful update
+        if (result?.success) {
+            form.setValue("currentPassword", "");
+            form.setValue("newPassword", "");
+            form.setValue("confirmPassword", "");
+        }
     }
 
     return (
-        <form action={clientAction} className="space-y-8 max-w-3xl">
-            {state && (
-                <div className={`p-4 rounded-md ${state.success ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
-                    {state.message}
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 max-w-3xl">
+            {serverState && (
+                <div className={`p-4 rounded-md ${serverState.success ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
+                    {serverState.message}
                 </div>
             )}
 
@@ -45,46 +99,56 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
                     <label htmlFor="firstName" className="text-base font-normal text-gray-700 block">First name <span className="text-red-500">*</span></label>
                     <Input
                         id="firstName"
-                        name="firstName"
-                        defaultValue={customer?.first_name}
-                        required
-                        className="h-12 border-gray-300"
+                        {...register("firstName")}
+                        className={`h-12 border-gray-300 ${errors.firstName ? "border-red-500" : ""}`}
                     />
+                    {errors.firstName && <p className="text-sm text-red-500 mt-1">{errors.firstName.message}</p>}
                 </div>
                 <div className="space-y-2">
                     <label htmlFor="lastName" className="text-base font-normal text-gray-700 block">Last name <span className="text-red-500">*</span></label>
                     <Input
                         id="lastName"
-                        name="lastName"
-                        defaultValue={customer?.last_name}
-                        required
-                        className="h-12 border-gray-300"
+                        {...register("lastName")}
+                        className={`h-12 border-gray-300 ${errors.lastName ? "border-red-500" : ""}`}
                     />
+                    {errors.lastName && <p className="text-sm text-red-500 mt-1">{errors.lastName.message}</p>}
                 </div>
             </div>
 
-            <div className="space-y-2">
-                <label htmlFor="displayName" className="text-base font-normal text-gray-700 block">Display name <span className="text-red-500">*</span></label>
-                <Input
-                    id="displayName"
-                    name="displayName"
-                    defaultValue={customer?.username} // 'username' in Customer type typically maps to display name in WC context or user_login
-                    required
-                    className="h-12 border-gray-300"
-                />
-                <p className="text-sm text-gray-500 italic">This will be how your name will be displayed in the account section and in reviews</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                    <label htmlFor="username" className="text-base font-normal text-gray-700 block">Username <span className="text-red-500">*</span></label>
+                    <Input
+                        id="username"
+                        value={customer?.username || ""}
+                        readOnly
+                        disabled
+                        className="h-12 border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed"
+                    />
+                    <p className="text-sm text-gray-500 italic">Usernames cannot be changed.</p>
+                </div>
+
+                <div className="space-y-2">
+                    <label htmlFor="displayName" className="text-base font-normal text-gray-700 block">Display name <span className="text-red-500">*</span></label>
+                    <Input
+                        id="displayName"
+                        {...register("displayName")}
+                        className={`h-12 border-gray-300 ${errors.displayName ? "border-red-500" : ""}`}
+                    />
+                    {errors.displayName && <p className="text-sm text-red-500 mt-1">{errors.displayName.message}</p>}
+                    <p className="text-sm text-gray-500 italic">This will be how your name will be displayed in the account section and in reviews</p>
+                </div>
             </div>
 
             <div className="space-y-2">
                 <label htmlFor="email" className="text-base font-normal text-gray-700 block">Email address <span className="text-red-500">*</span></label>
                 <Input
                     id="email"
-                    name="email"
                     type="email"
-                    defaultValue={customer?.email}
-                    required
-                    className="h-12 border-gray-300"
+                    {...register("email")}
+                    className={`h-12 border-gray-300 ${errors.email ? "border-red-500" : ""}`}
                 />
+                {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email.message}</p>}
             </div>
 
             <div className="pt-6">
@@ -95,34 +159,43 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
                         <label htmlFor="currentPassword" className="text-base font-normal text-gray-700 block">Current password (leave blank to leave unchanged)</label>
                         <Input
                             id="currentPassword"
-                            name="currentPassword"
                             type="password"
-                            className="h-12 border-gray-300"
+                            {...register("currentPassword")}
+                            className={`h-12 border-gray-300 ${errors.currentPassword ? "border-red-500" : ""}`}
                         />
+                        {errors.currentPassword && <p className="text-sm text-red-500 mt-1">{errors.currentPassword.message}</p>}
                     </div>
                     <div className="space-y-2">
                         <label htmlFor="newPassword" className="text-base font-normal text-gray-700 block">New password (leave blank to leave unchanged)</label>
                         <Input
                             id="newPassword"
-                            name="newPassword"
                             type="password"
-                            className="h-12 border-gray-300"
+                            {...register("newPassword")}
+                            className={`h-12 border-gray-300 ${errors.newPassword ? "border-red-500" : ""}`}
                         />
+                        {errors.newPassword && <p className="text-sm text-red-500 mt-1">{errors.newPassword.message}</p>}
                     </div>
                     <div className="space-y-2">
                         <label htmlFor="confirmPassword" className="text-base font-normal text-gray-700 block">Confirm new password</label>
                         <Input
                             id="confirmPassword"
-                            name="confirmPassword"
                             type="password"
-                            className="h-12 border-gray-300"
+                            {...register("confirmPassword")}
+                            className={`h-12 border-gray-300 ${errors.confirmPassword ? "border-red-500" : ""}`}
                         />
+                        {errors.confirmPassword && <p className="text-sm text-red-500 mt-1">{errors.confirmPassword.message}</p>}
                     </div>
                 </div>
             </div>
 
             <div className="pt-4">
-                <SubmitButton />
+                <Button
+                    type="submit"
+                    className="bg-[#263586] hover:bg-[#1e2a6a] text-white px-8 h-12 text-base font-medium rounded-md"
+                    disabled={isSubmitting}
+                >
+                    {isSubmitting ? "Saving..." : "Save changes"}
+                </Button>
             </div>
         </form>
     );

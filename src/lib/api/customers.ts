@@ -40,6 +40,13 @@ export async function getCustomer(id: number | "me" = "me"): Promise<Customer | 
             // safely default them.
             if (!data.billing) data.billing = {};
             if (!data.shipping) data.shipping = {};
+
+            // Map WP User 'name' (Display Name) to our Customer 'display_name'
+            if (data.name) {
+                // @ts-ignore
+                data.display_name = data.name;
+            }
+
             // WP API uses 'name' for display name usually, but 'first_name', 'last_name', 'email' should be there if context=edit
             // or sometimes nested in 'meta'. But assuming standard fields for now.
             // If data comes back as { id, name, slug... } we might need to map it.
@@ -53,11 +60,11 @@ export async function getCustomer(id: number | "me" = "me"): Promise<Customer | 
     }
 }
 
-export async function updateCustomer(id: number | "me", data: Partial<Customer>): Promise<Customer | null> {
+export async function updateCustomer(id: number | "me", data: Partial<Customer>): Promise<{ success: boolean; data?: Customer; error?: string }> {
     const session = await getAuthSession();
 
     if (!session || !session.token) {
-        return null;
+        return { success: false, error: "Not authenticated" };
     }
 
     let url = `${WP_URL}/wp-json/wc/v3/customers/${id}`;
@@ -67,7 +74,7 @@ export async function updateCustomer(id: number | "me", data: Partial<Customer>)
 
     try {
         const response = await fetch(url, {
-            method: 'POST', // WP REST API often uses POST for updates on existing resources, or PUT. User said "post request".
+            method: 'POST',
             headers: {
                 Authorization: `Bearer ${session.token}`,
                 'Content-Type': 'application/json',
@@ -79,13 +86,20 @@ export async function updateCustomer(id: number | "me", data: Partial<Customer>)
         if (!response.ok) {
             const text = await response.text();
             console.error(`Failed to update customer (URL: ${url}, Status: ${response.status}):`, text);
-            return null;
+
+            // Try to parse the error message from WP response
+            try {
+                const errorData = JSON.parse(text);
+                return { success: false, error: errorData.message || `Failed to update profile. Status: ${response.status}` };
+            } catch (e) {
+                return { success: false, error: `Failed to update profile. Status: ${response.status}` };
+            }
         }
 
         const result = await response.json();
-        return result as Customer;
+        return { success: true, data: result as Customer };
     } catch (error) {
         console.error("Error updating customer:", error);
-        return null;
+        return { success: false, error: "An unexpected error occurred." };
     }
 }

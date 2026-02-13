@@ -17,14 +17,14 @@ const EditAccountPage = async () => {
     }
 
     const customer = await getCustomer();
-    console.log("Edit Account Data - Customer:", customer);
-    console.log("Edit Account Data - Session Fallback:", {
-        id: session.user.id || 0,
-        email: session.user.email,
-        first_name: session.user.displayName?.split(' ')[0] || '',
-        last_name: session.user.displayName?.split(' ').slice(1).join(' ') || '',
-        username: session.user.displayName || ''
-    });
+    // console.log("Edit Account Data - Customer:", customer);
+    // console.log("Edit Account Data - Session Fallback:", {
+    //     id: session.user.id || 0,
+    //     email: session.user.email,
+    //     first_name: session.user.displayName?.split(' ')[0] || '',
+    //     last_name: session.user.displayName?.split(' ').slice(1).join(' ') || '',
+    //     username: session.user.displayName || ''
+    // });
 
     return (
         <>
