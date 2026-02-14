@@ -94,9 +94,10 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
                         {product.title}
                     </h3>
 
-                    <p className="text-[11px] text-gray-400 mb-3">
-                        {product.availability}
-                    </p>
+                    <p
+                        className="text-[11px] text-gray-400 mb-3"
+                        dangerouslySetInnerHTML={{ __html: product.availability || '' }}
+                    />
 
                     <div className="mt-auto mb-4 flex items-baseline gap-2">
                         <span className="text-[17px] font-bold text-[#f0ad4e]">
