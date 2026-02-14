@@ -56,16 +56,16 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
                     )}
 
                     {/* Logo */}
-                    <div className="absolute top-3 right-3 text-[#2e3b84] font-extrabold text-base tracking-tight z-10">
+                    {/* <div className="absolute top-3 right-3 text-[#2e3b84] font-extrabold text-base tracking-tight z-10">
                         MPS
-                    </div>
+                    </div> */}
 
                     <div className="relative w-full h-full transition-transform duration-300 group-hover:scale-105">
                         <Image
                             src={images[currentImageIndex]}
                             alt={product.title}
                             fill
-                            className="rounded-2xl object-cover"
+                            className="rounded-2xl object-contain"
                             sizes="292px"
                         />
                     </div>
