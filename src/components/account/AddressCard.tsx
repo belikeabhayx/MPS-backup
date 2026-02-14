@@ -39,7 +39,7 @@ const AddressCard = ({ address, title = "Billing Address" }: AddressCardProps) =
             </div>
             <div className="mt-auto pt-4">
                 <Link
-                    href="/my-account/address"
+                    href="/my-account/edit-address"
                     className="text-primary font-medium hover:underline"
                 >
                     Edit Address
