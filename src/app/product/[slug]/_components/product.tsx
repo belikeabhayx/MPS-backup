@@ -134,9 +134,10 @@ export default function ProductPage({ product }: ProductPageProps) {
                     {/* Stock Status */}
                     <div className="flex items-center gap-2 text-sm">
                         <div className={`w-3 h-3 rounded-full ${product.availability === 'Out of Stock' ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                        <span className={`${product.availability === 'Out of Stock' ? 'text-red-600' : 'text-green-600'} font-medium`}>
-                            {product.availability}
-                        </span>
+                        <span
+                            className={`${product.availability === 'Out of Stock' ? 'text-red-600' : 'text-green-600'} font-medium`}
+                            dangerouslySetInnerHTML={{ __html: product.availability || '' }}
+                        />
                     </div>
 
                     {/* Actions */}
