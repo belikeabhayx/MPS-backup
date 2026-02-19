@@ -1,42 +1,35 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-    LayoutDashboard,
-    History,
-    ShoppingCart,
-    Settings,
-    LogOut,
-} from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const sidebarItems = [
     {
         name: "Dashboard",
         href: "/my-account",
-        icon: LayoutDashboard,
+        iconSrc: "/admin/dashboard 2.png",
     },
     {
         name: "Order History",
         href: "/my-account/orders",
-        icon: History,
+        iconSrc: "/admin/Group.png",
     },
     {
         name: "Shopping Cart",
         href: "/cart",
-        icon: ShoppingCart,
+        iconSrc: "/admin/Group (1).png",
     },
     {
         name: "Settings",
         href: "/my-account/settings",
-        icon: Settings,
+        iconSrc: "/admin/Vector.png",
     },
     {
         name: "Log-out",
         href: "/logout",
-        icon: LogOut,
+        iconSrc: "/admin/Rectangle.png",
     },
 ];
 
@@ -62,7 +55,14 @@ const AccountSidebar = () => {
                                     : "text-muted-foreground border-l-4 border-transparent"
                             )}
                         >
-                            <item.icon className="h-5 w-5" />
+                            <div className="relative h-5 w-5">
+                                <Image
+                                    src={item.iconSrc}
+                                    alt={item.name}
+                                    fill
+                                    className="object-contain"
+                                />
+                            </div>
                             {item.name}
                         </Link>
                     );

@@ -30,7 +30,7 @@ const MyAccountPage = async () => {
             <div className="hidden md:block">
                 <NavMenu />
             </div>
-            <div className="container mx-auto px-4 py-8 mb-72">
+            <div className="container mx-auto max-w-7xl px-4 py-8 mb-72">
                 <div className="flex flex-col md:flex-row gap-8">
                     {/* Sidebar */}
                     <div className="w-full md:w-64 shrink-0">
