@@ -1,0 +1,147 @@
+const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL!;
+
+function getAuthHeaders() {
+    const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+    const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+    if (!key || !secret) {
+        throw new Error('WooCommerce Consumer Key or Secret is missing.');
+    }
+
+    const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+    return {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/json',
+    };
+}
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+export interface OrderBilling {
+    first_name: string;
+    last_name: string;
+    company?: string;
+    address_1: string;
+    address_2?: string;
+    city: string;
+    state: string;
+    postcode: string;
+    country: string;
+    email: string;
+    phone: string;
+}
+
+export interface OrderShipping {
+    first_name: string;
+    last_name: string;
+    company?: string;
+    address_1: string;
+    address_2?: string;
+    city: string;
+    state: string;
+    postcode: string;
+    country: string;
+}
+
+export interface OrderLineItem {
+    product_id: number;
+    quantity: number;
+    /** Optional: set for variable products */
+    variation_id?: number;
+}
+
+export interface CreateOrderPayload {
+    payment_method: string;
+    payment_method_title: string;
+    set_paid: boolean;
+    billing: OrderBilling;
+    shipping?: OrderShipping;
+    line_items: OrderLineItem[];
+    shipping_lines?: Array<{
+        method_id: string;
+        method_title: string;
+        total: string;
+    }>;
+    customer_note?: string;
+    customer_id?: number;
+}
+
+export interface Order {
+    id: number;
+    status: string;
+    order_key: string;
+    total: string;
+    currency: string;
+    billing: OrderBilling;
+    line_items: Array<{
+        id: number;
+        name: string;
+        product_id: number;
+        quantity: number;
+        total: string;
+    }>;
+    date_created: string;
+    payment_method: string;
+    payment_method_title: string;
+    customer_note: string;
+}
+
+// ─── API functions ────────────────────────────────────────────────────────────
+
+/**
+ * Create a new WooCommerce order using consumer-key auth (server-side only).
+ */
+export async function createOrder(
+    payload: CreateOrderPayload
+): Promise<{ success: true; data: Order } | { success: false; error: string }> {
+    try {
+        const response = await fetch(`${WP_URL}/wp-json/wc/v3/orders`, {
+            method: 'POST',
+            headers: getAuthHeaders(),
+            body: JSON.stringify(payload),
+            cache: 'no-store',
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            const message =
+                data?.message ??
+                `Failed to create order. Status: ${response.status}`;
+            console.error('createOrder error:', message, data);
+            return { success: false, error: message };
+        }
+
+        return { success: true, data: data as Order };
+    } catch (error) {
+        console.error('createOrder exception:', error);
+        return { success: false, error: 'An unexpected error occurred while placing your order.' };
+    }
+}
+
+/**
+ * Fetch orders for a specific customer (by customer_id) using consumer-key auth.
+ */
+export async function getOrdersByCustomer(
+    customerId: number
+): Promise<Order[]> {
+    try {
+        const response = await fetch(
+            `${WP_URL}/wp-json/wc/v3/orders?customer=${customerId}&per_page=20&orderby=date&order=desc`,
+            {
+                headers: getAuthHeaders(),
+                cache: 'no-store',
+            }
+        );
+
+        if (!response.ok) {
+            console.error('getOrdersByCustomer failed:', response.status);
+            return [];
+        }
+
+        return (await response.json()) as Order[];
+    } catch (error) {
+        console.error('getOrdersByCustomer exception:', error);
+        return [];
+    }
+}

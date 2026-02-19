@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { Trash2, Minus, Plus, ShoppingCart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -255,9 +256,11 @@ export default function CartSheet() {
                             <span className="font-bold text-slate-900">€{subtotal.toFixed(2)}</span>
                         </div>
 
-                        <Button className="w-full h-12 bg-[#2e3b84] hover:bg-[#232d66] text-white font-medium text-base rounded-full mt-4 shadow-lg hover:shadow-xl transition-all">
-                            Checkout
-                        </Button>
+                        <Link href="/checkout" onClick={closeCart}>
+                            <Button className="w-full h-12 bg-[#2e3b84] hover:bg-[#232d66] text-white font-medium text-base rounded-full mt-4 shadow-lg hover:shadow-xl transition-all">
+                                Checkout
+                            </Button>
+                        </Link>
                     </div>
                 )}
             </SheetContent>

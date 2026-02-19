@@ -189,9 +189,11 @@ export default function CartPage() {
                                     <span className="font-bold text-slate-800 text-xl">€{(subtotal + shippingCost).toFixed(2)}</span>
                                 </div>
 
-                                <Button className="w-full bg-[#2e3b84] hover:bg-[#232d66] py-6 text-base font-medium">
-                                    Proceed to checkout
-                                </Button>
+                                <Link href="/checkout">
+                                    <Button className="w-full bg-[#2e3b84] hover:bg-[#232d66] py-6 text-base font-medium">
+                                        Proceed to checkout
+                                    </Button>
+                                </Link>
                             </div>
                         </div>
                     </div>
