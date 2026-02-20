@@ -6,19 +6,27 @@ const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL;
 export async function getCustomer(id: number | "me" = "me"): Promise<Customer | null> {
     const session = await getAuthSession();
 
-    if (!session || !session.token) {
+    if (!session || !session.token || !session.user?.id) {
         return null;
     }
 
-    let url = `${WP_URL}/wp-json/wc/v3/customers/${id}`;
-    if (id === "me") {
-        url = `${WP_URL}/wp-json/wp/v2/users/me?context=edit`;
-    }
+    const targetId = id === "me" ? session.user.id : id;
+    const url = `${WP_URL}/wp-json/wc/v3/customers/${targetId}`;
 
     try {
+        const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+        if (!key || !secret) {
+            console.error("Missing WooCommerce API credentials");
+            return null;
+        }
+
+        const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+
         const response = await fetch(url, {
             headers: {
-                Authorization: `Bearer ${session.token}`,
+                Authorization: `Basic ${auth}`,
             },
             cache: "no-store",
         });
@@ -30,29 +38,6 @@ export async function getCustomer(id: number | "me" = "me"): Promise<Customer | 
         }
 
         const data = await response.json();
-        console.log("Raw User API Response:", data);
-
-        // Map WP User format to Customer format if needed (WP User api structure differs slightly from WC Customer)
-        if (id === "me") {
-            // Ensure billing/shipping exist to verify Customer type compatibility, 
-            // though WP/v2/users/me might strictly be user fields. 
-            // WC typically adds billing/shipping to user meta or extended response? 
-            // safely default them.
-            if (!data.billing) data.billing = {};
-            if (!data.shipping) data.shipping = {};
-
-            // Map WP User 'name' (Display Name) to our Customer 'display_name'
-            if (data.name) {
-                // @ts-ignore
-                data.display_name = data.name;
-            }
-
-            // WP API uses 'name' for display name usually, but 'first_name', 'last_name', 'email' should be there if context=edit
-            // or sometimes nested in 'meta'. But assuming standard fields for now.
-            // If data comes back as { id, name, slug... } we might need to map it.
-            // Let's rely on what the user said: "get and post request" to this endpoint.
-        }
-
         return data as Customer;
     } catch (error) {
         console.error("Error fetching customer:", error);
@@ -63,20 +48,27 @@ export async function getCustomer(id: number | "me" = "me"): Promise<Customer | 
 export async function updateCustomer(id: number | "me", data: Partial<Customer>): Promise<{ success: boolean; data?: Customer; error?: string }> {
     const session = await getAuthSession();
 
-    if (!session || !session.token) {
+    if (!session || !session.token || !session.user?.id) {
         return { success: false, error: "Not authenticated" };
     }
 
-    let url = `${WP_URL}/wp-json/wc/v3/customers/${id}`;
-    if (id === "me") {
-        url = `${WP_URL}/wp-json/wp/v2/users/me`;
-    }
+    const targetId = id === "me" ? session.user.id : id;
+    const url = `${WP_URL}/wp-json/wc/v3/customers/${targetId}`;
 
     try {
+        const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+        if (!key || !secret) {
+            return { success: false, error: "Server configuration error" };
+        }
+
+        const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+
         const response = await fetch(url, {
-            method: 'POST',
+            method: 'POST', // WooCommerce API uses POST or PUT to update
             headers: {
-                Authorization: `Bearer ${session.token}`,
+                Authorization: `Basic ${auth}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(data),

@@ -7,7 +7,11 @@ import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from "@/components/footer/footer";
 import { getAuthSession } from "@/lib/auth";
 import { getCustomer } from "@/lib/api/customers";
-import EditAddressForm from "@/components/account/EditAddressForm";
+import AddressCard from "@/components/account/AddressCard";
+
+export const metadata = {
+    title: 'Edit Addresses | My Account',
+};
 
 const EditAddressPage = async () => {
     const session = await getAuthSession();
@@ -37,8 +41,22 @@ const EditAddressPage = async () => {
                     {/* Main Content */}
                     <div className="flex-1 space-y-8">
                         <div>
-                            <h1 className="text-2xl font-bold text-gray-900 mb-6">Edit Address</h1>
-                            <EditAddressForm customer={customer} />
+                            <h1 className="text-2xl font-bold text-gray-900 mb-6">Addresses</h1>
+                            <p className="text-gray-600 mb-8">
+                                The following addresses will be used on the checkout page by default.
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <AddressCard
+                                    title="Billing Address"
+                                    address={customer?.billing}
+                                    editLink="/my-account/edit-address/billing"
+                                />
+                                <AddressCard
+                                    title="Shipping Address"
+                                    address={customer?.shipping}
+                                    editLink="/my-account/edit-address/shipping"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>

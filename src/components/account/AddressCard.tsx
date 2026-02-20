@@ -3,11 +3,12 @@ import Link from "next/link";
 import { Customer } from "@/lib/api/types";
 
 interface AddressCardProps {
-    address?: Customer['billing'];
+    address?: Customer['billing'] | Customer['shipping'];
     title?: string;
+    editLink?: string;
 }
 
-const AddressCard = ({ address, title = "Billing Address" }: AddressCardProps) => {
+const AddressCard = ({ address, title = "Billing Address", editLink = "/my-account/edit-address" }: AddressCardProps) => {
     const hasAddress = address && (address.address_1 || address.city);
 
     return (
@@ -26,10 +27,11 @@ const AddressCard = ({ address, title = "Billing Address" }: AddressCardProps) =
                                 .filter(Boolean)
                                 .join(", ")}
                         </p>
-                        {address.email && (
+                        {/* Type assertions needed since 'email' and 'phone' only exist on billing address, but we use a union type */}
+                        {'email' in address && address.email && (
                             <p className="text-foreground text-sm mt-3">{address.email}</p>
                         )}
-                        {address.phone && (
+                        {'phone' in address && address.phone && (
                             <p className="text-foreground text-sm mt-1">{address.phone}</p>
                         )}
                     </>
@@ -39,7 +41,7 @@ const AddressCard = ({ address, title = "Billing Address" }: AddressCardProps) =
             </div>
             <div className="mt-auto pt-4">
                 <Link
-                    href="/my-account/edit-address"
+                    href={editLink}
                     className="text-primary font-medium hover:underline"
                 >
                     Edit Address
