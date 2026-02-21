@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useAuth, logout } from "@/lib/auth-client";
-import { User, LogOut, ChevronDown } from "lucide-react";
+import { User, LogOut, ChevronDown, LayoutDashboard, Package, MapPin, Settings } from "lucide-react";
 import Link from "next/link";
 
 export default function AuthButton() {
@@ -62,6 +62,42 @@ export default function AuthButton() {
                         <p className="text-xs text-gray-500 truncate">
                             {user.email}
                         </p>
+                    </div>
+
+                    {/* Navigation Links */}
+                    <div className="py-1 border-b border-gray-100">
+                        <Link
+                            href="/my-account"
+                            onClick={() => setOpen(false)}
+                            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
+                        >
+                            <LayoutDashboard className="h-4 w-4" />
+                            Dashboard
+                        </Link>
+                        <Link
+                            href="/my-account/orders"
+                            onClick={() => setOpen(false)}
+                            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
+                        >
+                            <Package className="h-4 w-4" />
+                            Orders
+                        </Link>
+                        <Link
+                            href="/my-account/edit-address"
+                            onClick={() => setOpen(false)}
+                            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
+                        >
+                            <MapPin className="h-4 w-4" />
+                            Addresses
+                        </Link>
+                        <Link
+                            href="/my-account/edit-account"
+                            onClick={() => setOpen(false)}
+                            className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
+                        >
+                            <Settings className="h-4 w-4" />
+                            Account Details
+                        </Link>
                     </div>
 
                     {/* Sign out */}

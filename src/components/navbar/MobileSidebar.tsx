@@ -97,7 +97,7 @@ const MobileSidebar = ({ isOpen, onClose }: MobileSidebarProps) => {
                             </h3>
                             <div className="flex flex-col">
                                 <Link
-                                    href="/account"
+                                    href="/my-account"
                                     onClick={onClose}
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
