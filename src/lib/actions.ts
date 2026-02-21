@@ -3,7 +3,8 @@
 import { Brand, AttributeTerm } from "./api/types";
 import { createOrder, CreateOrderPayload } from "./api/orders";
 import { getAuthSession } from "./auth";
-
+import { getCustomer } from "./api/customers";
+import { Customer } from "./api/types";
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 
 function getAuthHeaders() {
@@ -219,5 +220,15 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
     } catch (error) {
         console.error('placeOrder action error:', error);
         return { success: false, error: 'An unexpected error occurred. Please try again.' };
+    }
+}
+
+export async function fetchCurrentCustomer(): Promise<Customer | null> {
+    try {
+        const customer = await getCustomer("me");
+        return customer;
+    } catch (error) {
+        console.error("Error fetching current customer:", error);
+        return null;
     }
 }

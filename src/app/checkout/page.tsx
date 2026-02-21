@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, ShoppingBag, ShoppingCart, Trash2, Minus, Plus, AlertCircle, CreditCard } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
-import { placeOrder } from "@/lib/actions";
+import { placeOrder, fetchCurrentCustomer } from "@/lib/actions";
 import Navbar from "@/components/navbar/navbar";
 import UpperStrip from "@/components/navbar/upperStrip";
 import NavMenu from "@/components/navbar/nav-menu";
@@ -87,7 +87,45 @@ export default function CheckoutPage() {
     // Country
     const [country, setCountry] = useState("Netherlands");
 
-    useEffect(() => { setIsMounted(true); }, []);
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+    const [formDataVal, setFormDataVal] = useState({
+        first_name: "", last_name: "", company: "", address_1: "", postcode: "", city: "", email: "", phone: "",
+        billing_first_name: "", billing_last_name: "", billing_address_1: "", billing_postcode: "", billing_city: ""
+    });
+
+    const handleFieldChange = (name: string, value: string) => {
+        setFormDataVal(prev => ({ ...prev, [name]: value }));
+    };
+
+    useEffect(() => {
+        setIsMounted(true);
+        fetchCurrentCustomer().then(customer => {
+            if (customer) {
+                setIsLoggedIn(true);
+                setFormDataVal(prev => ({
+                    ...prev,
+                    first_name: customer.billing?.first_name || customer.first_name || "",
+                    last_name: customer.billing?.last_name || customer.last_name || "",
+                    company: customer.billing?.company || "",
+                    address_1: customer.billing?.address_1 || "",
+                    postcode: customer.billing?.postcode || "",
+                    city: customer.billing?.city || "",
+                    email: customer.billing?.email || customer.email || "",
+                    phone: customer.billing?.phone || ""
+                }));
+                if (customer.billing?.company) {
+                    setCustomerType("business");
+                }
+                if (customer.billing?.country) {
+                    const countryEntry = Object.entries(COUNTRY_CODES).find(([_, code]) => code === customer.billing?.country);
+                    if (countryEntry) {
+                        setCountry(countryEntry[0]);
+                    }
+                }
+            }
+        });
+    }, []);
 
     if (!isMounted) return null;
 
@@ -173,13 +211,15 @@ export default function CheckoutPage() {
                 <div className="container max-w-7xl mx-auto px-4 py-8 md:py-10">
 
                     {/* ── Guest / Login Banner ── */}
-                    <p className="text-center text-slate-600 text-sm mb-8">
-                        Do you have an account?{" "}
-                        <Link href="/login" className="text-[#2e3b84] font-semibold underline underline-offset-2 hover:text-[#232d66]">
-                            Login here
-                        </Link>{" "}
-                        or Continue as guest
-                    </p>
+                    {!isLoggedIn && (
+                        <p className="text-center text-slate-600 text-sm mb-8">
+                            Do you have an account?{" "}
+                            <Link href="/login" className="text-[#2e3b84] font-semibold underline underline-offset-2 hover:text-[#232d66]">
+                                Login here
+                            </Link>{" "}
+                            or Continue as guest
+                        </p>
+                    )}
 
                     <form onSubmit={handleSubmit}>
                         <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -217,13 +257,13 @@ export default function CheckoutPage() {
                                     {/* Form fields */}
                                     <div className="space-y-4">
                                         <div className="grid grid-cols-2 gap-4">
-                                            <Field label="First name" name="first_name" placeholder="First name" required />
-                                            <Field label="Last name" name="last_name" placeholder="Last name" required />
+                                            <Field label="First name" name="first_name" placeholder="First name" required value={formDataVal.first_name} onChange={(v) => handleFieldChange("first_name", v)} />
+                                            <Field label="Last name" name="last_name" placeholder="Last name" required value={formDataVal.last_name} onChange={(v) => handleFieldChange("last_name", v)} />
                                         </div>
 
                                         {/* Company — only for business */}
                                         {customerType === "business" && (
-                                            <Field label="Company name" name="company" placeholder="Company name" required />
+                                            <Field label="Company name" name="company" placeholder="Company name" required value={formDataVal.company} onChange={(v) => handleFieldChange("company", v)} />
                                         )}
 
                                         {/* Country */}
@@ -259,17 +299,19 @@ export default function CheckoutPage() {
                                                     required
                                                     placeholder="Enter street address"
                                                     className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white pr-10"
+                                                    value={formDataVal.address_1}
+                                                    onChange={(e) => handleFieldChange("address_1", e.target.value)}
                                                 />
                                                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">▼</span>
                                             </div>
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-4">
-                                            <Field label="Postcode / Zip" name="postcode" placeholder="Postcode/Zip" required />
-                                            <Field label="Town / City" name="city" placeholder="Town/City" required />
+                                            <Field label="Postcode / Zip" name="postcode" placeholder="Postcode/Zip" required value={formDataVal.postcode} onChange={(v) => handleFieldChange("postcode", v)} />
+                                            <Field label="Town / City" name="city" placeholder="Town/City" required value={formDataVal.city} onChange={(v) => handleFieldChange("city", v)} />
                                         </div>
 
-                                        <Field label="E-mail" name="email" type="email" placeholder="Enter your e-mail address" required />
+                                        <Field label="E-mail" name="email" type="email" placeholder="Enter your e-mail address" required value={formDataVal.email} onChange={(v) => handleFieldChange("email", v)} />
 
                                         {/* Phone with tooltip */}
                                         <div className="flex flex-col gap-1.5">
@@ -286,6 +328,8 @@ export default function CheckoutPage() {
                                                 type="tel"
                                                 placeholder="Enter your mobile number"
                                                 className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white"
+                                                value={formDataVal.phone}
+                                                onChange={(e) => handleFieldChange("phone", e.target.value)}
                                             />
                                         </div>
                                     </div>
@@ -343,13 +387,13 @@ export default function CheckoutPage() {
                                         {billingOption === "different" && (
                                             <div className="pt-2 space-y-4 border-t border-slate-100 mt-2">
                                                 <div className="grid grid-cols-2 gap-4">
-                                                    <Field label="First name" name="billing_first_name" placeholder="First name" />
-                                                    <Field label="Last name" name="billing_last_name" placeholder="Last name" />
+                                                    <Field label="First name" name="billing_first_name" placeholder="First name" value={formDataVal.billing_first_name} onChange={(v) => handleFieldChange("billing_first_name", v)} />
+                                                    <Field label="Last name" name="billing_last_name" placeholder="Last name" value={formDataVal.billing_last_name} onChange={(v) => handleFieldChange("billing_last_name", v)} />
                                                 </div>
-                                                <Field label="Street Address" name="billing_address_1" placeholder="Enter street address" />
+                                                <Field label="Street Address" name="billing_address_1" placeholder="Enter street address" value={formDataVal.billing_address_1} onChange={(v) => handleFieldChange("billing_address_1", v)} />
                                                 <div className="grid grid-cols-2 gap-4">
-                                                    <Field label="Postcode / Zip" name="billing_postcode" placeholder="Postcode/Zip" />
-                                                    <Field label="Town / City" name="billing_city" placeholder="Town/City" />
+                                                    <Field label="Postcode / Zip" name="billing_postcode" placeholder="Postcode/Zip" value={formDataVal.billing_postcode} onChange={(v) => handleFieldChange("billing_postcode", v)} />
+                                                    <Field label="Town / City" name="billing_city" placeholder="Town/City" value={formDataVal.billing_city} onChange={(v) => handleFieldChange("billing_city", v)} />
                                                 </div>
                                             </div>
                                         )}
