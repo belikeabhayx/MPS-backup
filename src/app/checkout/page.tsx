@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useState, useTransition } from "react";
+import React, { useEffect, useState, useTransition, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, ShoppingBag, ShoppingCart, Trash2, Minus, Plus, AlertCircle, CreditCard } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { placeOrder, fetchCurrentCustomer } from "@/lib/actions";
+import { fetchLiveCart } from "@/lib/api/cart";
 import Navbar from "@/components/navbar/navbar";
 import UpperStrip from "@/components/navbar/upperStrip";
 import NavMenu from "@/components/navbar/nav-menu";
@@ -26,18 +27,6 @@ const COUNTRY_CODES: Record<string, string> = {
     "Italy": "IT", "Portugal": "PT", "Sweden": "SE", "Norway": "NO",
     "Denmark": "DK", "Finland": "FI", "Australia": "AU", "Canada": "CA",
 };
-
-const SHIPPING_OPTIONS = [
-    { id: "dhl", label: "DHL Standard (Inc. 21% VAT): €6.95", price: 6.95, icon: "🚚" },
-    { id: "local_pickup", label: "Local pickup", price: 0, icon: "🏠" },
-    { id: "postnl", label: "Post NL (Inc. 21% VAT): €6.95", price: 6.95, icon: "📦" },
-];
-
-const PAYMENT_OPTIONS = [
-    { id: "ideal", label: "iDEAL | Wero", method: "mollie_wc_gateway_ideal", method_title: "iDEAL / Wero" },
-    { id: "later", label: "Pay later.", method: "mollie_wc_gateway_klarnapaylater", method_title: "Pay later (Klarna)" },
-    { id: "card", label: "Card", method: "mollie_wc_gateway_creditcard", method_title: "Credit / Debit Card" },
-];
 
 // ─── Form Input ───────────────────────────────────────────────────────────────
 
@@ -77,8 +66,6 @@ export default function CheckoutPage() {
 
     // Form state
     const [customerType, setCustomerType] = useState<"private" | "business">("private");
-    const [shippingMethod, setShippingMethod] = useState("postnl");
-    const [paymentMethod, setPaymentMethod] = useState("card");
     const [billingOption, setBillingOption] = useState<"same" | "different">("same");
     const [acceptTerms, setAcceptTerms] = useState(false);
     const [acceptNewsletter, setAcceptNewsletter] = useState(false);
@@ -98,6 +85,57 @@ export default function CheckoutPage() {
         setFormDataVal(prev => ({ ...prev, [name]: value }));
     };
 
+    // --- Dynamic Content State ---
+    const [cartToken, setCartToken] = useState<string>("");
+    const [apiCartData, setApiCartData] = useState<any>(null);
+    const [isCartLoading, setIsCartLoading] = useState(false);
+    const [shippingMethod, setShippingMethod] = useState("");
+    const [paymentMethod, setPaymentMethod] = useState("");
+
+    const loadApiCart = useCallback(async () => {
+        if (items.length === 0) return;
+        setIsCartLoading(true);
+
+        const billingAddress = {
+            first_name: formDataVal.billing_first_name || formDataVal.first_name,
+            last_name: formDataVal.billing_last_name || formDataVal.last_name,
+            company: customerType === 'business' ? formDataVal.company : '',
+            address_1: formDataVal.billing_address_1 || formDataVal.address_1,
+            city: formDataVal.billing_city || formDataVal.city,
+            postcode: formDataVal.billing_postcode || formDataVal.postcode,
+            country: COUNTRY_CODES[country] || 'NL',
+            email: formDataVal.email,
+            phone: formDataVal.phone,
+        };
+
+        const shippingAddress = {
+            first_name: formDataVal.first_name,
+            last_name: formDataVal.last_name,
+            company: customerType === 'business' ? formDataVal.company : '',
+            address_1: formDataVal.address_1,
+            city: formDataVal.city,
+            postcode: formDataVal.postcode,
+            country: COUNTRY_CODES[country] || 'NL',
+        };
+
+        const res = await fetchLiveCart(items, cartToken, billingAddress, billingOption === 'same' ? shippingAddress : billingAddress, shippingMethod);
+
+        if (res.success && res.data) {
+            setCartToken(res.cartToken || "");
+            setApiCartData(res.data);
+
+            // Auto-select first options if none chosen
+            if (!shippingMethod && res.data.shipping_rates?.[0]?.shipping_rates?.length > 0) {
+                setShippingMethod(res.data.shipping_rates[0].shipping_rates[0].rate_id);
+            }
+            if (!paymentMethod && res.data.payment_methods?.length > 0) {
+                setPaymentMethod(res.data.payment_methods[0]);
+            }
+        }
+        setIsCartLoading(false);
+    }, [items, cartToken, formDataVal, country, customerType, billingOption, shippingMethod, paymentMethod]);
+
+    // Initial load + Customer Fetch
     useEffect(() => {
         setIsMounted(true);
         fetchCurrentCustomer().then(customer => {
@@ -127,16 +165,16 @@ export default function CheckoutPage() {
         });
     }, []);
 
+    // Sync cart when meaningful dependencies change
+    useEffect(() => {
+        if (!isMounted) return;
+        const timer = setTimeout(() => {
+            loadApiCart();
+        }, 800); // debounce address typing
+        return () => clearTimeout(timer);
+    }, [isMounted, items, country, formDataVal.postcode, shippingMethod]);
+
     if (!isMounted) return null;
-
-    const selectedShipping = SHIPPING_OPTIONS.find((o) => o.id === shippingMethod)!;
-    const selectedPayment = PAYMENT_OPTIONS.find((p) => p.id === paymentMethod)!;
-
-    const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-    const vatAmount = subtotal * 0.21;
-    const exclBtw = subtotal - vatAmount;
-    const shippingCost = selectedShipping.price;
-    const totalInclBtw = subtotal + shippingCost;
 
     // Empty cart state
     if (items.length === 0) {
@@ -175,7 +213,7 @@ export default function CheckoutPage() {
         formData.set("country", COUNTRY_CODES[country] ?? "NL");
 
         // Override payment method with selected one
-        formData.set("payment_method_id", selectedPayment.method);
+        formData.set("payment_method_id", paymentMethod);
 
         startTransition(async () => {
             const result = await placeOrder(formData);
@@ -415,24 +453,30 @@ export default function CheckoutPage() {
                                     <p className="text-xs text-slate-500 mb-4">Select any one</p>
 
                                     <div className="space-y-2">
-                                        {PAYMENT_OPTIONS.map((opt) => (
-                                            <label
-                                                key={opt.id}
-                                                onClick={() => setPaymentMethod(opt.id)}
-                                                className="flex items-center gap-3 py-2.5 px-1 cursor-pointer group"
-                                            >
-                                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${paymentMethod === opt.id
-                                                    ? "border-[#2e3b84]"
-                                                    : "border-slate-300"
-                                                    }`}>
-                                                    {paymentMethod === opt.id && (
-                                                        <div className="w-2 h-2 rounded-full bg-[#2e3b84]" />
-                                                    )}
-                                                </div>
-                                                <input type="radio" name="payment_ui" value={opt.id} checked={paymentMethod === opt.id} onChange={() => setPaymentMethod(opt.id)} className="sr-only" />
-                                                <span className="text-sm text-slate-700">{opt.label}</span>
-                                            </label>
-                                        ))}
+                                        {isCartLoading && !apiCartData ? (
+                                            <div className="flex justify-center p-4"><Loader2 className="animate-spin text-slate-300" size={24} /></div>
+                                        ) : (
+                                            apiCartData?.payment_methods?.map((pm: string) => (
+                                                <label
+                                                    key={pm}
+                                                    onClick={() => setPaymentMethod(pm)}
+                                                    className="flex items-center gap-3 py-2.5 px-1 cursor-pointer group"
+                                                >
+                                                    <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${paymentMethod === pm
+                                                        ? "border-[#2e3b84]"
+                                                        : "border-slate-300"
+                                                        }`}>
+                                                        {paymentMethod === pm && (
+                                                            <div className="w-2 h-2 rounded-full bg-[#2e3b84]" />
+                                                        )}
+                                                    </div>
+                                                    <input type="radio" name="payment_ui" value={pm} checked={paymentMethod === pm} onChange={() => setPaymentMethod(pm)} className="sr-only" />
+                                                    <span className="text-sm text-slate-700 font-medium capitalize">
+                                                        {pm.replace('mollie_wc_gateway_', '').replace('bacs', 'Direct Bank Transfer')}
+                                                    </span>
+                                                </label>
+                                            ))
+                                        )}
                                     </div>
                                 </div>
 
@@ -491,50 +535,68 @@ export default function CheckoutPage() {
                                     {/* Subtotal */}
                                     <div className="flex justify-between items-center py-3 border-t border-slate-100 text-sm">
                                         <span className="font-semibold text-slate-800">Subtotal</span>
-                                        <span className="font-semibold text-slate-800">€{subtotal.toFixed(2)}</span>
+                                        <span className="font-semibold text-slate-800">
+                                            {apiCartData ? `€${(parseInt(apiCartData.totals?.total_items, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                        </span>
                                     </div>
 
                                     {/* Shipping options */}
-                                    <div className="space-y-1.5 py-3 border-t border-slate-100">
-                                        {SHIPPING_OPTIONS.map((opt) => (
+                                    <div className={`space-y-1.5 py-3 border-t border-slate-100 ${isCartLoading ? 'opacity-50 pointer-events-none' : ''}`}>
+                                        {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => (
                                             <label
-                                                key={opt.id}
-                                                onClick={() => setShippingMethod(opt.id)}
+                                                key={opt.rate_id}
+                                                onClick={() => setShippingMethod(opt.rate_id)}
                                                 className="flex items-center gap-2.5 cursor-pointer py-1"
                                             >
-                                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${shippingMethod === opt.id ? "border-[#2e3b84]" : "border-slate-300"
+                                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${shippingMethod === opt.rate_id ? "border-[#2e3b84]" : "border-slate-300"
                                                     }`}>
-                                                    {shippingMethod === opt.id && (
+                                                    {shippingMethod === opt.rate_id && (
                                                         <div className="w-2 h-2 rounded-full bg-[#2e3b84]" />
                                                     )}
                                                 </div>
-                                                <input type="radio" name="shipping_ui" value={opt.id} checked={shippingMethod === opt.id} onChange={() => setShippingMethod(opt.id)} className="sr-only" />
-                                                <span className="text-base">{opt.icon}</span>
-                                                <span className="text-xs text-slate-700">{opt.label}</span>
+                                                <input type="radio" name="shipping_ui" value={opt.rate_id} checked={shippingMethod === opt.rate_id} onChange={() => setShippingMethod(opt.rate_id)} className="sr-only" />
+                                                <span className="text-xs text-slate-700 font-medium">
+                                                    {opt.name} {opt.price !== "0" && `(€${(parseInt(opt.price, 10) / 100).toFixed(2)})`}
+                                                </span>
                                             </label>
                                         ))}
-                                        <p className="text-[11px] text-slate-400 pt-1">
-                                            Shipping options will be updated during checkout.
-                                        </p>
+                                        {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0) && (
+                                            <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded-md">
+                                                Please enter an address to view shipping options.
+                                            </p>
+                                        )}
                                     </div>
 
                                     {/* Totals breakdown */}
-                                    <div className="space-y-2 py-4 border-t border-slate-100 text-sm">
+                                    <div className="space-y-2 py-4 border-t border-slate-100 text-sm relative">
+                                        {isCartLoading && (
+                                            <div className="absolute inset-0 bg-white/60 flex items-center justify-center backdrop-blur-[1px] z-10">
+                                                <Loader2 className="animate-spin text-[#2e3b84]" size={20} />
+                                            </div>
+                                        )}
                                         <div className="flex justify-between text-slate-600">
                                             <span>Total (excl btw)</span>
-                                            <span>€{exclBtw.toFixed(2)}</span>
+                                            <span>
+                                                {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between text-slate-600">
                                             <span>VAT</span>
-                                            <span>€{vatAmount.toFixed(2)}</span>
+                                            <span>
+                                                {apiCartData ? `€${(parseInt(apiCartData.totals?.total_tax, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between text-slate-600">
                                             <span>Shipping</span>
-                                            <span>{shippingCost === 0 ? "Free" : `€${shippingCost.toFixed(2)}`}</span>
+                                            <span>
+                                                {apiCartData?.totals?.total_shipping ? `€${(parseInt(apiCartData.totals.total_shipping, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : 'Free / Not set'}
+                                            </span>
                                         </div>
                                         <div className="flex justify-between font-bold text-slate-900 text-base pt-2 border-t border-slate-100">
                                             <span>Total (linc btw)</span>
-                                            <span>€{totalInclBtw.toFixed(2)}</span>
+                                            <span>
+                                                {apiCartData ? `€${(parseInt(apiCartData.totals?.total_price, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                            </span>
                                         </div>
                                     </div>
 

@@ -1,11 +1,12 @@
 "use client"
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Trash2, Minus, Plus, Truck, Home } from 'lucide-react'
+import { Trash2, Minus, Plus, Truck, Home, Loader2 } from 'lucide-react'
 import { Button } from "@/components/ui/button"
 import { useCartStore } from '@/store/useCartStore'
+import { fetchLiveCart } from "@/lib/api/cart"
 import NormalFooter from '@/components/footer/footer'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
@@ -13,8 +14,13 @@ import NavMenu from "@/components/navbar/nav-menu";
 
 export default function CartPage() {
     const { items, updateQuantity, removeFromCart } = useCartStore()
-    const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0)
     const productCount = items.reduce((acc, item) => acc + item.quantity, 0)
+
+    // --- Dynamic API Data ---
+    const [cartToken, setCartToken] = useState<string>("");
+    const [apiCartData, setApiCartData] = useState<any>(null);
+    const [isCartLoading, setIsCartLoading] = useState(false);
+    const [shippingMethod, setShippingMethod] = useState(""); // Let user pick locally in cart too
 
     // Hydration fix for persistent store
     const [isMounted, setIsMounted] = useState(false)
@@ -22,13 +28,31 @@ export default function CartPage() {
         setIsMounted(true)
     }, [])
 
-    if (!isMounted) {
-        return null
-    }
+    const loadApiCart = useCallback(async () => {
+        if (items.length === 0) return;
+        setIsCartLoading(true);
 
-    const shippingCost = 6.95
-    const vat = subtotal * 0.21 // Dummy VAT calculation based on 21%
-    const totalIncBtw = subtotal + vat + shippingCost
+        const res = await fetchLiveCart(items, cartToken, undefined, undefined, shippingMethod);
+
+        if (res.success && res.data) {
+            setCartToken(res.cartToken || "");
+            setApiCartData(res.data);
+
+            // Auto-select first option if none chosen
+            if (!shippingMethod && res.data.shipping_rates?.[0]?.shipping_rates?.length > 0) {
+                setShippingMethod(res.data.shipping_rates[0].shipping_rates[0].rate_id);
+            }
+        }
+        setIsCartLoading(false);
+    }, [items, cartToken, shippingMethod]);
+
+    useEffect(() => {
+        if (!isMounted) return;
+        const timer = setTimeout(() => {
+            loadApiCart();
+        }, 500);
+        return () => clearTimeout(timer);
+    }, [isMounted, items, shippingMethod]);
 
     const handleClearCart = () => {
         items.forEach(item => removeFromCart(item.id))
@@ -184,61 +208,72 @@ export default function CartPage() {
                             <div className="bg-[#f8f9fa] rounded-xl px-7 py-5 sticky top-4 border border-slate-100">
                                 <h2 className="text-[26px] font-serif text-slate-900 mb-6">Cart Totals</h2>
 
-                                <div className="flex justify-between items-center py-[14px] border-b border-slate-200">
-                                    <span className="text-slate-800 font-medium text-[15px]">Subtotal</span>
-                                    <span className="text-slate-600 text-[15px]">€{subtotal.toFixed(2)}</span>
+                                <div className="flex justify-between items-center py-[14px] border-b border-slate-200 text-sm">
+                                    <span className="text-slate-800 font-medium">Subtotal</span>
+                                    <span className="text-slate-600">
+                                        {apiCartData ? `€${(parseInt(apiCartData.totals?.total_items, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                    </span>
                                 </div>
 
-                                <div className="py-6 border-b border-slate-200">
-                                    <span className="text-slate-800 font-medium block mb-4 text-[15px]">Shipping</span>
+                                <div className={`py-6 border-b border-slate-200 ${isCartLoading ? 'opacity-50 pointer-events-none' : ''}`}>
+                                    <span className="text-slate-800 font-medium block mb-4 text-[15px]">Shipping Estimator</span>
 
                                     <div className="space-y-[18px]">
-                                        <label className="flex items-center gap-[14px] cursor-pointer group">
-                                            <input type="radio" name="shipping" className="w-[18px] h-[18px] accent-[#313f8c]" value="dhl" />
-                                            <div className="flex items-center gap-2">
-                                                <span className="font-bold italic text-red-600 bg-[#ffcc00] px-1.5 rounded-[3px] text-[11px] leading-[18px] uppercase tracking-tight">DHL</span>
-                                                <span className="text-[13.5px] text-slate-800">DHL Standard (Inc. 21% VAT): €6.95</span>
-                                            </div>
-                                        </label>
-
-                                        <label className="flex items-center gap-[14px] cursor-pointer group">
-                                            <input type="radio" name="shipping" className="w-[18px] h-[18px] accent-[#313f8c]" value="local" />
-                                            <div className="flex items-center gap-2 ml-1">
-                                                <Home size={16} className="text-[#ec6608]" />
-                                                <span className="text-[13.5px] text-slate-800">Local pickup</span>
-                                            </div>
-                                        </label>
-
-                                        <label className="flex items-center gap-[14px] cursor-pointer group">
-                                            <input type="radio" name="shipping" className="w-[18px] h-[18px] accent-[#313f8c]" value="postnl" defaultChecked />
-                                            <div className="flex items-center gap-[6px]">
-                                                <div className="font-bold text-white bg-[#ec6608] px-[4px] py-[2px] rounded-[3px] text-[9px] uppercase flex items-center leading-none tracking-tight">
-                                                    post<span className="text-[#0d2157] bg-white px-[2px] ml-[2px] rounded-[1px] font-black tracking-tighter">nl</span>
+                                        {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => (
+                                            <label
+                                                key={opt.rate_id}
+                                                onClick={() => setShippingMethod(opt.rate_id)}
+                                                className="flex items-center gap-[14px] cursor-pointer group"
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="shipping"
+                                                    className="w-[18px] h-[18px] accent-[#313f8c]"
+                                                    value={opt.rate_id}
+                                                    checked={shippingMethod === opt.rate_id}
+                                                    onChange={() => setShippingMethod(opt.rate_id)}
+                                                />
+                                                <div className="flex items-center gap-[6px]">
+                                                    <span className="text-[13.5px] text-slate-800 font-medium ml-1">
+                                                        {opt.name} {opt.price !== "0" && `(€${(parseInt(opt.price, 10) / 100).toFixed(2)})`}
+                                                    </span>
                                                 </div>
-                                                <span className="text-[13.5px] text-slate-800 font-medium ml-1">Post NL (Inc. 21% VAT): €6.95</span>
-                                            </div>
-                                        </label>
-                                    </div>
+                                            </label>
+                                        ))}
 
-                                    <p className="text-[11px] text-slate-400 mt-[18px] font-medium">
-                                        Shipping options will be updated during checkout.
-                                    </p>
+                                        {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0) && (
+                                            <p className="text-xs text-slate-500 bg-slate-50 p-2 rounded-md border border-slate-100 italic">
+                                                Proceed to checkout to enter your address and calculate accurate shipping rates.
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
 
-                                <div className="pt-5 pb-4 space-y-3.5 border-b border-slate-200">
+                                <div className="pt-5 pb-4 space-y-3.5 border-b border-slate-200 relative">
+                                    {isCartLoading && (
+                                        <div className="absolute inset-0 bg-white/60 flex items-center justify-center backdrop-blur-[1px] z-10">
+                                            <Loader2 className="animate-spin text-[#2e3b84]" size={20} />
+                                        </div>
+                                    )}
                                     <div className="flex justify-between items-center whitespace-nowrap">
                                         <span className="text-slate-800 font-medium text-[15px]">Total (excl btw)</span>
-                                        <span className="text-slate-600 text-[15px]">€{subtotal.toFixed(2)}</span>
+                                        <span className="text-slate-600 text-[15px]">
+                                            {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                        </span>
                                     </div>
                                     <div className="flex justify-between items-center whitespace-nowrap">
                                         <span className="text-slate-800 font-medium text-[15px]">VAT</span>
-                                        <span className="text-slate-600 text-[15px]">€{vat.toFixed(2)}</span>
+                                        <span className="text-slate-600 text-[15px]">
+                                            {apiCartData ? `€${(parseInt(apiCartData.totals?.total_tax, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                        </span>
                                     </div>
                                 </div>
 
                                 <div className="flex justify-between items-center pt-6 pb-6">
                                     <span className="text-slate-800 font-medium text-[15px]">Total (inc BTW)</span>
-                                    <span className="font-medium text-slate-800 text-[22px]">€{totalIncBtw.toFixed(2)}</span>
+                                    <span className="font-medium text-slate-800 text-[22px]">
+                                        {apiCartData ? `€${(parseInt(apiCartData.totals?.total_price, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                    </span>
                                 </div>
 
                                 <Link href="/checkout" className="block w-full">

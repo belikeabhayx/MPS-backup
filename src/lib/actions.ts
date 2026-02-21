@@ -154,17 +154,16 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
             phone: get('phone'),
         };
 
-        const shippingMethod = get('shipping_method'); // "dhl" | "local_pickup" | "postnl"
+        const shippingMethod = get('shipping_method'); // rate id from store API (e.g. flat_rate:1)
 
         const shippingLines: CreateOrderPayload['shipping_lines'] = [];
 
-        if (shippingMethod === 'local_pickup') {
-            shippingLines.push({ method_id: 'local_pickup', method_title: 'Local Pickup', total: '0.00' });
-        } else if (shippingMethod === 'postnl') {
-            shippingLines.push({ method_id: 'flat_rate', method_title: 'Post NL (Inc. 21% VAT)', total: '6.95' });
-        } else {
-            // Default: DHL Standard
-            shippingLines.push({ method_id: 'flat_rate', method_title: 'DHL Standard (Inc. 21% VAT)', total: '6.95' });
+        if (shippingMethod) {
+            shippingLines.push({
+                method_id: shippingMethod.split(':')[0] || shippingMethod,
+                method_title: shippingMethod, // Let WooCommerce resolve the correct title
+                total: '0.00' // It's safer to not calculate totals locally if passing a predefined quote, let WC recalc
+            });
         }
 
         // Optionally attach customer ID if logged in
@@ -176,16 +175,10 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
 
         // Resolve payment method from form
         const paymentMethodId = get('payment_method_id') || 'bacs';
-        const paymentTitles: Record<string, string> = {
-            mollie_wc_gateway_ideal: 'iDEAL / Wero',
-            mollie_wc_gateway_klarnapaylater: 'Pay later (Klarna)',
-            mollie_wc_gateway_creditcard: 'Credit / Debit Card',
-            bacs: 'Bank Transfer',
-        };
 
         const payload: CreateOrderPayload = {
             payment_method: paymentMethodId,
-            payment_method_title: paymentTitles[paymentMethodId] ?? 'Bank Transfer',
+            payment_method_title: paymentMethodId, // Store API typically passes back the title, or WooCommerce resolves it
             set_paid: false,
             billing,
             shipping: {
