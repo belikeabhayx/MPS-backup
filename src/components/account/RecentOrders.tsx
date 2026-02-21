@@ -1,33 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import { MoveRight } from "lucide-react";
+import { Order } from "@/lib/api/orders";
 
-// Mock data - replace with real data fetching later
-const orders = [
-    {
-        orderId: "#738",
-        date: "8 Sep, 2020",
-        total: "$135.00",
-        itemCount: 5,
-        status: "Processing",
-    },
-    {
-        orderId: "#739",
-        date: "9 Sep, 2020",
-        total: "$25.00",
-        itemCount: 1,
-        status: "Sent",
-    },
-    {
-        orderId: "#740",
-        date: "10 Sep, 2020",
-        total: "$250.00",
-        itemCount: 3,
-        status: "Processing",
-    },
-];
+interface RecentOrdersProps {
+    orders?: Order[];
+}
 
-const RecentOrders = () => {
+const RecentOrders: React.FC<RecentOrdersProps> = ({ orders = [] }) => {
     return (
         <div className="bg-white rounded-lg shadow-sm border border-border">
             <div className="flex items-center justify-between p-6 border-b border-border">
@@ -53,29 +33,40 @@ const RecentOrders = () => {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
-                        {orders.map((order) => (
-                            <tr key={order.orderId} className="hover:bg-muted/30 transition-colors">
-                                <td className="px-6 py-4 font-medium text-foreground">
-                                    {order.orderId}
-                                </td>
-                                <td className="px-6 py-4 text-muted-foreground">{order.date}</td>
-                                <td className="px-6 py-4 font-medium text-foreground">
-                                    {order.total}{" "}
-                                    <span className="text-muted-foreground text-xs font-normal">
-                                        ({order.itemCount} Products)
-                                    </span>
-                                </td>
-                                <td className="px-6 py-4 text-foreground">{order.status}</td>
-                                <td className="px-6 py-4 text-right">
-                                    <Link
-                                        href={`/my-account/orders/${order.orderId}`}
-                                        className="text-primary font-medium hover:underline"
-                                    >
-                                        View Details
-                                    </Link>
-                                </td>
-                            </tr>
-                        ))}
+                        {orders.slice(0, 5).map((order) => {
+                            const itemCount = order.line_items.reduce((sum, item) => sum + item.quantity, 0);
+                            const formattedDate = new Date(order.date_created).toLocaleDateString("en-US", {
+                                year: "numeric",
+                                month: "short",
+                                day: "numeric"
+                            });
+
+                            return (
+                                <tr key={order.id} className="hover:bg-muted/30 transition-colors">
+                                    <td className="px-6 py-4 font-medium text-foreground">
+                                        #{order.id}
+                                    </td>
+                                    <td className="px-6 py-4 text-muted-foreground">{formattedDate}</td>
+                                    <td className="px-6 py-4 font-medium text-foreground">
+                                        ${order.total}{" "}
+                                        <span className="text-muted-foreground text-xs font-normal">
+                                            ({itemCount} Product{itemCount !== 1 ? 's' : ''})
+                                        </span>
+                                    </td>
+                                    <td className="px-6 py-4 text-foreground capitalize">
+                                        {order.status}
+                                    </td>
+                                    <td className="px-6 py-4 text-right">
+                                        <Link
+                                            href={`/my-account/orders/${order.id}`}
+                                            className="text-primary font-medium hover:underline"
+                                        >
+                                            View Details
+                                        </Link>
+                                    </td>
+                                </tr>
+                            );
+                        })}
                     </tbody>
                 </table>
                 {orders.length === 0 && (
@@ -84,7 +75,7 @@ const RecentOrders = () => {
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 

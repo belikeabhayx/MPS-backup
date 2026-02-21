@@ -10,6 +10,7 @@ import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from "@/components/footer/footer";
 import { getAuthSession } from "@/lib/auth";
 import { getCustomer } from "@/lib/api/customers";
+import { getOrdersByCustomer } from "@/lib/api/orders";
 
 const MyAccountPage = async () => {
     const session = await getAuthSession();
@@ -19,7 +20,11 @@ const MyAccountPage = async () => {
     }
 
     const customer = await getCustomer();
+    const customerId = customer?.id || (session?.user?.id ? Number(session.user.id) : null);
 
+    // Fetch orders if we have a customer ID
+    // getOrdersByCustomer returns Order[] or an empty array on error/no orders.
+    const orders = customerId ? await getOrdersByCustomer(customerId) : [];
 
     return (
         <>
@@ -60,7 +65,7 @@ const MyAccountPage = async () => {
                          or RecentOrders can fetch its own data based on session 
                         */}
                         <div>
-                            <RecentOrders />
+                            <RecentOrders orders={orders} />
                         </div>
                     </div>
                 </div>
