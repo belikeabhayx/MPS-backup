@@ -6,10 +6,10 @@ export default function BrowseCategories() {
       <div className="relative w-full overflow-hidden rounded-[7px] bg-[linear-gradient(135deg,#DBEAFE_0%,#BFDBFE_100%)] shadow-[0px_4px_35px_0px_#26358640] flex flex-row items-center justify-between h-auto py-5 md:py-0 md:h-[121px]">
 
         {/* Decorative Circle */}
-        <div className="absolute rounded-full bg-[#263678] pointer-events-none hidden md:block w-[480px] h-[480px] -top-[179px] lg:left-[550px] xl:left-[860px]" />
+        <div className="absolute rounded-full bg-[#263678] pointer-events-none hidden md:block w-[480px] h-[480px] -top-[179px] md:-right-[220px] lg:-right-[92px]" />
 
         {/* Left Content */}
-        <div className="relative z-10 pl-5 pr-2 py-0 md:pl-12 md:py-0 h-full flex flex-col justify-center max-w-2xl flex-1">
+        <div className="relative z-10 pl-5 pr-2 py-0 md:pl-12 md:py-0 h-full flex flex-col justify-center max-w-2xl md:max-w-[55%] lg:max-w-[60%] xl:max-w-2xl flex-1">
           <p className="hidden md:block text-xs font-semibold font-sans uppercase tracking-widest text-[#5D6879] mb-2">
             Category Overview
           </p>

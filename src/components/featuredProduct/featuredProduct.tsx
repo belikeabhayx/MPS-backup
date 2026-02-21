@@ -224,13 +224,13 @@ const FeaturedProduct = ({ products = [] }: FeaturedProductProps) => {
     }
 
     return (
-        <section className="py-16 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none mt-28">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
-                <div>
-                    <h2 className="text-4xl md:text-5xl font-serif text-[#0f172a] mb-3">Featured Products</h2>
-                    <p className="text-muted-foreground text-lg font-satoshi">A snapshot of what ships daily from our warehouse.</p>
+        <section className="px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none mt-10 md:mt-28">
+            <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-10 gap-5 md:gap-4">
+                <div className="w-full md:w-auto flex flex-col items-center md:items-start">
+                    <h2 className="text-center md:text-left text-2xl md:text-5xl font-serif text-[#0f172a] mb-3">Featured Products</h2>
+                    <p className="text-center md:text-left text-sm md:text-lg font-satoshi">A snapshot of what ships daily from our warehouse.</p>
                 </div>
-                <Link href="/category">
+                <Link href="/category" className="mt-2 md:mt-0 hidden md:block">
                     <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi">
                         Browse all products <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </Button>
