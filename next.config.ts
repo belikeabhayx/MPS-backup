@@ -17,6 +17,15 @@ const nextConfig: NextConfig = {
       }
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: '/shop',
+        destination: '/product-category',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
