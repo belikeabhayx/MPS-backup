@@ -35,10 +35,12 @@ export default function Navbar() {
               items: [
                 {
                   name: "Exhaust Hoses",
+                  key: "exhaust-hoses",
                   href: "/product-category/around-the-engine/hoses-and-fittings/exhaust-systems-hoses-and-fittings/exhaust-hoses"
                 },
                 {
                   name: "Waterlocks",
+                  key: "waterlocks",
                   href: "/product-category/around-the-engine/hoses-and-fittings/exhaust-systems-hoses-and-fittings/waterlocks"
                 }
               ]
@@ -71,10 +73,10 @@ export default function Navbar() {
           key: "power-board",
           href: "/product-category/around-the-engine/power-on-board",
           items: [
-            { name: "Battery Cable Tags", href: "/product-category/around-the-engine/power-on-board/battery-cable-tags" },
-            { name: "Battery Cables", href: "/product-category/around-the-engine/power-on-board/battery-cables" },
-            { name: "Battery Main Switches", href: "/product-category/around-the-engine/power-on-board/battery-main-switches" },
-            { name: "Fuses and Fuse Holders", href: "/product-category/around-the-engine/power-on-board/fuses-and-fuse-holders" }
+            { name: "Battery Cable Tags", key: "battery-cable-tags", href: "/product-category/around-the-engine/power-on-board/battery-cable-tags" },
+            { name: "Battery Cables", key: "battery-cables", href: "/product-category/around-the-engine/power-on-board/battery-cables" },
+            { name: "Battery Main Switches", key: "battery-main-switches", href: "/product-category/around-the-engine/power-on-board/battery-main-switches" },
+            { name: "Fuses and Fuse Holders", key: "fuses-and-fuse-holders", href: "/product-category/around-the-engine/power-on-board/fuses-and-fuse-holders" }
           ]
         }
       ],
@@ -93,205 +95,177 @@ export default function Navbar() {
           items: [
             {
               name: "Circulation Pumps",
-              href: "/product-category/engine-parts/cooling-systems/circulation-pumps", key: "water-hoses"
+              key: "circulation-pumps",
+              href: "/product-category/engine-parts/cooling-systems/circulation-pumps"
             },
             {
               name: "Heat Exchangers & Aftercoolers",
-              href: "/product-category/engine-parts/cooling-systems/heat-exchangers-aftercoolers",
-              key: "water-hoses"
+              key: "heat-exchangers-aftercoolers",
+              href: "/product-category/engine-parts/cooling-systems/heat-exchangers-aftercoolers"
             },
             {
               name: "Water Pipes & Hoses",
-              href: "/product-category/engine-parts/cooling-systems/water-pipes-hoses", key: "water-hoses"
+              key: "water-pipes-hoses",
+              href: "/product-category/engine-parts/cooling-systems/water-pipes-hoses"
             },
             {
               name: "Water Pumps",
-              href: "/product-category/engine-parts/cooling-systems/water-pumps",
-              key: "water-hoses"
-            },
-            // Electrical Systems
-            {
-              name: "Electrical Systems",
-              href: "/product-category/engine-parts/electrical-systems",
-              key: "electrical-systems",
-              items: [
-                {
-                  name: "Alternators",
-                  href: "/product-category/engine-parts/electrical-systems/alternators",
-                  key: "electrical-systems"
-                },
-                {
-                  name: "Control Units (EVC,MDI,ECU'S)",
-                  href: "/product-category/engine-parts/electrical-systems/control-units-evc-mdi-ecus",
-                  key: "electrical-systems"
-                },
-                {
-                  name: "Instrument Panels & Displays",
-                  href: "/product-category/engine-parts/electrical-systems/instrument-panels-displays",
-                  key: "electrical-systems"
-                },
-                {
-                  name: "Sensors (Temperature, Pressure, Position, etc)",
-                  href: "/product-category/engine-parts/electrical-systems/sensors-temperature-pressure-position-etc",
-                  key: "electrical-systems"
-                },
-                {
-                  name: "Starter Motors",
-                  href: "/product-category/engine-parts/electrical-systems/starter-motors",
-                  key: "electrical-systems"
-                },
-                {
-                  name: "Wiring Harnesses",
-                  href: "/product-category/engine-parts/electrical-systems/wiring-harnesses",
-                  key: "electrical-systems"
-                },
-              ]
-            },
-            // Engine Block
-            {
-              name: "Engine Block",
-              href: "/product-category/engine-parts/engine-block",
-              key: "engine-block",
-              items: [
-                {
-                  name: "Crankshafts & Camshafts",
-                  href: "/product-category/engine-parts/engine-block/crankshafts-camshafts",
-                  key: "engine-block"
-                },
-                {
-                  name: "Cylinder Heads",
-                  href: "/product-category/engine-parts/engine-block/cylinder-heads",
-                  key: "engine-block"
-                },
-                {
-                  name: "Flywheels & Flywheel Housings",
-                  href: "/product-category/engine-parts/engine-block/flywheels-flywheel-housings",
-                  key: "engine-block"
-                },
-                {
-                  name: "Pistons & Connecting Rods",
-                  href: "/product-category/engine-parts/engine-block/pistons-connecting-rods",
-                  key: "engine-block"
-                },
-                {
-                  name: "Valve Covers & Oil Sumps",
-                  href: "/product-category/engine-parts/engine-block/valve-covers-oil-sumps",
-                  key: "engine-block"
-                },
-                {
-                  name: "Valves & accessories",
-                  href: "/product-category/engine-parts/engine-block/valves-accessories",
-                  key: "engine-block"
-                },
-              ]
-            },
-            // Engine Lubrication System
-            {
-              name: "Engine Lubrication System",
-              href: "/product-category/engine-parts/engine-lubrication-system",
-              key: "engine-lubrication-system",
-              items: [
-                {
-                  name: "Oil Lines & Accessories",
-                  href: "/product-category/engine-parts/engine-lubrication-system/oil-lines-accessories",
-                  key: "engine-lubrication-system"
-                },
-                {
-                  name: "Oil Pumps",
-                  href: "/product-category/engine-parts/engine-lubrication-system/oil-pumps",
-                  key: "engine-lubrication-system"
-                }
-              ]
-            },
-            // Engine Mounts
-            {
-              name: "Engine Mounts",
-              href: "/product-category/engine-parts/engine-mounts-engine-blocks-parts",
-              key: "engine-mounts"
-            },
-            // Exhaust Systems
-            {
-              name: "Exhaust Systems",
-              href: "/product-category/engine-parts/exhaust-systems",
-              key: "exhaust-systems",
-              items: [
-                {
-                  name: "Exhaust Elbows",
-                  href: "/product-category/engine-parts/exhaust-systems/exhaust-elbows",
-                  key: "exhaust-elbows"
-                },
-                {
-                  name: "Exhaust Manifolds",
-                  href: "/product-category/engine-parts/exhaust-systems/exhaust-manifolds",
-                  key: "exhaust-manifolds"
-                }
-              ]
-            },
-            // Fuel Systems
-            {
-              name: "Fuel Systems",
-              href: "/product-category/engine-parts/fuel-systems",
-              key: "engine-mounts",
-              items: [
-                {
-                  name: "Fuel Feed Pumps",
-                  href: "/product-category/engine-parts/fuel-systems/fuel-feed-pumps",
-                  key: "exhaust-elbows"
-                },
-                {
-                  name: "Fuel Filter Housings",
-                  href: "/product-category/engine-parts/fuel-systems/fuel-filter-housings",
-                  key: "exhaust-manifolds"
-                },
-                {
-                  name: "Fuel Lines",
-                  href: "/product-category/engine-parts/fuel-systems/fuel-lines",
-                  key: "exhaust-manifolds"
-                },
-                {
-                  name: "Injection Pumps",
-                  href: "/product-category/engine-parts/fuel-systems/injection-pumps",
-                  key: "exhaust-manifolds"
-                },
-                {
-                  name: "Injectors",
-                  href: "/product-category/engine-parts/fuel-systems/injectors",
-                  key: "exhaust-manifolds"
-                }
-              ]
-            },
+              key: "water-pumps",
+              href: "/product-category/engine-parts/cooling-systems/water-pumps"
+            }
           ]
         },
         // Electrical Systems
         {
           name: "Electrical Systems",
-          href: "/product-category/electrical-systems",
-          key: "electrical-systems",
+          href: "/product-category/engine-parts/electrical-systems",
+          key: "engine-parts-electrical-systems",
           items: [
-            { name: "Alternators", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Control Units (EVC, MDI,ECU'S)", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Instrument Panels & Displays", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Sensors (Temperature, Pressure, Level, Flow, etc)", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Starter Motors", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Wiring Harnesses", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            {
+              name: "Alternators",
+              key: "alternators",
+              href: "/product-category/engine-parts/electrical-systems/alternators"
+            },
+            {
+              name: "Control Units (EVC,MDI,ECU'S)",
+              key: "control-units",
+              href: "/product-category/engine-parts/electrical-systems/control-units-evc-mdi-ecus"
+            },
+            {
+              name: "Instrument Panels & Displays",
+              key: "instrument-panels-displays",
+              href: "/product-category/engine-parts/electrical-systems/instrument-panels-displays"
+            },
+            {
+              name: "Sensors (Temperature, Pressure, Position, etc)",
+              key: "sensors",
+              href: "/product-category/engine-parts/electrical-systems/sensors-temperature-pressure-position-etc"
+            },
+            {
+              name: "Starter Motors",
+              key: "starter-motors",
+              href: "/product-category/engine-parts/electrical-systems/starter-motors"
+            },
+            {
+              name: "Wiring Harnesses",
+              key: "wiring-harnesses",
+              href: "/product-category/engine-parts/electrical-systems/wiring-harnesses"
+            }
           ]
         },
         // Engine Block
         {
-          name: "Engine Block", href: "/product-category/engine-block", key: "engine-block",
+          name: "Engine Block",
+          href: "/product-category/engine-parts/engine-block",
+          key: "engine-parts-engine-block",
           items: [
-            { name: "Crankshafts & Camshafts", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Cylinder Heads", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Flywheels & Flywheel Housings", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Pistons & Connecting Rods", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Valve Covers & Oil Sumps", href: "/product-category/electrical-systems", key: "electrical-systems" },
-            { name: "Valves & Accessories", href: "/product-category/electrical-systems", key: "electrical-systems" },
+            {
+              name: "Crankshafts & Camshafts",
+              key: "crankshafts-camshafts",
+              href: "/product-category/engine-parts/engine-block/crankshafts-camshafts"
+            },
+            {
+              name: "Cylinder Heads",
+              key: "cylinder-heads",
+              href: "/product-category/engine-parts/engine-block/cylinder-heads"
+            },
+            {
+              name: "Flywheels & Flywheel Housings",
+              key: "flywheels-flywheel-housings",
+              href: "/product-category/engine-parts/engine-block/flywheels-flywheel-housings"
+            },
+            {
+              name: "Pistons & Connecting Rods",
+              key: "pistons-connecting-rods",
+              href: "/product-category/engine-parts/engine-block/pistons-connecting-rods"
+            },
+            {
+              name: "Valve Covers & Oil Sumps",
+              key: "valve-covers-oil-sumps",
+              href: "/product-category/engine-parts/engine-block/valve-covers-oil-sumps"
+            },
+            {
+              name: "Valves & accessories",
+              key: "valves-accessories",
+              href: "/product-category/engine-parts/engine-block/valves-accessories"
+            }
           ]
         },
-        { name: "Engine Lubrication System", href: "/product-category/engine-lubrication-system", key: "engine-lubrication-system" },
-        { name: "Engine Mounts", href: "/product-category/engine-mounts", key: "engine-mounts" },
-        { name: "Exhaust System", href: "/product-category/exhaust-system", key: "exhaust-system" },
-        { name: "Fuel System" }
+        // Engine Lubrication System
+        {
+          name: "Engine Lubrication System",
+          href: "/product-category/engine-parts/engine-lubrication-system",
+          key: "engine-parts-lubrication",
+          items: [
+            {
+              name: "Oil Lines & Accessories",
+              key: "oil-lines-accessories",
+              href: "/product-category/engine-parts/engine-lubrication-system/oil-lines-accessories"
+            },
+            {
+              name: "Oil Pumps",
+              key: "oil-pumps",
+              href: "/product-category/engine-parts/engine-lubrication-system/oil-pumps"
+            }
+          ]
+        },
+        // Engine Mounts
+        {
+          name: "Engine Mounts",
+          href: "/product-category/engine-parts/engine-mounts-engine-blocks-parts",
+          key: "engine-parts-mounts"
+        },
+        // Exhaust Systems
+        {
+          name: "Exhaust Systems",
+          href: "/product-category/engine-parts/exhaust-systems",
+          key: "engine-parts-exhaust-systems",
+          items: [
+            {
+              name: "Exhaust Elbows",
+              key: "exhaust-elbows",
+              href: "/product-category/engine-parts/exhaust-systems/exhaust-elbows"
+            },
+            {
+              name: "Exhaust Manifolds",
+              key: "exhaust-manifolds",
+              href: "/product-category/engine-parts/exhaust-systems/exhaust-manifolds"
+            }
+          ]
+        },
+        // Fuel Systems
+        {
+          name: "Fuel Systems",
+          href: "/product-category/engine-parts/fuel-systems",
+          key: "engine-parts-fuel-systems",
+          items: [
+            {
+              name: "Fuel Feed Pumps",
+              key: "fuel-feed-pumps",
+              href: "/product-category/engine-parts/fuel-systems/fuel-feed-pumps"
+            },
+            {
+              name: "Fuel Filter Housings",
+              key: "fuel-filter-housings",
+              href: "/product-category/engine-parts/fuel-systems/fuel-filter-housings"
+            },
+            {
+              name: "Fuel Lines",
+              key: "fuel-lines",
+              href: "/product-category/engine-parts/fuel-systems/fuel-lines"
+            },
+            {
+              name: "Injection Pumps",
+              key: "injection-pumps",
+              href: "/product-category/engine-parts/fuel-systems/injection-pumps"
+            },
+            {
+              name: "Injectors",
+              key: "injectors",
+              href: "/product-category/engine-parts/fuel-systems/injectors"
+            }
+          ]
+        }
       ],
     },
     // Engine Service Parts
@@ -315,9 +289,9 @@ export default function Navbar() {
         // Maintenance & Repair Kits
         {
           name: "Maintenance & Repair Kits", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits", items: [
-            { name: "Engine Gaskets", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits" },
-            { name: "Saildrive Repair Kits", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits" },
-            { name: "Water Pump Parts", href: "/product-category/maintenance-repair-kits", key: "maintenance-repair-kits" },
+            { name: "Engine Gaskets", href: "/product-category/maintenance-repair-kits/engine-gaskets", key: "engine-gaskets" },
+            { name: "Saildrive Repair Kits", href: "/product-category/maintenance-repair-kits/saildrive-repair-kits", key: "saildrive-repair-kits" },
+            { name: "Water Pump Parts", href: "/product-category/maintenance-repair-kits/water-pump-parts", key: "water-pump-parts" },
           ]
         },
 
@@ -342,10 +316,10 @@ export default function Navbar() {
       ],
     },
     {
-      name: "Engines", href: "/product-category/engines",
+      name: "Engines", href: "/product-category/engines", key: "engines",
     },
-    { name: "Contact us", href: "/contact-us" },
-    { name: "About us", href: "/about-us" },
+    { name: "Contact us", href: "/contact-us", key: "contact-us" },
+    { name: "About us", href: "/about-us", key: "about-us" },
   ];
 
   return (
@@ -353,7 +327,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-7 h-full flex items-center">
         <ul className="flex items-center gap-3 text-white text-sm font-medium z-50">
           {menus.map((menu) => (
-            <NavNode key={menu.name} item={menu} depth={0} />
+            <NavNode key={menu.key ?? menu.name} item={menu} depth={0} />
           ))}
         </ul>
       </div>
@@ -381,6 +355,11 @@ function NavNode({ item, depth }: { item: MenuItem; depth: number }) {
             }`}
         >
           {item.name}
+          {item.items && (
+            <span className="text-xs opacity-70">
+              {depth === 0 ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            </span>
+          )}
         </Link>
       ) : (
         <div
@@ -417,7 +396,7 @@ function NavNode({ item, depth }: { item: MenuItem; depth: number }) {
             <div className="absolute inset-0 -z-10 bg-transparent w-[110%] h-[110%] -left-[5%] -top-[5%]" />
 
             {item.items.map((subItem) => (
-              <NavNode key={subItem.name} item={subItem} depth={depth + 1} />
+              <NavNode key={subItem.key ?? subItem.name} item={subItem} depth={depth + 1} />
             ))}
           </motion.ul>
         )}
