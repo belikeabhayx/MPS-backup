@@ -55,6 +55,84 @@ function Field({
     );
 }
 
+// ─── Skeleton ────────────────────────────────────────────────────────────────
+
+function SkeletonBox({ className = "" }: { className?: string }) {
+    return <div className={`bg-slate-200 rounded-lg animate-pulse ${className}`} />;
+}
+
+function CheckoutSkeleton() {
+    return (
+        <div className="bg-slate-50/50 min-h-screen">
+            <div className="container max-w-7xl mx-auto px-4 py-8 md:py-10">
+                <div className="flex flex-col lg:flex-row gap-6 items-start">
+
+                    {/* Left column skeleton */}
+                    <div className="flex-1 space-y-5">
+                        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+                            {/* Title */}
+                            <SkeletonBox className="h-6 w-40" />
+                            {/* Toggle */}
+                            <SkeletonBox className="h-9 w-44 rounded-lg" />
+                            {/* Fields */}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-1.5"><SkeletonBox className="h-4 w-20" /><SkeletonBox className="h-10" /></div>
+                                <div className="space-y-1.5"><SkeletonBox className="h-4 w-20" /><SkeletonBox className="h-10" /></div>
+                            </div>
+                            <div className="space-y-1.5"><SkeletonBox className="h-4 w-32" /><SkeletonBox className="h-10" /></div>
+                            <div className="space-y-1.5"><SkeletonBox className="h-4 w-28" /><SkeletonBox className="h-10" /></div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-1.5"><SkeletonBox className="h-4 w-24" /><SkeletonBox className="h-10" /></div>
+                                <div className="space-y-1.5"><SkeletonBox className="h-4 w-24" /><SkeletonBox className="h-10" /></div>
+                            </div>
+                            <div className="space-y-1.5"><SkeletonBox className="h-4 w-16" /><SkeletonBox className="h-10" /></div>
+                            <div className="space-y-1.5"><SkeletonBox className="h-4 w-28" /><SkeletonBox className="h-10" /></div>
+                        </div>
+
+                        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <SkeletonBox className="h-5 w-36" />
+                            <SkeletonBox className="h-14 rounded-xl" />
+                            <SkeletonBox className="h-14 rounded-xl" />
+                        </div>
+                    </div>
+
+                    {/* Right column skeleton */}
+                    <div className="w-full lg:w-[380px] shrink-0 space-y-5">
+                        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <SkeletonBox className="h-5 w-44" />
+                            <SkeletonBox className="h-4 w-24" />
+                            <SkeletonBox className="h-8 rounded-md" />
+                            <SkeletonBox className="h-8 rounded-md" />
+                            <SkeletonBox className="h-8 rounded-md" />
+                        </div>
+
+                        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <SkeletonBox className="h-5 w-28" />
+                            {[1, 2, 3].map((i) => (
+                                <div key={i} className="flex items-center gap-3">
+                                    <SkeletonBox className="w-12 h-12 shrink-0 rounded-lg" />
+                                    <div className="flex-1 space-y-1.5">
+                                        <SkeletonBox className="h-4 w-3/4" />
+                                        <SkeletonBox className="h-3 w-1/2" />
+                                    </div>
+                                    <SkeletonBox className="h-5 w-12 shrink-0" />
+                                </div>
+                            ))}
+                            <div className="pt-3 border-t border-slate-100 space-y-2">
+                                <SkeletonBox className="h-4 w-full" />
+                                <SkeletonBox className="h-4 w-5/6" />
+                                <SkeletonBox className="h-4 w-4/6" />
+                                <SkeletonBox className="h-6 w-full mt-2" />
+                            </div>
+                            <SkeletonBox className="h-12 rounded-full mt-2" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function CheckoutPage() {
@@ -188,7 +266,17 @@ export default function CheckoutPage() {
         return () => clearTimeout(timer);
     }, [isMounted, items, country, formDataVal.postcode, shippingMethod]);
 
-    if (!isMounted) return null;
+    if (!isMounted || customerLoading) {
+        return (
+            <>
+                <div className="hidden md:block"><UpperStrip /></div>
+                <Navbar />
+                <div className="hidden md:block"><NavMenu /></div>
+                <CheckoutSkeleton />
+                <NormalFooter />
+            </>
+        );
+    }
 
     // Empty cart state
     if (items.length === 0) {
