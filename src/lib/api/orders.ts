@@ -50,6 +50,19 @@ export interface OrderLineItem {
     variation_id?: number;
 }
 
+export interface OrderShippingLine {
+    id: number;
+    method_title: string;
+    method_id: string;
+    total: string;
+}
+
+export interface OrderCouponLine {
+    id: number;
+    code: string;
+    discount: string;
+}
+
 export interface CreateOrderPayload {
     payment_method: string;
     payment_method_title: string;
@@ -70,20 +83,53 @@ export interface Order {
     id: number;
     status: string;
     order_key: string;
+    number: string;
     total: string;
+    total_tax: string;
+    shipping_total: string;
+    discount_total: string;
     currency: string;
+    currency_symbol: string;
     billing: OrderBilling;
+    shipping: OrderShipping;
     line_items: Array<{
         id: number;
         name: string;
         product_id: number;
+        variation_id: number;
         quantity: number;
+        sku: string;
+        price: number;
+        subtotal: string;
+        subtotal_tax: string;
         total: string;
+        total_tax: string;
+        image?: { id: string; src: string };
+        meta_data: Array<{ key: string; value: string; display_key: string; display_value: string }>;
+    }>;
+    shipping_lines: OrderShippingLine[];
+    coupon_lines: OrderCouponLine[];
+    tax_lines: Array<{
+        id: number;
+        rate_code: string;
+        rate_id: number;
+        label: string;
+        compound: boolean;
+        tax_total: string;
+        shipping_tax_total: string;
+        rate_percent: number;
     }>;
     date_created: string;
+    date_modified: string;
+    date_paid: string | null;
+    date_completed: string | null;
     payment_method: string;
     payment_method_title: string;
+    transaction_id: string;
     customer_note: string;
+    customer_id: number;
+    needs_payment: boolean;
+    payment_url: string;
 }
 
 // ─── API functions ────────────────────────────────────────────────────────────
@@ -143,5 +189,32 @@ export async function getOrdersByCustomer(
     } catch (error) {
         console.error('getOrdersByCustomer exception:', error);
         return [];
+    }
+}
+
+/**
+ * Fetch a single WooCommerce order by ID using consumer-key auth.
+ */
+export async function getOrderById(
+    orderId: number
+): Promise<Order | null> {
+    try {
+        const response = await fetch(
+            `${WP_URL}/wp-json/wc/v3/orders/${orderId}`,
+            {
+                headers: getAuthHeaders(),
+                cache: 'no-store',
+            }
+        );
+
+        if (!response.ok) {
+            console.error('getOrderById failed:', response.status, orderId);
+            return null;
+        }
+
+        return (await response.json()) as Order;
+    } catch (error) {
+        console.error('getOrderById exception:', error);
+        return null;
     }
 }
