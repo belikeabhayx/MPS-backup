@@ -4,7 +4,7 @@ import Hero from "@/components/hero/Hero";
 import TrustCompanies from "@/components/trustedCompanies/trust";
 import Inventory from "@/components/inventory/inventory";
 import PopularCategories from "@/components/category/category";
-import TestimonialCarousel from "@/components/testimonials/testimonials";
+import TestimonialsSection from "@/components/testimonials";
 import Updates from "@/components/updates/updates";
 import BlogCarousel from "@/components/blogs/page";
 import Footer from "@/components/footer/homeFooter";
@@ -32,7 +32,7 @@ export default async function Home() {
       <TrustCompanies />
       <FeaturedProduct products={products} />
       <PopularCategories />
-      <TestimonialCarousel />
+      <TestimonialsSection />
       <Updates />
       <Inventory />
       <BlogCarousel />

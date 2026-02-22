@@ -256,11 +256,18 @@ export default function CartSheet() {
                             <span className="font-bold text-slate-900">€{subtotal.toFixed(2)}</span>
                         </div>
 
-                        <Link href="/checkout" onClick={closeCart}>
-                            <Button className="w-full h-12 bg-[#2e3b84] hover:bg-[#232d66] text-white font-medium text-base rounded-full mt-4 shadow-lg hover:shadow-xl transition-all">
-                                Checkout
-                            </Button>
-                        </Link>
+                        <div className="flex gap-3 mt-4">
+                            <Link href="/cart" onClick={closeCart} className="flex-1">
+                                <Button variant="outline" className="w-full h-12 font-medium text-base rounded-full border-[#2e3b84] text-[#2e3b84] hover:bg-[#2e3b84] hover:text-white transition-all">
+                                    View Cart
+                                </Button>
+                            </Link>
+                            <Link href="/checkout" onClick={closeCart} className="flex-1">
+                                <Button className="w-full h-12 bg-[#2e3b84] hover:bg-[#232d66] text-white font-medium text-base rounded-full shadow-lg hover:shadow-xl transition-all">
+                                    Checkout
+                                </Button>
+                            </Link>
+                        </div>
                     </div>
                 )}
             </SheetContent>

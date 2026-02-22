@@ -5,62 +5,18 @@ import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
+import { ReviewResult } from '@/lib/api/reviews';
 
-interface Testimonial {
-    id: number;
-    rating: number;
-    title: string;
-    content: string;
-    author: string;
-    authorRole: string;
-    avatar: string;
+interface Props {
+    reviews: ReviewResult[];
 }
 
-const TestimonialCarousel: React.FC = () => {
+const TestimonialCarousel: React.FC<Props> = ({ reviews }) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
-
-    const testimonials: Testimonial[] = [
-        {
-            id: 1,
-            rating: 5,
-            title: "Excellent",
-            content: "Fastest delivery I've ever experienced! Placed my order Thursday lunchtime, had the motor mounts in my hands 10:15 ...Very fast delivery and clear communication.",
-            author: "Patrick",
-            authorRole: "Volvo Penta owner",
-            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"
-        },
-        {
-            id: 2,
-            rating: 5,
-            title: "Excellent",
-            content: "Fastest delivery I've ever experienced! Placed my order Thursday lunchtime, had the motor mounts in my hands 10:15 ...Very fast delivery and clear communication.",
-            author: "Patrick",
-            authorRole: "Volvo Penta owner",
-            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"
-        },
-        {
-            id: 3,
-            rating: 4,
-            title: "Excellent",
-            content: "Fastest delivery I've ever experienced! Placed my order Thursday lunchtime, had the motor mounts in my hands 10:15 ...Very fast delivery and clear communication.",
-            author: "Patrick",
-            authorRole: "Volvo Penta owner",
-            avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"
-        },
-        {
-            id: 4,
-            rating: 5,
-            title: "Outstanding Service",
-            content: "The quality of products and speed of service exceeded my expectations. Will definitely order again!",
-            author: "Sarah",
-            authorRole: "Marine Equipment Specialist",
-            avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop"
-        }
-    ];
 
     useEffect(() => {
         if (swiperRef.current) {
@@ -75,15 +31,9 @@ const TestimonialCarousel: React.FC = () => {
                     momentumVelocityRatio: 0.5,
                 },
                 breakpoints: {
-                    320: {
-                        spaceBetween: 16,
-                    },
-                    768: {
-                        spaceBetween: 20,
-                    },
-                    1024: {
-                        spaceBetween: 24,
-                    },
+                    320: { spaceBetween: 16 },
+                    768: { spaceBetween: 20 },
+                    1024: { spaceBetween: 24 },
                 },
                 on: {
                     progress: (s) => {
@@ -118,10 +68,7 @@ const TestimonialCarousel: React.FC = () => {
                 updateSlider(e.clientX);
             }
         };
-
-        const handleMouseUp = () => {
-            setIsDraggingSlider(false);
-        };
+        const handleMouseUp = () => setIsDraggingSlider(false);
 
         if (isDraggingSlider) {
             window.addEventListener('mousemove', handleMouseMove);
@@ -134,22 +81,24 @@ const TestimonialCarousel: React.FC = () => {
         };
     }, [isDraggingSlider, swiperInstance]);
 
-    const renderStars = (rating: number) => {
-        return (
-            <div className="flex gap-1">
-                {[...Array(5)].map((_, index) => (
-                    <svg
-                        key={index}
-                        className={`w-6 h-6 ${index < rating ? 'text-blue-600 fill-current' : 'text-gray-300 fill-current'
-                            }`}
-                        viewBox="0 0 20 20"
-                    >
-                        <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
-                    </svg>
-                ))}
-            </div>
-        );
-    };
+    const renderStars = (rating: number) => (
+        <div className="flex gap-1">
+            {[...Array(5)].map((_, index) => (
+                <svg
+                    key={index}
+                    className={`w-6 h-6 ${index < rating ? 'text-blue-600 fill-current' : 'text-gray-300 fill-current'}`}
+                    viewBox="0 0 20 20"
+                >
+                    <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z" />
+                </svg>
+            ))}
+        </div>
+    );
+
+    // Average rating across all reviews
+    const avgRating = reviews.length
+        ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+        : '5.0';
 
     return (
         <div className="w-full py-16 px-4">
@@ -171,42 +120,51 @@ const TestimonialCarousel: React.FC = () => {
                             ))}
                         </div>
                     </div>
-                    <p className="mt-1 text-sm md:text-base text-[#00000099]">4.8 / 5 based on hundreds of reviews.</p>
+                    <p className="mt-1 text-sm md:text-base text-[#00000099]">
+                        {avgRating} / 5 based on {reviews.length} review{reviews.length !== 1 ? 's' : ''}.
+                    </p>
                 </div>
 
                 {/* Swiper Carousel */}
                 <div ref={swiperRef} className="swiper overflow-visible pb-14">
                     <div className="swiper-wrapper">
-                        {testimonials.map((testimonial) => (
+                        {reviews.map((review) => (
                             <div
-                                key={testimonial.id}
+                                key={review.id}
                                 className="swiper-slide w-[calc(90vw-32px)]! sm:w-[500px]!"
                             >
                                 <div className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow w-full max-w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
-                                    <h3 className="text-xl md:text-2xl font-medium text-[#263586] mb-4 font-satoshi">
-                                        {testimonial.title}
-                                    </h3>
-                                    <p className="text-[#000000] mb-8 leading-relaxed h-[120px] font-satoshi text-sm md:text-base">
-                                        Fastest delivery I&apos;ve ever experienced! Placed my order
-                                        Thursday lunchtime, had the motor mounts in my hands
-                                        {testimonial.content.includes('10:16') ? '10:16' : '10:15'}
-                                        ...Very fast delivery and clear communication.
-                                    </p>
+                                    <div>
+                                        <h3 className="text-xl md:text-2xl font-medium text-[#263586] mb-4 font-satoshi">
+                                            {review.rating === 5 ? 'Excellent' : review.rating >= 4 ? 'Very Good' : 'Good'}
+                                        </h3>
+                                        <p className="text-[#000000] mb-4 leading-relaxed line-clamp-4 font-satoshi text-sm md:text-base">
+                                            {review.content}
+                                        </p>
+                                    </div>
 
-                                    <div className="flex items-center gap-4 mb-5">
+                                    <div className="flex items-center gap-4">
                                         <div className="relative w-12 md:w-16 h-12 md:h-16 shrink-0">
-                                            <Image
-                                                src={testimonial.avatar}
-                                                alt={testimonial.author}
-                                                fill
-                                                className="rounded-full object-cover"
-                                            />
+                                            {review.avatar ? (
+                                                <Image
+                                                    src={review.avatar}
+                                                    alt={review.author}
+                                                    fill
+                                                    className="rounded-full object-cover"
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full rounded-full bg-[#2e3b84] flex items-center justify-center text-white font-bold text-lg">
+                                                    {review.author.charAt(0).toUpperCase()}
+                                                </div>
+                                            )}
                                         </div>
                                         <div className="flex-1">
-                                            {renderStars(testimonial.rating)}
+                                            {renderStars(review.rating)}
                                             <p className="mt-2 text-[#263586]">
-                                                <span className="font-semibold">{testimonial.author}</span>
-                                                <span className="text-gray-400"> • {testimonial.authorRole}</span>
+                                                <span className="font-semibold">{review.author}</span>
+                                                {review.verified && (
+                                                    <span className="text-gray-400"> • Verified buyer</span>
+                                                )}
                                             </p>
                                         </div>
                                     </div>
@@ -228,7 +186,7 @@ const TestimonialCarousel: React.FC = () => {
                             transform: `translateX(${scrollProgress * 100}%)`,
                             willChange: 'transform'
                         }}
-                    ></div>
+                    />
                 </div>
             </div>
         </div>
