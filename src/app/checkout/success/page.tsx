@@ -7,12 +7,18 @@ import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from "@/components/footer/footer";
 
 interface Props {
-    searchParams: Promise<{ order_id?: string }>;
+    searchParams: Promise<{ order_id?: string; payment_method?: string }>;
 }
+
+// Offline/manual payment methods that require bank transfer instructions
+const OFFLINE_METHODS = ['bacs', 'cheque', 'cod'];
 
 export default async function CheckoutSuccessPage({ searchParams }: Props) {
     const params = await searchParams;
     const orderId = params.order_id;
+    // Fix #5: Read payment_method from URL to conditionally show bank transfer instructions
+    const paymentMethod = params.payment_method ?? 'bacs';
+    const isOfflinePayment = OFFLINE_METHODS.includes(paymentMethod);
 
     return (
         <>
@@ -47,14 +53,18 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
                     </div>
                 )}
 
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-8 text-left text-sm text-blue-800">
-                    <p className="font-semibold mb-1">🏦 Payment Instructions</p>
-                    <p>
-                        Please make a bank transfer using your order number{" "}
-                        <span className="font-bold">#{orderId}</span> as the payment reference.
-                        Your order will be dispatched once payment is confirmed.
-                    </p>
-                </div>
+                {/* Fix #5: Only show bank transfer instructions for offline (bacs/cheque) payments.
+                    Mollie customers who land here have already paid online and don't need these. */}
+                {isOfflinePayment && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 mb-8 text-left text-sm text-blue-800">
+                        <p className="font-semibold mb-1">🏦 Payment Instructions</p>
+                        <p>
+                            Please make a bank transfer using your order number{" "}
+                            <span className="font-bold">#{orderId}</span> as the payment reference.
+                            Your order will be dispatched once payment is confirmed.
+                        </p>
+                    </div>
+                )}
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                     <Link href="/">

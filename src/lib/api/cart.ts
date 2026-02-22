@@ -1,5 +1,3 @@
-"use server";
-
 import { CartItem } from "@/store/useCartStore";
 
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';

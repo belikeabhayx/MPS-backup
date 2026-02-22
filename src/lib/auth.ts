@@ -154,7 +154,10 @@ function getUserIdFromToken(token: string): number {
 }
 
 /**
- * Get the current auth session from cookie
+ * Get the current auth session from cookie.
+ * Fix #8: Checks JWT token expiry by decoding the exp claim.
+ * Clears the cookie and returns null if the token has expired,
+ * avoiding silent 403 errors on WooCommerce API calls.
  */
 export async function getAuthSession(): Promise<AuthSession | null> {
     const cookieStore = await cookies();
@@ -168,6 +171,22 @@ export async function getAuthSession(): Promise<AuthSession | null> {
         // Backwards compatibility: if id is missing in session user object, extract it from token
         if (!session.user.id && session.token) {
             session.user.id = getUserIdFromToken(session.token);
+        }
+
+        // Fix #8: Check JWT token expiry to prevent silent 403 errors
+        if (session.token) {
+            try {
+                const payload = JSON.parse(Buffer.from(session.token.split('.')[1], 'base64').toString());
+                const expTimestamp: number = payload?.exp ?? 0;
+                const nowInSeconds = Math.floor(Date.now() / 1000);
+                if (expTimestamp > 0 && nowInSeconds > expTimestamp) {
+                    // Token expired — clear the stale cookie
+                    cookieStore.delete(COOKIE_NAME);
+                    return null;
+                }
+            } catch {
+                // If we can't decode the token, fall through and let the API call fail naturally
+            }
         }
 
         return session;

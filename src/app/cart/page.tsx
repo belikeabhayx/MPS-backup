@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { Trash2, Minus, Plus, Truck, Home, Loader2 } from 'lucide-react'
 import { Button } from "@/components/ui/button"
 import { useCartStore } from '@/store/useCartStore'
-import { fetchLiveCart } from "@/lib/api/cart"
+import { fetchLiveCartAction, fetchFreeShippingThreshold } from "@/lib/actions"
 import NormalFooter from '@/components/footer/footer'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
@@ -17,25 +17,44 @@ export default function CartPage() {
     const productCount = items.reduce((acc, item) => acc + item.quantity, 0)
 
     // --- Dynamic API Data ---
-    const [cartToken, setCartToken] = useState<string>("");
+    const [cartToken, setCartToken] = useState<string>(() => {
+        // Fix #2: Restore cartToken from localStorage so WC session is maintained across reloads
+        if (typeof window !== 'undefined') return localStorage.getItem('wc_cart_token') || '';
+        return '';
+    });
     const [apiCartData, setApiCartData] = useState<any>(null);
     const [isCartLoading, setIsCartLoading] = useState(false);
-    const [shippingMethod, setShippingMethod] = useState(""); // Let user pick locally in cart too
+    const [shippingMethod, setShippingMethod] = useState("");
+
+    // Fix #7: Coupon state
+    const [couponCode, setCouponCode] = useState("");
+    const [couponLoading, setCouponLoading] = useState(false);
+    const [couponError, setCouponError] = useState<string | null>(null);
+    const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
+
+    // Dynamic free shipping threshold fetched from WooCommerce shipping zones API
+    const [freeShippingThreshold, setFreeShippingThreshold] = useState<number | null>(null);
 
     // Hydration fix for persistent store
     const [isMounted, setIsMounted] = useState(false)
     useEffect(() => {
-        setIsMounted(true)
+        setIsMounted(true);
+        // Fetch free shipping threshold from WC API (result cached 1 hour server-side)
+        fetchFreeShippingThreshold().then(setFreeShippingThreshold);
     }, [])
 
     const loadApiCart = useCallback(async () => {
         if (items.length === 0) return;
         setIsCartLoading(true);
 
-        const res = await fetchLiveCart(items, cartToken, undefined, undefined, shippingMethod);
+        // Fix #1: Use fetchLiveCartAction (proper Server Action wrapper)
+        const res = await fetchLiveCartAction(items, cartToken || undefined, undefined, undefined, shippingMethod);
 
         if (res.success && res.data) {
-            setCartToken(res.cartToken || "");
+            const newToken = res.cartToken || '';
+            setCartToken(newToken);
+            // Fix #2: Persist cartToken
+            if (newToken) localStorage.setItem('wc_cart_token', newToken);
             setApiCartData(res.data);
 
             // Auto-select first option if none chosen
@@ -56,7 +75,40 @@ export default function CartPage() {
 
     const handleClearCart = () => {
         items.forEach(item => removeFromCart(item.id))
+        localStorage.removeItem('wc_cart_token');
+        setApiCartData(null);
+        setCartToken('');
     }
+
+    // Fix #7: Apply coupon via WC Store API
+    const handleApplyCoupon = async () => {
+        if (!couponCode.trim()) return;
+        setCouponLoading(true);
+        setCouponError(null);
+        setCouponSuccess(null);
+        try {
+            const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+            if (cartToken) headers['Cart-Token'] = cartToken;
+            const res = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons`, {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ code: couponCode.trim() }),
+                cache: 'no-store',
+            });
+            if (res.ok) {
+                setCouponSuccess(`Coupon "${couponCode.trim()}" applied!`);
+                // Re-fetch cart to reflect discount
+                await loadApiCart();
+            } else {
+                const err = await res.json();
+                setCouponError(err?.message || 'Invalid coupon code.');
+            }
+        } catch {
+            setCouponError('Failed to apply coupon. Please try again.');
+        }
+        setCouponLoading(false);
+    };
 
     return (
         <div className="min-h-screen flex flex-col bg-white">
@@ -183,26 +235,60 @@ export default function CartPage() {
                                 <input
                                     type="text"
                                     placeholder="Enter code"
+                                    value={couponCode}
+                                    onChange={(e) => setCouponCode(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
                                     className="flex-1 bg-transparent outline-none px-4 text-[15px] w-full py-2 placeholder:text-slate-400"
                                 />
-                                <Button className="w-full md:w-auto bg-[#313f8c] hover:bg-[#232d66] rounded-[24px] px-[28px] py-[22px] text-[15px] font-medium shadow-none">
-                                    Apply Coupon
+                                <Button
+                                    onClick={handleApplyCoupon}
+                                    disabled={couponLoading || !couponCode.trim()}
+                                    className="w-full md:w-auto bg-[#313f8c] hover:bg-[#232d66] rounded-[24px] px-[28px] py-[22px] text-[15px] font-medium shadow-none disabled:opacity-60"
+                                >
+                                    {couponLoading ? <Loader2 size={16} className="animate-spin" /> : 'Apply Coupon'}
                                 </Button>
                             </div>
+                            {/* Coupon feedback messages */}
+                            {couponError && <p className="text-red-500 text-sm mt-2 px-2">{couponError}</p>}
+                            {couponSuccess && <p className="text-green-600 text-sm mt-2 px-2">{couponSuccess}</p>}
                         </div>
 
                         {/* Right Column: Savings & Totals */}
                         <div className="w-full lg:w-[380px] xl:w-[410px] shrink-0 mt-2 lg:mt-0">
-                            {/* Free Shipping Banner */}
-                            <div className="mb-[26px]">
-                                <div className="flex items-center justify-end gap-[7px] mb-[10px]">
-                                    <Truck size={19} className="text-[#46a75f]" />
-                                    <span className="text-slate-700 text-[15px]">Besteed nog <span className="font-bold text-slate-800">30.40</span> voor <span className="text-[#46a75f] font-bold">gratis verzending</span></span>
-                                </div>
-                                <div className="w-full bg-[#eef8f3] rounded-full h-[10px] overflow-hidden">
-                                    <div className="bg-[#46a75f] h-[10px] rounded-full" style={{ width: '65%' }}></div>
-                                </div>
-                            </div>
+                            {/* Free Shipping Banner - threshold fetched live from WC shipping zones API */}
+                            {freeShippingThreshold !== null && (() => {
+                                const minorUnit = apiCartData?.totals?.currency_minor_unit ?? 2;
+                                const cartTotal = apiCartData
+                                    ? parseInt(apiCartData.totals?.total_items ?? '0', 10) / (10 ** minorUnit)
+                                    : items.reduce((acc, i) => acc + i.price * i.quantity, 0);
+                                const remaining = Math.max(0, freeShippingThreshold! - cartTotal);
+                                const progressPct = Math.min(100, (cartTotal / freeShippingThreshold!) * 100);
+                                return (
+                                    <div className="mb-[26px]">
+                                        <div className="flex items-center justify-end gap-[7px] mb-[10px]">
+                                            <Truck size={19} className="text-[#46a75f]" />
+                                            {remaining > 0 ? (
+                                                <span className="text-slate-700 text-[15px]">
+                                                    Besteed nog{' '}
+                                                    <span className="font-bold text-slate-800">
+                                                        €{remaining.toFixed(2)}
+                                                    </span>{' '}
+                                                    voor{' '}
+                                                    <span className="text-[#46a75f] font-bold">gratis verzending</span>
+                                                </span>
+                                            ) : (
+                                                <span className="text-[#46a75f] font-bold text-[15px]">🎉 Je hebt gratis verzending!</span>
+                                            )}
+                                        </div>
+                                        <div className="w-full bg-[#eef8f3] rounded-full h-[10px] overflow-hidden">
+                                            <div
+                                                className="bg-[#46a75f] h-[10px] rounded-full transition-all duration-500"
+                                                style={{ width: `${progressPct}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                );
+                            })()}
 
                             {/* Cart Totals Box */}
                             <div className="bg-[#f8f9fa] rounded-xl px-7 py-5 sticky top-4 border border-slate-100">

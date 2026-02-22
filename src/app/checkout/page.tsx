@@ -6,8 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, ShoppingBag, ShoppingCart, Trash2, Minus, Plus, AlertCircle, CreditCard } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
-import { placeOrder, fetchCurrentCustomer } from "@/lib/actions";
-import { fetchLiveCart } from "@/lib/api/cart";
+import { placeOrder, fetchCurrentCustomer, fetchLiveCartAction } from "@/lib/actions";
 import Navbar from "@/components/navbar/navbar";
 import UpperStrip from "@/components/navbar/upperStrip";
 import NavMenu from "@/components/navbar/nav-menu";
@@ -86,11 +85,18 @@ export default function CheckoutPage() {
     };
 
     // --- Dynamic Content State ---
-    const [cartToken, setCartToken] = useState<string>("");
+    const [cartToken, setCartToken] = useState<string>(() => {
+        // Fix #2: Restore cartToken from localStorage so it survives page reloads
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('wc_cart_token') || '';
+        }
+        return '';
+    });
     const [apiCartData, setApiCartData] = useState<any>(null);
     const [isCartLoading, setIsCartLoading] = useState(false);
     const [shippingMethod, setShippingMethod] = useState("");
     const [paymentMethod, setPaymentMethod] = useState("");
+    const [customerLoading, setCustomerLoading] = useState(true); // Fix #10: loading state for autofill
 
     const loadApiCart = useCallback(async () => {
         if (items.length === 0) return;
@@ -118,10 +124,14 @@ export default function CheckoutPage() {
             country: COUNTRY_CODES[country] || 'NL',
         };
 
-        const res = await fetchLiveCart(items, cartToken, billingAddress, billingOption === 'same' ? shippingAddress : billingAddress, shippingMethod);
+        // Fix #1: Use fetchLiveCartAction (proper Server Action wrapper)
+        const res = await fetchLiveCartAction(items, cartToken || undefined, billingAddress, billingOption === 'same' ? shippingAddress : billingAddress, shippingMethod);
 
         if (res.success && res.data) {
-            setCartToken(res.cartToken || "");
+            const newToken = res.cartToken || '';
+            setCartToken(newToken);
+            // Fix #2: Persist cartToken so reloads don't lose the WC session
+            if (newToken) localStorage.setItem('wc_cart_token', newToken);
             setApiCartData(res.data);
 
             // Auto-select first options if none chosen
@@ -133,7 +143,9 @@ export default function CheckoutPage() {
             }
         }
         setIsCartLoading(false);
-    }, [items, cartToken, formDataVal, country, customerType, billingOption, shippingMethod, paymentMethod]);
+        // Fix #9: paymentMethod excluded from deps — changing payment method does NOT re-sync the WC cart
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [items, cartToken, formDataVal, country, customerType, billingOption, shippingMethod]);
 
     // Initial load + Customer Fetch
     useEffect(() => {
@@ -162,7 +174,9 @@ export default function CheckoutPage() {
                     }
                 }
             }
-        });
+            // Fix #10: always clear loading state
+            setCustomerLoading(false);
+        }).catch(() => setCustomerLoading(false));
     }, []);
 
     // Sync cart when meaningful dependencies change
@@ -212,6 +226,12 @@ export default function CheckoutPage() {
         formData.set("shipping_method", shippingMethod);
         formData.set("country", COUNTRY_CODES[country] ?? "NL");
 
+        // Fix #3: Pass real shipping total so WooCommerce sets it correctly on the order
+        if (apiCartData?.totals?.total_shipping && apiCartData?.totals?.currency_minor_unit !== undefined) {
+            const shippingTotal = (parseInt(apiCartData.totals.total_shipping, 10) / (10 ** apiCartData.totals.currency_minor_unit)).toFixed(2);
+            formData.set("shipping_total", shippingTotal);
+        }
+
         // Override payment method with selected one
         formData.set("payment_method_id", paymentMethod);
 
@@ -219,6 +239,8 @@ export default function CheckoutPage() {
             const result = await placeOrder(formData);
             if (result.success && result.orderId) {
                 clearCart();
+                // Fix #2: Clear the persisted cart token on successful order
+                localStorage.removeItem('wc_cart_token');
 
                 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL ?? 'https://mps.digital-monkey.in';
 
@@ -231,7 +253,8 @@ export default function CheckoutPage() {
                     window.location.href = `${WP_URL}/checkout/order-pay/${result.orderId}/?pay_for_order=true&key=${result.orderKey}`;
                 } else {
                     // Offline payment (bank transfer) — show our own success page
-                    router.push(`/checkout/success?order_id=${result.orderId}`);
+                    // Fix #5: pass payment_method so success page shows correct instructions
+                    router.push(`/checkout/success?order_id=${result.orderId}&payment_method=${encodeURIComponent(result.paymentMethod ?? 'bacs')}`);
                 }
             } else {
                 setError(result.error ?? "Something went wrong. Please try again.");

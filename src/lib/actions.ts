@@ -5,7 +5,98 @@ import { createOrder, CreateOrderPayload } from "./api/orders";
 import { getAuthSession } from "./auth";
 import { getCustomer } from "./api/customers";
 import { Customer } from "./api/types";
+import { fetchLiveCart } from "./api/cart";
+import { CartItem } from "@/store/useCartStore";
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
+
+// ─── Payment Method Titles ────────────────────────────────────────────────────
+
+/** Map WooCommerce payment_method IDs to human-readable display names */
+const PAYMENT_METHOD_TITLES: Record<string, string> = {
+    bacs: 'Direct Bank Transfer',
+    cheque: 'Check Payments',
+    cod: 'Cash on Delivery',
+    mollie_wc_gateway_ideal: 'iDEAL',
+    mollie_wc_gateway_creditcard: 'Credit Card',
+    mollie_wc_gateway_bancontact: 'Bancontact',
+    mollie_wc_gateway_sofort: 'SOFORT Banking',
+    mollie_wc_gateway_klarnapaylater: 'Klarna – Pay Later',
+    mollie_wc_gateway_klarnapaynow: 'Klarna – Pay Now',
+    mollie_wc_gateway_applepay: 'Apple Pay',
+    mollie_wc_gateway_paypal: 'PayPal',
+    mollie_wc_gateway_bancotransfer: 'Bank Transfer (Mollie)',
+};
+
+function getPaymentMethodTitle(methodId: string): string {
+    return PAYMENT_METHOD_TITLES[methodId] ?? methodId.replace(/mollie_wc_gateway_/, '').replace(/_/g, ' ');
+}
+
+// ─── Cart Server Action Wrapper ───────────────────────────────────────────────
+
+/**
+ * Server Action wrapper around fetchLiveCart so client components can call it.
+ * cart.ts is a plain server-side utility — it must NOT have "use server".
+ */
+export async function fetchLiveCartAction(
+    items: CartItem[],
+    cartToken?: string,
+    billingAddress?: Record<string, string>,
+    shippingAddress?: Record<string, string>,
+    shippingMethod?: string
+) {
+    return fetchLiveCart(items, cartToken, billingAddress, shippingAddress, shippingMethod);
+}
+
+/**
+ * Fetch the free shipping minimum order amount from WooCommerce shipping zones.
+ * Iterates all zones, finds the first enabled `free_shipping` method, and returns its min_amount.
+ * Returns null if no free shipping rule is configured.
+ * Cached for 1 hour (revalidate: 3600).
+ */
+export async function fetchFreeShippingThreshold(): Promise<number | null> {
+    try {
+        const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+        const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+
+        if (!key || !secret) return null;
+        const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+        const headers = { Authorization: `Basic ${auth}` };
+
+        // 1. Get all shipping zones
+        const zonesRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones`, {
+            headers,
+            next: { revalidate: 3600 }, // cache for 1 hour — changes rarely
+        });
+        if (!zonesRes.ok) return null;
+        const zones: Array<{ id: number; name: string }> = await zonesRes.json();
+
+        // 2. Check each zone's methods for a free_shipping rule
+        for (const zone of zones) {
+            const methodsRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones/${zone.id}/methods`, {
+                headers,
+                next: { revalidate: 3600 },
+            });
+            if (!methodsRes.ok) continue;
+            const methods: Array<{
+                method_id: string;
+                enabled: boolean;
+                settings: { min_amount?: { value: string } };
+            }> = await methodsRes.json();
+
+            const freeShipping = methods.find(m => m.method_id === 'free_shipping' && m.enabled);
+            if (freeShipping) {
+                const minAmount = parseFloat(freeShipping.settings?.min_amount?.value ?? '0');
+                if (minAmount > 0) return minAmount;
+            }
+        }
+
+        return null; // no free shipping threshold configured
+    } catch (e) {
+        console.error('fetchFreeShippingThreshold error:', e);
+        return null;
+    }
+}
 
 function getAuthHeaders() {
     const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -159,10 +250,12 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
         const shippingLines: CreateOrderPayload['shipping_lines'] = [];
 
         if (shippingMethod) {
+            // Fix #3: Use real shipping total sent from client (from apiCartData.totals.total_shipping)
+            const shippingTotal = get('shipping_total') || '0.00';
             shippingLines.push({
                 method_id: shippingMethod.split(':')[0] || shippingMethod,
-                method_title: shippingMethod, // Let WooCommerce resolve the correct title
-                total: '0.00' // It's safer to not calculate totals locally if passing a predefined quote, let WC recalc
+                method_title: getPaymentMethodTitle(shippingMethod),
+                total: shippingTotal,
             });
         }
 
@@ -178,7 +271,8 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
 
         const payload: CreateOrderPayload = {
             payment_method: paymentMethodId,
-            payment_method_title: paymentMethodId, // Store API typically passes back the title, or WooCommerce resolves it
+            // Fix #4: Use human-readable title, not the raw method ID
+            payment_method_title: getPaymentMethodTitle(paymentMethodId),
             set_paid: false,
             billing,
             shipping: {
