@@ -7,6 +7,25 @@ import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
 import ContactUs from '../product/[slug]/_components/contactUs';
 import Content from './_components/content';
+import type { Metadata } from 'next';
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy & Legal',
+  description:
+    'Read the privacy policy, terms of service, and legal information for MarineSpareParts.com. We are committed to protecting your data and privacy.',
+  keywords: ['privacy policy', 'terms of service', 'marine parts legal', 'data protection'],
+  alternates: { canonical: `${BASE_URL}/legal-page` },
+  openGraph: {
+    title: 'Privacy Policy & Legal | MarineSpareParts.com',
+    description: 'Privacy policy, terms of service, and legal information for MarineSpareParts.com.',
+    url: `${BASE_URL}/legal-page`,
+  },
+  robots: { index: true, follow: false },
+};
+
+
 
 const LegalPage = () => {
   return (

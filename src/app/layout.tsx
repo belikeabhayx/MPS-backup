@@ -36,9 +36,72 @@ const satoshi = localFont({
   display: "swap",
 });
 
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
+
 export const metadata: Metadata = {
-  title: "MarineSpareParts.com",
-  description: "Marine Spare Parts",
+  metadataBase: new URL(BASE_URL),
+  title: {
+    default: 'MPS - Built to Keep You Running | Genuine Engine Parts',
+    template: '%s | MPS',
+  },
+  description:
+    'MarinePartSystem is a trusted Marine Parts Supplier offering genuine, used, and aftermarket marine engine parts with fast global shipping.',
+  keywords: [
+    'marine spare parts',
+    'marine engine filters',
+    'boat parts',
+    'hydraulic filters',
+    'marine fuel filters',
+    'OEM marine parts',
+    'aftermarket marine parts',
+    'vessel spare parts',
+    'marine components',
+    'engine spare parts',
+  ],
+  authors: [{ name: 'MarineSpareParts.com', url: BASE_URL }],
+  creator: 'MarineSpareParts.com',
+  publisher: 'MarineSpareParts.com',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: BASE_URL,
+    siteName: 'MarineSpareParts.com',
+    title: 'MarineSpareParts.com – Premium Marine Spare Parts',
+    description:
+      'Shop premium marine spare parts, engine filters, fuel filters, and hydraulic components worldwide.',
+    images: [
+      {
+        url: '/og-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'MarineSpareParts.com – Premium Marine Spare Parts',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@MarineSpareParts',
+    creator: '@MarineSpareParts',
+    title: 'MarineSpareParts.com – Premium Marine Spare Parts',
+    description:
+      'Shop premium marine spare parts, engine filters, fuel filters, and hydraulic components worldwide.',
+    images: ['/og-image.jpg'],
+  },
+  alternates: {
+    canonical: BASE_URL,
+  },
+  category: 'Marine & Boating',
 };
 
 export default function RootLayout({

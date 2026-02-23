@@ -8,17 +8,63 @@ import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import NormalFooter from '@/components/footer/footer';
 import ContactUs from '@/components/contactUs/ContactUs';
-import MobileFilterBar from '@/components/listing/MobileFilterBar';
+import MobileFilterBar from '@/components/listing/MobileFilterBar'
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts, fetchCategories, fetchCategoryBySlug, fetchSubCategories, fetchCollectionData, fetchCategoryAttributeCounts } from '@/lib/api'
 import { AttributeFilter } from '@/lib/api/products'
+import type { Metadata } from 'next'
+import JsonLd from '@/components/seo/JsonLd'
 
-
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
 interface CategoryPageProps {
     params: Promise<{ slug?: string[] }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
+
+export async function generateMetadata(props: CategoryPageProps): Promise<Metadata> {
+    const resolvedParams = await props.params;
+    let categoryName = 'All Products';
+    let categorySlug = '';
+    let categoryDescription = 'Browse our comprehensive collection of marine spare parts, engine filters, hydraulic components, and more.';
+
+    if (resolvedParams.slug && resolvedParams.slug.length > 0) {
+        categorySlug = resolvedParams.slug[resolvedParams.slug.length - 1];
+        const category = await fetchCategoryBySlug(categorySlug);
+        if (category) {
+            categoryName = category.name;
+            categoryDescription = category.description
+                ? category.description.replace(/<[^>]*>?/gm, '').slice(0, 160)
+                : `Shop ${category.name} — premium marine spare parts and components at MarineSpareParts.com.`;
+        }
+    }
+
+    const canonicalUrl = categorySlug
+        ? `${BASE_URL}/product-category/${categorySlug}`
+        : `${BASE_URL}/product-category`;
+
+    return {
+        title: categoryName,
+        description: categoryDescription,
+        keywords: [categoryName, 'marine spare parts', 'marine parts category', 'buy marine parts'],
+        alternates: { canonical: canonicalUrl },
+        openGraph: {
+            title: `${categoryName} | MarineSpareParts.com`,
+            description: categoryDescription,
+            url: canonicalUrl,
+            type: 'website',
+            images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: `${categoryName} — MarineSpareParts.com` }],
+            siteName: 'MarineSpareParts.com',
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${categoryName} | MarineSpareParts.com`,
+            description: categoryDescription,
+        },
+    };
+}
+
+
 
 const CategoryPage = async (props: CategoryPageProps) => {
     const resolvedParams = await props.params;
@@ -86,6 +132,15 @@ const CategoryPage = async (props: CategoryPageProps) => {
 
     return (
         <>
+            <JsonLd data={{
+                '@context': 'https://schema.org',
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
+                    { '@type': 'ListItem', position: 2, name: 'Products', item: `${BASE_URL}/product-category` },
+                    ...(currentCategory ? [{ '@type': 'ListItem', position: 3, name: currentCategory.name, item: `${BASE_URL}/product-category/${currentCategory.slug}` }] : []),
+                ],
+            }} />
             <div className="hidden md:block">
                 <UpperStrip />
             </div>
@@ -93,6 +148,7 @@ const CategoryPage = async (props: CategoryPageProps) => {
             <div className="hidden md:block">
                 <NavMenu />
             </div>
+
             <div className="bg-white min-h-screen pb-20 mt-10">
                 <div className="container mx-auto px-4 max-w-7xl">
                     <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">

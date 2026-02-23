@@ -9,6 +9,9 @@ import NavMenu from '@/components/navbar/nav-menu'
 import { fetchProductBySlug, fetchProducts } from '@/lib/api'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import JsonLd from '@/components/seo/JsonLd'
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
 interface PageProps {
     params: Promise<{
@@ -16,29 +19,52 @@ interface PageProps {
     }>
 }
 
-export async function generateMetadata(
-    props: PageProps,
-): Promise<Metadata> {
+export async function generateStaticParams() {
+    const { products } = await fetchProducts('', 1, 500);
+    return products.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata(props: PageProps): Promise<Metadata> {
     const params = await props.params;
     const product = await fetchProductBySlug(params.slug)
 
     if (!product) {
-        return {
-            title: 'Product Not Found',
-        }
+        return { title: 'Product Not Found' }
     }
+
+    const cleanDescription = product.shortDescription
+        ? product.shortDescription.replace(/<[^>]*>?/gm, '').slice(0, 160)
+        : product.description?.replace(/<[^>]*>?/gm, '').slice(0, 160) || `Buy ${product.title} at MarineSpareParts.com.`;
+
+    const productUrl = `${BASE_URL}/product/${params.slug}`;
+    const productImage = product.images?.[0] || '/og-image.jpg';
 
     return {
-        title: `${product.title} | Marine Spare Parts`,
-        description: product.shortDescription || product.description?.slice(0, 160) || `Buy ${product.title} at Marine Spare Parts.`,
+        title: product.title,
+        description: cleanDescription,
+        keywords: [
+            product.title,
+            'marine spare parts',
+            'buy marine parts',
+            ...(product.brands?.map((b) => b.name) || []),
+        ],
+        alternates: { canonical: productUrl },
         openGraph: {
-            title: product.title,
-            description: product.shortDescription || product.description?.slice(0, 160),
-            images: product.images && product.images.length > 0 ? [product.images[0]] : [],
-        }
+            title: `${product.title} | MarineSpareParts.com`,
+            description: cleanDescription,
+            url: productUrl,
+            type: 'website',
+            images: [{ url: productImage, width: 800, height: 800, alt: product.title }],
+            siteName: 'MarineSpareParts.com',
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${product.title} | MarineSpareParts.com`,
+            description: cleanDescription,
+            images: [productImage],
+        },
     }
 }
-
 
 const Page = async (props: PageProps) => {
     const params = await props.params;
@@ -48,17 +74,51 @@ const Page = async (props: PageProps) => {
         return notFound()
     }
 
+    const productUrl = `${BASE_URL}/product/${params.slug}`;
+    const productImage = product.images?.[0] || '/og-image.jpg';
+    const cleanDescription = product.shortDescription
+        ? product.shortDescription.replace(/<[^>]*>?/gm, '').slice(0, 160)
+        : product.description?.replace(/<[^>]*>?/gm, '').slice(0, 160) || '';
+
+    const productSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: product.title,
+        description: cleanDescription,
+        image: Array.isArray(product.images) ? product.images : [productImage],
+        url: productUrl,
+        sku: product.sku || params.slug,
+        brand: {
+            '@type': 'Brand',
+            name: product.brands?.[0]?.name || 'MarineSpareParts.com',
+        },
+        offers: {
+            '@type': 'Offer',
+            url: productUrl,
+            priceCurrency: 'EUR',
+            price: product.price || '0',
+            availability: product.stockStatus === 'instock'
+                ? 'https://schema.org/InStock'
+                : 'https://schema.org/OutOfStock',
+            seller: {
+                '@type': 'Organization',
+                name: 'MarineSpareParts.com',
+            },
+        },
+    };
+
     return (
         <div>
+            <JsonLd data={productSchema} />
             <Navbar />
             <div className='hidden md:block'>
                 <NavMenu />
             </div>
             <ProductPage product={product} />
-            <Overview product={product} /> {/* Passed product */}
+            <Overview product={product} />
             <SuggestedProduct />
             <Feedback />
-            <ContactUs productName={product.title} /> {/* Passed product name */}
+            <ContactUs productName={product.title} />
             <NormalFooter />
         </div>
     )

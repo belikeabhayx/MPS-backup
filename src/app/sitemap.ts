@@ -1,0 +1,91 @@
+import type { MetadataRoute } from 'next';
+import { fetchProducts, fetchCategories } from '@/lib/api';
+import { getAllPostSlugs } from '@/lib/api';
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    // Static routes
+    const staticRoutes: MetadataRoute.Sitemap = [
+        {
+            url: BASE_URL,
+            lastModified: new Date(),
+            changeFrequency: 'daily',
+            priority: 1.0,
+        },
+        {
+            url: `${BASE_URL}/about-us`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
+            url: `${BASE_URL}/contact-us`,
+            lastModified: new Date(),
+            changeFrequency: 'monthly',
+            priority: 0.8,
+        },
+        {
+            url: `${BASE_URL}/blogs`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly',
+            priority: 0.7,
+        },
+        {
+            url: `${BASE_URL}/product-category`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly',
+            priority: 0.8,
+        },
+        {
+            url: `${BASE_URL}/legal-page`,
+            lastModified: new Date(),
+            changeFrequency: 'yearly',
+            priority: 0.3,
+        },
+    ];
+
+    // Fetch all products
+    let productRoutes: MetadataRoute.Sitemap = [];
+    try {
+        const { products } = await fetchProducts('', 1, 1000);
+        productRoutes = products.map((product) => ({
+            url: `${BASE_URL}/product/${product.slug}`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.9,
+        }));
+    } catch {
+        // silently skip if fetch fails
+    }
+
+    // Fetch all blog posts
+    let blogRoutes: MetadataRoute.Sitemap = [];
+    try {
+        const posts = await getAllPostSlugs();
+        blogRoutes = posts.map((post) => ({
+            url: `${BASE_URL}/blogs/${post.slug}`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+        }));
+    } catch {
+        // silently skip if fetch fails
+    }
+
+    // Fetch all categories
+    let categoryRoutes: MetadataRoute.Sitemap = [];
+    try {
+        const categories = await fetchCategories();
+        categoryRoutes = categories.map((cat) => ({
+            url: `${BASE_URL}/product-category/${cat.slug}`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.8,
+        }));
+    } catch {
+        // silently skip if fetch fails
+    }
+
+    return [...staticRoutes, ...productRoutes, ...blogRoutes, ...categoryRoutes];
+}

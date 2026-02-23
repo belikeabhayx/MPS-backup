@@ -12,12 +12,69 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import { fetchProducts } from "@/lib/api";
+import type { Metadata } from "next";
+import JsonLd from "@/components/seo/JsonLd";
+
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.marinesparepartssystem.com";
+
+export const metadata: Metadata = {
+  title: "MarineSpareParts.com – Premium Marine Spare Parts & Engine Filters",
+  description:
+    "Shop premium marine spare parts, engine filters, fuel filters, and hydraulic components. OEM & aftermarket parts for boats and vessels worldwide. Fast worldwide shipping.",
+  keywords: [
+    "marine spare parts",
+    "marine engine filters",
+    "boat parts online",
+    "buy marine parts",
+    "hydraulic filters marine",
+    "OEM marine spare parts",
+  ],
+  alternates: { canonical: BASE_URL },
+  openGraph: {
+    title: "MarineSpareParts.com – Premium Marine Spare Parts",
+    description:
+      "Shop premium marine spare parts, engine filters, fuel filters, and hydraulic components worldwide.",
+    url: BASE_URL,
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "MarineSpareParts.com" }],
+  },
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "MarineSpareParts.com",
+  url: BASE_URL,
+  potentialAction: {
+    "@type": "SearchAction",
+    target: {
+      "@type": "EntryPoint",
+      urlTemplate: `${BASE_URL}/catalogsearch/result?q={search_term_string}`,
+    },
+    "query-input": "required name=search_term_string",
+  },
+};
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "MarineSpareParts.com",
+  url: BASE_URL,
+  logo: `${BASE_URL}/logo.png`,
+  sameAs: [],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    url: `${BASE_URL}/contact-us`,
+  },
+};
 
 export default async function Home() {
   const { products } = await fetchProducts();
 
   return (
     <div>
+      <JsonLd data={websiteSchema} />
+      <JsonLd data={organizationSchema} />
       <div className="hidden md:block">
         <UpperStrip />
       </div>
@@ -40,4 +97,3 @@ export default async function Home() {
     </div>
   );
 }
-
