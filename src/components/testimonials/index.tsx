@@ -2,7 +2,7 @@ import { fetchReviews, ReviewResult } from "@/lib/api/reviews";
 import TestimonialCarousel from "./testimonials";
 
 // Fallback data used when the API returns no reviews
-const FALLBACK_REVIEWS: ReviewResult[] = [
+export const FALLBACK_REVIEWS: ReviewResult[] = [
     {
         id: 1,
         rating: 5,
