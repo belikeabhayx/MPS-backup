@@ -327,21 +327,24 @@ export default function CheckoutPage() {
             const result = await placeOrder(formData);
             if (result.success && result.orderId) {
                 clearCart();
-                // Fix #2: Clear the persisted cart token on successful order
+                // Clear the persisted cart token on successful order
                 localStorage.removeItem('wc_cart_token');
 
-                const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL ?? 'https://mps.digital-monkey.in';
-
-                // All Mollie methods → redirect to WooCommerce hosted order-pay page
-                // (Mollie hooks in here, showing iDEAL / Klarna / Card payment form)
                 const isOnlinePayment = result.paymentMethod?.startsWith('mollie_wc_gateway');
 
-                if (isOnlinePayment && result.orderKey) {
-                    // WooCommerce order-pay URL: Mollie takes over from here
-                    window.location.href = `${WP_URL}/checkout/order-pay/${result.orderId}/?pay_for_order=true&key=${result.orderKey}`;
+                if (isOnlinePayment) {
+                    // Use the payment_url provided directly by WooCommerce/Mollie.
+                    // This is the canonical redirect URL — building it manually risks
+                    // using the wrong domain or missing gateway-specific query params.
+                    if (result.paymentUrl) {
+                        window.location.href = result.paymentUrl;
+                    } else if (result.orderKey) {
+                        // Fallback: construct from env var if WC didn't return payment_url
+                        const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL ?? 'https://mps.digital-monkey.in';
+                        window.location.href = `${WP_URL}/checkout/order-pay/${result.orderId}/?pay_for_order=true&key=${result.orderKey}`;
+                    }
                 } else {
                     // Offline payment (bank transfer) — show our own success page
-                    // Fix #5: pass payment_method so success page shows correct instructions
                     router.push(`/checkout/success?order_id=${result.orderId}&payment_method=${encodeURIComponent(result.paymentMethod ?? 'bacs')}`);
                 }
             } else {

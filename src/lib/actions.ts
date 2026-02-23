@@ -195,6 +195,7 @@ export interface PlaceOrderResult {
     orderId?: number;
     orderKey?: string;
     paymentMethod?: string;  // the WC payment_method id saved on the order
+    paymentUrl?: string;     // the WooCommerce-provided redirect URL (Mollie / gateway)
     error?: string;
 }
 
@@ -303,6 +304,7 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
             orderId: result.data.id,
             orderKey: result.data.order_key,
             paymentMethod: paymentMethodId,
+            paymentUrl: result.data.payment_url || undefined,
         };
     } catch (error) {
         console.error('placeOrder action error:', error);

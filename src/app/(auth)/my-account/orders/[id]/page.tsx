@@ -181,8 +181,6 @@ const OrderDetailPage = async ({ params }: Props) => {
                                 {order.needs_payment && order.payment_url && (
                                     <a
                                         href={order.payment_url}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
                                         className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                                     >
                                         Pay Now <ExternalLink className="h-3 w-3" />
