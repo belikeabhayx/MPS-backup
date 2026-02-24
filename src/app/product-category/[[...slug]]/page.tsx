@@ -1,4 +1,5 @@
 import FilterSidebar from '@/components/listing/FilterSidebar'
+import Breadcrumb from '@/components/listing/Breadcrumb'
 import ProductCard from '@/components/category/ProductCard'
 import Pagination from '@/components/listing/Pagination'
 import SortDropdown from '@/components/listing/SortDropdown'
@@ -155,12 +156,7 @@ const CategoryPage = async (props: CategoryPageProps) => {
 
                         {/* Sidebar */}
                         <div className="hidden lg:block w-72 shrink-0">
-                            {/* BREADCRUMB MOCK (Visual only per design) - Dynamic breadcrumb could be added here later */}
-                            <div className="container mx-auto px-4 py-4 max-w-7xl">
-                                <p className="text-sm text-slate-400 font-satoshi">
-                                    Home / Product Category {currentCategory ? `/ ${currentCategory.name}` : ''}
-                                </p>
-                            </div>
+                            <Breadcrumb currentCategory={currentCategory} />
                             <FilterSidebar
                                 categories={categories}
                                 brands={brands}

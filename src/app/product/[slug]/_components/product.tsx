@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { ProductResult } from "@/lib/api";
 import { useCartStore } from "@/store/useCartStore";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
+import Breadcrumb from "@/components/listing/Breadcrumb";
 
 interface ProductPageProps {
     product: ProductResult;
@@ -90,10 +91,8 @@ export default function ProductPage({ product }: ProductPageProps) {
                 <div className="flex flex-col gap-6 w-full lg:w-[635px] lg:min-h-[866px] bg-[#F7F8FB] p-5 shrink-0">
 
                     {/* Breadcrumbs */}
-                    <div className="py-2 text-xs text-gray-500">
-                        <span className="hover:text-blue-900 cursor-pointer">Home</span> /
-                        <span className="hover:text-blue-900 cursor-pointer mx-1">Products</span> /
-                        <span className="text-gray-900 mx-1">{product.title}</span>
+                    <div className="py-2 text-xs text-gray-500 -ml-4">
+                        <Breadcrumb currentCategory={{ name: product.title, slug: product.slug }} />
                     </div>
 
                     {/* Rating */}
