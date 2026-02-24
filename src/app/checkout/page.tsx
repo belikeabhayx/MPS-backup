@@ -298,17 +298,34 @@ export default function CheckoutPage() {
         );
     }
 
+    const canSubmit =
+        !!cartToken &&
+        !!paymentMethod &&
+        !!shippingMethod &&
+        !!apiCartData &&
+        !isCartLoading;
+
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         if (!acceptTerms) {
             setError("Please accept the terms and conditions to proceed.");
             return;
         }
+
+        // Extra safety: if the WooCommerce cart session has not been established
+        // yet, prevent submitting and show a clear, user-friendly message.
+        if (!cartToken || !apiCartData) {
+            setError("Your cart is still syncing with our server. Please wait a moment and try again.");
+            return;
+        }
+
         setError(null);
 
         const formData = new FormData(e.currentTarget);
 
         // Inject cart, shipping, payment
+        formData.set("cartToken", cartToken);
+        formData.set("billing_option", billingOption);
         const cartPayload = items.map((item) => ({ id: item.id, quantity: item.quantity }));
         formData.set("cart", JSON.stringify(cartPayload));
         formData.set("shipping_method", shippingMethod);
@@ -567,6 +584,7 @@ export default function CheckoutPage() {
                                     <p className="text-xs text-slate-500 mb-4">Select any one</p>
 
                                     <div className="space-y-2">
+                                        {console.log("Payment methods from API:", apiCartData?.payment_methods)}
                                         {isCartLoading && !apiCartData ? (
                                             <div className="flex justify-center p-4"><Loader2 className="animate-spin text-slate-300" size={24} /></div>
                                         ) : (
@@ -725,7 +743,7 @@ export default function CheckoutPage() {
                                     {/* Submit */}
                                     <button
                                         type="submit"
-                                        disabled={isPending}
+                                        disabled={isPending || !canSubmit}
                                         className="w-full bg-[#2e3b84] hover:bg-[#232d66] disabled:opacity-60 text-white font-medium py-3.5 rounded-full text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
                                     >
                                         {isPending ? (

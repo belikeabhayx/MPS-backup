@@ -214,23 +214,28 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
     try {
         const get = (key: string) => (formData.get(key) as string | null) ?? '';
 
-        // Parse cart items submitted from client
-        const cartJson = get('cart');
-        let cartItems: CartItemInput[] = [];
-        try {
-            cartItems = JSON.parse(cartJson);
-        } catch {
-            return { success: false, error: 'Invalid cart data.' };
+        const cartToken = get('cartToken'); // Passed from frontend to maintain session
+        if (!cartToken) {
+            return { success: false, error: 'Session expired or cart is empty. Please refresh the page.' };
         }
 
-        if (!cartItems.length) {
-            return { success: false, error: 'Your cart is empty.' };
-        }
+        const rawCountry = get('country') || 'NL';
 
-        const lineItems = cartItems.map((item) => ({
-            product_id: parseInt(item.id, 10),
-            quantity: item.quantity,
-        }));
+        // Helper to format postcode to satisfy WooCommerce strict validation
+        const formatPostcode = (postcode: string, countryCode: string) => {
+            if (!postcode) return '';
+            const clean = postcode.toUpperCase().trim();
+            // WooCommerce often expects NL postcodes to have a space (e.g., '1234 AB') or no space ('1234AB') depending on settings.
+            // But if the user types '1234ab', WC sometimes rejects it due to case or spacing.
+            if (countryCode === 'NL') {
+                // Remove all spaces, then re-add one space before the last two letters
+                const compressed = clean.replace(/\s+/g, '');
+                if (compressed.length >= 6 && /^[0-9]{4}[A-Z]{2}$/i.test(compressed)) {
+                    return `${compressed.substring(0, 4)} ${compressed.substring(4)}`.toUpperCase();
+                }
+            }
+            return clean;
+        };
 
         const billing = {
             first_name: get('first_name'),
@@ -240,71 +245,96 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
             address_2: get('address_2'),
             city: get('city'),
             state: get('state'),
-            postcode: get('postcode'),
-            country: get('country'),
+            postcode: formatPostcode(get('postcode'), rawCountry),
+            country: rawCountry,
             email: get('email'),
             phone: get('phone'),
         };
 
-        const shippingMethod = get('shipping_method'); // rate id from store API (e.g. flat_rate:1)
-
-        const shippingLines: CreateOrderPayload['shipping_lines'] = [];
-
-        if (shippingMethod) {
-            // Fix #3: Use real shipping total sent from client (from apiCartData.totals.total_shipping)
-            const shippingTotal = get('shipping_total') || '0.00';
-            shippingLines.push({
-                method_id: shippingMethod.split(':')[0] || shippingMethod,
-                method_title: getPaymentMethodTitle(shippingMethod),
-                total: shippingTotal,
-            });
-        }
-
-        // Optionally attach customer ID if logged in
-        let customerId: number | undefined;
-        try {
-            const session = await getAuthSession();
-            if (session?.user?.id) customerId = session.user.id;
-        } catch { /* guest checkout — no session required */ }
-
-        // Resolve payment method from form
-        const paymentMethodId = get('payment_method_id') || 'bacs';
-
-        const payload: CreateOrderPayload = {
-            payment_method: paymentMethodId,
-            // Fix #4: Use human-readable title, not the raw method ID
-            payment_method_title: getPaymentMethodTitle(paymentMethodId),
-            set_paid: false,
-            billing,
-            shipping: {
-                first_name: billing.first_name,
-                last_name: billing.last_name,
-                company: billing.company,
-                address_1: billing.address_1,
-                address_2: billing.address_2,
-                city: billing.city,
-                state: billing.state,
-                postcode: billing.postcode,
-                country: billing.country,
-            },
-            line_items: lineItems,
-            shipping_lines: shippingLines,
-            customer_note: get('customer_note'),
-            ...(customerId ? { customer_id: customerId } : {}),
+        const shippingOption = get('billing_option') || 'same';
+        const shipping = {
+            first_name: shippingOption === 'different' ? get('billing_first_name') : billing.first_name,
+            last_name: shippingOption === 'different' ? get('billing_last_name') : billing.last_name,
+            company: shippingOption === 'different' ? '' : billing.company,
+            address_1: shippingOption === 'different' ? get('billing_address_1') : billing.address_1,
+            address_2: '',
+            city: shippingOption === 'different' ? get('billing_city') : billing.city,
+            state: '',
+            postcode: shippingOption === 'different' ? formatPostcode(get('billing_postcode'), rawCountry) : billing.postcode,
+            country: billing.country, // frontend only has one country field currently, but could be separate
         };
 
-        const result = await createOrder(payload);
+        const paymentMethodId = get('payment_method_id') || 'bacs';
 
-        if (!result.success) {
-            return { success: false, error: result.error };
+        const checkoutPayload = {
+            payment_method: paymentMethodId,
+            billing_address: billing,
+            shipping_address: shipping,
+            customer_note: get('customer_note'),
+        };
+
+        const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+
+        const session = await getAuthSession();
+        const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            'Cart-Token': cartToken,
+        };
+
+        if (session?.token) {
+            headers['Authorization'] = `Bearer ${session.token}`;
+        }
+
+        // Use Store API to place the order, which natively calls the payment gateway
+        const response = await fetch(`${WP_URL}/wp-json/wc/store/v1/checkout`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(checkoutPayload),
+            cache: 'no-store'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            console.error('Store API checkout error:', result);
+            return { success: false, error: result?.message || 'Failed to place order.' };
+        }
+
+        const redirectUrl: string | undefined =
+            result?.payment_result?.redirect_url || result?.payment_url || undefined;
+
+        const isOnlinePayment = paymentMethodId.startsWith('mollie_wc_gateway');
+
+        // For Mollie / online gateways we expect a redirect URL.
+        // If WooCommerce/Mollie failed to initialise the payment and did not
+        // provide a redirect, surface a clear error instead of pretending
+        // the checkout succeeded.
+        if (isOnlinePayment && !redirectUrl) {
+            const paymentStatus = result?.payment_result?.payment_status;
+            const baseMessage =
+                result?.message ||
+                'Payment could not be initialized. Please try again or use a different payment method.';
+            const fullMessage = paymentStatus
+                ? `${baseMessage} (status: ${paymentStatus}).`
+                : baseMessage;
+
+            console.error('Mollie payment initialisation failed:', {
+                paymentStatus,
+                paymentResult: result?.payment_result,
+            });
+
+            return {
+                success: false,
+                error: fullMessage,
+            };
         }
 
         return {
             success: true,
-            orderId: result.data.id,
-            orderKey: result.data.order_key,
+            orderId: result.order_id || result.id,
+            orderKey: result.order_key,
             paymentMethod: paymentMethodId,
-            paymentUrl: result.data.payment_url || undefined,
+            paymentUrl: redirectUrl,
         };
     } catch (error) {
         console.error('placeOrder action error:', error);
