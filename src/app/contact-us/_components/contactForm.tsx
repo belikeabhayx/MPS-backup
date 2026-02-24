@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -61,7 +61,7 @@ const ContactForm = () => {
     };
 
     return (
-        <div className="bg-white rounded-2xl p-6 md:p-8 shadow-[0_2px_20px_rgba(0,0,0,0.04)] mt-8 md:mt-28 font-satoshi w-full md:max-w-[471px] h-auto md:min-h-[660px]">
+        <div className="bg-white rounded-2xl p-5 md:p-6 lg:p-8 shadow-[0_2px_20px_rgba(0,0,0,0.04)] mt-8 md:mt-44 lg:mt-28 font-satoshi w-full md:max-w-[340px] lg:max-w-[471px] h-auto md:min-h-[500px] lg:min-h-[660px] mx-auto lg:mx-0">
             {successMessage ? (
                 <div className="flex flex-col items-center justify-center h-full text-center space-y-4 py-12">
                     <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4">
@@ -177,7 +177,7 @@ const ContactForm = () => {
                         className="w-full h-12 bg-[#2A2E88] hover:bg-[#2A2E88]/90 text-white rounded-md text-base mt-2 flex items-center justify-center"
                     >
                         {isSubmitting ? (
-                            <div className="w-5 h-5 border-2 border-white border-t-transparent flex-shrink-0 rounded-full animate-spin"></div>
+                            <div className="w-5 h-5 border-2 border-white border-t-transparent shrink-0 rounded-full animate-spin"></div>
                         ) : (
                             "Submit"
                         )}

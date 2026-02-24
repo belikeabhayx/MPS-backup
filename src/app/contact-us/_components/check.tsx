@@ -20,14 +20,14 @@ const Check = () => {
 
                 {/* Content Section */}
                 <div className="w-full flex flex-col gap-4 text-left justify-center md:h-full py-6 md:py-0">
-                    <h2 className="text-3xl md:text-5xl font-serif text-[#1A1A1A] pr-4">
+                    <h2 className="text-2xl lg:text-5xl font-serif text-[#1A1A1A] pr-4 text-center md:text-left">
                         Check our assortment
                     </h2>
-                    <p className="text-[#1A1A1A] text-base md:text-lg max-w-[600px] line-clamp-3 md:line-clamp-none">
+                    <p className="text-[#1A1A1A] text-base lg:text-lg max-w-[600px] line-clamp-3 md:line-clamp-none text-center md:text-left">
                         Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.
                     </p>
 
-                    <div className="flex flex-row gap-4 mt-2">
+                    <div className="flex flex-row gap-4 mt-[25px]">
                         <Link href="/contact-us" className="bg-[#2B3B81] text-white px-6 py-2.5 rounded-lg font-medium text-center hover:bg-[#202d63] transition-colors flex-1 sm:flex-none min-w-0 sm:min-w-[140px]">
                             Get in touch
                         </Link>
