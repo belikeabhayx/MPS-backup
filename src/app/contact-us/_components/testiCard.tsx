@@ -1,4 +1,3 @@
-import React from 'react';
 import { fetchReviews, ReviewResult } from '@/lib/api/reviews';
 import { FALLBACK_REVIEWS } from '@/components/testimonials';
 import TestiCardClient from './testiCardClient';
