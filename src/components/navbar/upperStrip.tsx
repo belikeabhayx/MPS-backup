@@ -1,6 +1,6 @@
 const UpperStrip = () => {
   return (
-    <div className='h-[27px] text-white bg-black flex justify-center items-center font-normal'>Free Worldwide Shipping</div>
+    <div className='hidden lg:flex h-[27px] text-white bg-black justify-center items-center font-normal'>Free Worldwide Shipping</div>
   )
 }
 

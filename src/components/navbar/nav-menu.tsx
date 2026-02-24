@@ -323,7 +323,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="bg-[#2b3a8f] h-[50px]">
+    <nav className="hidden lg:block bg-[#2b3a8f] h-[50px]">
       <div className="mx-auto max-w-7xl px-7 h-full flex items-center">
         <ul className="flex items-center gap-3 text-white text-sm font-medium z-50">
           {menus.map((menu) => (

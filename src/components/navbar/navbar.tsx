@@ -9,8 +9,8 @@ import AuthButton from "./AuthButton";
 
 export default function Navbar() {
   return (
-    <header className="w-full border-b bg-white md:h-[78px]">
-      <div className="hidden md:flex mx-auto h-[78px] max-w-7xl items-center justify-between px-6">
+    <header className="w-full border-b bg-white lg:h-[78px]">
+      <div className="hidden lg:flex mx-auto h-[78px] max-w-7xl items-center justify-between px-6">
 
         {/* Logo */}
         <div className="flex items-center gap-2">

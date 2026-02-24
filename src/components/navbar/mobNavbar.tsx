@@ -14,7 +14,7 @@ const MobileNavbar = () => {
     const q = searchParams.get('q');
 
     return (
-        <div className="w-full bg-white flex flex-col items-center pb-4 pt-4 md:hidden">
+        <div className="w-full bg-white flex flex-col items-center pb-4 pt-4 lg:hidden">
             {/* Top Row: Menu | Logo | Language | Cart */}
             <div className="w-full px-4 flex items-center justify-between">
                 {/* Left: Menu & Logo */}
