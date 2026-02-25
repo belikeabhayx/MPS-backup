@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { fetchSubCategories } from "@/lib/api";
-import { fetchBrands } from "@/lib/actions";
+import { fetchBrands, fetchSubCategoriesAction } from "@/lib/actions";
 import type { Brand } from "@/lib/api";
 import { Button } from "../ui/button";
 import {
@@ -30,13 +29,13 @@ export default function PartsFinder() {
 
   const { data: models, isLoading: isLoadingModels } = useQuery({
     queryKey: ["subcategories", selectedBrandId],
-    queryFn: () => fetchSubCategories(Number(selectedBrandId)),
+    queryFn: () => fetchSubCategoriesAction(Number(selectedBrandId)),
     enabled: !!selectedBrandId,
   });
 
   const { data: groups, isLoading: isLoadingGroups } = useQuery({
     queryKey: ["subcategories", selectedModelId],
-    queryFn: () => fetchSubCategories(Number(selectedModelId)),
+    queryFn: () => fetchSubCategoriesAction(Number(selectedModelId)),
     enabled: !!selectedModelId,
   });
 
@@ -61,9 +60,9 @@ export default function PartsFinder() {
     // Otherwise, redirect to the most specific category
     let slug = "";
     if (selectedGroupId) {
-      slug = groups?.find((g) => g.id.toString() === selectedGroupId)?.slug || "";
+      slug = groups?.find((g: any) => g.id.toString() === selectedGroupId)?.slug || "";
     } else if (selectedModelId) {
-      slug = models?.find((m) => m.id.toString() === selectedModelId)?.slug || "";
+      slug = models?.find((m: any) => m.id.toString() === selectedModelId)?.slug || "";
     } else if (selectedBrandId) {
       slug = brands?.find((b: Brand) => b.id.toString() === selectedBrandId)?.slug || "";
     }
@@ -113,7 +112,7 @@ export default function PartsFinder() {
             />
           </SelectTrigger>
           <SelectContent>
-            {models?.map((model) => (
+            {models?.map((model: any) => (
               <SelectItem key={model.id} value={model.id.toString()}>
                 {model.name}
               </SelectItem>
@@ -132,7 +131,7 @@ export default function PartsFinder() {
             />
           </SelectTrigger>
           <SelectContent>
-            {groups?.map((group) => (
+            {groups?.map((group: any) => (
               <SelectItem key={group.id} value={group.id.toString()}>
                 {group.name}
               </SelectItem>

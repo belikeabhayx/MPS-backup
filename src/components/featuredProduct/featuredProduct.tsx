@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
-import { ProductResult } from '@/lib/api'
+import type { ProductResult } from '@/lib/api/types'
 import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';

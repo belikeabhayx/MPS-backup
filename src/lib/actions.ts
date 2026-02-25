@@ -6,6 +6,8 @@ import { getAuthSession } from "./auth";
 import { getCustomer } from "./api/customers";
 import { Customer } from "./api/types";
 import { fetchLiveCart } from "./api/cart";
+import { fetchSubCategories } from "./api/categories";
+import { fetchProducts } from "./api/products";
 import { CartItem } from "@/store/useCartStore";
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 
@@ -163,6 +165,24 @@ export async function fetchAttributeTerms(attributeId: number): Promise<Attribut
         console.error(`Error fetching terms for attribute ${attributeId}:`, error);
         return [];
     }
+}
+
+export async function fetchSubCategoriesAction(parentId: number) {
+    return fetchSubCategories(parentId);
+}
+
+export async function fetchProductsAction(
+    search: string = '',
+    page: number = 1,
+    perPage: number = 24,
+    categoryId?: number,
+    brandId?: number,
+    minPrice?: number,
+    maxPrice?: number,
+    orderBy: 'date' | 'price' | 'popularity' | 'rating' = 'date',
+    order: 'asc' | 'desc' = 'desc'
+) {
+    return fetchProducts(search, page, perPage, categoryId, brandId, minPrice, maxPrice, orderBy, order);
 }
 
 export async function fetchProductAttributes(): Promise<{ id: number; name: string; slug: string }[]> {

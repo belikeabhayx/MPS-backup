@@ -12,6 +12,7 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import { fetchProducts } from "@/lib/api";
+import { fetchBlogs } from "@/lib/api/blogs";
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 
@@ -70,6 +71,14 @@ const organizationSchema = {
 
 export default async function Home() {
   const { products } = await fetchProducts();
+  const { posts } = await fetchBlogs();
+
+  const carouselPosts = posts.map((post: any) => ({
+    id: post.id,
+    title: post.title.rendered,
+    image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '/default.png',
+    link: `/blogs/${post.slug}`
+  }));
 
   return (
     <div>
@@ -92,7 +101,7 @@ export default async function Home() {
       <TestimonialsSection />
       <Updates />
       <Inventory />
-      <BlogCarousel />
+      <BlogCarousel initialPosts={carouselPosts} />
       <Footer />
     </div>
   );

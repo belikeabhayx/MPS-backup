@@ -4,53 +4,31 @@ import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
-import { fetchBlogs } from '@/lib/api';
-
-interface BlogPost {
+export interface BlogPostCarouselItem {
     id: number;
     title: string;
     image: string;
     link: string;
 }
 
-interface WordpressPost {
-    id: number;
-    slug: string;
-    title: { rendered: string };
-    _embedded?: {
-        'wp:featuredmedia'?: Array<{ source_url: string }>;
-    };
+interface BlogCarouselProps {
+    initialPosts: BlogPostCarouselItem[];
 }
 
-const BlogCarousel: React.FC = () => {
+const BlogCarousel: React.FC<BlogCarouselProps> = ({ initialPosts }) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
-    const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [blogPosts, setBlogPosts] = useState<BlogPostCarouselItem[]>(initialPosts || []);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        const loadBlogs = async () => {
-            try {
-                const { posts } = await fetchBlogs();
-                const formattedPosts = posts.map((post: WordpressPost) => ({
-                    id: post.id,
-                    title: post.title.rendered,
-                    image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '/default.png',
-                    link: `/blogs/${post.slug}`
-                }));
-                setBlogPosts(formattedPosts);
-            } catch (error) {
-                console.error('Failed to fetch blogs:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        loadBlogs();
-    }, []);
+        if (initialPosts && initialPosts.length > 0) {
+            setBlogPosts(initialPosts);
+        }
+    }, [initialPosts]);
 
     useEffect(() => {
         if (!loading && swiperRef.current && blogPosts.length > 0) {

@@ -3,7 +3,7 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
 import Footer from '@/components/footer/homeFooter';
-import { fetchBlogs } from '@/lib/api';
+import { fetchBlogs } from '@/lib/api/blogs';
 import type { Metadata } from 'next';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';

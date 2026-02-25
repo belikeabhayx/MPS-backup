@@ -5,7 +5,7 @@ import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
-import { ReviewResult } from '@/lib/api/reviews';
+import type { ReviewResult } from '@/lib/api/reviews';
 
 interface Props {
     reviews: ReviewResult[];

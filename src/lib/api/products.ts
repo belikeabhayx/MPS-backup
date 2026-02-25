@@ -1,5 +1,6 @@
 import { StoreProduct, ProductResult, ProductResponse } from './types';
 import { WC_STORE_URL } from './config';
+import { getLanguage } from './language';
 
 /**
  * Maps a raw WooCommerce StoreProduct to the app's ProductResult format.
@@ -84,12 +85,14 @@ export async function fetchProducts(
     attributeFilters: AttributeFilter[] = []
 ): Promise<ProductResponse> {
     try {
+        const lang = await getLanguage();
         const params = new URLSearchParams({
             per_page: perPage.toString(),
             page: page.toString(),
             search: search,
             orderby: orderBy,
             order: order,
+            wpml_language: lang,
         });
 
         if (categoryId) {
@@ -149,7 +152,8 @@ export async function fetchProducts(
 
 export async function fetchProductBySlug(slug: string): Promise<ProductResult | null> {
     try {
-        const url = `${WC_STORE_URL}?slug=${slug}`;
+        const lang = await getLanguage();
+        const url = `${WC_STORE_URL}?slug=${slug}&wpml_language=${lang}`;
         const response = await fetch(url, { next: { revalidate: 60 } });
 
         if (!response.ok) {
@@ -176,10 +180,12 @@ export async function fetchProductBySlug(slug: string): Promise<ProductResult | 
  */
 export async function fetchCollectionData(categoryId?: number): Promise<{ minPrice: number; maxPrice: number }> {
     try {
+        const lang = await getLanguage();
         const baseUrl = new URL(WC_STORE_URL);
         const params = new URLSearchParams({
             per_page: '1',
             orderby: 'price',
+            wpml_language: lang,
         });
         if (categoryId) {
             params.set('category', categoryId.toString());
@@ -232,9 +238,11 @@ export async function fetchCategoryAttributeCounts(
     }
 
     try {
+        const lang = await getLanguage();
         // Fetch products (up to 100) to determine attribute counts
         const params = new URLSearchParams({
             per_page: '100',
+            wpml_language: lang,
         });
 
         if (categoryId) {

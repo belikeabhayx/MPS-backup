@@ -1,9 +1,23 @@
 import { BlogPost } from './types';
 import { WP_API_URL } from './config';
+import { getLanguage } from './language';
+
+function getLanguageCategory(lang: string): number {
+    switch (lang) {
+        case 'en': return 1;
+        case 'de': return 692;
+        case 'fr': return 853; // currently empty on API, but mapped
+        case 'nl': return 527;
+        case 'es': return 854;
+        default: return 1;
+    }
+}
 
 export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise<{ posts: BlogPost[], totalPages: number }> {
     try {
-        const response = await fetch(`${WP_API_URL}?_embed&page=${page}&per_page=${perPage}`, { next: { revalidate: 60 } });
+        const lang = await getLanguage();
+        const categoryId = getLanguageCategory(lang);
+        const response = await fetch(`${WP_API_URL}?_embed&page=${page}&per_page=${perPage}&categories=${categoryId}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
             throw new Error('Failed to fetch blogs');
@@ -22,7 +36,9 @@ export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise
 
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
     try {
-        const response = await fetch(`${WP_API_URL}?slug=${slug}&_embed`, { next: { revalidate: 60 } });
+        const lang = await getLanguage();
+        const categoryId = getLanguageCategory(lang);
+        const response = await fetch(`${WP_API_URL}?slug=${slug}&_embed&categories=${categoryId}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
             throw new Error('Failed to fetch blog post');
@@ -48,7 +64,9 @@ export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
 
     while (true) {
         try {
-            const response = await fetch(`${WP_API_URL}?_fields=slug&per_page=${perPage}&page=${page}`, { next: { revalidate: 60 } });
+            const lang = await getLanguage();
+            const categoryId = getLanguageCategory(lang);
+            const response = await fetch(`${WP_API_URL}?_fields=slug&per_page=${perPage}&page=${page}&categories=${categoryId}`, { next: { revalidate: 60 } });
 
             if (!response.ok) {
                 break;

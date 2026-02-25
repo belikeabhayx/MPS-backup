@@ -2,7 +2,7 @@ import React from 'react';
 import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
-import { BlogPost } from '@/lib/api';
+import type { BlogPost } from '@/lib/api/types';
 
 interface BlogCardProps {
     post: BlogPost;

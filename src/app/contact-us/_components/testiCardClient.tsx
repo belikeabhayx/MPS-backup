@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Star, ChevronRight } from 'lucide-react';
-import { ReviewResult } from '@/lib/api/reviews';
+import type { ReviewResult } from '@/lib/api/reviews';
 
 interface TestiCardClientProps {
     reviews: ReviewResult[];

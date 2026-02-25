@@ -1,4 +1,5 @@
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL!;
+import { getLanguage } from './language';
 
 function getAuthHeaders() {
     const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -141,7 +142,8 @@ export async function createOrder(
     payload: CreateOrderPayload
 ): Promise<{ success: true; data: Order } | { success: false; error: string }> {
     try {
-        const response = await fetch(`${WP_URL}/wp-json/wc/v3/orders`, {
+        const lang = await getLanguage();
+        const response = await fetch(`${WP_URL}/wp-json/wc/v3/orders?wpml_language=${lang}`, {
             method: 'POST',
             headers: getAuthHeaders(),
             body: JSON.stringify(payload),
@@ -172,8 +174,9 @@ export async function getOrdersByCustomer(
     customerId: number
 ): Promise<Order[]> {
     try {
+        const lang = await getLanguage();
         const response = await fetch(
-            `${WP_URL}/wp-json/wc/v3/orders?customer=${customerId}&per_page=20&orderby=date&order=desc`,
+            `${WP_URL}/wp-json/wc/v3/orders?customer=${customerId}&per_page=20&orderby=date&order=desc&wpml_language=${lang}`,
             {
                 headers: getAuthHeaders(),
                 cache: 'no-store',
@@ -199,8 +202,9 @@ export async function getOrderById(
     orderId: number
 ): Promise<Order | null> {
     try {
+        const lang = await getLanguage();
         const response = await fetch(
-            `${WP_URL}/wp-json/wc/v3/orders/${orderId}`,
+            `${WP_URL}/wp-json/wc/v3/orders/${orderId}?wpml_language=${lang}`,
             {
                 headers: getAuthHeaders(),
                 cache: 'no-store',

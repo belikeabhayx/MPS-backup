@@ -10,7 +10,7 @@ import {
     HelpCircle,
     ChevronRight
 } from "lucide-react";
-import { ProductResult } from "@/lib/api";
+import type { ProductResult } from "@/lib/api";
 import { useCartStore } from "@/store/useCartStore";
 import { useRouter, useParams } from "next/navigation";
 import Breadcrumb from "@/components/listing/Breadcrumb";

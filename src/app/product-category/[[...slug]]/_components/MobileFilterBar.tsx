@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { SlidersHorizontal, ArrowUpDown, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import FilterSidebar from './FilterSidebar'
-import { Category, Brand, AttributeTerm } from '@/lib/api'
+import type { Category, Brand, AttributeTerm } from '@/lib/api'
 
 interface MobileFilterBarProps {
     categories?: Category[];

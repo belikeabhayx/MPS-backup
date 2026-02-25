@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import { ChevronDown, Heart } from "lucide-react";
 import { Suspense } from "react";
 import MobileNavbar from "./mobNavbar";
 import SearchInput from "./search-input";
@@ -6,8 +6,12 @@ import Link from "next/link";
 import CartIndicator from "./cart-indicator";
 import CartSheet from "../cart/cart-sheet";
 import AuthButton from "./AuthButton";
+import LanguageSwitcher from "./language-switcher";
+import { getLanguage } from "@/lib/api/language";
 
-export default function Navbar() {
+export default async function Navbar() {
+  const currentLang = await getLanguage();
+
   return (
     <header className="w-full border-b bg-white lg:h-[78px]">
       <div className="hidden lg:flex mx-auto h-[78px] max-w-7xl items-center justify-between px-6">
@@ -24,6 +28,10 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-6">
+
+          {/* Language Selector */}
+          <LanguageSwitcher currentLang={currentLang} />
+
           {/* Search */}
           <Suspense fallback={<div className="w-[337px] h-[39px]" />}>
             <SearchInput />
@@ -33,9 +41,9 @@ export default function Navbar() {
           <div className="flex items-center gap-6 text-blue-900">
             <AuthButton />
 
-            <button className="hover:text-blue-600">
+            {/* <button className="hover:text-blue-600">
               <Heart className="h-5 w-5" />
-            </button>
+            </button> */}
 
             <CartIndicator />
           </div>

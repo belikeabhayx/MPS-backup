@@ -3,7 +3,7 @@ import React from 'react'
 import BlogCard from './BlogCard'
 import { useRouter } from 'next/navigation'
 import BlogPagination from './blogPagination'
-import { BlogPost } from '@/lib/api'
+import type { BlogPost } from '@/lib/api/types'
 
 interface BlogsHomepageProps {
     posts: BlogPost[];

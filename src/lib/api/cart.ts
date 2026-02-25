@@ -1,4 +1,5 @@
 import { CartItem } from "@/store/useCartStore";
+import { getLanguage } from "./language";
 
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
 
@@ -29,6 +30,9 @@ export async function fetchLiveCart(
     shippingMethod?: string
 ) {
     try {
+        const lang = await getLanguage();
+        const langQuery = `?wpml_language=${lang}`;
+
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',
         };
@@ -42,7 +46,7 @@ export async function fetchLiveCart(
 
         // To keep it simple, let's fetch the empty cart to get a token if we don't have one
         if (!cartToken) {
-            const initialRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart`, { headers, cache: 'no-store' });
+            const initialRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { headers, cache: 'no-store' });
             const returnedToken = initialRes.headers.get('cart-token');
             if (returnedToken) {
                 headers['Cart-Token'] = returnedToken;
@@ -56,16 +60,16 @@ export async function fetchLiveCart(
         // A simpler way for calculation is to use the /wc/v3 or calculate directly if Store API is too stateful.
         // Let's use the Store API by POSTing the items.
         // First get current items
-        const currentCartRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items`, { headers, cache: 'no-store' });
+        const currentCartRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items${langQuery}`, { headers, cache: 'no-store' });
         const currentItems = currentCartRes.ok ? await currentCartRes.json() : [];
 
         // Remove existing items that aren't in our Zustand cart or have wrong quantities
         for (const cItem of currentItems) {
             const match = items.find(i => Number(i.id) === cItem.id || Number(i.id) === cItem.product_id); // store API uses .id for line item keys
             if (!match) {
-                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}`, { method: 'DELETE', headers });
+                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, { method: 'DELETE', headers });
             } else if (match.quantity !== cItem.quantity) {
-                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}`, {
+                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, {
                     method: 'PUT',
                     headers,
                     body: JSON.stringify({ quantity: match.quantity })
@@ -77,7 +81,7 @@ export async function fetchLiveCart(
         for (const item of items) {
             const match = currentItems.find((c: any) => c.product_id === Number(item.id));
             if (!match) {
-                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/add-item`, {
+                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/add-item${langQuery}`, {
                     method: 'POST',
                     headers,
                     body: JSON.stringify({
@@ -90,7 +94,7 @@ export async function fetchLiveCart(
 
         // 3. Update Addresses for accurate Shipping and Taxes
         if (billingAddress || shippingAddress) {
-            await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/update-customer`, {
+            await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/update-customer${langQuery}`, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify({
@@ -102,7 +106,7 @@ export async function fetchLiveCart(
 
         // 4. Select Shipping Method
         if (shippingMethod) {
-            await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/select-shipping-rate`, {
+            await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/select-shipping-rate${langQuery}`, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify({
@@ -113,7 +117,7 @@ export async function fetchLiveCart(
         }
 
         // 5. Fetch Final State
-        const finalRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart`, { headers, cache: 'no-store' });
+        const finalRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { headers, cache: 'no-store' });
         const finalData = await finalRes.json();
 
         return {

@@ -1,0 +1,109 @@
+'use client';
+
+import { useState, useTransition } from "react";
+import { ChevronDown } from "lucide-react";
+import { setLanguage } from "@/app/actions/language";
+import { useRouter } from "next/navigation";
+
+const LANGUAGES = [
+    { code: 'en', label: 'English', short: 'En' },
+    { code: 'nl', label: 'Dutch', short: 'Nl' },
+    { code: 'de', label: 'German', short: 'De' },
+    { code: 'es', label: 'Spanish', short: 'Es' },
+];
+
+function FlagIcon({ code }: { code: string }) {
+    if (code === 'en') {
+        return (
+            <div className="relative w-5 h-3.5 bg-blue-900 overflow-hidden border border-gray-200 shrink-0">
+                <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-full h-[2px] bg-red-600 rotate-12 absolute scale-150"></div>
+                    <div className="w-full h-[2px] bg-red-600 -rotate-12 absolute scale-150"></div>
+                    <div className="w-full h-1 bg-white absolute"></div>
+                    <div className="h-full w-1 bg-white absolute"></div>
+                    <div className="w-full h-[6px] bg-red-600 absolute"></div>
+                    <div className="h-full w-[6px] bg-red-600 absolute"></div>
+                </div>
+            </div>
+        );
+    }
+    if (code === 'nl') {
+        return (
+            <div className="relative w-5 h-3.5 overflow-hidden border border-gray-200 shrink-0 flex flex-col">
+                <div className="h-1/3 w-full bg-[#AE1C28]"></div>
+                <div className="h-1/3 w-full bg-white"></div>
+                <div className="h-1/3 w-full bg-[#21468B]"></div>
+            </div>
+        );
+    }
+    if (code === 'de') {
+        return (
+            <div className="relative w-5 h-3.5 overflow-hidden border border-gray-200 shrink-0 flex flex-col">
+                <div className="h-1/3 w-full bg-black"></div>
+                <div className="h-1/3 w-full bg-[#DD0000]"></div>
+                <div className="h-1/3 w-full bg-[#FFCE00]"></div>
+            </div>
+        );
+    }
+    if (code === 'es') {
+        return (
+            <div className="relative w-5 h-3.5 overflow-hidden border border-gray-200 shrink-0 flex flex-col">
+                <div className="h-1/4 w-full bg-[#AA151B]"></div>
+                <div className="h-2/4 w-full bg-[#F1BF00]"></div>
+                <div className="h-1/4 w-full bg-[#AA151B]"></div>
+            </div>
+        );
+    }
+    return null;
+}
+
+export default function LanguageSwitcher({ currentLang }: { currentLang: string }) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [isPending, startTransition] = useTransition();
+    const router = useRouter();
+
+    const activeLang = LANGUAGES.find(l => l.code === currentLang) || LANGUAGES[0];
+
+    const handleLanguageChange = (lang: string) => {
+        setIsOpen(false);
+        startTransition(async () => {
+            await setLanguage(lang);
+            window.location.reload();
+        });
+    };
+
+    return (
+        <div className="relative">
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                disabled={isPending}
+                className={`flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium transition-opacity ${isPending ? 'opacity-50' : 'opacity-100 hover:bg-[#E5E9F5]'}`}
+            >
+                <FlagIcon code={activeLang.code} />
+                <span>{activeLang.short}</span>
+                <ChevronDown className={`w-3.5 h-3.5 mt-px transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isOpen && (
+                <>
+                    <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setIsOpen(false)}
+                    />
+                    <div className="absolute top-full right-0 mt-2 w-32 bg-white rounded-md shadow-lg border border-gray-100 py-1 z-50">
+                        {LANGUAGES.map((lang) => (
+                            <button
+                                key={lang.code}
+                                onClick={() => handleLanguageChange(lang.code)}
+                                className="flex items-center gap-3 w-full px-4 py-2 text-sm text-left hover:bg-gray-50 text-gray-700"
+                            >
+                                <FlagIcon code={lang.code} />
+                                {lang.label}
+                            </button>
+                        ))}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
