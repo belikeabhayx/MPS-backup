@@ -38,6 +38,7 @@ export default function Hero() {
               <CategoryCard
                 title="Engine Parts"
                 description="All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."
+                href="/product-category/engine-parts"
               />
             </div>
 
@@ -45,11 +46,12 @@ export default function Hero() {
               <CategoryCard
                 title="Service Parts"
                 description="All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."
+                href="/product-category/engine-service-parts"
               />
             </div>
           </div>
 
-          <CategoryCard title="Engine" large />
+          <CategoryCard title="Engine" large href="/product-category/engines" />
         </div>
       </div>
     </section>

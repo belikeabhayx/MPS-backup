@@ -1,13 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Button } from "../ui/button";
 
 type Props = {
   title: string;
   description?: string;
   large?: boolean;
+  href: string;
 };
 
-export default function CategoryCard({ title, description, large }: Props) {
+export default function CategoryCard({ title, description, large, href }: Props) {
   if (large) {
     return (
       <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-full h-[223px]">
@@ -36,8 +38,10 @@ export default function CategoryCard({ title, description, large }: Props) {
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
           <h3 className="text-xl lg:text-[32px] font-serif font-light mb-6">{title}</h3>
 
-          <Button className="flex justify-between rounded-sm  items-center bg-white text-[#263586] px-6 py-2 font-medium hover:bg-slate-100 min-w-[170px]">
-            Shop Now <span className="hidden lg:inline ml-2">→</span>
+          <Button asChild className="flex justify-between rounded-sm  items-center bg-white text-[#263586] px-6 py-2 font-medium hover:bg-slate-100 min-w-[170px]">
+            <Link href={href}>
+              Shop Now <span className="ml-2">→</span>
+            </Link>
           </Button>
         </div>
       </div>
@@ -53,8 +57,10 @@ export default function CategoryCard({ title, description, large }: Props) {
           <p className="text-sm mb-auto font-satoshi">{description}</p>
         )}
 
-        <Button className="mt-4 w-full flex justify-between rounded-sm items-center bg-white text-indigo-700 px-4 py-2 font-medium hover:bg-slate-100">
-          Shop Now <span>→</span>
+        <Button asChild className="mt-4 w-full flex justify-between rounded-sm items-center bg-white text-indigo-700 px-4 py-2 font-medium hover:bg-slate-100">
+          <Link href={href}>
+            Shop Now <span>→</span>
+          </Link>
         </Button>
       </div>
 
