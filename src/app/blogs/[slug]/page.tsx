@@ -7,6 +7,8 @@ import { getBlogPost, getAllPostSlugs } from '@/lib/api';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import ShareButtons from './ShareButtons';
+import Breadcrumb from '@/components/listing/Breadcrumb';
+import TableOfContents from '../_components/TableOfContents';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/seo/JsonLd';
 
@@ -107,38 +109,49 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
             <div className="hidden md:block">
                 <NavMenu />
             </div>
-            <div className="bg-white min-h-screen font-sans mt-8 md:mt-20 mb-24 md:mb-56">
-                {/* Hero Image */}
-                <div className="w-full max-w-[1280px] h-[250px] sm:h-[400px] mx-auto md:h-[523px] rounded-[24px] relative mb-12 overflow-hidden border border-gray-200">
-                    <Image
-                        src={featuredImage}
-                        alt={post.title.rendered}
-                        fill
-                        className="object-contain"
-                        priority
-                        sizes="(max-width: 1280px) 100vw, 1280px"
+            <div className="bg-white font-sans mt-4 md:mt-5 mb-56">
+
+                <div className="max-w-7xl px-4 md:px-6 mx-auto mb-4">
+                    <Breadcrumb
+                        items={[
+                            { label: 'Blogs', href: '/blogs' },
+                            { label: post.title.rendered }
+                        ]}
                     />
                 </div>
 
-                <div className="max-w-7xl mx-auto px-4 md:px-0 grid grid-cols-1 md:grid-cols-[280px_1fr] gap-8 md:gap-12 pb-20">
+                {/* Hero Image */}
+                <div className="w-full max-w-7xl px-4 md:px-6 mx-auto mb-12">
+                    <div className="w-full h-[250px] sm:h-[400px] lg:h-[523px] rounded-[24px] relative overflow-hidden border border-gray-200">
+                        <Image
+                            src={featuredImage}
+                            alt={post.title.rendered}
+                            fill
+                            className="object-contain"
+                            priority
+                            sizes="(max-width: 1280px) 100vw, 1280px"
+                        />
+                    </div>
+                </div>
+
+                <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 md:gap-12 pb-20">
                     {/* Sidebar Navigation */}
-                    <aside className="hidden md:block">
-                        <div className="sticky top-8 border border-[#26358626] p-4 rounded-lg">
-                            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-6">Navigate</h3>
+                    <aside className="hidden lg:block">
+                        <div className="sticky top-[100px] border border-[#26358626] shadow-[0px_4px_35px_0px_#2635861A] bg-white p-4 rounded-lg max-h-[calc(100vh-120px)] overflow-y-auto custom-scrollbar">
+                            <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-6">Navigate</h3>
                             <nav className="space-y-4">
-                                {/* Placeholder for future TOC or related posts */}
-                                <p className="text-sm text-gray-500">Table of contents coming soon.</p>
+                                <TableOfContents />
                             </nav>
                         </div>
                     </aside>
 
                     {/* Main Content */}
                     <main className="prose md:prose-lg max-w-none text-gray-700">
-                        <h1 className="text-3xl md:text-5xl font-serif text-black md:ml-20 mb-6 leading-tight">
+                        <h1 className="text-3xl md:text-5xl font-serif text-black xl:ml-[52px] mb-6 leading-tight">
                             {post.title.rendered}
                         </h1>
 
-                        <div className="flex items-center gap-4 mb-8 text-sm text-gray-500 md:ml-20">
+                        <div className="flex items-center gap-4 mb-8 text-sm text-gray-500 xl:ml-[52px]">
                             <span>{date}</span>
                             <span>•</span>
                             <span>By {authorName}</span>

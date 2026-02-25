@@ -1,10 +1,17 @@
 import Link from 'next/link'
+import React from 'react'
+
+interface BreadcrumbItem {
+    label: string;
+    href?: string;
+}
 
 interface BreadcrumbProps {
     currentCategory?: { name: string; slug?: string } | null;
+    items?: BreadcrumbItem[];
 }
 
-const Breadcrumb = ({ currentCategory }: BreadcrumbProps) => {
+const Breadcrumb = ({ currentCategory, items }: BreadcrumbProps) => {
     return (
         <div className="py-2 relative z-10">
             <nav aria-label="Breadcrumb">
@@ -14,19 +21,40 @@ const Breadcrumb = ({ currentCategory }: BreadcrumbProps) => {
                             Home
                         </Link>
                     </li>
-                    <li className="mx-2 text-slate-400">/</li>
-                    {currentCategory ? (
-                        <>
-                            <li>
-                                <Link href="/product-category" className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
-                                    Product Category
-                                </Link>
-                            </li>
-                            <li className="mx-2 text-slate-400">/</li>
-                            <li className="text-slate-800 font-medium" aria-current="page">{currentCategory.name}</li>
-                        </>
+                    {items ? (
+                        items.map((item, index) => (
+                            <React.Fragment key={index}>
+                                <li className="mx-2 text-slate-400">/</li>
+                                {item.href ? (
+                                    <li>
+                                        <Link href={item.href} className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ) : (
+                                    <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">
+                                        {item.label}
+                                    </li>
+                                )}
+                            </React.Fragment>
+                        ))
                     ) : (
-                        <li className="text-slate-800 font-medium" aria-current="page">Product Category</li>
+                        <>
+                            <li className="mx-2 text-slate-400">/</li>
+                            {currentCategory ? (
+                                <>
+                                    <li>
+                                        <Link href="/product-category" className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
+                                            Product Category
+                                        </Link>
+                                    </li>
+                                    <li className="mx-2 text-slate-400">/</li>
+                                    <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">{currentCategory.name}</li>
+                                </>
+                            ) : (
+                                <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">Product Category</li>
+                            )}
+                        </>
                     )}
                 </ol>
             </nav>
