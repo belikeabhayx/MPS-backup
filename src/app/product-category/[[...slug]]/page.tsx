@@ -37,6 +37,9 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
             categoryDescription = category.description
                 ? category.description.replace(/<[^>]*>?/gm, '').slice(0, 160)
                 : `Shop ${category.name} — premium marine spare parts and components at MarineSpareParts.com.`;
+        } else {
+            categoryName = categorySlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+            categoryDescription = `Shop ${categoryName} — premium marine spare parts and components at MarineSpareParts.com.`;
         }
     }
 
@@ -102,18 +105,23 @@ const CategoryPage = async (props: CategoryPageProps) => {
 
     // Handle slug for category
     let currentCategory = null;
+    let isInvalidSlug = false;
+    let fallbackCategoryName = 'All Products';
     if (resolvedParams.slug && resolvedParams.slug.length > 0) {
         const categorySlug = resolvedParams.slug[resolvedParams.slug.length - 1];
+        fallbackCategoryName = categorySlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
         currentCategory = await fetchCategoryBySlug(categorySlug);
         if (currentCategory) {
             categoryId = currentCategory.id;
+        } else {
+            isInvalidSlug = true;
         }
     }
 
     const PER_PAGE = 12;
     // Fetch data in parallel
     const [productsData, categories, categoryData, subcategories, priceRange] = await Promise.all([
-        fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters),
+        isInvalidSlug ? Promise.resolve({ products: [], totalPages: 0, total: 0 }) : fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters),
         fetchCategories(),
         fetchCategoryAttributeCounts(categoryId),
         currentCategory ? fetchSubCategories(currentCategory.id) : Promise.resolve([]),
@@ -173,10 +181,10 @@ const CategoryPage = async (props: CategoryPageProps) => {
                             {/* Header Section */}
                             <div className="mb-10">
                                 <h1 className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium">
-                                    {currentCategory ? currentCategory.name : 'All Products'}
+                                    {currentCategory ? currentCategory.name : fallbackCategoryName}
                                 </h1>
                                 <p className="text-[#00000099] text-sm md:text-lg leading-relaxed font-medium max-w-3xl font-satoshi">
-                                    {currentCategory ? `Browse our selection of ${currentCategory.name}.` : 'Browse our comprehensive collection of marine parts and accessories.'}
+                                    {currentCategory ? `Browse our selection of ${currentCategory.name}.` : fallbackCategoryName === 'All Products' ? 'Browse our comprehensive collection of marine parts and accessories.' : `Browse our selection of ${fallbackCategoryName}.`}
                                 </p>
                             </div>
 
@@ -196,7 +204,7 @@ const CategoryPage = async (props: CategoryPageProps) => {
                                     ))
                                 ) : (
                                     <div className="col-span-full py-10 text-center text-slate-500">
-                                        No products found.
+                                        No products were found matching your selection.
                                     </div>
                                 )}
                             </div>
