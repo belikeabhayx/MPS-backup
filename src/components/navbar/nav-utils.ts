@@ -27,7 +27,8 @@ export async function getDynamicNavMenu(lang: string = 'en', dict?: any): Promis
             const item: MenuItem = {
                 name: cat.name,
                 key: cat.slug,
-                href: `/${lang}/product-category/${cat.slug}`,
+                // Do not prefix with /${lang} because client-nav-menu runs it through translateCategoryHref
+                href: `/product-category/${cat.slug}`,
             };
 
             const subItems = buildTree(cat.id);
@@ -40,7 +41,32 @@ export async function getDynamicNavMenu(lang: string = 'en', dict?: any): Promis
     }
 
     // Build the dynamic part of the menu starting from root categories (parent = 0)
-    const categoryTree = buildTree(0) || [];
+    let categoryTree = buildTree(0) || [];
 
-    return categoryTree;
+    // The original website only wants specific root categories in the navbar
+    const allowedRootSlugs = [
+        "around-the-engine",
+        "engine-parts",
+        "engine-service-parts"
+    ];
+
+    categoryTree = categoryTree.filter(item => allowedRootSlugs.includes(item.key || ""));
+
+    const navLabels = dict?.nav || {
+        home: "Home",
+        allProducts: "All products",
+        contactUs: "Contact us",
+        aboutUs: "About us"
+    };
+
+    const finalMenu: MenuItem[] = [
+        { name: navLabels.home, key: "home", href: `/${lang}` },
+        { name: navLabels.allProducts, key: "all-products", href: `/product-category` },
+        ...categoryTree,
+        { name: navLabels.contactUs, key: "contact-us", href: `/${lang}/contact-us` },
+        { name: navLabels.aboutUs, key: "about-us", href: `/${lang}/about-us` },
+        { name: "Engines", key: "engines", href: `/product-category/engines` }
+    ];
+
+    return finalMenu;
 }

@@ -57,10 +57,10 @@ const ShopPage = async (props: ShopPageProps) => {
     const PER_PAGE = 12;
     // Fetch data in parallel
     const [productsData, categories, categoryData, priceRange] = await Promise.all([
-        fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters),
-        fetchCategories(),
-        fetchCategoryAttributeCounts(categoryId),
-        fetchCollectionData(categoryId)
+        fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters, lang),
+        fetchCategories(lang),
+        fetchCategoryAttributeCounts(categoryId, lang),
+        fetchCollectionData(categoryId, lang)
     ]);
 
     // Extract per-taxonomy attribute terms and brands with category-specific counts

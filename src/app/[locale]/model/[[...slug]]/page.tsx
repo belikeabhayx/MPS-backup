@@ -43,8 +43,8 @@ const ModelPage = async (props: ModelPageProps) => {
 
     // Fetch model terms (for sidebar and slug resolution)
     const [modelTerms, brands] = await Promise.all([
-        fetchAttributeTerms(MODEL_ATTRIBUTE_ID),
-        fetchBrands()
+        fetchAttributeTerms(MODEL_ATTRIBUTE_ID, lang),
+        fetchBrands(lang)
     ]);
 
     // Handle slug for model — use the URL slug directly for filtering
@@ -63,7 +63,8 @@ const ModelPage = async (props: ModelPageProps) => {
         undefined, // no category filter
         brandId, minPrice, maxPrice,
         orderBy, order,
-        modelSlug ? [{ attribute: MODEL_TAXONOMY, slug: modelSlug }] : []
+        modelSlug ? [{ attribute: MODEL_TAXONOMY, slug: modelSlug }] : [],
+        lang
     );
 
     const { products, totalPages, total } = productsData;

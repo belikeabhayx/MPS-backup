@@ -15,6 +15,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepar
 
 interface PageProps {
     params: Promise<{
+        locale: string
         slug: string
     }>
 }
@@ -23,7 +24,7 @@ interface PageProps {
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
     const params = await props.params;
-    const product = await fetchProductBySlug(params.slug)
+    const product = await fetchProductBySlug(params.slug, params.locale)
 
     if (!product) {
         return { title: 'Product Not Found' }
@@ -65,7 +66,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
 const Page = async (props: PageProps) => {
     const params = await props.params;
-    const product = await fetchProductBySlug(params.slug)
+    const product = await fetchProductBySlug(params.slug, params.locale)
 
     if (!product) {
         return notFound()

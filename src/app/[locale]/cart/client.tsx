@@ -90,7 +90,8 @@ export default function CartClient() {
             const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
             const headers: Record<string, string> = { 'Content-Type': 'application/json' };
             if (cartToken) headers['Cart-Token'] = cartToken;
-            const res = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons`, {
+            const langQuery = `?wpml_language=${lang}`;
+            const res = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons${langQuery}`, {
                 method: 'POST',
                 headers,
                 body: JSON.stringify({ code: couponCode.trim() }),
@@ -365,4 +366,3 @@ export default function CartClient() {
         </div>
     )
 }
-
