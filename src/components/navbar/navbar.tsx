@@ -21,7 +21,7 @@ export default async function Navbar() {
 
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <Link href={`/${currentLang}`}>
+          <Link href="/">
             <img
               src="/logo.png"
               alt="MPS"

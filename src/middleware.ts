@@ -121,9 +121,18 @@ export function middleware(request: NextRequest) {
     )
 
     if (pathnameHasLocale) {
-        // Allow the request if it has a valid locale
-        // Also potentially set the cookie if it doesn't match the current locale
         const locale = pathname.split('/')[1]
+        
+        // If it's the default locale (en), redirect to the path without locale prefix
+        if (locale === defaultLocale) {
+            const newPathname = pathname.replace(`/${defaultLocale}`, '') || '/'
+            request.nextUrl.pathname = newPathname
+            const response = NextResponse.redirect(request.nextUrl)
+            response.cookies.set('NEXT_LOCALE', defaultLocale, { path: '/' })
+            return response
+        }
+        
+        // For other locales, allow the request
         const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value
 
         const requestHeaders = new Headers(request.headers)
@@ -142,10 +151,21 @@ export function middleware(request: NextRequest) {
 
     // Redirect if there is no locale
     const locale = getLocale(request)
+    
+    // If the locale is the default (en), rewrite to /en internally without showing prefix
+    if (locale === defaultLocale) {
+        const requestHeaders = new Headers(request.headers)
+        requestHeaders.set('x-next-locale', defaultLocale)
+        const internalPath = `/${defaultLocale}${pathname}`
+        const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), {
+            request: { headers: requestHeaders }
+        })
+        response.cookies.set('NEXT_LOCALE', defaultLocale, { path: '/' })
+        return response
+    }
+    
+    // For non-default locales, redirect with prefix
     request.nextUrl.pathname = `/${locale}${pathname}`
-
-    // e.g. incoming request is /products
-    // The new URL is now /en/products
     const response = NextResponse.redirect(request.nextUrl)
     response.cookies.set('NEXT_LOCALE', locale, { path: '/' })
     return response
