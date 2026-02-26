@@ -6,15 +6,22 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import MobileSidebar from "./MobileSidebar";
 import CartIndicator from "./cart-indicator";
+import { MenuItem } from "./client-nav-menu";
+import LanguageSwitcher from "./language-switcher";
 
-const MobileNavbar = () => {
+interface MobileNavbarProps {
+    items?: MenuItem[];
+    currentLang?: string;
+}
+
+const MobileNavbar = ({ items, currentLang = 'en' }: MobileNavbarProps) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const router = useRouter();
     const searchParams = useSearchParams();
     const q = searchParams.get('q');
 
     return (
-        <div className="w-full bg-white flex flex-col items-center pb-4 pt-4 lg:hidden">
+        <div className="relative z-50 w-full bg-white flex flex-col items-center pb-4 pt-4 lg:hidden">
             {/* Top Row: Menu | Logo | Language | Cart */}
             <div className="w-full px-4 flex items-center justify-between">
                 {/* Left: Menu & Logo */}
@@ -35,21 +42,7 @@ const MobileNavbar = () => {
                 <div className="flex items-center gap-4">
 
                     {/* Language Selector */}
-                    <div className="flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium">
-                        {/* British Flag */}
-                        <div className="relative w-5 h-3.5 bg-blue-900 overflow-hidden border border-gray-200">
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="w-full h-[2px] bg-red-600 rotate-12 absolute scale-150"></div>
-                                <div className="w-full h-[2px] bg-red-600 -rotate-12 absolute scale-150"></div>
-                                <div className="w-full h-1 bg-white absolute"></div>
-                                <div className="h-full w-1 bg-white absolute"></div>
-                                <div className="w-full h-[6px] bg-red-600 absolute"></div>
-                                <div className="h-full w-[6px] bg-red-600 absolute"></div>
-                            </div>
-                        </div>
-                        <span>En</span>
-                        <ChevronDown className="w-3.5 h-3.5 mt-px" />
-                    </div>
+                    <LanguageSwitcher currentLang={currentLang} />
 
                     <CartIndicator iconClassName="w-7 h-7 text-[#2b2f7f]" />
                 </div>
@@ -77,7 +70,7 @@ const MobileNavbar = () => {
                 </form>
             </div>
 
-            <MobileSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+            <MobileSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} items={items} currentLang={currentLang} />
         </div>
     );
 };

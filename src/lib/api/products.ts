@@ -1,6 +1,28 @@
 import { StoreProduct, ProductResult, ProductResponse } from './types';
 import { WC_STORE_URL } from './config';
-import { getLanguage } from './language';
+import { resolveLanguage } from './language';
+
+// Minimal shape of a WooCommerce wc/v3 product for featured listing
+interface WcV3Product {
+    id: number;
+    name: string;
+    slug: string;
+    price: string;
+    regular_price: string;
+    sale_price: string;
+    on_sale: boolean;
+    description: string;
+    short_description: string;
+    sku: string;
+    stock_status: string;
+    stock_quantity: number | null;
+    images: Array<{
+        id: number;
+        src: string;
+        name: string;
+        alt: string;
+    }>;
+}
 
 /**
  * Maps a raw WooCommerce StoreProduct to the app's ProductResult format.
@@ -67,6 +89,125 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
     };
 }
 
+// ─── Helpers for wc/v3 auth ────────────────────────────────────────────────────
+
+function getAuthHeaders() {
+    const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+    const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+    if (!key || !secret) {
+        throw new Error('WooCommerce Consumer Key or Secret is missing in environment variables.');
+    }
+
+    const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+    return {
+        Authorization: `Basic ${auth}`,
+    };
+}
+
+// ─── Featured Products via wc/v3 (language-aware) ──────────────────────────────
+
+/**
+ * Fetch a small set of "featured" products using the WooCommerce wc/v3 API.
+ * This endpoint natively supports wpml_language, so results can vary by language.
+ */
+export async function fetchFeaturedProducts(
+    perPage: number = 12,
+    lang?: string
+): Promise<ProductResponse> {
+    try {
+        const language = await resolveLanguage(lang);
+        const baseUrl = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+        const headers = getAuthHeaders();
+
+        async function fetchPage(params: URLSearchParams) {
+            const response = await fetch(
+                `${baseUrl}/wp-json/wc/v3/products?${params.toString()}`,
+                {
+                    headers,
+                    next: { revalidate: 60 },
+                }
+            );
+
+            if (!response.ok) {
+                console.error(`Failed to fetch products (wc/v3): ${response.status}`);
+                return { products: [] as WcV3Product[], total: 0, totalPages: 0 };
+            }
+
+            const total = parseInt(response.headers.get('X-WP-Total') || '0', 10);
+            const totalPages = parseInt(response.headers.get('X-WP-TotalPages') || '0', 10);
+            const data: WcV3Product[] = await response.json();
+            return { products: data, total, totalPages };
+        }
+
+        // 1) Try featured products first
+        const featuredParams = new URLSearchParams({
+            per_page: perPage.toString(),
+            status: 'publish',
+            featured: 'true',
+            wpml_language: language,
+        });
+        let { products: rawProducts, total, totalPages } = await fetchPage(featuredParams);
+
+        // 2) Fallback: latest products if there are no featured ones
+        if (rawProducts.length === 0) {
+            const latestParams = new URLSearchParams({
+                per_page: perPage.toString(),
+                status: 'publish',
+                orderby: 'date',
+                order: 'desc',
+                wpml_language: language,
+            });
+            const fallback = await fetchPage(latestParams);
+            rawProducts = fallback.products;
+            total = fallback.total;
+            totalPages = fallback.totalPages;
+        }
+        const products: ProductResult[] = rawProducts.map((p) => {
+            const price = parseFloat(p.price || p.regular_price || '0');
+            const regular = parseFloat(p.regular_price || p.price || '0');
+            const isOnSale = p.on_sale && regular > 0 && price < regular;
+            const salePercentage = isOnSale
+                ? Math.round(((regular - price) / regular) * 100)
+                : undefined;
+
+            const image = p.images?.[0]?.src || '/product.png';
+            const images = p.images?.map((img) => img.src) || ['/product.png'];
+
+            const availability =
+                p.stock_status === 'outofstock'
+                    ? 'Out of Stock'
+                    : p.stock_status === 'onbackorder'
+                        ? 'Available on backorder'
+                        : 'In Stock';
+
+            return {
+                id: p.id.toString(),
+                title: p.name,
+                price,
+                originalPrice: isOnSale ? regular : undefined,
+                image,
+                images,
+                condition: 'New',
+                isOnSale,
+                salePercentage,
+                availability,
+                description: p.description || '',
+                shortDescription: p.short_description || '',
+                sku: p.sku || '',
+                stockStatus: p.stock_status,
+                stockQuantity: p.stock_quantity ?? null,
+                slug: p.slug,
+            };
+        });
+
+        return { products, total, totalPages };
+    } catch (error) {
+        console.error('Error fetching featured products:', error);
+        return { products: [], total: 0, totalPages: 0 };
+    }
+}
+
 export interface AttributeFilter {
     attribute: string;  // taxonomy slug, e.g. "pa_model"
     slug: string;       // term slug, e.g. "md21"
@@ -82,17 +223,18 @@ export async function fetchProducts(
     maxPrice?: number,
     orderBy: 'date' | 'price' | 'popularity' | 'rating' = 'date',
     order: 'asc' | 'desc' = 'desc',
-    attributeFilters: AttributeFilter[] = []
+    attributeFilters: AttributeFilter[] = [],
+    lang?: string
 ): Promise<ProductResponse> {
     try {
-        const lang = await getLanguage();
+        const language = await resolveLanguage(lang);
         const params = new URLSearchParams({
             per_page: perPage.toString(),
             page: page.toString(),
             search: search,
             orderby: orderBy,
             order: order,
-            wpml_language: lang,
+            wpml_language: language,
         });
 
         if (categoryId) {
@@ -150,10 +292,10 @@ export async function fetchProducts(
     }
 }
 
-export async function fetchProductBySlug(slug: string): Promise<ProductResult | null> {
+export async function fetchProductBySlug(slug: string, lang?: string): Promise<ProductResult | null> {
     try {
-        const lang = await getLanguage();
-        const url = `${WC_STORE_URL}?slug=${slug}&wpml_language=${lang}`;
+        const language = await resolveLanguage(lang);
+        const url = `${WC_STORE_URL}?slug=${slug}&wpml_language=${language}`;
         const response = await fetch(url, { next: { revalidate: 60 } });
 
         if (!response.ok) {
@@ -178,14 +320,14 @@ export async function fetchProductBySlug(slug: string): Promise<ProductResult | 
  * Uses two parallel API calls to get the cheapest and most expensive product.
  * Returns prices in euros (converted from minor units / cents).
  */
-export async function fetchCollectionData(categoryId?: number): Promise<{ minPrice: number; maxPrice: number }> {
+export async function fetchCollectionData(categoryId?: number, lang?: string): Promise<{ minPrice: number; maxPrice: number }> {
     try {
-        const lang = await getLanguage();
+        const language = await resolveLanguage(lang);
         const baseUrl = new URL(WC_STORE_URL);
         const params = new URLSearchParams({
             per_page: '1',
             orderby: 'price',
-            wpml_language: lang,
+            wpml_language: language,
         });
         if (categoryId) {
             params.set('category', categoryId.toString());
@@ -225,7 +367,8 @@ export async function fetchCollectionData(categoryId?: number): Promise<{ minPri
  * all with counts specific to this category.
  */
 export async function fetchCategoryAttributeCounts(
-    categoryId?: number
+    categoryId?: number,
+    lang?: string
 ): Promise<{
     attributes: Map<string, import('./types').AttributeTerm[]>;
     brands: import('./types').Brand[];
@@ -238,11 +381,11 @@ export async function fetchCategoryAttributeCounts(
     }
 
     try {
-        const lang = await getLanguage();
+        const language = await resolveLanguage(lang);
         // Fetch products (up to 100) to determine attribute counts
         const params = new URLSearchParams({
             per_page: '100',
-            wpml_language: lang,
+            wpml_language: language,
         });
 
         if (categoryId) {

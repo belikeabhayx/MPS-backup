@@ -1,0 +1,148 @@
+{
+    "nav": {
+        "searchPlaceholder": "Zoeken naar producten...",
+        "login": "Inloggen",
+        "home": "Home",
+        "allProducts": "Alle producten",
+        "contactUs": "Neem contact op",
+        "aboutUs": "Over ons"
+    },
+    "upperStrip": {
+        "freeShipping": "Gratis verzending voor bestellingen boven €1000",
+        "customerService": "Klantenservice",
+        "returns": "14 Dagen Retour"
+    },
+    "footer": {
+        "quickLinks": "Snelle Links",
+        "contactUs": "Neem contact op",
+        "allRightsReserved": "Alle rechten voorbehouden",
+        "email": "info@marinespareparts.com",
+        "cta": {
+            "title": "Voor vragen,\nneem gerust contact met ons op.",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "primaryButton": "Neem contact op",
+            "secondaryButton": "Bereik ons"
+        },
+        "newsletter": {
+            "title": "Abonneer op onze nieuwsbrief",
+            "description": "Ontvang de laatste updates en aanbiedingen.",
+            "placeholder": "Voer uw e-mailadres in",
+            "subscribe": "Abonneren"
+        }
+    },
+    "home": {
+        "hero": {
+            "tagline": "Marine Part System",
+            "title": "Gebouwd om u draaiende te houden!",
+            "engineParts": "Motoronderdelen",
+            "enginePartsDesc": "Alle kerncomponenten rond uw scheepsmotor: koeling, uitlaat, brandstof, pakkingen en meer.",
+            "serviceParts": "Serviceonderdelen",
+            "servicePartsDesc": "Alle kerncomponenten rond uw scheepsmotor: koeling, uitlaat, brandstof, pakkingen en meer.",
+            "engine": "Motor"
+        },
+        "browse": {
+            "tagline": "Categorie Overzicht",
+            "title": "Bekijk alle categorieën",
+            "desc": "Van complete motoren tot de kleinste pakking — verken elke categorie in onze webshop.",
+            "button": "Bekijk alles"
+        },
+        "featured": "Uitgelichte Producten",
+        "popular": "Populaire Categorieën",
+        "latestNews": "Laatste Nieuws",
+        "viewAll": "Bekijk alles",
+        "trust": "Vertrouwd door professionals wereldwijd",
+        "inventory": {
+            "values": "Onze Waarden",
+            "titles": [
+                "Uitgebreide Voorraad",
+                "Kwaliteitsborging",
+                "Snelle Wereldwijde Verzending",
+                "Deskundige Ondersteuning"
+            ]
+        },
+        "updates": {
+            "title": "Blijf op de hoogte",
+            "desc": "Ontvang scherpe aanbiedingen, nieuwe productupdates en handige technische tips.",
+            "placeholder": "Voer e-mail in",
+            "button": "Ontvang updates"
+        }
+    },
+    "aboutUs": {
+        "banner": {
+            "title": "Over ons",
+            "subtitle": "Als vertrouwde leverancier van maritieme onderdelen, zijn wij toegewijd aan het leveren van betrouwbare, kosteneffectieve oplossingen voor booteigenaren en maritieme professionals wereldwijd."
+        },
+        "timeline": {
+            "intro": "MarinePartSystem (MPS) is begonnen met een praktische behoefte en een duidelijke missie:\nhet betaalbaarder maken van reparatie en onderhoud van scheepsdieselmotoren",
+            "howWeWork": "Hoe we werken",
+            "whatWeDo": "Wat we doen",
+            "ourVision": "Onze visie",
+            "description": "We geloven in het zo gemakkelijk en stressvrij mogelijk maken van het proces voor onze klanten. Onze webshop is ontworpen om een naadloze kijk- en winkelervaring te bieden, met gedetailleerde productbeschrijvingen en duidelijke prijzen."
+        },
+        "expertise": {
+            "title": "Onze Expertise met Volvo Penta",
+            "description": "Hoewel wij diverse motormerken bedienen, hebben we een sterke focus op Volvo Penta onderdelen. Bekend om hun betrouwbaarheid en prestaties, zijn Volvo Penta motoren een favoriet. We bieden een uitgebreide selectie onderdelen om aan uw behoeften te voldoen."
+        }
+    },
+    "contactUs": {
+        "title": "Neem contact op",
+        "subtitle": "Neem contact met ons op voor vragen of ondersteuning.",
+        "info": {
+            "reachOut": "Neem contact op",
+            "mainAddress": "Hoofdadres",
+            "returnAddress": "Retouradres",
+            "monFri": "Ma - Vr :",
+            "saturday": "Zaterdag:",
+            "sunday": "Zondag:",
+            "closed": "Gesloten",
+            "pleaseNote": "Let op:",
+            "appointment": "Voor bezoeken zijn wij alleen op afspraak geopend."
+        },
+        "form": {
+            "firstName": "Voornaam",
+            "lastName": "Achternaam",
+            "email": "E-mail",
+            "phone": "Telefoonnummer",
+            "messageLabel": "Uw bericht",
+            "messagePlaceholder": "Laat een bericht achter...",
+            "submit": "Verstuur",
+            "thankYou": "Dank u!",
+            "successMessage": "Uw bericht is succesvol verzonden!",
+            "anotherMessage": "Stuur nog een bericht"
+        },
+        "checkAssortment": {
+            "title": "Bekijk ons assortiment",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "button1": "Neem contact op",
+            "button2": "Bereik ons"
+        }
+    },
+    "productListing": {
+        "showing": "Toont",
+        "of": "van",
+        "results": "resultaten",
+        "noProducts": "Er zijn geen producten gevonden die aan uw criteria voldoen.",
+        "filterBy": "Filter op",
+        "category": "Categorie",
+        "price": "Prijs",
+        "sort": {
+            "sortBy": "Sorteer op",
+            "default": "Standaard",
+            "priceLowToHigh": "Prijs: Laag naar Hoog",
+            "priceHighToLow": "Prijs: Hoog naar Laag",
+            "newest": "Nieuwste"
+        },
+        "filters": {
+            "title": "Filter",
+            "price": "Filter op prijs",
+            "condition": "Filter op staat",
+            "subcategories": "Subcategorieën",
+            "categories": "Filter op categorieën",
+            "brands": "Filter op merken",
+            "model": "Filter op model",
+            "oem": "Filter op OEM / Aftermarket",
+            "new": "Nieuw",
+            "used": "Gebruikt"
+        }
+    }
+}

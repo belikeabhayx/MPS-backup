@@ -7,7 +7,7 @@ import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Customer } from "@/lib/api/types";
-import { updateProfile } from "@/app/(auth)/my-account/edit-account/actions";
+import { updateProfile } from "@/app/[locale]/(auth)/my-account/edit-account/actions";
 
 // Define the validation schema
 const accountFormSchema = z.object({

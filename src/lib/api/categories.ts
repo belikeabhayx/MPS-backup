@@ -1,30 +1,50 @@
 import { Category } from './types';
 import { WP_API_URL } from './config';
-import { getLanguage } from './language';
+import { resolveLanguage } from './language';
 
-export async function fetchCategories(): Promise<Category[]> {
+export async function fetchCategories(lang?: string): Promise<Category[]> {
     try {
-        const lang = await getLanguage();
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=100&hide_empty=true&wpml_language=${lang}`, {
-            next: { revalidate: 86400 } // Cache for 24 hours
-        });
+        const language = await resolveLanguage(lang);
+        let allCategories: Category[] = [];
+        let page = 1;
+        const perPage = 100;
 
-        if (!response.ok) {
-            throw new Error('Failed to fetch categories');
+        while (true) {
+            const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=${perPage}&page=${page}&hide_empty=true&wpml_language=${language}`, {
+                next: { revalidate: 86400 } // Cache for 24 hours
+            });
+
+            if (!response.ok) {
+                if (page === 1) throw new Error('Failed to fetch categories');
+                break;
+            }
+
+            const categories: Category[] = await response.json();
+
+            if (categories.length === 0) {
+                break;
+            }
+
+            allCategories = [...allCategories, ...categories];
+
+            if (categories.length < perPage) {
+                break;
+            }
+
+            page++;
         }
 
-        const categories: Category[] = await response.json();
-        return categories;
+        return allCategories;
     } catch (error) {
         console.error('Error fetching categories:', error);
         return [];
     }
 }
 
-export async function fetchCategoryBySlug(slug: string): Promise<Category | null> {
+export async function fetchCategoryBySlug(slug: string, lang?: string): Promise<Category | null> {
     try {
-        const lang = await getLanguage();
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?slug=${slug}&wpml_language=${lang}`, {
+        const language = await resolveLanguage(lang);
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?slug=${slug}&wpml_language=${language}`, {
             next: { revalidate: 86400 }
         });
 
@@ -44,10 +64,10 @@ export async function fetchCategoryBySlug(slug: string): Promise<Category | null
     }
 }
 
-export async function fetchSubCategories(parentId: number): Promise<Category[]> {
+export async function fetchSubCategories(parentId: number, lang?: string): Promise<Category[]> {
     try {
-        const lang = await getLanguage();
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=100&hide_empty=true&parent=${parentId}&wpml_language=${lang}`, {
+        const language = await resolveLanguage(lang);
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=100&hide_empty=true&parent=${parentId}&wpml_language=${language}`, {
             next: { revalidate: 86400 }
         });
 

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { ChevronDown } from "lucide-react";
 import { setLanguage } from "@/app/actions/language";
 import { useRouter } from "next/navigation";
+import { translateCategoryHref, translateProductHref } from "@/lib/i18n-utils";
 
 const LANGUAGES = [
     { code: 'en', label: 'English', short: 'En' },
@@ -57,10 +58,10 @@ function FlagIcon({ code }: { code: string }) {
     return null;
 }
 
+
 export default function LanguageSwitcher({ currentLang }: { currentLang: string }) {
     const [isOpen, setIsOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
-    const router = useRouter();
 
     const activeLang = LANGUAGES.find(l => l.code === currentLang) || LANGUAGES[0];
 
@@ -68,12 +69,44 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
         setIsOpen(false);
         startTransition(async () => {
             await setLanguage(lang);
-            window.location.reload();
+
+            // Check if current path is a category or product path to translate it
+            const currentPath = window.location.pathname;
+            const search = window.location.search;
+
+            const isCategory = currentPath.startsWith('/product-category') ||
+                currentPath.startsWith('/nl/product-categorie') ||
+                currentPath.startsWith('/de/produkt-kategorie') ||
+                currentPath.startsWith('/es/categoria-producto');
+
+            const isProduct = currentPath.startsWith('/product') ||
+                currentPath.startsWith('/nl/product') ||
+                currentPath.startsWith('/de/produkt') ||
+                currentPath.startsWith('/es/producto');
+
+            if (isCategory) {
+                const newHref = translateCategoryHref(currentPath, lang);
+                window.location.href = `${newHref}${search}`;
+            } else if (isProduct) {
+                const newHref = translateProductHref(currentPath, lang);
+                window.location.href = `${newHref}${search}`;
+            } else {
+                const segments = currentPath.split('/');
+                const hasLocalePrefix = LANGUAGES.some(l => l.code === segments[1]);
+                if (hasLocalePrefix) {
+                    segments[1] = lang;
+                    window.location.href = `${segments.join('/')}${search}`;
+                } else {
+                    const separator = currentPath === '/' || currentPath === '' ? '' : (currentPath.startsWith('/') ? '' : '/');
+                    const cleanPath = currentPath === '/' ? '' : currentPath;
+                    window.location.href = `/${lang}${separator}${cleanPath}${search}`;
+                }
+            }
         });
     };
 
     return (
-        <div className="relative">
+        <div className="relative z-100">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 disabled={isPending}

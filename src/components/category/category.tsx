@@ -10,7 +10,7 @@ import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
 
-const PopularCategories = () => {
+const PopularCategories = ({ dict }: { dict?: any }) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
@@ -96,7 +96,7 @@ const PopularCategories = () => {
         <section className="py-16 bg-white max-w-7xl mx-auto">
             <div className="container mx-auto px-4">
                 <div className="mb-10">
-                    <h2 className="text-[24px] md:text-4xl md:text-5xl font-serif text-slate-900 mb-3 text-center md:text-left">Popular Categories</h2>
+                    <h2 className="text-[24px] md:text-4xl md:text-5xl font-serif text-slate-900 mb-3 text-center md:text-left">{dict?.home?.popular || "Popular Categories"}</h2>
                     <p className="text-slate-500 text-[14px] md:text-lg max-w-md font-satoshi text-center md:text-left">Quick access to the brands and <br /> systems you work with most.</p>
                 </div>
 

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBrands, fetchSubCategoriesAction } from "@/lib/actions";
+import { translateCategoryHref } from "@/lib/i18n-utils";
 import type { Brand } from "@/lib/api";
 import { Button } from "../ui/button";
 import {
@@ -17,6 +18,8 @@ import { Input } from "../ui/input";
 
 export default function PartsFinder() {
   const router = useRouter();
+  const params = useParams();
+  const lang = (params?.locale as string) || 'en';
   const [selectedBrandId, setSelectedBrandId] = useState<string>("");
   const [selectedModelId, setSelectedModelId] = useState<string>("");
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
@@ -68,7 +71,7 @@ export default function PartsFinder() {
     }
 
     if (slug) {
-      router.push(`/product-category/${slug}`);
+      router.push(translateCategoryHref(`/product-category/${slug}`, lang));
     }
   };
 
@@ -89,7 +92,7 @@ export default function PartsFinder() {
           value={selectedBrandId}
           disabled={isLoadingBrands}
         >
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue placeholder={isLoadingBrands ? "Loading..." : "Brand"} />
           </SelectTrigger>
           <SelectContent>
@@ -106,7 +109,7 @@ export default function PartsFinder() {
           value={selectedModelId}
           disabled={!selectedBrandId || isLoadingModels}
         >
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue
               placeholder={isLoadingModels ? "Loading..." : "Engine / model"}
             />
@@ -125,7 +128,7 @@ export default function PartsFinder() {
           value={selectedGroupId}
           disabled={!selectedModelId || isLoadingGroups}
         >
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-[placeholder]:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue
               placeholder={isLoadingGroups ? "Loading..." : "Part group"}
             />

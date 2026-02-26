@@ -8,6 +8,7 @@ import { Customer } from "./api/types";
 import { fetchLiveCart } from "./api/cart";
 import { fetchSubCategories } from "./api/categories";
 import { fetchProducts } from "./api/products";
+import { resolveLanguage } from "./api/language";
 import { CartItem } from "@/store/useCartStore";
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 
@@ -44,9 +45,10 @@ export async function fetchLiveCartAction(
     cartToken?: string,
     billingAddress?: Record<string, string>,
     shippingAddress?: Record<string, string>,
-    shippingMethod?: string
+    shippingMethod?: string,
+    lang?: string
 ) {
-    return fetchLiveCart(items, cartToken, billingAddress, shippingAddress, shippingMethod);
+    return fetchLiveCart(items, cartToken, billingAddress, shippingAddress, shippingMethod, lang);
 }
 
 /**
@@ -55,18 +57,19 @@ export async function fetchLiveCartAction(
  * Returns null if no free shipping rule is configured.
  * Cached for 1 hour (revalidate: 3600).
  */
-export async function fetchFreeShippingThreshold(): Promise<number | null> {
+export async function fetchFreeShippingThreshold(lang?: string): Promise<number | null> {
     try {
         const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
         const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
         const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+        const language = await resolveLanguage(lang);
 
         if (!key || !secret) return null;
         const auth = Buffer.from(`${key}:${secret}`).toString('base64');
         const headers = { Authorization: `Basic ${auth}` };
 
         // 1. Get all shipping zones
-        const zonesRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones`, {
+        const zonesRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones?wpml_language=${language}`, {
             headers,
             next: { revalidate: 3600 }, // cache for 1 hour — changes rarely
         });
@@ -75,7 +78,7 @@ export async function fetchFreeShippingThreshold(): Promise<number | null> {
 
         // 2. Check each zone's methods for a free_shipping rule
         for (const zone of zones) {
-            const methodsRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones/${zone.id}/methods`, {
+            const methodsRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones/${zone.id}/methods?wpml_language=${language}`, {
                 headers,
                 next: { revalidate: 3600 },
             });
@@ -114,11 +117,12 @@ function getAuthHeaders() {
     };
 }
 
-export async function fetchBrands(): Promise<Brand[]> {
+export async function fetchBrands(lang?: string): Promise<Brand[]> {
     try {
         console.log("Calling fetchBrands (direct, bypass cache)...");
         // 1. Fetch all brands from the brand taxonomy
-        const brandsResponse = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/brands')}?per_page=100&hide_empty=true`, {
+        const language = await resolveLanguage(lang);
+        const brandsResponse = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/brands')}?per_page=100&hide_empty=true&wpml_language=${language}`, {
             headers: getAuthHeaders(),
             next: { revalidate: 86400 }
         });
@@ -148,9 +152,10 @@ export const fetchBrands = unstable_cache(
 );
 */
 
-export async function fetchAttributeTerms(attributeId: number): Promise<AttributeTerm[]> {
+export async function fetchAttributeTerms(attributeId: number, lang?: string): Promise<AttributeTerm[]> {
     try {
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true`, {
+        const language = await resolveLanguage(lang);
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true&wpml_language=${language}`, {
             headers: getAuthHeaders(),
             next: { revalidate: 86400 }
         });
@@ -167,8 +172,8 @@ export async function fetchAttributeTerms(attributeId: number): Promise<Attribut
     }
 }
 
-export async function fetchSubCategoriesAction(parentId: number) {
-    return fetchSubCategories(parentId);
+export async function fetchSubCategoriesAction(parentId: number, lang?: string) {
+    return fetchSubCategories(parentId, lang);
 }
 
 export async function fetchProductsAction(
@@ -180,14 +185,16 @@ export async function fetchProductsAction(
     minPrice?: number,
     maxPrice?: number,
     orderBy: 'date' | 'price' | 'popularity' | 'rating' = 'date',
-    order: 'asc' | 'desc' = 'desc'
+    order: 'asc' | 'desc' = 'desc',
+    lang?: string
 ) {
-    return fetchProducts(search, page, perPage, categoryId, brandId, minPrice, maxPrice, orderBy, order);
+    return fetchProducts(search, page, perPage, categoryId, brandId, minPrice, maxPrice, orderBy, order, [], lang);
 }
 
-export async function fetchProductAttributes(): Promise<{ id: number; name: string; slug: string }[]> {
+export async function fetchProductAttributes(lang?: string): Promise<{ id: number; name: string; slug: string }[]> {
     try {
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/attributes')}?per_page=100`, {
+        const language = await resolveLanguage(lang);
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/attributes')}?per_page=100&wpml_language=${language}`, {
             headers: getAuthHeaders(),
             next: { revalidate: 86400 }
         });
@@ -230,7 +237,7 @@ interface CartItemInput {
  *   city, state, postcode, country, company, customer_note,
  *   shipping_method, cart (JSON-encoded CartItemInput[])
  */
-export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> {
+export async function placeOrder(formData: FormData, lang?: string): Promise<PlaceOrderResult> {
     try {
         const get = (key: string) => (formData.get(key) as string | null) ?? '';
 
@@ -294,6 +301,7 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
         };
 
         const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+        const language = await resolveLanguage(lang);
 
         const session = await getAuthSession();
         const headers: Record<string, string> = {
@@ -306,7 +314,7 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
         }
 
         // Use Store API to place the order, which natively calls the payment gateway
-        const response = await fetch(`${WP_URL}/wp-json/wc/store/v1/checkout`, {
+        const response = await fetch(`${WP_URL}/wp-json/wc/store/v1/checkout?wpml_language=${language}`, {
             method: 'POST',
             headers,
             body: JSON.stringify(checkoutPayload),
@@ -362,9 +370,9 @@ export async function placeOrder(formData: FormData): Promise<PlaceOrderResult> 
     }
 }
 
-export async function fetchCurrentCustomer(): Promise<Customer | null> {
+export async function fetchCurrentCustomer(lang?: string): Promise<Customer | null> {
     try {
-        const customer = await getCustomer("me");
+        const customer = await getCustomer("me", lang);
         return customer;
     } catch (error) {
         console.error("Error fetching current customer:", error);

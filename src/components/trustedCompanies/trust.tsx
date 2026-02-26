@@ -1,6 +1,10 @@
 import Image from 'next/image'
+import { getLanguage } from '@/lib/api/language'
+import { getDictionary } from '@/lib/i18n/getDictionary'
 
-const TrustCompanies = () => {
+const TrustCompanies = async () => {
+    const lang = await getLanguage();
+    const dict = await getDictionary(lang);
     const companies = [
         { name: 'Volvo Penta', src: '/trust/volvo.png', width: 150, height: 86 },
         { name: 'Yanmar', src: '/trust/yanmar.png', width: 150, height: 86 },
@@ -12,7 +16,7 @@ const TrustCompanies = () => {
         <section className="max-w-7xl mx-auto w-full py-16 bg-white lg:mt-10">
             <div className="container mx-auto px-4">
                 <h2 className="text-center font-satoshi text-gray-500 text-md font-medium tracking-wider uppercase mb-12">
-                    Trusted by professionals worldwide
+                    {dict.home.trust}
                 </h2>
 
                 <div className="flex items-center justify-between gap-6">
@@ -21,7 +25,7 @@ const TrustCompanies = () => {
                             key={company.name}
                             className="relative h-8 w-20 sm:w-24 md:w-32 lg:w-40"
                         >
-                             <Image
+                            <Image
                                 src={company.src}
                                 alt={company.name}
                                 width={company.width}

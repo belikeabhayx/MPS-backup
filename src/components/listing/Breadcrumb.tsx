@@ -6,12 +6,15 @@ interface BreadcrumbItem {
     href?: string;
 }
 
+import { translateCategoryHref } from '@/lib/i18n-utils';
+
 interface BreadcrumbProps {
     currentCategory?: { name: string; slug?: string } | null;
     items?: BreadcrumbItem[];
+    lang?: string;
 }
 
-const Breadcrumb = ({ currentCategory, items }: BreadcrumbProps) => {
+const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) => {
     return (
         <div className="py-2 relative z-10">
             <nav aria-label="Breadcrumb">
@@ -44,7 +47,7 @@ const Breadcrumb = ({ currentCategory, items }: BreadcrumbProps) => {
                             {currentCategory ? (
                                 <>
                                     <li>
-                                        <Link href="/product-category" className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
+                                        <Link href={translateCategoryHref("/product-category", lang)} className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
                                             Product Category
                                         </Link>
                                     </li>

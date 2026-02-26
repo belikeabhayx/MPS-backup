@@ -31,7 +31,7 @@ const VALUES = [
   },
 ];
 
-export default function Inventory() {
+export default function Inventory({ dict }: { dict?: any }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
@@ -50,7 +50,7 @@ export default function Inventory() {
 
           <div className="relative z-10 h-full flex flex-col justify-center px-8 md:px-16 lg:px-24 py-16">
             <span className="text-md font-bold tracking-[0.2em] text-white uppercase mb-8 md:mb-12 font-satoshi">
-              Our Values
+              {dict?.home?.inventory?.values || "Our Values"}
             </span>
             <div className="flex flex-col gap-6 md:gap-8">
               {VALUES.map((item, index) => (
@@ -67,7 +67,7 @@ export default function Inventory() {
                         : "text-[24px] text-white/30 group-hover:text-white/50",
                     )}
                   >
-                    {item.title}
+                    {dict?.home?.inventory?.titles?.[index] || item.title}
                   </h2>
                 </div>
               ))}
@@ -82,7 +82,7 @@ export default function Inventory() {
               {VALUES[activeIndex].id}
             </span>
             <h3 className="text-3xl md:text-4xl lg:text-5xl font-[var(--font-noto-serif),serif] text-neutral-900 mb-8 leading-tight">
-              {VALUES[activeIndex].title}
+              {dict?.home?.inventory?.titles?.[activeIndex] || VALUES[activeIndex].title}
             </h3>
             <p className="text-neutral-500 text-lg md:text-2xl font-satoshi">
               {VALUES[activeIndex].description}

@@ -1,0 +1,148 @@
+{
+    "nav": {
+        "searchPlaceholder": "Buscar productos...",
+        "login": "Iniciar sesión",
+        "home": "Inicio",
+        "allProducts": "Todos los productos",
+        "contactUs": "Contáctenos",
+        "aboutUs": "Sobre nosotros"
+    },
+    "upperStrip": {
+        "freeShipping": "Envío gratis en pedidos superiores a €1000",
+        "customerService": "Servicio al Cliente",
+        "returns": "Devolución en 14 días"
+    },
+    "footer": {
+        "quickLinks": "Enlaces rápidos",
+        "contactUs": "Contáctenos",
+        "allRightsReserved": "Todos los derechos reservados",
+        "email": "info@marinespareparts.com",
+        "cta": {
+            "title": "Para cualquier consulta,\nno dude en contactarnos.",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "primaryButton": "Ponerse en contacto",
+            "secondaryButton": "Alcanzarnos"
+        },
+        "newsletter": {
+            "title": "Suscríbete a nuestro boletín",
+            "description": "Obtén las últimas actualizaciones y ofertas.",
+            "placeholder": "Introduce tu correo electrónico",
+            "subscribe": "Suscribirse"
+        }
+    },
+    "home": {
+        "hero": {
+            "tagline": "Marine Part System",
+            "title": "¡Construido para mantenerte en marcha!",
+            "engineParts": "Piezas del motor",
+            "enginePartsDesc": "Todos los componentes centrales de su motor marino: refrigeración, escape, combustible, juntas y más.",
+            "serviceParts": "Piezas de servicio",
+            "servicePartsDesc": "Todos los componentes centrales de su motor marino: refrigeración, escape, combustible, juntas y más.",
+            "engine": "Motor"
+        },
+        "browse": {
+            "tagline": "Resumen de categorías",
+            "title": "Explorar todas las categorías",
+            "desc": "Desde motores completos hasta la junta más pequeña: explore todas las categorías de nuestra tienda.",
+            "button": "Ver todo"
+        },
+        "featured": "Productos destacados",
+        "popular": "Categorías populares",
+        "latestNews": "Últimas noticias",
+        "viewAll": "Ver todo",
+        "trust": "Con la confianza de profesionales de todo el mundo",
+        "inventory": {
+            "values": "Nuestros Valores",
+            "titles": [
+                "Inventario Amplio",
+                "Garantía de Calidad",
+                "Envío Rápido Mundial",
+                "Soporte Experto"
+            ]
+        },
+        "updates": {
+            "title": "Mantente informado",
+            "desc": "Recibe ofertas exclusivas, actualizaciones de nuevos productos y consejos técnicos útiles.",
+            "placeholder": "Ingrese correo electrónico",
+            "button": "Obtener actualizaciones"
+        }
+    },
+    "aboutUs": {
+        "banner": {
+            "title": "Sobre nosotros",
+            "subtitle": "Como proveedor de repuestos marinos de confianza, nos dedicamos a ofrecer soluciones fiables y rentables para propietarios de embarcaciones y profesionales del sector marítimo en todo el mundo."
+        },
+        "timeline": {
+            "intro": "MarinePartSystem (MPS) comenzó con una necesidad práctica y una misión clara:\nhacer más asequible la reparación y el mantenimiento de motores diésel marinos",
+            "howWeWork": "Cómo trabajamos",
+            "whatWeDo": "Qué hacemos",
+            "ourVision": "Nuestra visión",
+            "description": "Creemos en hacer que el proceso sea lo más fácil y libre de estrés posible para nuestros clientes. Nuestra tienda web está diseñada para proporcionar una experiencia de navegación y compra perfecta, con descripciones de productos detalladas y precios claros."
+        },
+        "expertise": {
+            "title": "Nuestra experiencia con Volvo Penta",
+            "description": "Aunque atendemos a varias marcas de motores, tenemos un fuerte enfoque en las piezas Volvo Penta. Conocidos por su fiabilidad y rendimiento, los motores Volvo Penta son los favoritos. Ofrecemos una amplia selección de repuestos para satisfacer sus necesidades."
+        }
+    },
+    "contactUs": {
+        "title": "Contáctenos",
+        "subtitle": "Póngase en contacto con nosotros para consultas o asistencia.",
+        "info": {
+            "reachOut": "Comuníquese con nosotros",
+            "mainAddress": "Dirección principal",
+            "returnAddress": "Dirección de devoluciones",
+            "monFri": "Lun - Vie :",
+            "saturday": "Sábado:",
+            "sunday": "Domingo:",
+            "closed": "Cerrado",
+            "pleaseNote": "Tenga en cuenta:",
+            "appointment": "Para visitas solo abrimos con cita previa."
+        },
+        "form": {
+            "firstName": "Nombre",
+            "lastName": "Apellido",
+            "email": "Correo electrónico",
+            "phone": "Número de teléfono",
+            "messageLabel": "Su mensaje",
+            "messagePlaceholder": "Déjenos un mensaje...",
+            "submit": "Enviar",
+            "thankYou": "¡Gracias!",
+            "successMessage": "¡Su mensaje ha sido enviado con éxito!",
+            "anotherMessage": "Enviar otro mensaje"
+        },
+        "checkAssortment": {
+            "title": "Consulte nuestro surtido",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "button1": "Ponerse en contacto",
+            "button2": "Alcanzarnos"
+        }
+    },
+    "productListing": {
+        "showing": "Mostrando",
+        "of": "de",
+        "results": "resultados",
+        "noProducts": "No se encontraron productos que coincidan con su selección.",
+        "filterBy": "Filtrar por",
+        "category": "Categoría",
+        "price": "Precio",
+        "sort": {
+            "sortBy": "Ordenar por",
+            "default": "Por defecto",
+            "priceLowToHigh": "Precio: de menor a mayor",
+            "priceHighToLow": "Precio: de mayor a menor",
+            "newest": "Más recientes"
+        },
+        "filters": {
+            "title": "Filtro",
+            "price": "Filtrar por precio",
+            "condition": "Filtrar por condición",
+            "subcategories": "Subcategorías",
+            "categories": "Filtrar por categorías",
+            "brands": "Filtrar por marcas",
+            "model": "Filtrar por modelo",
+            "oem": "Filtrar por OEM / mercado de accesorios",
+            "new": "Nuevo",
+            "used": "Usado"
+        }
+    }
+}

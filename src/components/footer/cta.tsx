@@ -4,7 +4,12 @@ interface CTAProps {
   background?: string;
 }
 
-const CTA = ({ background = '#F57C00' }: CTAProps) => {
+import { getLanguage } from '@/lib/api/language';
+import { getDictionary } from '@/lib/i18n/getDictionary';
+
+const CTA = async ({ background = '#F57C00' }: CTAProps) => {
+  const lang = await getLanguage();
+  const dict = await getDictionary(lang);
   return (
     <div className="container mx-auto px-4 absolute -top-92 md:-top-60 left-1/2 -translate-x-1/2 z-20 max-w-7xl h-[286px]">
       <div
@@ -27,20 +32,17 @@ const CTA = ({ background = '#F57C00' }: CTAProps) => {
         {/* Text Section */}
         <div className="flex-1 text-center md:text-left space-y-4">
           <h2 className="text-2xl md:text-4xl font-serif text-[#1E2548] leading-tight">
-            For any inquiries,
-            <br /> feel free to contact us.
+            {dict.footer.cta.title}
           </h2>
           <p className="text-[#000000] text-sm md:text-base max-w-2xl font-satoshi">
-            Lorem ipsum dolor sit amet consectetur. Vel diam est purus
-            suspendisse ipsum dolor est sit. Est eget commodo nec et netus
-            consectetur in. Nunc sed feugiat vel massa.
+            {dict.footer.cta.description}
           </p>
           <div className="flex flex-wrap gap-8 justify-center md:justify-start pt-2 font-satoshi">
             <button className="bg-[#263586] text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors">
-              Get in touch
+              {dict.footer.cta.primaryButton}
             </button>
             <button className="bg-white text-[#1E2548] px-8 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors">
-              Reach out
+              {dict.footer.cta.secondaryButton}
             </button>
           </div>
         </div>

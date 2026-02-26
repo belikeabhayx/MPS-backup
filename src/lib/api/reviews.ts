@@ -1,5 +1,5 @@
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL!;
-import { getLanguage } from './language';
+import { resolveLanguage } from './language';
 
 function getAuthHeaders() {
     const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -56,15 +56,16 @@ function stripHtml(html: string): string {
  */
 export async function fetchReviews(
     perPage: number = 10,
-    page: number = 1
+    page: number = 1,
+    lang?: string
 ): Promise<ReviewResult[]> {
     try {
-        const lang = await getLanguage();
+        const language = await resolveLanguage(lang);
         const params = new URLSearchParams({
             per_page: perPage.toString(),
             page: page.toString(),
             status: 'approved',
-            wpml_language: lang,
+            wpml_language: language,
         });
 
         const response = await fetch(

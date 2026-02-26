@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import { translateProductHref } from '@/lib/i18n-utils'
 import type { ProductResult } from '@/lib/api/types'
 import Swiper from 'swiper';
 import { FreeMode } from 'swiper/modules';
@@ -14,7 +16,8 @@ import 'swiper/css/free-mode';
 import { useCartStore } from '@/store/useCartStore';
 
 interface FeaturedProductProps {
-    products: ProductResult[]
+    products: ProductResult[];
+    dict?: any;
 }
 
 const ProductItem = ({ product }: { product: ProductResult }) => {
@@ -22,6 +25,8 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
     const addToCart = useCartStore((state) => state.addToCart);
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
 
     const handleMouseEnter = () => {
         if (images.length > 1) {
@@ -40,7 +45,7 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
     };
 
     return (
-        <Link href={`/product/${product.slug}`}>
+        <Link href={translateProductHref(`/product/${product.slug}`, lang)}>
             <Card
                 className="w-[292px] h-[447px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col group"
                 onMouseEnter={handleMouseEnter}
@@ -140,7 +145,7 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
     );
 };
 
-const FeaturedProduct = ({ products = [] }: FeaturedProductProps) => {
+const FeaturedProduct = ({ products = [], dict }: FeaturedProductProps) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
@@ -227,7 +232,7 @@ const FeaturedProduct = ({ products = [] }: FeaturedProductProps) => {
         <section className="px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none mt-10 md:mt-28">
             <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-10 gap-5 md:gap-4">
                 <div className="w-full md:w-auto flex flex-col items-center md:items-start">
-                    <h2 className="text-center md:text-left text-2xl md:text-5xl font-serif text-[#0f172a] mb-3">Featured Products</h2>
+                    <h2 className="text-center md:text-left text-2xl md:text-5xl font-serif text-[#0f172a] mb-3">{dict?.home?.featured || "Featured Products"}</h2>
                     <p className="text-center md:text-left text-sm md:text-lg font-satoshi">A snapshot of what ships daily from our warehouse.</p>
                 </div>
                 <Link href="/category" className="mt-2 md:mt-0 hidden md:block">

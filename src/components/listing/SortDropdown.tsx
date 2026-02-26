@@ -4,7 +4,7 @@ import React, { Suspense } from 'react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useRouter, useSearchParams } from 'next/navigation'
 
-const SortDropdownContent = () => {
+const SortDropdownContent = ({ dict }: { dict?: any }) => {
     const router = useRouter()
     const searchParams = useSearchParams()
 
@@ -34,26 +34,26 @@ const SortDropdownContent = () => {
 
     return (
         <div className="hidden md:flex items-center gap-3">
-            <span className="text-slate-900 font-medium whitespace-nowrap">Sort by</span>
+            <span className="text-slate-900 font-medium whitespace-nowrap">{dict?.productListing?.sort?.sortBy || "Sort by"}</span>
             <Select value={currentSort} onValueChange={handleSortChange}>
                 <SelectTrigger className="w-[140px] h-10 border-slate-200 bg-white shadow-sm rounded-full font-medium">
-                    <SelectValue placeholder="Sort by" />
+                    <SelectValue placeholder={dict?.productListing?.sort?.sortBy || "Sort by"} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="default">Default</SelectItem>
-                    <SelectItem value="low-to-high">Price: Low to High</SelectItem>
-                    <SelectItem value="high-to-low">Price: High to Low</SelectItem>
-                    <SelectItem value="newest">Newest</SelectItem>
+                    <SelectItem value="default">{dict?.productListing?.sort?.default || "Default"}</SelectItem>
+                    <SelectItem value="low-to-high">{dict?.productListing?.sort?.priceLowToHigh || "Price: Low to High"}</SelectItem>
+                    <SelectItem value="high-to-low">{dict?.productListing?.sort?.priceHighToLow || "Price: High to Low"}</SelectItem>
+                    <SelectItem value="newest">{dict?.productListing?.sort?.newest || "Newest"}</SelectItem>
                 </SelectContent>
             </Select>
         </div>
     )
 }
 
-const SortDropdown = () => {
+const SortDropdown = ({ dict }: { dict?: any }) => {
     return (
         <Suspense fallback={null}>
-            <SortDropdownContent />
+            <SortDropdownContent dict={dict} />
         </Suspense>
     )
 }

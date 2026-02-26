@@ -3,7 +3,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Facebook, Linkedin, Twitter } from 'lucide-react';
 
-const NormalFooter = () => {
+import { getLanguage } from '@/lib/api/language';
+import { getDictionary } from '@/lib/i18n/getDictionary';
+
+const NormalFooter = async () => {
+    const lang = await getLanguage();
+    const dict = await getDictionary(lang);
+
     return (
         <footer className="relative" style={{ background: 'linear-gradient(180deg, #263586 0%, #090D20 100%)' }}>
 
@@ -60,7 +66,7 @@ const NormalFooter = () => {
 
                     {/* Column 3: Customer Service */}
                     <div>
-                        <h3 className="text-xl font-serif mb-6">Customer Service</h3>
+                        <h3 className="text-xl font-serif mb-6">{dict.footer.quickLinks}</h3>
                         <ul className="space-y-3 text-gray-300 text-sm font-satoshi">
                             <li><Link href="#" className="hover:text-white transition-colors">Privacy policy</Link></li>
                             <li><Link href="#" className="hover:text-white transition-colors">Terms & conditions</Link></li>
@@ -88,7 +94,7 @@ const NormalFooter = () => {
 
                 {/* Footer Bottom Strip */}
                 <div className="border-t-2 border-[#FFFFFF] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-                    <p className="text-sm font-satoshi">©2025 MarinePartSystem. All rights reserved.</p>
+                    <p className="text-sm font-satoshi">©2025 MarinePartSystem. {dict.footer.allRightsReserved}.</p>
                     <div className="flex items-center gap-3">
                         <span className="text-sm font-satoshi">Our Delivery Partner</span>
                         <div className="rounded h-8 w-20 relative flex items-center justify-center">

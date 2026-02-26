@@ -1,5 +1,5 @@
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL!;
-import { getLanguage } from './language';
+import { resolveLanguage } from './language';
 
 function getAuthHeaders() {
     const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -139,11 +139,12 @@ export interface Order {
  * Create a new WooCommerce order using consumer-key auth (server-side only).
  */
 export async function createOrder(
-    payload: CreateOrderPayload
+    payload: CreateOrderPayload,
+    lang?: string
 ): Promise<{ success: true; data: Order } | { success: false; error: string }> {
     try {
-        const lang = await getLanguage();
-        const response = await fetch(`${WP_URL}/wp-json/wc/v3/orders?wpml_language=${lang}`, {
+        const language = await resolveLanguage(lang);
+        const response = await fetch(`${WP_URL}/wp-json/wc/v3/orders?wpml_language=${language}`, {
             method: 'POST',
             headers: getAuthHeaders(),
             body: JSON.stringify(payload),
@@ -171,12 +172,13 @@ export async function createOrder(
  * Fetch orders for a specific customer (by customer_id) using consumer-key auth.
  */
 export async function getOrdersByCustomer(
-    customerId: number
+    customerId: number,
+    lang?: string
 ): Promise<Order[]> {
     try {
-        const lang = await getLanguage();
+        const language = await resolveLanguage(lang);
         const response = await fetch(
-            `${WP_URL}/wp-json/wc/v3/orders?customer=${customerId}&per_page=20&orderby=date&order=desc&wpml_language=${lang}`,
+            `${WP_URL}/wp-json/wc/v3/orders?customer=${customerId}&per_page=20&orderby=date&order=desc&wpml_language=${language}`,
             {
                 headers: getAuthHeaders(),
                 cache: 'no-store',
@@ -199,12 +201,13 @@ export async function getOrdersByCustomer(
  * Fetch a single WooCommerce order by ID using consumer-key auth.
  */
 export async function getOrderById(
-    orderId: number
+    orderId: number,
+    lang?: string
 ): Promise<Order | null> {
     try {
-        const lang = await getLanguage();
+        const language = await resolveLanguage(lang);
         const response = await fetch(
-            `${WP_URL}/wp-json/wc/v3/orders/${orderId}?wpml_language=${lang}`,
+            `${WP_URL}/wp-json/wc/v3/orders/${orderId}?wpml_language=${language}`,
             {
                 headers: getAuthHeaders(),
                 cache: 'no-store',

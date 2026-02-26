@@ -1,5 +1,5 @@
 import { CartItem } from "@/store/useCartStore";
-import { getLanguage } from "./language";
+import { resolveLanguage } from "./language";
 
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
 
@@ -27,11 +27,12 @@ export async function fetchLiveCart(
     cartToken?: string,
     billingAddress?: Record<string, string>,
     shippingAddress?: Record<string, string>,
-    shippingMethod?: string
+    shippingMethod?: string,
+    lang?: string
 ) {
     try {
-        const lang = await getLanguage();
-        const langQuery = `?wpml_language=${lang}`;
+        const language = await resolveLanguage(lang);
+        const langQuery = `?wpml_language=${language}`;
 
         const headers: Record<string, string> = {
             'Content-Type': 'application/json',

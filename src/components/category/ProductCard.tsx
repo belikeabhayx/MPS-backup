@@ -3,7 +3,9 @@
 import React, { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { Card, CardContent } from "@/components/ui/card"
+import { translateProductHref } from '@/lib/i18n-utils'
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { useCartStore } from '@/store/useCartStore'
@@ -39,10 +41,15 @@ const ProductCard = ({
     slug,
     stockQuantity
 }: ProductCardProps) => {
-    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const currentImageIndexArr = useState(0);
+    const currentImageIndex = currentImageIndexArr[0];
+    const setCurrentImageIndex = currentImageIndexArr[1];
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
     const images = propImages && propImages.length > 0 ? propImages : [image];
     const addToCart = useCartStore((state) => state.addToCart)
+    const params = useParams()
+    const lang = (params?.locale as string) || 'en'
+    const productUrl = translateProductHref(`/product/${slug}`, lang)
 
     const handleMouseEnter = () => {
         if (images.length > 1) {
@@ -76,7 +83,7 @@ const ProductCard = ({
             </div>
 
             {/* Image Area */}
-            <Link href={`/product/${slug}`} className="block">
+            <Link href={productUrl} className="block">
                 <div className="relative w-full aspect-square mx-auto bg-slate-50 p-4 flex items-center justify-center">
                     <Image
                         src={images[currentImageIndex]}
@@ -105,7 +112,7 @@ const ProductCard = ({
                     {condition}
                 </p>
 
-                <Link href={`/product/${slug}`}>
+                <Link href={productUrl}>
                     <h3 className="text-[10.92px] md:text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0 hover:text-[#2e3b84] transition-colors">
                         {title}
                     </h3>

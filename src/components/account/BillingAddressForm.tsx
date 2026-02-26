@@ -7,7 +7,7 @@ import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Customer } from "@/lib/api/types";
-import { updateBillingAddress } from "../../app/(auth)/my-account/edit-address/billing/actions";
+import { updateBillingAddress } from "../../app/[locale]/(auth)/my-account/edit-address/billing/actions";
 
 const billingFormSchema = z.object({
     first_name: z.string().min(1, "First name is required"),

@@ -1,6 +1,6 @@
 import { BlogPost } from './types';
 import { WP_API_URL } from './config';
-import { getLanguage } from './language';
+import { resolveLanguage } from './language';
 
 function getLanguageCategory(lang: string): number {
     switch (lang) {
@@ -13,10 +13,10 @@ function getLanguageCategory(lang: string): number {
     }
 }
 
-export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise<{ posts: BlogPost[], totalPages: number }> {
+export async function fetchBlogs(page: number = 1, perPage: number = 9, lang?: string): Promise<{ posts: BlogPost[], totalPages: number }> {
     try {
-        const lang = await getLanguage();
-        const categoryId = getLanguageCategory(lang);
+        const language = await resolveLanguage(lang);
+        const categoryId = getLanguageCategory(language);
         const response = await fetch(`${WP_API_URL}?_embed&page=${page}&per_page=${perPage}&categories=${categoryId}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
@@ -34,10 +34,10 @@ export async function fetchBlogs(page: number = 1, perPage: number = 9): Promise
     }
 }
 
-export async function getBlogPost(slug: string): Promise<BlogPost | null> {
+export async function getBlogPost(slug: string, lang?: string): Promise<BlogPost | null> {
     try {
-        const lang = await getLanguage();
-        const categoryId = getLanguageCategory(lang);
+        const language = await resolveLanguage(lang);
+        const categoryId = getLanguageCategory(language);
         const response = await fetch(`${WP_API_URL}?slug=${slug}&_embed&categories=${categoryId}`, { next: { revalidate: 60 } });
 
         if (!response.ok) {
@@ -57,15 +57,16 @@ export async function getBlogPost(slug: string): Promise<BlogPost | null> {
     }
 }
 
-export async function getAllPostSlugs(): Promise<{ slug: string }[]> {
+export async function getAllPostSlugs(lang?: string): Promise<{ slug: string }[]> {
     let allSlugs: { slug: string }[] = [];
     let page = 1;
     const perPage = 100;
 
+    const language = await resolveLanguage(lang);
+    const categoryId = getLanguageCategory(language);
+
     while (true) {
         try {
-            const lang = await getLanguage();
-            const categoryId = getLanguageCategory(lang);
             const response = await fetch(`${WP_API_URL}?_fields=slug&per_page=${perPage}&page=${page}&categories=${categoryId}`, { next: { revalidate: 60 } });
 
             if (!response.ok) {

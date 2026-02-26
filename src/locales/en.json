@@ -1,0 +1,148 @@
+{
+    "nav": {
+        "searchPlaceholder": "Search for products...",
+        "login": "Login",
+        "home": "Home",
+        "allProducts": "All products",
+        "contactUs": "Contact us",
+        "aboutUs": "About us"
+    },
+    "upperStrip": {
+        "freeShipping": "Free shipping on orders over €1000",
+        "customerService": "Customer Service",
+        "returns": "14 Days Return"
+    },
+    "footer": {
+        "quickLinks": "Quick Links",
+        "contactUs": "Contact Us",
+        "allRightsReserved": "All rights reserved",
+        "email": "info@marinespareparts.com",
+        "cta": {
+            "title": "For any inquiries,\nfeel free to contact us.",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "primaryButton": "Get in touch",
+            "secondaryButton": "Reach out"
+        },
+        "newsletter": {
+            "title": "Subscribe to our newsletter",
+            "description": "Get the latest updates and offers.",
+            "placeholder": "Enter your email address",
+            "subscribe": "Subscribe"
+        }
+    },
+    "home": {
+        "hero": {
+            "tagline": "Marine Part System",
+            "title": "Built to keep you running!",
+            "engineParts": "Engine Parts",
+            "enginePartsDesc": "All core components around your marine engine: cooling, exhaust, fuel, gaskets and more.",
+            "serviceParts": "Service Parts",
+            "servicePartsDesc": "All core components around your marine engine: cooling, exhaust, fuel, gaskets and more.",
+            "engine": "Engine"
+        },
+        "browse": {
+            "tagline": "Category Overview",
+            "title": "Browse all categories",
+            "desc": "From complete engines to the smallest gasket — explore every category in our webshop.",
+            "button": "Browse all"
+        },
+        "featured": "Featured Products",
+        "popular": "Popular Categories",
+        "latestNews": "Latest News",
+        "viewAll": "View All",
+        "trust": "Trusted by professionals worldwide",
+        "inventory": {
+            "values": "Our Values",
+            "titles": [
+                "Extensive Inventory",
+                "Quality Assurance",
+                "Fast Global Shipping",
+                "Expert Support"
+            ]
+        },
+        "updates": {
+            "title": "Stay informed",
+            "desc": "Receive sharp offers, new product updates and helpful technical tips.",
+            "placeholder": "Enter e-mail",
+            "button": "Get updates"
+        }
+    },
+    "aboutUs": {
+        "banner": {
+            "title": "About us",
+            "subtitle": "As a trusted Marine Parts Supplier, we are dedicated to delivering reliable, cost-effective solutions for boat owners and marine professionals worldwide."
+        },
+        "timeline": {
+            "intro": "MarinePartSystem (MPS) began with a practical need and a clear mission:\nto make it more affordable to repair and maintain marine diesel engines",
+            "howWeWork": "How we work",
+            "whatWeDo": "What we do",
+            "ourVision": "Our vision",
+            "description": "We believe in making the process as easy and stress-free as possible for our customers. Our webshop is designed to provide a seamless browsing and shopping experience, with detailed product descriptions and clear pricing. If you're unsure about a part or need assistance, our friendly and knowledgeable team is just a call or email away. We're here to guide you through every step, from selecting the right part to ensuring it's installed and functioning correctly."
+        },
+        "expertise": {
+            "title": "Our Expertise with Volvo Penta",
+            "description": "While we cater to various engine brands, we have a strong focus on Volvo Penta parts. Known for their reliability and performance, Volvo Penta engines are a favorite among marine professionals and enthusiasts alike. We offer an extensive selection of new, used, and refurbished Volvo Penta parts to meet your needs. Even if a specific part isn’t listed in our webshop, our global network of trusted suppliers and partners allows us to source and deliver 99% of requested items quickly and efficiently."
+        }
+    },
+    "contactUs": {
+        "title": "Contact us",
+        "subtitle": "Get in touch with us for any inquiries or support.",
+        "info": {
+            "reachOut": "Reach out to us",
+            "mainAddress": "Main Address",
+            "returnAddress": "Return Goods Address",
+            "monFri": "Mon - Fri :",
+            "saturday": "Saturday:",
+            "sunday": "Sunday:",
+            "closed": "Closed",
+            "pleaseNote": "Please Note:",
+            "appointment": "For visits we are only open by appointment."
+        },
+        "form": {
+            "firstName": "First name",
+            "lastName": "Last name",
+            "email": "E-mail",
+            "phone": "Phone number",
+            "messageLabel": "Your message",
+            "messagePlaceholder": "Leave us a message...",
+            "submit": "Submit",
+            "thankYou": "Thank You!",
+            "successMessage": "Your message has been sent successfully!",
+            "anotherMessage": "Send another message"
+        },
+        "checkAssortment": {
+            "title": "Check our assortment",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "button1": "Get in touch",
+            "button2": "Reach out"
+        }
+    },
+    "productListing": {
+        "showing": "Showing",
+        "of": "of",
+        "results": "results",
+        "noProducts": "No products were found matching your selection.",
+        "filterBy": "Filter by",
+        "category": "Category",
+        "price": "Price",
+        "sort": {
+            "sortBy": "Sort by",
+            "default": "Default",
+            "priceLowToHigh": "Price: Low to High",
+            "priceHighToLow": "Price: High to Low",
+            "newest": "Newest"
+        },
+        "filters": {
+            "title": "Filter",
+            "price": "Filter by price",
+            "condition": "Filter by condition",
+            "subcategories": "Subcategories",
+            "categories": "Filter by categories",
+            "brands": "Filter by brands",
+            "model": "Filter by model",
+            "oem": "Filter by OEM / Aftermarket",
+            "new": "New",
+            "used": "Used"
+        }
+    }
+}

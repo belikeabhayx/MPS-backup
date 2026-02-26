@@ -7,7 +7,7 @@ import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Customer } from "@/lib/api/types";
-import { updateShippingAddress } from "../../app/(auth)/my-account/edit-address/shipping/actions";
+import { updateShippingAddress } from "../../app/[locale]/(auth)/my-account/edit-address/shipping/actions";
 
 const shippingFormSchema = z.object({
     first_name: z.string().min(1, "First name is required"),

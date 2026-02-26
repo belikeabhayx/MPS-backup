@@ -15,12 +15,24 @@ import {
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { MenuItem } from "./client-nav-menu";
+
 interface MobileSidebarProps {
     isOpen: boolean;
     onClose: () => void;
+    items?: MenuItem[];
+    currentLang?: string;
 }
 
-const MobileSidebar = ({ isOpen, onClose }: MobileSidebarProps) => {
+const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: MobileSidebarProps) => {
+    const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
+
+    const toggleExpand = (key: string) => {
+        setExpandedKeys(prev => ({
+            ...prev,
+            [key]: !prev[key]
+        }));
+    };
     return (
         <AnimatePresence>
             {isOpen && (
@@ -68,26 +80,55 @@ const MobileSidebar = ({ isOpen, onClose }: MobileSidebarProps) => {
 
                         {/* Main Navigation */}
                         <div className="px-5 mt-8 flex flex-col">
-                            <Link
-                                href="/products"
-                                onClick={onClose}
-                                className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
-                            >
-                                <Box className="w-5 h-5" />
-                                All Products
-                            </Link>
+                            {items.map((item, index) => {
+                                const hasChildren = item.items && item.items.length > 0;
+                                const isExpanded = expandedKeys[item.key || item.name];
 
-                            <Link
-                                href="/categories"
-                                onClick={onClose}
-                                className="flex items-center justify-between py-3 text-[16px] font-medium text-[#0F0F0F]"
-                            >
-                                <div className="flex items-center gap-3">
-                                    <LayoutGrid className="w-5 h-5" />
-                                    Categories
-                                </div>
-                                <ChevronRight className="w-5 h-5 text-[#0F0F0F]" />
-                            </Link>
+                                return (
+                                    <div key={item.key || index} className="flex flex-col border-b border-gray-100 last:border-none">
+                                        <div className="flex items-center justify-between py-3">
+                                            <Link
+                                                href={item.href || "#"}
+                                                onClick={onClose}
+                                                className="flex-1 text-[16px] font-medium text-[#0F0F0F]"
+                                            >
+                                                {item.name}
+                                            </Link>
+                                            {hasChildren && (
+                                                <button
+                                                    onClick={() => toggleExpand(item.key || item.name)}
+                                                    className="p-1"
+                                                >
+                                                    <ChevronRight className={`w-5 h-5 text-[#0F0F0F] transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        {/* Sub menu */}
+                                        <AnimatePresence>
+                                            {hasChildren && isExpanded && (
+                                                <motion.div
+                                                    initial={{ height: 0, opacity: 0 }}
+                                                    animate={{ height: 'auto', opacity: 1 }}
+                                                    exit={{ height: 0, opacity: 0 }}
+                                                    className="pl-4 overflow-hidden flex flex-col"
+                                                >
+                                                    {item.items!.map((subItem, subIndex) => (
+                                                        <Link
+                                                            key={subItem.key || subIndex}
+                                                            href={subItem.href || "#"}
+                                                            onClick={onClose}
+                                                            className="py-2 text-[14px] text-gray-600 hover:text-[#2b2f7f]"
+                                                        >
+                                                            {subItem.name}
+                                                        </Link>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+                                );
+                            })}
                         </div>
 
                         {/* Help & Info Section */}

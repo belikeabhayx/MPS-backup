@@ -1,9 +1,10 @@
 import { getAuthSession } from "@/lib/auth";
 import { Customer } from "./types";
+import { resolveLanguage } from "./language";
 
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL;
 
-export async function getCustomer(id: number | "me" = "me"): Promise<Customer | null> {
+export async function getCustomer(id: number | "me" = "me", lang?: string): Promise<Customer | null> {
     const session = await getAuthSession();
 
     if (!session || !session.token || !session.user?.id) {
@@ -11,7 +12,8 @@ export async function getCustomer(id: number | "me" = "me"): Promise<Customer | 
     }
 
     const targetId = id === "me" ? session.user.id : id;
-    const url = `${WP_URL}/wp-json/wc/v3/customers/${targetId}`;
+    const language = await resolveLanguage(lang);
+    const url = `${WP_URL}/wp-json/wc/v3/customers/${targetId}?wpml_language=${language}`;
 
     try {
         const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -45,7 +47,11 @@ export async function getCustomer(id: number | "me" = "me"): Promise<Customer | 
     }
 }
 
-export async function updateCustomer(id: number | "me", data: Partial<Customer>): Promise<{ success: boolean; data?: Customer; error?: string }> {
+export async function updateCustomer(
+    id: number | "me",
+    data: Partial<Customer>,
+    lang?: string
+): Promise<{ success: boolean; data?: Customer; error?: string }> {
     const session = await getAuthSession();
 
     if (!session || !session.token || !session.user?.id) {
@@ -53,7 +59,8 @@ export async function updateCustomer(id: number | "me", data: Partial<Customer>)
     }
 
     const targetId = id === "me" ? session.user.id : id;
-    const url = `${WP_URL}/wp-json/wc/v3/customers/${targetId}`;
+    const language = await resolveLanguage(lang);
+    const url = `${WP_URL}/wp-json/wc/v3/customers/${targetId}?wpml_language=${language}`;
 
     try {
         const key = process.env.WOOCOMMERCE_CONSUMER_KEY;

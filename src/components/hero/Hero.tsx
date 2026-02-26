@@ -1,8 +1,12 @@
 import PartsFinder from "./PartsFinder";
 import CategoryCard from "./CategoryCard";
 import Image from "next/image";
+import { getLanguage } from '@/lib/api/language';
+import { getDictionary } from '@/lib/i18n/getDictionary';
 
-export default function Hero() {
+export default async function Hero() {
+  const lang = await getLanguage();
+  const dict = await getDictionary(lang);
   return (
     <section className="max-w-7xl mx-auto px-4 py-10">
       <div className="flex flex-col lg:flex-row justify-center gap-3">
@@ -20,10 +24,10 @@ export default function Hero() {
           <div className="relative z-10 bg-black/40 p-4 h-full flex flex-col justify-between">
             <div>
               <p className="text-xs md:text-sm tracking-widest text-white uppercase font-satoshi font-bold mt-4">
-                Marine Part System
+                {dict.home.hero.tagline}
               </p>
               <h1 className="text-[24px] md:text-[40px] font-bold text-white mt-2 font-serif mb-5 lg:mb-0">
-                Built to keep you running!
+                {dict.home.hero.title}
               </h1>
             </div>
 
@@ -36,22 +40,22 @@ export default function Hero() {
           <div className="flex flex-row gap-3 w-full">
             <div className="flex-1 min-w-0">
               <CategoryCard
-                title="Engine Parts"
-                description="All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."
+                title={dict.home.hero.engineParts}
+                description={dict.home.hero.enginePartsDesc}
                 href="/product-category/engine-parts"
               />
             </div>
 
             <div className="flex-1 min-w-0">
               <CategoryCard
-                title="Service Parts"
-                description="All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."
+                title={dict.home.hero.serviceParts}
+                description={dict.home.hero.servicePartsDesc}
                 href="/product-category/engine-service-parts"
               />
             </div>
           </div>
 
-          <CategoryCard title="Engine" large href="/product-category/engines" />
+          <CategoryCard title={dict.home.hero.engine} large href="/product-category/engines" />
         </div>
       </div>
     </section>

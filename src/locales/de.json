@@ -1,0 +1,148 @@
+{
+    "nav": {
+        "searchPlaceholder": "Produkte suchen...",
+        "login": "Anmelden",
+        "home": "Startseite",
+        "allProducts": "Alle Produkte",
+        "contactUs": "Kontaktiere uns",
+        "aboutUs": "Über uns"
+    },
+    "upperStrip": {
+        "freeShipping": "Kostenloser Versand ab 1000 €",
+        "customerService": "Kundendienst",
+        "returns": "14 Tage Rückgabe"
+    },
+    "footer": {
+        "quickLinks": "Schnellzugriff",
+        "contactUs": "Kontaktiere uns",
+        "allRightsReserved": "Alle Rechte vorbehalten",
+        "email": "info@marinespareparts.com",
+        "cta": {
+            "title": "Bei Fragen\nkönnen Sie uns gerne kontaktieren.",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "primaryButton": "Kontakt aufnehmen",
+            "secondaryButton": "Erreichen Sie uns"
+        },
+        "newsletter": {
+            "title": "Abonnieren Sie unseren Newsletter",
+            "description": "Erhalten Sie die neuesten Updates und Angebote.",
+            "placeholder": "Geben Sie Ihre E-Mail-Adresse ein",
+            "subscribe": "Abonnieren"
+        }
+    },
+    "home": {
+        "hero": {
+            "tagline": "Marine Part System",
+            "title": "Gebaut, um Sie am Laufen zu halten!",
+            "engineParts": "Motorenteile",
+            "enginePartsDesc": "Alle Kernkomponenten rund um Ihren Schiffsmotor: Kühlung, Auspuff, Kraftstoff, Dichtungen und mehr.",
+            "serviceParts": "Serviceteile",
+            "servicePartsDesc": "Alle Kernkomponenten rund um Ihren Schiffsmotor: Kühlung, Auspuff, Kraftstoff, Dichtungen und mehr.",
+            "engine": "Motor"
+        },
+        "browse": {
+            "tagline": "Kategorie Übersicht",
+            "title": "Alle Kategorien durchsuchen",
+            "desc": "Von kompletten Motoren bis zur kleinsten Dichtung — erkunden Sie jede Kategorie in unserem Webshop.",
+            "button": "Alle ansehen"
+        },
+        "featured": "Ausgewählte Produkte",
+        "popular": "Beliebte Kategorien",
+        "latestNews": "Aktuelle Nachrichten",
+        "viewAll": "Alle ansehen",
+        "trust": "Weltweit von Profis vertraut",
+        "inventory": {
+            "values": "Unsere Werte",
+            "titles": [
+                "Umfangreiches Inventar",
+                "Qualitätssicherung",
+                "Schneller weltweiter Versand",
+                "Expertenunterstützung"
+            ]
+        },
+        "updates": {
+            "title": "Bleib informiert",
+            "desc": "Erhalten Sie scharfe Angebote, neue Produktaktualisierungen und hilfreiche technische Tipps.",
+            "placeholder": "E-Mail eingeben",
+            "button": "Updates erhalten"
+        }
+    },
+    "aboutUs": {
+        "banner": {
+            "title": "Über uns",
+            "subtitle": "Als vertrauenswürdiger Lieferant von Schiffsersatzteilen widmen wir uns der Bereitstellung zuverlässiger und kostengünstiger Lösungen für Bootsbesitzer und Schifffahrtsprofis weltweit."
+        },
+        "timeline": {
+            "intro": "MarinePartSystem (MPS) begann mit einem praktischen Bedürfnis und einer klaren Mission:\ndie Reparatur und Wartung von Schiffsdieselmotoren erschwinglicher zu machen",
+            "howWeWork": "Wie wir arbeiten",
+            "whatWeDo": "Was wir tun",
+            "ourVision": "Unsere Vision",
+            "description": "Wir glauben daran, den Prozess für unsere Kunden so einfach und stressfrei wie möglich zu gestalten. Unser Webshop ist darauf ausgelegt, ein nahtloses Einkaufs- und Surf-Erlebnis mit detaillierten Produktbeschreibungen und klaren Preisen zu bieten."
+        },
+        "expertise": {
+            "title": "Unsere Expertise mit Volvo Penta",
+            "description": "Obwohl wir verschiedene Motorenmarken bedienen, liegt unser starker Fokus auf Volvo Penta Teilen. Bekannt für ihre Zuverlässigkeit und Leistung, sind Volvo Penta Motoren ein Favorit. Wir bieten eine umfangreiche Auswahl an Teilen, um Ihre Bedürfnisse zu erfüllen."
+        }
+    },
+    "contactUs": {
+        "title": "Kontaktiere uns",
+        "subtitle": "Kontaktieren Sie uns für Anfragen oder Unterstützung.",
+        "info": {
+            "reachOut": "Erreichen Sie uns",
+            "mainAddress": "Hauptadresse",
+            "returnAddress": "Rücksendeadresse",
+            "monFri": "Mo - Fr :",
+            "saturday": "Samstag:",
+            "sunday": "Sonntag:",
+            "closed": "Geschlossen",
+            "pleaseNote": "Bitte beachten:",
+            "appointment": "Für Besuche haben wir nur nach Vereinbarung geöffnet."
+        },
+        "form": {
+            "firstName": "Vorname",
+            "lastName": "Nachname",
+            "email": "E-Mail",
+            "phone": "Telefonnummer",
+            "messageLabel": "Ihre Nachricht",
+            "messagePlaceholder": "Hinterlassen Sie eine Nachricht...",
+            "submit": "Absenden",
+            "thankYou": "Danke!",
+            "successMessage": "Ihre Nachricht wurde erfolgreich gesendet!",
+            "anotherMessage": "Eine weitere Nachricht senden"
+        },
+        "checkAssortment": {
+            "title": "Überprüfen Sie unser Sortiment",
+            "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
+            "button1": "Kontaktiere uns",
+            "button2": "Erreichen Sie uns"
+        }
+    },
+    "productListing": {
+        "showing": "Zeige",
+        "of": "von",
+        "results": "Ergebnissen",
+        "noProducts": "Es wurden keine Produkte gefunden, die Ihrer Auswahl entsprechen.",
+        "filterBy": "Filtern nach",
+        "category": "Kategorie",
+        "price": "Preis",
+        "sort": {
+            "sortBy": "Sortieren nach",
+            "default": "Standard",
+            "priceLowToHigh": "Preis: Aufsteigend",
+            "priceHighToLow": "Preis: Absteigend",
+            "newest": "Neueste"
+        },
+        "filters": {
+            "title": "Filter",
+            "price": "Nach Preis filtern",
+            "condition": "Nach Zustand filtern",
+            "subcategories": "Unterkategorien",
+            "categories": "Nach Kategorien filtern",
+            "brands": "Nach Marken filtern",
+            "model": "Nach Modell filtern",
+            "oem": "Nach OEM / Aftermarket filtern",
+            "new": "Neu",
+            "used": "Gebraucht"
+        }
+    }
+}

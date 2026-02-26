@@ -19,6 +19,17 @@
             "context": {
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -26,7 +37,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3"
           }
         ]
       }
@@ -41,13 +52,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/featured"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/featured"
           }
         ]
       }
@@ -62,13 +85,25 @@
           "methods": [
             "POST"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/refresh"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/refresh"
           }
         ]
       }
@@ -83,13 +118,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/subscriptions"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/subscriptions"
           }
         ]
       }
@@ -108,6 +155,17 @@
             "product_key": {
               "type": "string",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -115,7 +173,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/subscriptions/connect"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/subscriptions/connect"
           }
         ]
       }
@@ -134,6 +192,17 @@
             "product_key": {
               "type": "string",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -141,7 +210,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/subscriptions/activate-plugin"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/subscriptions/activate-plugin"
           }
         ]
       }
@@ -160,6 +229,17 @@
             "product_key": {
               "type": "string",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -167,7 +247,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/subscriptions/disconnect"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/subscriptions/disconnect"
           }
         ]
       }
@@ -186,6 +266,17 @@
             "product_key": {
               "type": "string",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -193,7 +284,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/subscriptions/activate"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/subscriptions/activate"
           }
         ]
       }
@@ -212,6 +303,17 @@
             "product_key": {
               "type": "string",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -219,7 +321,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/subscriptions/install-url"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/subscriptions/install-url"
           }
         ]
       }
@@ -237,6 +339,17 @@
           "args": {
             "product_id": {
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -244,7 +357,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/marketplace/create-order"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/marketplace/create-order"
           }
         ]
       }
@@ -359,6 +472,17 @@
             "slug": {
               "description": "Limit result set to resources with a specific slug.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -492,6 +616,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -499,12 +634,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/brands"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/brands"
           }
         ]
       }
     },
-    "/wc/v3/products/brands/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/brands/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -532,6 +667,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -671,6 +817,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -688,6 +845,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -832,6 +1000,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -839,7 +1018,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/brands/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/brands/batch"
           }
         ]
       }
@@ -966,6 +1145,17 @@
             "code": {
               "description": "Limit result set to resources with a specific code.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -1156,6 +1346,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -1163,12 +1364,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/coupons"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/coupons"
           }
         ]
       }
     },
-    "/wc/v3/coupons/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/coupons/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -1196,6 +1397,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -1389,6 +1601,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -1406,6 +1629,17 @@
               "default": false,
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -1604,6 +1838,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -1611,12 +1856,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/coupons/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/coupons/batch"
           }
         ]
       }
     },
-    "/wc/v3/customers/(?P\u003Ccustomer_id\u003E[\\d]+)/downloads": {
+    "/wc/v3/customers/(?P<customer_id>[\\d]+)/downloads": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -1639,6 +1884,17 @@
                 "view"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -1756,6 +2012,17 @@
                 "wholesalex_guest",
                 "wholesalex_b2b_role_1758808935742",
                 "wholesalex_b2b_role_1758809170858"
+              ],
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
               ],
               "required": false
             }
@@ -2016,6 +2283,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -2023,12 +2301,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/customers"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/customers"
           }
         ]
       }
     },
-    "/wc/v3/customers/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/customers/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -2056,6 +2334,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -2323,6 +2612,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -2346,6 +2646,17 @@
               "default": 0,
               "type": "integer",
               "description": "ID to reassign posts to.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -2618,6 +2929,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -2625,7 +2947,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/customers/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/customers/batch"
           }
         ]
       }
@@ -2646,6 +2968,17 @@
               "type": "string",
               "default": "",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -2653,12 +2986,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/layout-templates"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/layout-templates"
           }
         ]
       }
     },
-    "/wc/v3/layout-templates/(?P\u003Cid\u003E\\w[\\w\\s\\-]*)": {
+    "/wc/v3/layout-templates/(?P<id>\\w[\\w\\s\\-]*)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -2673,12 +3006,23 @@
               "description": "Unique identifier for the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/orders/(?P\u003Corder_id\u003E[\\d]+)/notes": {
+    "/wc/v3/orders/(?P<order_id>[\\d]+)/notes": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -2715,6 +3059,17 @@
                 "internal"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -2744,12 +3099,23 @@
               "description": "If true, this note will be attributed to the current user. If false, the note will be attributed to the system.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/orders/(?P\u003Corder_id\u003E[\\d]+)/notes/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/orders/(?P<order_id>[\\d]+)/notes/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -2780,6 +3146,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -2803,12 +3180,23 @@
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/orders/(?P\u003Corder_id\u003E[\\d]+)/refunds": {
+    "/wc/v3/orders/(?P<order_id>[\\d]+)/refunds": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -2978,6 +3366,17 @@
               "items": {
                 "type": "string"
               },
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -3374,12 +3773,23 @@
               "description": "When true, refunded items are restocked.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/orders/(?P\u003Corder_id\u003E[\\d]+)/refunds/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/orders/(?P<order_id>[\\d]+)/refunds/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -3410,6 +3820,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -3432,6 +3853,17 @@
               "default": true,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -3643,6 +4075,17 @@
               "items": {
                 "type": "string"
               },
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -4848,6 +5291,17 @@
               "description": "Set the action as manual so that the order note registers as \"added by user\".",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -4855,12 +5309,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/orders"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/orders"
           }
         ]
       }
     },
-    "/wc/v3/orders/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/orders/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -4888,6 +5342,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -6095,6 +6560,17 @@
               "description": "Set the action as manual so that the order note registers as \"added by user\".",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -6112,6 +6588,17 @@
               "default": false,
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -7324,6 +7811,17 @@
               "description": "Set the action as manual so that the order note registers as \"added by user\".",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -7331,12 +7829,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/orders/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/orders/batch"
           }
         ]
       }
     },
-    "/wc/v3/products/attributes/(?P\u003Cattribute_id\u003E[\\d]+)/terms": {
+    "/wc/v3/products/attributes/(?P<attribute_id>[\\d]+)/terms": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -7452,6 +7950,17 @@
               "description": "Limit result set to resources with a specific slug.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -7484,12 +7993,23 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/products/attributes/(?P\u003Cattribute_id\u003E[\\d]+)/terms/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/attributes/(?P<attribute_id>[\\d]+)/terms/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -7522,6 +8042,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -7562,6 +8093,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -7585,12 +8127,23 @@
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/products/attributes/(?P\u003Cattribute_id\u003E[\\d]+)/terms/batch": {
+    "/wc/v3/products/attributes/(?P<attribute_id>[\\d]+)/terms/batch": {
       "namespace": "wc/v3",
       "methods": [
         "POST",
@@ -7629,6 +8182,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -7654,6 +8218,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -7735,6 +8310,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -7742,12 +8328,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/attributes"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/attributes"
           }
         ]
       }
     },
-    "/wc/v3/products/attributes/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/attributes/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -7775,6 +8361,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -7860,6 +8457,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -7877,6 +8485,17 @@
               "default": true,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -7967,6 +8586,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -7974,7 +8604,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/attributes/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/attributes/batch"
           }
         ]
       }
@@ -8089,6 +8719,17 @@
             "slug": {
               "description": "Limit result set to resources with a specific slug.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -8222,6 +8863,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -8229,12 +8881,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/categories"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/categories"
           }
         ]
       }
     },
-    "/wc/v3/products/categories/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/categories/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -8262,6 +8914,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -8401,6 +9064,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -8418,6 +9092,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -8562,6 +9247,17 @@
               "description": "Menu order, used to custom sort the resource.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -8569,7 +9265,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/categories/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/categories/batch"
           }
         ]
       }
@@ -8619,6 +9315,17 @@
                 "desc"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -8626,7 +9333,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/custom-fields/names"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/custom-fields/names"
           }
         ]
       }
@@ -8775,6 +9482,17 @@
                 "trash"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -8826,6 +9544,17 @@
               "description": "Review rating (0 to 5).",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -8833,12 +9562,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/reviews"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/reviews"
           }
         ]
       }
     },
-    "/wc/v3/products/reviews/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/reviews/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -8866,6 +9595,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -8925,6 +9665,17 @@
               "description": "Review rating (0 to 5).",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -8942,6 +9693,17 @@
               "default": false,
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -9006,6 +9768,17 @@
               "description": "Review rating (0 to 5).",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -9013,7 +9786,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/reviews/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/reviews/batch"
           }
         ]
       }
@@ -9129,6 +9902,17 @@
               "description": "Limit result set to resources with a specific slug.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -9151,6 +9935,17 @@
               "description": "HTML description of the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -9158,12 +9953,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/shipping_classes"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/shipping_classes"
           }
         ]
       }
     },
-    "/wc/v3/products/shipping_classes/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/shipping_classes/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -9191,6 +9986,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -9221,6 +10027,17 @@
               "description": "HTML description of the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -9238,6 +10055,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -9273,6 +10101,17 @@
               "description": "HTML description of the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -9280,7 +10119,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/shipping_classes/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/shipping_classes/batch"
           }
         ]
       }
@@ -9310,6 +10149,17 @@
               "description": "HTML description of the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -9317,7 +10167,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/shipping_classes/slug-suggestion"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/shipping_classes/slug-suggestion"
           }
         ]
       }
@@ -9433,6 +10283,17 @@
               "description": "Limit result set to resources with a specific slug.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -9455,6 +10316,17 @@
               "description": "HTML description of the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -9462,12 +10334,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/tags"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/tags"
           }
         ]
       }
     },
-    "/wc/v3/products/tags/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/tags/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -9495,6 +10367,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -9525,6 +10408,17 @@
               "description": "HTML description of the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -9542,6 +10436,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -9577,6 +10482,17 @@
               "description": "HTML description of the resource.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -9584,7 +10500,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/tags/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/tags/batch"
           }
         ]
       }
@@ -9962,6 +10878,17 @@
             "virtual": {
               "description": "Limit result set to virtual products.",
               "type": "boolean",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -10658,11 +11585,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -10829,6 +11751,17 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -10836,12 +11769,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products"
           }
         ]
       }
     },
-    "/wc/v3/products/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -10869,6 +11802,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -11558,11 +12502,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -11727,6 +12666,17 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -11744,6 +12694,17 @@
               "default": false,
               "description": "Whether to bypass trash and force deletion.",
               "type": "boolean",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -12438,11 +13399,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -12607,6 +13563,17 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -12614,7 +13581,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/batch"
           }
         ]
       }
@@ -12911,6 +13878,17 @@
               "type": "integer",
               "default": 5,
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -12918,12 +13896,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/suggested-products"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/suggested-products"
           }
         ]
       }
     },
-    "/wc/v3/products/(?P\u003Cid\u003E[\\d]+)/duplicate": {
+    "/wc/v3/products/(?P<id>[\\d]+)/duplicate": {
       "namespace": "wc/v3",
       "methods": [
         "POST"
@@ -13612,11 +14590,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -13781,12 +14754,23 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/products/(?P\u003Cproduct_id\u003E[\\d]+)/variations": {
+    "/wc/v3/products/(?P<product_id>[\\d]+)/variations": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -14079,6 +15063,17 @@
                   "publish"
                 ]
               },
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -14491,11 +15486,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -14615,12 +15605,23 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/products/(?P\u003Cproduct_id\u003E[\\d]+)/variations/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/(?P<product_id>[\\d]+)/variations/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -14653,6 +15654,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -15063,11 +16075,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -15186,6 +16193,17 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -15209,12 +16227,23 @@
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/products/(?P\u003Cproduct_id\u003E[\\d]+)/variations/batch": {
+    "/wc/v3/products/(?P<product_id>[\\d]+)/variations/batch": {
       "namespace": "wc/v3",
       "methods": [
         "POST",
@@ -15623,11 +16652,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -15746,12 +16770,23 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/products/(?P\u003Cproduct_id\u003E[\\d]+)/variations/generate": {
+    "/wc/v3/products/(?P<product_id>[\\d]+)/variations/generate": {
       "namespace": "wc/v3",
       "methods": [
         "POST"
@@ -16193,12 +17228,6 @@
                       }
                     }
                   }
-                },
-                "purchase_price": {
-                  "validate_callback": "rest_validate_request_arg",
-                  "sanitize_callback": "rest_sanitize_request_arg",
-                  "description": "Product's purchase price.",
-                  "type": "number"
                 },
                 "supplier_id": {
                   "validate_callback": "rest_validate_request_arg",
@@ -16742,11 +17771,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -16865,6 +17889,17 @@
             "calc_backorders": {
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17036,6 +18071,17 @@
                 "type": "string"
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17043,7 +18089,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/refunds"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/refunds"
           }
         ]
       }
@@ -17090,6 +18136,17 @@
               "type": "string",
               "format": "date",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17097,7 +18154,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports/sales"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports/sales"
           }
         ]
       }
@@ -17144,6 +18201,17 @@
               "type": "string",
               "format": "date",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17151,7 +18219,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports/top_sellers"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports/top_sellers"
           }
         ]
       }
@@ -17175,6 +18243,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17182,7 +18261,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports/orders/totals"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports/orders/totals"
           }
         ]
       }
@@ -17206,6 +18285,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17213,7 +18303,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports/products/totals"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports/products/totals"
           }
         ]
       }
@@ -17237,6 +18327,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17244,7 +18345,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports/customers/totals"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports/customers/totals"
           }
         ]
       }
@@ -17268,6 +18369,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17275,7 +18387,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports/coupons/totals"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports/coupons/totals"
           }
         ]
       }
@@ -17299,6 +18411,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17306,7 +18429,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports/reviews/totals"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports/reviews/totals"
           }
         ]
       }
@@ -17330,6 +18453,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17337,7 +18471,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/reports"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/reports"
           }
         ]
       }
@@ -17352,13 +18486,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/settings"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/settings"
           }
         ]
       }
@@ -17377,18 +18523,30 @@
             "PUT",
             "PATCH"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/settings/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/settings/batch"
           }
         ]
       }
     },
-    "/wc/v3/settings/(?P\u003Cgroup_id\u003E[\\w-]+)": {
+    "/wc/v3/settings/(?P<group_id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -17403,12 +18561,23 @@
               "description": "Settings group ID.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/settings/(?P\u003Cgroup_id\u003E[\\w-]+)/batch": {
+    "/wc/v3/settings/(?P<group_id>[\\w-]+)/batch": {
       "namespace": "wc/v3",
       "methods": [
         "POST",
@@ -17440,12 +18609,23 @@
                 "array"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/settings/(?P\u003Cgroup_id\u003E[\\w-]+)/(?P\u003Cid\u003E[\\w-]+)": {
+    "/wc/v3/settings/(?P<group_id>[\\w-]+)/(?P<id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -17467,6 +18647,17 @@
             "id": {
               "description": "Unique identifier for the resource.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17498,6 +18689,17 @@
                 "boolean",
                 "integer",
                 "array"
+              ],
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
               ],
               "required": false
             }
@@ -17516,7 +18718,19 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         },
         {
           "methods": [
@@ -17532,6 +18746,17 @@
               "description": "Shipping zone order.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -17539,12 +18764,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/shipping/zones"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/shipping/zones"
           }
         ]
       }
     },
-    "/wc/v3/shipping/zones/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/shipping/zones/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -17562,6 +18787,17 @@
             "id": {
               "description": "Unique ID for the resource.",
               "type": "integer",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17586,6 +18822,17 @@
             "order": {
               "description": "Shipping zone order.",
               "type": "integer",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17605,12 +18852,23 @@
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/shipping/zones/(?P\u003Cid\u003E[\\d]+)/locations": {
+    "/wc/v3/shipping/zones/(?P<id>[\\d]+)/locations": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -17627,6 +18885,17 @@
             "id": {
               "description": "Unique ID for the resource.",
               "type": "integer",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17658,12 +18927,23 @@
                 "continent"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/shipping/zones/(?P\u003Czone_id\u003E[\\d]+)/methods": {
+    "/wc/v3/shipping/zones/(?P<zone_id>[\\d]+)/methods": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -17678,6 +18958,17 @@
             "zone_id": {
               "description": "Unique ID for the zone.",
               "type": "integer",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17798,12 +19089,23 @@
             "method_id": {
               "description": "Shipping method ID.",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/shipping/zones/(?P\u003Czone_id\u003E[\\d]+)/methods/(?P\u003Cinstance_id\u003E[\\d]+)": {
+    "/wc/v3/shipping/zones/(?P<zone_id>[\\d]+)/methods/(?P<instance_id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -17826,6 +19128,17 @@
             "instance_id": {
               "description": "Unique ID for the instance.",
               "type": "integer",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17949,6 +19262,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -17971,6 +19295,17 @@
               "default": false,
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -17998,6 +19333,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -18010,6 +19356,17 @@
               "description": "Tax class name.",
               "type": "string",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -18017,12 +19374,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/taxes/classes"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/taxes/classes"
           }
         ]
       }
     },
-    "/wc/v3/taxes/classes/(?P\u003Cslug\u003E\\w[\\w\\s\\-]*)": {
+    "/wc/v3/taxes/classes/(?P<slug>\\w[\\w\\s\\-]*)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -18037,6 +19394,17 @@
             "slug": {
               "description": "Unique slug for the resource.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -18055,6 +19423,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -18131,6 +19510,17 @@
                 "margin-0-used-product"
               ],
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -18218,6 +19608,17 @@
                 "type": "string"
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -18225,12 +19626,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/taxes"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/taxes"
           }
         ]
       }
     },
-    "/wc/v3/taxes/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/taxes/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -18258,6 +19659,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -18348,6 +19760,17 @@
                 "type": "string"
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -18365,6 +19788,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -18460,6 +19894,17 @@
                 "type": "string"
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -18467,7 +19912,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/taxes/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/taxes/batch"
           }
         ]
       }
@@ -18760,6 +20205,17 @@
                 ]
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -18767,7 +20223,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/variations"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/variations"
           }
         ]
       }
@@ -18881,6 +20337,17 @@
                 "disabled"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -18919,6 +20386,17 @@
               "type": "string",
               "description": "Webhook delivery URL.",
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -18926,12 +20404,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/webhooks"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/webhooks"
           }
         ]
       }
     },
-    "/wc/v3/webhooks/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/webhooks/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -18959,6 +20437,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -18999,6 +20488,17 @@
               "description": "Secret key used to generate a hash of the delivered webhook and provided in the request headers. This will default to a MD5 hash from the current user's ID|username if not provided.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -19016,6 +20516,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -19061,6 +20572,17 @@
               "description": "Secret key used to generate a hash of the delivered webhook and provided in the request headers. This will default to a MD5 hash from the current user's ID|username if not provided.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19068,7 +20590,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/webhooks/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/webhooks/batch"
           }
         ]
       }
@@ -19092,6 +20614,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19099,7 +20632,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/system_status"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/system_status"
           }
         ]
       }
@@ -19124,6 +20657,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19131,12 +20675,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/system_status/tools"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/system_status/tools"
           }
         ]
       }
     },
-    "/wc/v3/system_status/tools/(?P\u003Cid\u003E[\\w-]+)": {
+    "/wc/v3/system_status/tools/(?P<id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -19153,6 +20697,17 @@
             "id": {
               "description": "Unique identifier for the resource.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -19193,6 +20748,17 @@
               "description": "Tool return message.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19217,6 +20783,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19224,12 +20801,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/shipping_methods"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/shipping_methods"
           }
         ]
       }
     },
-    "/wc/v3/shipping_methods/(?P\u003Cid\u003E[\\w-]+)": {
+    "/wc/v3/shipping_methods/(?P<id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -19252,6 +20829,17 @@
                 "view"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -19278,6 +20866,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19285,12 +20884,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/payment_gateways"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/payment_gateways"
           }
         ]
       }
     },
-    "/wc/v3/payment_gateways/(?P\u003Cid\u003E[\\w-]+)": {
+    "/wc/v3/payment_gateways/(?P<id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -19317,6 +20916,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -19443,6 +21053,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19458,13 +21079,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/data"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/data"
           }
         ]
       }
@@ -19479,18 +21112,30 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/data/continents"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/data/continents"
           }
         ]
       }
     },
-    "/wc/v3/data/continents/(?P\u003Clocation\u003E[\\w-]+)": {
+    "/wc/v3/data/continents/(?P<location>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -19504,6 +21149,17 @@
             "continent": {
               "description": "2 character continent code.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -19520,18 +21176,30 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/data/countries"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/data/countries"
           }
         ]
       }
     },
-    "/wc/v3/data/countries/(?P\u003Clocation\u003E[\\w-]+)": {
+    "/wc/v3/data/countries/(?P<location>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -19545,6 +21213,17 @@
             "location": {
               "description": "ISO3166 alpha-2 country code.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -19561,13 +21240,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/data/currencies"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/data/currencies"
           }
         ]
       }
@@ -19582,18 +21273,30 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/data/currencies/current"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/data/currencies/current"
           }
         ]
       }
     },
-    "/wc/v3/data/currencies/(?P\u003Ccurrency\u003E[\\w-]{3})": {
+    "/wc/v3/data/currencies/(?P<currency>[\\w-]{3})": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -19607,6 +21310,17 @@
             "location": {
               "description": "ISO4217 currency code.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -19623,13 +21337,25 @@
           "methods": [
             "POST"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/paypal-standard/update-shipping"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/paypal-standard/update-shipping"
           }
         ]
       }
@@ -19644,13 +21370,25 @@
           "methods": [
             "POST"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/paypal-webhooks"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/paypal-webhooks"
           }
         ]
       }
@@ -19665,13 +21403,25 @@
           "methods": [
             "POST"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/paypal-buttons/create-order"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/paypal-buttons/create-order"
           }
         ]
       }
@@ -19686,18 +21436,30 @@
           "methods": [
             "POST"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/paypal-buttons/cancel-payment"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/paypal-buttons/cancel-payment"
           }
         ]
       }
     },
-    "/wc/v3/orders/(?P\u003Cid\u003E[\\d]+)/receipt": {
+    "/wc/v3/orders/(?P<id>[\\d]+)/receipt": {
       "namespace": "wc/v3",
       "methods": [
         "POST",
@@ -19731,6 +21493,17 @@
               "type": "boolean",
               "default": false,
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -19743,12 +21516,23 @@
               "description": "Unique identifier of the order.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/orders/(?P\u003Cid\u003E[\\d]+)/actions/email_templates": {
+    "/wc/v3/orders/(?P<id>[\\d]+)/actions/email_templates": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -19763,12 +21547,23 @@
               "description": "Unique identifier of the order.",
               "type": "integer",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/orders/(?P\u003Cid\u003E[\\d]+)/actions/send_email": {
+    "/wc/v3/orders/(?P<id>[\\d]+)/actions/send_email": {
       "namespace": "wc/v3",
       "methods": [
         "POST"
@@ -19819,12 +21614,23 @@
                 "woodmart_promotional_email"
               ],
               "required": true
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/orders/(?P\u003Cid\u003E[\\d]+)/actions/send_order_details": {
+    "/wc/v3/orders/(?P<id>[\\d]+)/actions/send_order_details": {
       "namespace": "wc/v3",
       "methods": [
         "POST"
@@ -19850,6 +21656,17 @@
               "description": "Whether to update the billing email of the order, even if it already has one.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19865,13 +21682,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/orders/statuses"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/orders/statuses"
           }
         ]
       }
@@ -19886,13 +21715,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/addons"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/addons"
           }
         ]
       }
@@ -19916,6 +21757,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19923,7 +21775,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard"
           }
         ]
       }
@@ -19947,6 +21799,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19954,7 +21817,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard/current-stock-value"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard/current-stock-value"
           }
         ]
       }
@@ -19988,6 +21851,17 @@
               ],
               "default": "today",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -19995,7 +21869,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard/lost-sales"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard/lost-sales"
           }
         ]
       }
@@ -20031,6 +21905,17 @@
               ],
               "default": "this_month",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -20038,7 +21923,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard/orders"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard/orders"
           }
         ]
       }
@@ -20074,6 +21959,17 @@
               ],
               "default": "this_month",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -20081,7 +21977,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard/promo-sales"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard/promo-sales"
           }
         ]
       }
@@ -20115,6 +22011,17 @@
               ],
               "default": "today",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -20122,7 +22029,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard/sales"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard/sales"
           }
         ]
       }
@@ -20172,6 +22079,17 @@
               ],
               "default": "this_year",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -20179,7 +22097,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard/statistics"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard/statistics"
           }
         ]
       }
@@ -20203,6 +22121,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -20210,7 +22139,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/dashboard/stock-control"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/dashboard/stock-control"
           }
         ]
       }
@@ -20347,6 +22276,17 @@
               "type": "string",
               "format": "date-time",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -20354,12 +22294,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/inbound-stock"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/inbound-stock"
           }
         ]
       }
     },
-    "/wc/v3/atum/inbound-stock/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/atum/inbound-stock/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -20383,6 +22323,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -20630,6 +22581,17 @@
             "custom_name": {
               "description": "Limit result set to the inventory logs with type 'other' and the specified custom name.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -21561,6 +23523,17 @@
               "description": "The custom name for the 'other' log types.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -21568,12 +23541,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/inventory-logs"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/inventory-logs"
           }
         ]
       }
     },
-    "/wc/v3/atum/inventory-logs/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/atum/inventory-logs/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -21601,6 +23574,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -22537,6 +24521,17 @@
               "description": "The custom name for the 'other' log types.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -22554,6 +24549,17 @@
               "default": false,
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -23495,6 +25501,17 @@
               "description": "The custom name for the 'other' log types.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -23502,12 +25519,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/inventory-logs/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/inventory-logs/batch"
           }
         ]
       }
     },
-    "/wc/v3/atum/inventory-logs/(?P\u003Corder_id\u003E[\\d]+)/notes": {
+    "/wc/v3/atum/inventory-logs/(?P<order_id>[\\d]+)/notes": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -23534,6 +25551,17 @@
                 "system"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -23557,12 +25585,23 @@
               "description": "If true, this note will be attributed to the current user. If false, the note will be attributed to the system.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/atum/inventory-logs/(?P\u003Corder_id\u003E[\\d]+)/notes/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/atum/inventory-logs/(?P<order_id>[\\d]+)/notes/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -23593,6 +25632,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -23615,6 +25665,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -23732,6 +25793,17 @@
               "description": "Limit result set to resources with a specific slug.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -23760,9 +25832,15 @@
               "type": "string",
               "required": false
             },
-            "barcode": {
-              "description": "The barcode used for all the products linked to this location.",
+            "wpml_language": {
               "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -23771,12 +25849,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/atum-locations"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/atum-locations"
           }
         ]
       }
     },
-    "/wc/v3/products/atum-locations/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/products/atum-locations/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -23804,6 +25882,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -23840,9 +25929,15 @@
               "type": "string",
               "required": false
             },
-            "barcode": {
-              "description": "The barcode used for all the products linked to this location.",
+            "wpml_language": {
               "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -23861,6 +25956,17 @@
               "default": false,
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -23902,9 +26008,15 @@
               "type": "string",
               "required": false
             },
-            "barcode": {
-              "description": "The barcode used for all the products linked to this location.",
+            "wpml_language": {
               "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -23913,7 +26025,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/products/atum-locations/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/products/atum-locations/batch"
           }
         ]
       }
@@ -24322,11 +26434,6 @@
               },
               "required": false
             },
-            "purchase_price": {
-              "description": "Product's purchase price.",
-              "type": "number",
-              "required": false
-            },
             "supplier_id": {
               "description": "The ID of the ATUM Supplier that is linked to the product.",
               "type": "integer",
@@ -24445,6 +26552,17 @@
               "description": "Backordered items (if backorders is enabled and it has a negative stock value).",
               "type": "number",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -24452,7 +26570,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/product-variations/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/product-variations/batch"
           }
         ]
       }
@@ -24477,6 +26595,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -24484,7 +26613,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/product-variations"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/product-variations"
           }
         ]
       }
@@ -24701,6 +26830,17 @@
             "multiple_suppliers": {
               "description": "Limit result set to purchase orders depending on their multiple_suppliers switch status.",
               "type": "boolean",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -25586,6 +27726,17 @@
               "description": "Whether the multiple_suppliers switch is enabled or not.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -25593,12 +27744,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/purchase-orders"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/purchase-orders"
           }
         ]
       }
     },
-    "/wc/v3/atum/purchase-orders/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/atum/purchase-orders/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -25626,6 +27777,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -26516,6 +28678,17 @@
               "description": "Whether the multiple_suppliers switch is enabled or not.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -26533,6 +28706,17 @@
               "default": false,
               "type": "boolean",
               "description": "Whether to bypass trash and force deletion.",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -27428,6 +29612,17 @@
               "description": "Whether the multiple_suppliers switch is enabled or not.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -27435,12 +29630,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/purchase-orders/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/purchase-orders/batch"
           }
         ]
       }
     },
-    "/wc/v3/atum/purchase-orders/(?P\u003Corder_id\u003E[\\d]+)/notes": {
+    "/wc/v3/atum/purchase-orders/(?P<order_id>[\\d]+)/notes": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -27467,6 +29662,17 @@
                 "system"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -27490,12 +29696,23 @@
               "description": "If true, this note will be attributed to the current user. If false, the note will be attributed to the system.",
               "type": "boolean",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/atum/purchase-orders/(?P\u003Corder_id\u003E[\\d]+)/notes/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/atum/purchase-orders/(?P<order_id>[\\d]+)/notes/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -27526,6 +29743,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -27549,6 +29777,17 @@
               "type": "boolean",
               "description": "Required to be true, as resource does not support trashing.",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -27564,13 +29803,25 @@
           "methods": [
             "GET"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/settings"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/settings"
           }
         ]
       }
@@ -27589,18 +29840,30 @@
             "PUT",
             "PATCH"
           ],
-          "args": []
+          "args": {
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
+            }
+          }
         }
       ],
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/settings/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/settings/batch"
           }
         ]
       }
     },
-    "/wc/v3/atum/settings/(?P\u003Cgroup_id\u003E[\\w-]+)": {
+    "/wc/v3/atum/settings/(?P<group_id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -27615,12 +29878,23 @@
               "description": "Settings group ID.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/atum/settings/(?P\u003Cgroup_id\u003E[\\w-]+)/batch": {
+    "/wc/v3/atum/settings/(?P<group_id>[\\w-]+)/batch": {
       "namespace": "wc/v3",
       "methods": [
         "POST",
@@ -27652,12 +29926,23 @@
                 "array"
               ],
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
       ]
     },
-    "/wc/v3/atum/settings/(?P\u003Cgroup_id\u003E[\\w-]+)/(?P\u003Cid\u003E[\\w-]+)": {
+    "/wc/v3/atum/settings/(?P<group_id>[\\w-]+)/(?P<id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -27679,6 +29964,17 @@
             "id": {
               "description": "Unique identifier for the resource.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -27710,6 +30006,17 @@
                 "boolean",
                 "integer",
                 "array"
+              ],
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
               ],
               "required": false
             }
@@ -28290,6 +30597,17 @@
               "description": "Limit response to orders modified after a given ISO8601 compliant date.",
               "type": "string",
               "format": "date-time",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -29004,6 +31322,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -29011,12 +31340,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/suppliers"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/suppliers"
           }
         ]
       }
     },
-    "/wc/v3/atum/suppliers/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/atum/suppliers/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -29044,6 +31373,17 @@
                 "edit"
               ],
               "default": "view",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -29764,6 +32104,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -29781,6 +32132,17 @@
               "default": false,
               "description": "Whether to bypass trash and force deletion.",
               "type": "boolean",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -30506,6 +32868,17 @@
                 }
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -30513,7 +32886,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/suppliers/batch"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/suppliers/batch"
           }
         ]
       }
@@ -30538,6 +32911,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -30545,12 +32929,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/tools"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/tools"
           }
         ]
       }
     },
-    "/wc/v3/atum/tools/(?P\u003Cid\u003E[\\w-]+)": {
+    "/wc/v3/atum/tools/(?P<id>[\\w-]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET",
@@ -30567,6 +32951,17 @@
             "id": {
               "description": "Unique identifier for the resource.",
               "type": "string",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -30611,6 +33006,17 @@
             "result": {
               "description": "Data returned in case there were.",
               "type": "array",
+              "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
               "required": false
             }
           }
@@ -30730,6 +33136,17 @@
               "description": "The app's internal atum store settings ID.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         },
@@ -30839,6 +33256,17 @@
               "description": "The app's internal atum store settings ID.",
               "type": "string",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -30846,7 +33274,7 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/full-export"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/full-export"
           }
         ]
       }
@@ -31016,6 +33444,17 @@
                 "type": "string"
               },
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -31023,12 +33462,12 @@
       "_links": {
         "self": [
           {
-            "href": "https://mps.digital-monkey.in/wp-json/wc/v3/atum/order-refunds"
+            "href": "https://marinepartsystem.com/wp-json/wc/v3/atum/order-refunds"
           }
         ]
       }
     },
-    "/wc/v3/atum/order-refunds/(?P\u003Cid\u003E[\\d]+)": {
+    "/wc/v3/atum/order-refunds/(?P<id>[\\d]+)": {
       "namespace": "wc/v3",
       "methods": [
         "GET"
@@ -31053,6 +33492,17 @@
               ],
               "default": "view",
               "required": false
+            },
+            "wpml_language": {
+              "type": "string",
+              "description": "WPML's language code",
+              "enum": [
+                "nl",
+                "en",
+                "de",
+                "es"
+              ],
+              "required": false
             }
           }
         }
@@ -31062,7 +33512,7 @@
   "_links": {
     "up": [
       {
-        "href": "https://mps.digital-monkey.in/wp-json/"
+        "href": "https://marinepartsystem.com/wp-json/"
       }
     ]
   }

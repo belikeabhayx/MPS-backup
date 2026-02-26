@@ -1,0 +1,157 @@
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { match } from '@formatjs/intl-localematcher'
+import Negotiator from 'negotiator'
+
+const locales = ['en', 'de', 'es', 'nl']
+const defaultLocale = 'en'
+
+// Define inverse mapping to know base paths for translated slugs
+const reverseCategoryMap: Record<string, string> = {
+    '/nl/product-categorie': 'nl',
+    '/de/produkt-kategorie': 'de',
+    '/es/categoria-producto': 'es',
+};
+
+const reverseProductMap: Record<string, string> = {
+    '/nl/product': 'nl',
+    '/de/produkt': 'de',
+    '/es/producto': 'es',
+};
+
+// Get the preferred locale, similar to how Next.js docs suggest
+function getLocale(request: NextRequest): string {
+    // Check if there is any supported locale in the pathname
+    const { pathname } = request.nextUrl
+    const pathnameHasLocale = locales.some(
+        (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
+    )
+
+    if (pathnameHasLocale) return ''
+
+    // Check translated slugs
+    for (const [prefix] of Object.entries(reverseCategoryMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            return '';
+        }
+    }
+    for (const [prefix] of Object.entries(reverseProductMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            return '';
+        }
+    }
+
+    // 1. Check if a cookie exists for the locale
+    const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value
+    if (cookieLocale && locales.includes(cookieLocale)) {
+        return cookieLocale
+    }
+
+    // 2. Negotiator expects plain object so we need to transform headers
+    const negotiatorHeaders: Record<string, string> = {}
+    request.headers.forEach((value, key) => (negotiatorHeaders[key] = value))
+
+    // 3. Use negotiator and intl-localematcher to get best locale
+    const languages = new Negotiator({ headers: negotiatorHeaders }).languages()
+
+    try {
+        return match(languages, locales, defaultLocale)
+    } catch (error) {
+        return defaultLocale
+    }
+}
+
+export function middleware(request: NextRequest) {
+    const { pathname } = request.nextUrl
+
+    // Skip Next.js internal paths and static files
+    if (
+        pathname.includes('.') ||
+        pathname.startsWith('/api/') ||
+        pathname.startsWith('/_next/') ||
+        pathname === '/favicon.ico' ||
+        pathname === '/manifest.ts' // Add any other root files to exclude
+    ) {
+        return NextResponse.next()
+    }
+
+    // 1. Rewrite localized category URLs to the internal /[locale]/product-category route
+    for (const [prefix, lang] of Object.entries(reverseCategoryMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            const internalPath = pathname.replace(prefix, `/${lang}/product-category`);
+
+            const requestHeaders = new Headers(request.headers);
+            requestHeaders.set('x-next-locale', lang);
+
+            const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), {
+                request: { headers: requestHeaders }
+            });
+
+            const localeCookie = request.cookies.get('NEXT_LOCALE')?.value;
+            if (localeCookie !== lang) {
+                response.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 30 * 24 * 60 * 60 });
+            }
+            return response;
+        }
+    }
+
+    // Rewrite localized product URLs to the internal /[locale]/product route
+    for (const [prefix, lang] of Object.entries(reverseProductMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            const internalPath = pathname.replace(prefix, `/${lang}/product`);
+
+            const requestHeaders = new Headers(request.headers);
+            requestHeaders.set('x-next-locale', lang);
+
+            const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), {
+                request: { headers: requestHeaders }
+            });
+
+            const localeCookie = request.cookies.get('NEXT_LOCALE')?.value;
+            if (localeCookie !== lang) {
+                response.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 30 * 24 * 60 * 60 });
+            }
+            return response;
+        }
+    }
+
+    // Check if there is any supported locale in the pathname
+    const pathnameHasLocale = locales.some(
+        (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
+    )
+
+    if (pathnameHasLocale) {
+        // Allow the request if it has a valid locale
+        // Also potentially set the cookie if it doesn't match the current locale
+        const locale = pathname.split('/')[1]
+        const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value
+
+        const requestHeaders = new Headers(request.headers)
+        requestHeaders.set('x-next-locale', locale)
+
+        const response = NextResponse.next({
+            request: {
+                headers: requestHeaders,
+            },
+        })
+        if (locale !== cookieLocale) {
+            response.cookies.set('NEXT_LOCALE', locale, { path: '/' })
+        }
+        return response
+    }
+
+    // Redirect if there is no locale
+    const locale = getLocale(request)
+    request.nextUrl.pathname = `/${locale}${pathname}`
+
+    // e.g. incoming request is /products
+    // The new URL is now /en/products
+    const response = NextResponse.redirect(request.nextUrl)
+    response.cookies.set('NEXT_LOCALE', locale, { path: '/' })
+    return response
+}
+
+export const config = {
+    // Matcher ignoring `/_next/` and `/api/`
+    matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+}

@@ -1,4 +1,3 @@
-import { ChevronDown, Heart } from "lucide-react";
 import { Suspense } from "react";
 import MobileNavbar from "./mobNavbar";
 import SearchInput from "./search-input";
@@ -8,17 +7,21 @@ import CartSheet from "../cart/cart-sheet";
 import AuthButton from "./AuthButton";
 import LanguageSwitcher from "./language-switcher";
 import { getLanguage } from "@/lib/api/language";
+import { getDynamicNavMenu } from "./nav-utils";
+import { getDictionary } from "@/lib/i18n/getDictionary";
 
 export default async function Navbar() {
   const currentLang = await getLanguage();
+  const dict = await getDictionary(currentLang);
+  const menuItems = await getDynamicNavMenu(currentLang, dict);
 
   return (
-    <header className="w-full border-b bg-white lg:h-[78px]">
+    <header className="relative z-50 w-full border-b bg-white lg:h-[78px]">
       <div className="hidden lg:flex mx-auto h-[78px] max-w-7xl items-center justify-between px-6">
 
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <Link href="/">
+          <Link href={`/${currentLang}`}>
             <img
               src="/logo.png"
               alt="MPS"
@@ -34,7 +37,7 @@ export default async function Navbar() {
 
           {/* Search */}
           <Suspense fallback={<div className="w-[337px] h-[39px]" />}>
-            <SearchInput />
+            <SearchInput placeholder={dict.nav.searchPlaceholder} />
           </Suspense>
 
           {/* Icons */}
@@ -52,7 +55,7 @@ export default async function Navbar() {
 
       {/* Mobile Navbar */}
       <Suspense fallback={<div className="h-[60px]" />}>
-        <MobileNavbar />
+        <MobileNavbar items={menuItems} currentLang={currentLang} />
       </Suspense>
       <CartSheet />
     </header>

@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { resolveLanguage } from "./api/language";
 
 const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL!;
 const COOKIE_NAME = "wp_auth_token";
@@ -68,7 +69,8 @@ export async function registerWithWP(
         password: string;
         firstName: string;
         lastName: string;
-    }
+    },
+    lang?: string
 ): Promise<{ success: true; data?: any } | { success: false; error: string }> {
     try {
         const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
@@ -79,8 +81,9 @@ export async function registerWithWP(
         }
 
         const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+        const language = await resolveLanguage(lang);
 
-        const response = await fetch(`${WP_URL}/wp-json/wc/v3/customers`, {
+        const response = await fetch(`${WP_URL}/wp-json/wc/v3/customers?wpml_language=${language}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

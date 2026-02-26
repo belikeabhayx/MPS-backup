@@ -10,6 +10,7 @@ interface PriceFilterProps {
     rangeMax: number;
     step?: number;
     onApply: (min: number, max: number) => void;
+    dict?: any;
 }
 
 const PriceFilter = ({
@@ -19,6 +20,7 @@ const PriceFilter = ({
     rangeMax,
     step = 1,
     onApply,
+    dict,
 }: PriceFilterProps) => {
     const [priceRange, setPriceRange] = useState([initialMinPrice, initialMaxPrice])
 
@@ -32,7 +34,7 @@ const PriceFilter = ({
 
     return (
         <div className="mb-8">
-            <h3 className="text-base font-medium text-slate-900 mb-4">Filter by price</h3>
+            <h3 className="text-base font-medium text-slate-900 mb-4">{dict?.productListing?.filters?.price || "Filter by price"}</h3>
             <div className="relative pt-6 pb-2">
                 <Slider
                     defaultValue={[initialMinPrice, initialMaxPrice]}
