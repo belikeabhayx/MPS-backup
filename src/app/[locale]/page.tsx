@@ -33,6 +33,7 @@ export async function generateStaticParams() {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(BASE_URL),
   title: "MarineSpareParts.com – Premium Marine Spare Parts & Engine Filters",
   description:
     "Shop premium marine spare parts, engine filters, fuel filters, and hydraulic components. OEM & aftermarket parts for boats and vessels worldwide. Fast worldwide shipping.",
