@@ -5,7 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBrands, fetchSubCategoriesAction } from "@/lib/actions";
 import { translateCategoryHref } from "@/lib/i18n-utils";
-import type { Brand } from "@/lib/api";
+import type { Brand } from "@/lib/api/types";
 import { Button } from "../ui/button";
 import {
   Select,

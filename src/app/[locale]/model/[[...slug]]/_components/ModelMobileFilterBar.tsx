@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { SlidersHorizontal, ArrowUpDown, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ModelFilterSidebar from './ModelFilterSidebar'
-import type { Brand, AttributeTerm } from '@/lib/api'
+import type { Brand, AttributeTerm } from '@/lib/api/types'
 
 interface ModelMobileFilterBarProps {
     models?: AttributeTerm[];

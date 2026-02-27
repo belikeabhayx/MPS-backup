@@ -3,7 +3,7 @@ import Footer from '@/components/footer/homeFooter';
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/nav-menu";
-import { getBlogPost, getAllPostSlugs } from '@/lib/api';
+import { getBlogPost, getAllPostSlugs } from '@/lib/api/blogs';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import ShareButtons from './ShareButtons';
@@ -14,7 +14,37 @@ import JsonLd from '@/components/seo/JsonLd';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
+// Enable dynamic params for ISR fallback
+export const dynamicParams = true;
 
+// Revalidate every hour for ISR
+export const revalidate = 3600;
+
+/**
+ * Generate static params for blog posts at build time
+ * This improves initial page load and SEO
+ */
+export async function generateStaticParams() {
+    try {
+        // Fetch all blog post slugs
+        const slugs = await getAllPostSlugs();
+        
+        // Generate params for each locale and post combination
+        const locales = ['en', 'de', 'es', 'nl'];
+        const params: { locale: string; slug: string }[] = [];
+        
+        for (const locale of locales) {
+            for (const { slug } of slugs.slice(0, 50)) { // Limit to first 50 posts
+                params.push({ locale, slug });
+            }
+        }
+        
+        return params;
+    } catch (error) {
+        console.error('Error generating static params for blogs:', error);
+        return [];
+    }
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;

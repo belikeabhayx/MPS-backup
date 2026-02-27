@@ -1,6 +1,8 @@
+import { unstable_cache } from 'next/cache';
 import { StoreProduct, ProductResult, ProductResponse } from './types';
 import { WC_STORE_URL } from './config';
 import { resolveLanguage } from './language';
+import { getAuthHeaders, getWooCommerceUrl } from './auth';
 
 // Minimal shape of a WooCommerce wc/v3 product for featured listing
 interface WcV3Product {
@@ -89,21 +91,7 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
     };
 }
 
-// ─── Helpers for wc/v3 auth ────────────────────────────────────────────────────
-
-function getAuthHeaders() {
-    const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
-    const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
-
-    if (!key || !secret) {
-        throw new Error('WooCommerce Consumer Key or Secret is missing in environment variables.');
-    }
-
-    const auth = Buffer.from(`${key}:${secret}`).toString('base64');
-    return {
-        Authorization: `Basic ${auth}`,
-    };
-}
+// Note: getAuthHeaders is now imported from './auth'
 
 // ─── Featured Products via wc/v3 (language-aware) ──────────────────────────────
 
@@ -319,114 +307,133 @@ export async function fetchProductBySlug(slug: string, lang?: string): Promise<P
  * Fetches the actual price range (min/max) for products, optionally filtered by category.
  * Uses two parallel API calls to get the cheapest and most expensive product.
  * Returns prices in euros (converted from minor units / cents).
+ * Cached for 24 hours using unstable_cache.
  */
-export async function fetchCollectionData(categoryId?: number, lang?: string): Promise<{ minPrice: number; maxPrice: number }> {
-    try {
-        const language = await resolveLanguage(lang);
-        const baseUrl = new URL(WC_STORE_URL);
-        const params = new URLSearchParams({
-            per_page: '1',
-            orderby: 'price',
-            wpml_language: language,
-        });
-        if (categoryId) {
-            params.set('category', categoryId.toString());
+export const fetchCollectionData = unstable_cache(
+    async (categoryId?: number, lang?: string): Promise<{ minPrice: number; maxPrice: number }> => {
+        try {
+            const language = await resolveLanguage(lang);
+            const baseUrl = new URL(WC_STORE_URL);
+            const params = new URLSearchParams({
+                per_page: '1',
+                orderby: 'price',
+                wpml_language: language,
+            });
+            if (categoryId) {
+                params.set('category', categoryId.toString());
+            }
+
+            // Fetch cheapest and most expensive products in parallel
+            const [cheapestRes, expensiveRes] = await Promise.all([
+                fetch(`${baseUrl}?${params.toString()}&order=asc`, { next: { revalidate: 86400 } }),
+                fetch(`${baseUrl}?${params.toString()}&order=desc`, { next: { revalidate: 86400 } }),
+            ]);
+
+            if (!cheapestRes.ok || !expensiveRes.ok) {
+                throw new Error('Failed to fetch price range');
+            }
+
+            const cheapest: StoreProduct[] = await cheapestRes.json();
+            const expensive: StoreProduct[] = await expensiveRes.json();
+
+            // Extract prices (API returns in minor units / cents)
+            const minPrice = cheapest.length > 0
+                ? Math.floor(parseInt(cheapest[0].prices.price) / 100)
+                : 0;
+            const maxPrice = expensive.length > 0
+                ? Math.ceil(parseInt(expensive[0].prices.price) / 100)
+                : 2000;
+
+            return { minPrice, maxPrice };
+        } catch (error) {
+            console.error('Error fetching price range:', error);
+            return { minPrice: 0, maxPrice: 2000 };
         }
-
-        // Fetch cheapest and most expensive products in parallel
-        const [cheapestRes, expensiveRes] = await Promise.all([
-            fetch(`${baseUrl}?${params.toString()}&order=asc`, { next: { revalidate: 86400 } }),
-            fetch(`${baseUrl}?${params.toString()}&order=desc`, { next: { revalidate: 86400 } }),
-        ]);
-
-        if (!cheapestRes.ok || !expensiveRes.ok) {
-            throw new Error('Failed to fetch price range');
-        }
-
-        const cheapest: StoreProduct[] = await cheapestRes.json();
-        const expensive: StoreProduct[] = await expensiveRes.json();
-
-        // Extract prices (API returns in minor units / cents)
-        const minPrice = cheapest.length > 0
-            ? Math.floor(parseInt(cheapest[0].prices.price) / 100)
-            : 0;
-        const maxPrice = expensive.length > 0
-            ? Math.ceil(parseInt(expensive[0].prices.price) / 100)
-            : 2000;
-
-        return { minPrice, maxPrice };
-    } catch (error) {
-        console.error('Error fetching price range:', error);
-        return { minPrice: 0, maxPrice: 2000 };
-    }
-}
+    },
+    ['collection-data-cache'],
+    { revalidate: 86400, tags: ['products', 'prices'] }
+);
 
 /**
  * Fetches ALL products in a category and computes attribute term + brand counts.
  * Returns attributes (Map: taxonomy → AttributeTerm[]) and brands (Brand[]),
  * all with counts specific to this category.
+ * Cached for 1 hour using unstable_cache.
  */
-export async function fetchCategoryAttributeCounts(
-    categoryId?: number,
-    lang?: string
-): Promise<{
-    attributes: Map<string, import('./types').AttributeTerm[]>;
-    brands: import('./types').Brand[];
-}> {
-    const emptyResult = { attributes: new Map<string, import('./types').AttributeTerm[]>(), brands: [] as import('./types').Brand[] };
+export const fetchCategoryAttributeCounts = unstable_cache(
+    async (
+        categoryId?: number,
+        lang?: string
+    ): Promise<{
+        attributes: Map<string, import('./types').AttributeTerm[]>;
+        brands: import('./types').Brand[];
+    }> => {
+        const emptyResult = { attributes: new Map<string, import('./types').AttributeTerm[]>(), brands: [] as import('./types').Brand[] };
 
-    if (!categoryId) {
-        // If no category is provided, fetch latest products to determine available filters
-        // We still limit to 100 to avoid performance issues
-    }
+        try {
+            const language = await resolveLanguage(lang);
+            // Fetch products (up to 100) to determine attribute counts
+            const params = new URLSearchParams({
+                per_page: '100',
+                wpml_language: language,
+            });
 
-    try {
-        const language = await resolveLanguage(lang);
-        // Fetch products (up to 100) to determine attribute counts
-        const params = new URLSearchParams({
-            per_page: '100',
-            wpml_language: language,
-        });
+            if (categoryId) {
+                params.append('category', categoryId.toString());
+            }
 
-        if (categoryId) {
-            params.append('category', categoryId.toString());
-        }
+            const url = `${WC_STORE_URL}?${params.toString()}`;
+            const response = await fetch(url, { next: { revalidate: 3600 } });
 
-        const url = `${WC_STORE_URL}?${params.toString()}`;
-        const response = await fetch(url, { next: { revalidate: 3600 } });
+            if (!response.ok) {
+                throw new Error('Failed to fetch products for attribute counts');
+            }
 
-        if (!response.ok) {
-            throw new Error('Failed to fetch products for attribute counts');
-        }
+            const products: StoreProduct[] = await response.json();
 
-        const products: StoreProduct[] = await response.json();
+            // --- Count attribute terms ---
+            const countMap = new Map<string, Map<string, { id: number; name: string; slug: string; count: number }>>();
 
-        // --- Count attribute terms ---
-        const countMap = new Map<string, Map<string, { id: number; name: string; slug: string; count: number }>>();
+            // --- Count brands ---
+            const brandMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
 
-        // --- Count brands ---
-        const brandMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
+            for (const product of products) {
+                // Count attributes
+                if (product.attributes) {
+                    for (const attr of product.attributes) {
+                        const taxonomy = attr.taxonomy;
+                        if (!taxonomy) continue;
 
-        for (const product of products) {
-            // Count attributes
-            if (product.attributes) {
-                for (const attr of product.attributes) {
-                    const taxonomy = attr.taxonomy;
-                    if (!taxonomy) continue;
+                        if (!countMap.has(taxonomy)) {
+                            countMap.set(taxonomy, new Map());
+                        }
 
-                    if (!countMap.has(taxonomy)) {
-                        countMap.set(taxonomy, new Map());
+                        const termMap = countMap.get(taxonomy)!;
+                        for (const term of attr.terms) {
+                            if (termMap.has(term.slug)) {
+                                termMap.get(term.slug)!.count++;
+                            } else {
+                                termMap.set(term.slug, {
+                                    id: term.id,
+                                    name: term.name,
+                                    slug: term.slug,
+                                    count: 1
+                                });
+                            }
+                        }
                     }
+                }
 
-                    const termMap = countMap.get(taxonomy)!;
-                    for (const term of attr.terms) {
-                        if (termMap.has(term.slug)) {
-                            termMap.get(term.slug)!.count++;
+                // Count brands
+                if (product.brands) {
+                    for (const brand of product.brands) {
+                        if (brandMap.has(brand.id)) {
+                            brandMap.get(brand.id)!.count++;
                         } else {
-                            termMap.set(term.slug, {
-                                id: term.id,
-                                name: term.name,
-                                slug: term.slug,
+                            brandMap.set(brand.id, {
+                                id: brand.id,
+                                name: brand.name,
+                                slug: brand.slug,
                                 count: 1
                             });
                         }
@@ -434,34 +441,20 @@ export async function fetchCategoryAttributeCounts(
                 }
             }
 
-            // Count brands
-            if (product.brands) {
-                for (const brand of product.brands) {
-                    if (brandMap.has(brand.id)) {
-                        brandMap.get(brand.id)!.count++;
-                    } else {
-                        brandMap.set(brand.id, {
-                            id: brand.id,
-                            name: brand.name,
-                            slug: brand.slug,
-                            count: 1
-                        });
-                    }
-                }
+            // Convert to final structures
+            const attributes = new Map<string, import('./types').AttributeTerm[]>();
+            for (const [taxonomy, termMap] of countMap) {
+                attributes.set(taxonomy, Array.from(termMap.values()));
             }
+
+            const brands = Array.from(brandMap.values());
+
+            return { attributes, brands };
+        } catch (error) {
+            console.error('Error fetching category attribute counts:', error);
+            return emptyResult;
         }
-
-        // Convert to final structures
-        const attributes = new Map<string, import('./types').AttributeTerm[]>();
-        for (const [taxonomy, termMap] of countMap) {
-            attributes.set(taxonomy, Array.from(termMap.values()));
-        }
-
-        const brands = Array.from(brandMap.values());
-
-        return { attributes, brands };
-    } catch (error) {
-        console.error('Error fetching category attribute counts:', error);
-        return emptyResult;
-    }
-}
+    },
+    ['category-attribute-counts-cache'],
+    { revalidate: 3600, tags: ['products', 'attributes', 'brands'] }
+);

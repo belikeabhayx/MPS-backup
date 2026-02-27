@@ -12,7 +12,7 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/client-nav-menu";
 import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
-import { fetchFeaturedProducts } from "@/lib/api";
+import { fetchFeaturedProducts } from "@/lib/api/products";
 import { fetchBlogs } from "@/lib/api/blogs";
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
@@ -20,9 +20,17 @@ import { getDictionary } from '@/lib/i18n/getDictionary';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.marinesparepartssystem.com";
 
-// Ensure the homepage is rendered per-request so it can
-// respond to the active language cookie.
-export const dynamic = "force-dynamic";
+// Revalidate every 5 minutes for ISR - balances freshness with performance
+export const revalidate = 300;
+
+/**
+ * Generate static params for all supported locales
+ * This enables static generation of the homepage for each locale
+ */
+export async function generateStaticParams() {
+    const locales = ['en', 'de', 'es', 'nl'];
+    return locales.map((locale) => ({ locale }));
+}
 
 export const metadata: Metadata = {
   title: "MarineSpareParts.com – Premium Marine Spare Parts & Engine Filters",
@@ -79,13 +87,13 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
   const params = await props.params;
   const locale = params.locale;
 
-  const dict = await getDictionary(locale);
-
-  const menuItems = await getDynamicNavMenu(locale);
-
-  const { products } = await fetchFeaturedProducts(12, locale);
-
-  const { posts } = await fetchBlogs(1, 9, locale);
+  // Fetch data in parallel for better performance
+  const [dict, menuItems, { products }, { posts }] = await Promise.all([
+    getDictionary(locale),
+    getDynamicNavMenu(locale),
+    fetchFeaturedProducts(12, locale),
+    fetchBlogs(1, 9, locale)
+  ]);
 
   const carouselPosts = posts.map((post: any) => ({
     id: post.id,

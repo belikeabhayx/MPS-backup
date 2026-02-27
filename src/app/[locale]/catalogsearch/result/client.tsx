@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import ProductCard from '@/components/category/ProductCard';
 import Pagination from '@/components/listing/Pagination';
-import type { ProductResult } from '@/lib/api';
+import type { ProductResult } from '@/lib/api/types';
 import { fetchProductsAction } from '@/lib/actions';
 
 export default function SearchResultsClient() {

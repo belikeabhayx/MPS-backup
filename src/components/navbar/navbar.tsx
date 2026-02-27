@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import MobileNavbar from "./mobNavbar";
 import SearchInput from "./search-input";
 import Link from "next/link";
@@ -22,10 +23,13 @@ export default async function Navbar() {
         {/* Logo */}
         <div className="flex items-center gap-2">
           <Link href="/">
-            <img
+            <Image
               src="/logo.png"
               alt="MPS"
+              width={132}
+              height={53}
               className="h-[53px] w-[132px]"
+              priority
             />
           </Link>
         </div>

@@ -1,6 +1,11 @@
 import { cookies, headers } from 'next/headers';
+import { cache } from 'react';
 
-export async function getLanguage() {
+/**
+ * Cached version of getLanguage to prevent duplicate executions
+ * within the same request. Uses React.cache for per-request deduplication.
+ */
+export const getLanguage = cache(async function getLanguage() {
     try {
         const headersList = await headers();
         const headerLocale = headersList.get('x-next-locale');
@@ -16,16 +21,16 @@ export async function getLanguage() {
         // default to 'en'.
         return 'en';
     }
-}
+});
 
 /**
  * Resolve the active language, preferring an explicit override when provided.
  * Falls back to the cookie-based language (or "en") when no override is given.
+ * Cached to prevent duplicate executions within the same request.
  */
-export async function resolveLanguage(lang?: string) {
+export const resolveLanguage = cache(async function resolveLanguage(lang?: string) {
     if (lang && lang.length > 0) {
         return lang;
     }
     return getLanguage();
-}
-
+});

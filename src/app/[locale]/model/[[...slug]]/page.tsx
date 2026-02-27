@@ -10,7 +10,7 @@ import NormalFooter from '@/components/footer/footer';
 import ContactUs from '@/components/contactUs/ContactUs';
 import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
-import { fetchProducts } from '@/lib/api'
+import { fetchProducts } from '@/lib/api/products'
 import { fetchBrands, fetchAttributeTerms } from '@/lib/actions'
 import { getLanguage } from '@/lib/api/language'
 import { getDictionary } from '@/lib/i18n/getDictionary'

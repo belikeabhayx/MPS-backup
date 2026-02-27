@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { fetchProducts, fetchCategories } from '@/lib/api';
-import { getAllPostSlugs } from '@/lib/api';
+import { fetchProducts } from '@/lib/api/products';
+import { fetchCategories } from '@/lib/api/categories';
+import { getAllPostSlugs } from '@/lib/api/blogs';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 

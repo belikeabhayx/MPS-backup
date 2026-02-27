@@ -6,7 +6,7 @@ import NormalFooter from '@/components/footer/footer'
 import SuggestedProduct from './_components/suggestedProduct'
 import Navbar from '@/components/navbar/navbar'
 import NavMenu from '@/components/navbar/nav-menu'
-import { fetchProductBySlug, fetchProducts } from '@/lib/api'
+import { fetchProductBySlug, fetchProducts } from '@/lib/api/products'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
@@ -20,7 +20,39 @@ interface PageProps {
     }>
 }
 
+// Enable dynamic params for ISR fallback
+export const dynamicParams = true;
 
+// Revalidate every hour for ISR
+export const revalidate = 3600;
+
+/**
+ * Generate static params for popular products at build time
+ * This improves initial page load and SEO
+ */
+export async function generateStaticParams() {
+    try {
+        // Fetch top products for static generation
+        const { products } = await fetchProducts('', 1, 50);
+        
+        // Generate params for each locale and product combination
+        const locales = ['en', 'de', 'es', 'nl'];
+        const params: { locale: string; slug: string }[] = [];
+        
+        for (const locale of locales) {
+            for (const product of products) {
+                if (product.slug) {
+                    params.push({ locale, slug: product.slug });
+                }
+            }
+        }
+        
+        return params;
+    } catch (error) {
+        console.error('Error generating static params for products:', error);
+        return [];
+    }
+}
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
     const params = await props.params;

@@ -3,7 +3,7 @@
 import { Suspense, useTransition } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
-import type { Category, Brand, AttributeTerm } from '@/lib/api'
+import type { Category, Brand, AttributeTerm } from '@/lib/api/types'
 import FilterCheckboxGroup from '@/components/listing/FilterCheckboxGroup'
 import PriceFilter from '@/components/listing/PriceFilter'
 

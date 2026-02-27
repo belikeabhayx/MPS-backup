@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react'
 import { useRouter, useSearchParams, usePathname } from 'next/navigation'
-import type { Brand, AttributeTerm } from '@/lib/api'
+import type { Brand, AttributeTerm } from '@/lib/api/types'
 import FilterCheckboxGroup from '@/components/listing/FilterCheckboxGroup'
 import PriceFilter from '@/components/listing/PriceFilter'
 

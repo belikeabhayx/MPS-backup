@@ -1,5 +1,6 @@
 "use server";
 
+import { unstable_cache } from "next/cache";
 import { Brand, AttributeTerm } from "./api/types";
 import { createOrder, CreateOrderPayload } from "./api/orders";
 import { getAuthSession } from "./auth";
@@ -9,6 +10,7 @@ import { fetchLiveCart } from "./api/cart";
 import { fetchSubCategories } from "./api/categories";
 import { fetchProducts } from "./api/products";
 import { resolveLanguage } from "./api/language";
+import { getAuthHeaders, getWooCommerceUrl } from "./api/auth";
 import { CartItem } from "@/store/useCartStore";
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 
@@ -103,74 +105,65 @@ export async function fetchFreeShippingThreshold(lang?: string): Promise<number 
     }
 }
 
-function getAuthHeaders() {
-    const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
-    const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+// Note: getAuthHeaders is now imported from './api/auth'
 
-    if (!key || !secret) {
-        throw new Error('WooCommerce Consumer Key or Secret is missing in environment variables.');
-    }
+/**
+ * Cached version of fetchBrands using unstable_cache
+ * Cache for 24 hours (86400 seconds) with language-specific keys
+ */
+export const fetchBrands = unstable_cache(
+    async (lang?: string): Promise<Brand[]> => {
+        try {
+            // 1. Fetch all brands from the brand taxonomy
+            const language = await resolveLanguage(lang);
+            const brandsResponse = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/brands')}?per_page=100&hide_empty=true&wpml_language=${language}`, {
+                headers: getAuthHeaders(),
+                next: { revalidate: 86400 }
+            });
 
-    const auth = Buffer.from(`${key}:${secret}`).toString('base64');
-    return {
-        Authorization: `Basic ${auth}`
-    };
-}
+            if (!brandsResponse.ok) {
+                console.error(`Failed to fetch brands taxonomy: ${brandsResponse.status}`);
+                return [];
+            }
 
-export async function fetchBrands(lang?: string): Promise<Brand[]> {
-    try {
-        console.log("Calling fetchBrands (direct, bypass cache)...");
-        // 1. Fetch all brands from the brand taxonomy
-        const language = await resolveLanguage(lang);
-        const brandsResponse = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/brands')}?per_page=100&hide_empty=true&wpml_language=${language}`, {
-            headers: getAuthHeaders(),
-            next: { revalidate: 86400 }
-        });
-
-        if (!brandsResponse.ok) {
-            console.error(`Failed to fetch brands taxonomy: ${brandsResponse.status}`);
+            const brandsTaxonomy: Brand[] = await brandsResponse.json();
+            return brandsTaxonomy;
+        } catch (error) {
+            console.error('Error fetching dynamic brands:', error);
             return [];
         }
-
-        const brandsTaxonomy: Brand[] = await brandsResponse.json();
-
-        console.log(`Successfully fetched ${brandsTaxonomy.length} brand taxonomy items.`);
-        return brandsTaxonomy;
-    } catch (error) {
-        console.error('Error fetching dynamic brands:', error);
-        return [];
-    }
-}
-
-/*
-export const fetchBrands = unstable_cache(
-    async (): Promise<Brand[]> => {
-        ...
     },
     ['brands-cache'],
     { revalidate: 86400, tags: ['brands'] }
 );
-*/
 
-export async function fetchAttributeTerms(attributeId: number, lang?: string): Promise<AttributeTerm[]> {
-    try {
-        const language = await resolveLanguage(lang);
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true&wpml_language=${language}`, {
-            headers: getAuthHeaders(),
-            next: { revalidate: 86400 }
-        });
+/**
+ * Cached version of fetchAttributeTerms using unstable_cache
+ * Cache for 24 hours (86400 seconds) with attribute and language-specific keys
+ */
+export const fetchAttributeTerms = unstable_cache(
+    async (attributeId: number, lang?: string): Promise<AttributeTerm[]> => {
+        try {
+            const language = await resolveLanguage(lang);
+            const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true&wpml_language=${language}`, {
+                headers: getAuthHeaders(),
+                next: { revalidate: 86400 }
+            });
 
-        if (!response.ok) {
-            throw new Error('Failed to fetch attribute terms');
+            if (!response.ok) {
+                throw new Error('Failed to fetch attribute terms');
+            }
+
+            const terms: AttributeTerm[] = await response.json();
+            return terms;
+        } catch (error) {
+            console.error(`Error fetching terms for attribute ${attributeId}:`, error);
+            return [];
         }
-
-        const terms: AttributeTerm[] = await response.json();
-        return terms;
-    } catch (error) {
-        console.error(`Error fetching terms for attribute ${attributeId}:`, error);
-        return [];
-    }
-}
+    },
+    ['attribute-terms-cache'],
+    { revalidate: 86400, tags: ['attributes'] }
+);
 
 export async function fetchSubCategoriesAction(parentId: number, lang?: string) {
     return fetchSubCategories(parentId, lang);

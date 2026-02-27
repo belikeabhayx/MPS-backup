@@ -11,7 +11,8 @@ import NormalFooter from '@/components/footer/footer';
 import ContactUs from '@/components/contactUs/ContactUs';
 import MobileFilterBar from '@/components/listing/MobileFilterBar'
 import Footer from '@/components/footer/homeFooter'
-import { fetchProducts, fetchCategories, fetchCategoryBySlug, fetchSubCategories, fetchCollectionData, fetchCategoryAttributeCounts } from '@/lib/api'
+import { fetchProducts, fetchCollectionData, fetchCategoryAttributeCounts } from '@/lib/api/products'
+import { fetchCategories, fetchCategoryBySlug, fetchSubCategories } from '@/lib/api/categories'
 import { AttributeFilter } from '@/lib/api/products'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
@@ -23,6 +24,44 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepar
 interface CategoryPageProps {
     params: Promise<{ locale: string; slug?: string[] }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+// Enable dynamic params for ISR fallback
+export const dynamicParams = true;
+
+// Revalidate every hour for ISR
+export const revalidate = 3600;
+
+/**
+ * Generate static params for category pages at build time
+ * This improves initial page load and SEO
+ */
+export async function generateStaticParams() {
+    try {
+        // Fetch all categories
+        const categories = await fetchCategories();
+        
+        // Generate params for each locale and category combination
+        const locales = ['en', 'de', 'es', 'nl'];
+        const params: { locale: string; slug?: string[] }[] = [];
+        
+        for (const locale of locales) {
+            // Add root category page (no slug)
+            params.push({ locale });
+            
+            // Add each category slug
+            for (const category of categories) {
+                if (category.slug) {
+                    params.push({ locale, slug: [category.slug] });
+                }
+            }
+        }
+        
+        return params;
+    } catch (error) {
+        console.error('Error generating static params for categories:', error);
+        return [];
+    }
 }
 
 export async function generateMetadata(props: CategoryPageProps): Promise<Metadata> {
