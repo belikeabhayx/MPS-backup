@@ -1,4 +1,6 @@
 import { fetchReviews, ReviewResult } from "@/lib/api/reviews";
+import { getDictionary } from "@/lib/i18n/getDictionary";
+import { getLanguage } from "@/lib/api/language";
 import TestimonialCarousel from "./testimonials";
 
 // Fallback data used when the API returns no reviews
@@ -33,6 +35,8 @@ export const FALLBACK_REVIEWS: ReviewResult[] = [
 ];
 
 export default async function TestimonialsSection() {
+    const lang = await getLanguage();
+    const dict = await getDictionary(lang);
     let reviews: ReviewResult[] = [];
 
     try {
@@ -45,5 +49,5 @@ export default async function TestimonialsSection() {
         reviews = FALLBACK_REVIEWS;
     }
 
-    return <TestimonialCarousel reviews={reviews} />;
+    return <TestimonialCarousel reviews={reviews} dict={dict} />;
 }

@@ -20,7 +20,7 @@ interface FeaturedProductProps {
     dict?: any;
 }
 
-const ProductItem = ({ product }: { product: ProductResult }) => {
+const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
@@ -56,7 +56,7 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
                     {/* Sale badge */}
                     {product.isOnSale && product.salePercentage && (
                         <Badge className="absolute top-3 left-3 bg-[#5cb85c] text-white text-[10px] font-semibold px-2 py-1 rounded-md border-none shadow-sm z-10">
-                            SALE {product.salePercentage}%
+                            {dict?.common?.sale || "SALE"} {product.salePercentage}%
                         </Badge>
                     )}
 
@@ -137,7 +137,7 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
                         }}
                         className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"
                     >
-                        + Add to cart
+                        + {dict?.common?.addToCart || "Add to cart"}
                     </Button>
                 </CardContent>
             </Card>
@@ -233,7 +233,7 @@ const FeaturedProduct = ({ products = [], dict }: FeaturedProductProps) => {
             <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-10 gap-5 md:gap-4">
                 <div className="w-full md:w-auto flex flex-col items-center md:items-start">
                     <h2 className="text-center md:text-left text-2xl md:text-5xl font-serif text-[#0f172a] mb-3">{dict?.home?.featured || "Featured Products"}</h2>
-                    <p className="text-center md:text-left text-sm md:text-lg font-satoshi">A snapshot of what ships daily from our warehouse.</p>
+                    <p className="text-center md:text-left text-sm md:text-lg font-satoshi">{dict?.home?.featuredDesc || "A snapshot of what ships daily from our warehouse."}</p>
                 </div>
                 <Link href="/category" className="mt-2 md:mt-0 hidden md:block">
                     <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi">
@@ -246,7 +246,7 @@ const FeaturedProduct = ({ products = [], dict }: FeaturedProductProps) => {
                 <div className="swiper-wrapper pb-8">
                     {products.map((product) => (
                         <div key={product.id} className="swiper-slide w-auto!">
-                            <ProductItem product={product} />
+                            <ProductItem product={product} dict={dict} />
                         </div>
                     ))}
                 </div>

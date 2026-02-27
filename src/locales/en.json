@@ -13,6 +13,21 @@
         "returns": "14 Days Return"
     },
     "footer": {
+        "shopByBrand": "Shop by Brand",
+        "addresses": "Addresses",
+        "mainAddress": "Main Address:",
+        "returnAddress": "Return Goods Address",
+        "deliveryPartner": "Our Delivery Partner",
+        "privacyPolicy": "Privacy policy",
+        "termsConditions": "Terms & conditions",
+        "paymentDelivery": "Payment & delivery",
+        "rightOfWithdrawal": "Right of withdrawal",
+        "legalNotice": "Legal notice",
+        "specialists": "Specialists in Volvo Penta, Yanmar, Vetus and Nanni marine parts.",
+        "phone": "Phone:",
+        "email": "Email:",
+        "coc": "COC:",
+        "vat": "VAT:",
         "quickLinks": "Quick Links",
         "contactUs": "Contact Us",
         "allRightsReserved": "All rights reserved",
@@ -29,6 +44,12 @@
             "placeholder": "Enter your email address",
             "subscribe": "Subscribe"
         }
+    },
+    "common": {
+        "shopNow": "Shop Now",
+        "browseAll": "Browse all",
+        "addToCart": "Add to cart",
+        "sale": "SALE"
     },
     "home": {
         "hero": {
@@ -47,10 +68,23 @@
             "button": "Browse all"
         },
         "featured": "Featured Products",
+        "featuredDesc": "A snapshot of what ships daily from our warehouse.",
         "popular": "Popular Categories",
+        "popularDesc": "Quick access to the brands and systems you work with most.",
         "latestNews": "Latest News",
         "viewAll": "View All",
         "trust": "Trusted by professionals worldwide",
+        "testimonials": {
+            "title": "Our customers",
+            "subtitle": "are satisfied",
+            "rateUs": "Customers rate us with",
+            "basedOn": "based on",
+            "reviews": "reviews",
+            "excellent": "Excellent",
+            "veryGood": "Very Good",
+            "good": "Good",
+            "verifiedBuyer": "Verified buyer"
+        },
         "inventory": {
             "values": "Our Values",
             "titles": [

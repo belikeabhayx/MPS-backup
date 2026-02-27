@@ -13,6 +13,21 @@
         "returns": "14 Tage Rückgabe"
     },
     "footer": {
+        "shopByBrand": "Nach Marke einkaufen",
+        "addresses": "Adressen",
+        "mainAddress": "Hauptadresse:",
+        "returnAddress": "Rücksendeadresse",
+        "deliveryPartner": "Unser Lieferpartner",
+        "privacyPolicy": "Datenschutzrichtlinie",
+        "termsConditions": "Geschäftsbedingungen",
+        "paymentDelivery": "Zahlung & Lieferung",
+        "rightOfWithdrawal": "Widerrufsrecht",
+        "legalNotice": "Impressum",
+        "specialists": "Spezialisten für Volvo Penta, Yanmar, Vetus und Nanni Schiffsteile.",
+        "phone": "Telefon:",
+        "email": "E-Mail:",
+        "coc": "Handelsregister:",
+        "vat": "USt-IdNr.:",
         "quickLinks": "Schnellzugriff",
         "contactUs": "Kontaktiere uns",
         "allRightsReserved": "Alle Rechte vorbehalten",
@@ -29,6 +44,12 @@
             "placeholder": "Geben Sie Ihre E-Mail-Adresse ein",
             "subscribe": "Abonnieren"
         }
+    },
+    "common": {
+        "shopNow": "Jetzt kaufen",
+        "browseAll": "Alle ansehen",
+        "addToCart": "In den Warenkorb",
+        "sale": "ANGEBOT"
     },
     "home": {
         "hero": {
@@ -47,10 +68,23 @@
             "button": "Alle ansehen"
         },
         "featured": "Ausgewählte Produkte",
+        "featuredDesc": "Ein Überblick über das, was täglich aus unserem Lager versendet wird.",
         "popular": "Beliebte Kategorien",
+        "popularDesc": "Schneller Zugriff auf die Marken und Systeme, mit denen Sie am häufigsten arbeiten.",
         "latestNews": "Aktuelle Nachrichten",
         "viewAll": "Alle ansehen",
         "trust": "Weltweit von Profis vertraut",
+        "testimonials": {
+            "title": "Unsere Kunden",
+            "subtitle": "sind zufrieden",
+            "rateUs": "Kunden bewerten uns mit",
+            "basedOn": "basierend auf",
+            "reviews": "Bewertungen",
+            "excellent": "Ausgezeichnet",
+            "veryGood": "Sehr gut",
+            "good": "Gut",
+            "verifiedBuyer": "Verifizierter Käufer"
+        },
         "inventory": {
             "values": "Unsere Werte",
             "titles": [

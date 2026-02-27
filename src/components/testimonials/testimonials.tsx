@@ -9,9 +9,10 @@ import type { ReviewResult } from '@/lib/api/reviews';
 
 interface Props {
     reviews: ReviewResult[];
+    dict?: any;
 }
 
-const TestimonialCarousel: React.FC<Props> = ({ reviews }) => {
+const TestimonialCarousel: React.FC<Props> = ({ reviews, dict }) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
@@ -106,12 +107,12 @@ const TestimonialCarousel: React.FC<Props> = ({ reviews }) => {
                 {/* Header */}
                 <div className="text-center mb-12">
                     <h2 className="text-2xl md:text-5xl font-serif mb-4">
-                        Our customers
+                        {dict?.home?.testimonials?.title || "Our customers"}
                         <br />
-                        are satisfied
+                        {dict?.home?.testimonials?.subtitle || "are satisfied"}
                     </h2>
                     <div className="flex items-center justify-center gap-2 text-[#00000099] font-satoshi text-sm md:text-base">
-                        <span>Customers rate us with</span>
+                        <span>{dict?.home?.testimonials?.rateUs || "Customers rate us with"}</span>
                         <div className="flex gap-1">
                             {[...Array(5)].map((_, i) => (
                                 <svg key={i} className="w-5 h-5 fill-current" viewBox="0 0 20 20">
@@ -121,7 +122,7 @@ const TestimonialCarousel: React.FC<Props> = ({ reviews }) => {
                         </div>
                     </div>
                     <p className="mt-1 text-sm md:text-base text-[#00000099]">
-                        {avgRating} / 5 based on {reviews.length} review{reviews.length !== 1 ? 's' : ''}.
+                        {avgRating} / 5 {dict?.home?.testimonials?.basedOn || "based on"} {reviews.length} {dict?.home?.testimonials?.reviews || "reviews"}.
                     </p>
                 </div>
 
@@ -136,7 +137,11 @@ const TestimonialCarousel: React.FC<Props> = ({ reviews }) => {
                                 <div className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow w-full max-w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
                                     <div>
                                         <h3 className="text-xl md:text-2xl font-medium text-[#263586] mb-4 font-satoshi">
-                                            {review.rating === 5 ? 'Excellent' : review.rating >= 4 ? 'Very Good' : 'Good'}
+                                            {review.rating === 5 
+                                                ? (dict?.home?.testimonials?.excellent || 'Excellent') 
+                                                : review.rating >= 4 
+                                                    ? (dict?.home?.testimonials?.veryGood || 'Very Good') 
+                                                    : (dict?.home?.testimonials?.good || 'Good')}
                                         </h3>
                                         <p className="text-[#000000] mb-4 leading-relaxed line-clamp-4 font-satoshi text-sm md:text-base">
                                             {review.content}
@@ -163,7 +168,7 @@ const TestimonialCarousel: React.FC<Props> = ({ reviews }) => {
                                             <p className="mt-2 text-[#263586]">
                                                 <span className="font-semibold">{review.author}</span>
                                                 {review.verified && (
-                                                    <span className="text-gray-400"> • Verified buyer</span>
+                                                    <span className="text-gray-400"> • {dict?.home?.testimonials?.verifiedBuyer || "Verified buyer"}</span>
                                                 )}
                                             </p>
                                         </div>

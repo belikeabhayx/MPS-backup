@@ -13,6 +13,21 @@
         "returns": "14 Dagen Retour"
     },
     "footer": {
+        "shopByBrand": "Winkel per merk",
+        "addresses": "Adressen",
+        "mainAddress": "Hoofdadres:",
+        "returnAddress": "Retouradres",
+        "deliveryPartner": "Onze bezorgpartner",
+        "privacyPolicy": "Privacybeleid",
+        "termsConditions": "Algemene voorwaarden",
+        "paymentDelivery": "Betaling & levering",
+        "rightOfWithdrawal": "Herroepingsrecht",
+        "legalNotice": "Juridische kennisgeving",
+        "specialists": "Specialisten in Volvo Penta, Yanmar, Vetus en Nanni scheepsonderdelen.",
+        "phone": "Telefoon:",
+        "email": "E-mail:",
+        "coc": "KvK:",
+        "vat": "BTW:",
         "quickLinks": "Snelle Links",
         "contactUs": "Neem contact op",
         "allRightsReserved": "Alle rechten voorbehouden",
@@ -29,6 +44,12 @@
             "placeholder": "Voer uw e-mailadres in",
             "subscribe": "Abonneren"
         }
+    },
+    "common": {
+        "shopNow": "Nu kopen",
+        "browseAll": "Bekijk alles",
+        "addToCart": "In winkelwagen",
+        "sale": "AANBIEDING"
     },
     "home": {
         "hero": {
@@ -47,10 +68,23 @@
             "button": "Bekijk alles"
         },
         "featured": "Uitgelichte Producten",
+        "featuredDesc": "Een overzicht van wat dagelijks vanuit ons magazijn wordt verzonden.",
         "popular": "Populaire Categorieën",
+        "popularDesc": "Snelle toegang tot de merken en systemen waarmee u het meest werkt.",
         "latestNews": "Laatste Nieuws",
         "viewAll": "Bekijk alles",
         "trust": "Vertrouwd door professionals wereldwijd",
+        "testimonials": {
+            "title": "Onze klanten",
+            "subtitle": "zijn tevreden",
+            "rateUs": "Klanten beoordelen ons met",
+            "basedOn": "gebaseerd op",
+            "reviews": "beoordelingen",
+            "excellent": "Uitstekend",
+            "veryGood": "Zeer goed",
+            "good": "Goed",
+            "verifiedBuyer": "Geverifieerde koper"
+        },
         "inventory": {
             "values": "Onze Waarden",
             "titles": [

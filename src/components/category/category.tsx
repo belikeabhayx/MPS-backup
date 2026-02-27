@@ -97,7 +97,7 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
             <div className="container mx-auto px-4">
                 <div className="mb-10">
                     <h2 className="text-[24px] md:text-4xl md:text-5xl font-serif text-slate-900 mb-3 text-center md:text-left">{dict?.home?.popular || "Popular Categories"}</h2>
-                    <p className="text-slate-500 text-[14px] md:text-lg max-w-md font-satoshi text-center md:text-left">Quick access to the brands and <br /> systems you work with most.</p>
+                    <p className="text-slate-500 text-[14px] md:text-lg max-w-md font-satoshi text-center md:text-left">{dict?.home?.popularDesc || "Quick access to the brands and systems you work with most."}</p>
                 </div>
 
                 <div ref={swiperRef} className="swiper overflow-visible pb-4">
@@ -106,16 +106,16 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
                         <div className="swiper-slide !h-auto">
                             <Card className="h-[232px] md:h-[337px] w-[168px] md:w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
                                 <div className="absolute w-[125.3px] md:w-[182px] h-[26.16px] md:h-auto flex items-center justify-center md:block text-center top-0 left-6 bg-[#3b4b8c] text-white text-[6.89px] md:text-[10px] font-bold px-0 md:px-3 md:py-1.5 rounded-b-md z-10 tracking-wider">
-                                    FEATURED CATEGORY
+                                    {dict?.home?.featured || "FEATURED"}
                                 </div>
 
                                 <div className="pt-14 px-4 pb-2 relative z-10">
-                                    <h3 className="text-[19.55px] md:text-3xl text-slate-900 mb-3 font-serif">Engine Parts</h3>
-                                    <p className="text-slate-500 text-[9.64px] md:text-sm mb-4 font-satoshi">
-                                        All core components around your marine engine: cooling, exhaust, fuel, gaskets and more.
+                                    <h3 className="text-[19.55px] md:text-3xl text-slate-900 mb-3 font-serif">{dict?.home?.hero?.engineParts || "Engine Parts"}</h3>
+                                    <p className="text-slate-500 text-[9.64px] md:text-sm mb-4 font-satoshi line-clamp-3">
+                                        {dict?.home?.hero?.enginePartsDesc || "All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."}
                                     </p>
                                     <Link href="#" className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
-                                        Shop Now <ArrowRight className="ml-1 w-4 h-4" />
+                                        {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-4 h-4" />
                                     </Link>
                                 </div>
 
@@ -139,12 +139,12 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
                             <div key={item} className="swiper-slide !h-auto">
                                 <Card className="h-[232px] md:h-[337px] w-[168px] md:w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
                                     <div className="pt-14 px-4 pb-2 relative z-10">
-                                        <h3 className="text-[19.55px] md:text-3xl font-serif text-slate-900 mb-3">Service Parts</h3>
-                                        <p className="text-slate-500 text-[9.64px] md:text-sm mb-4 font-satoshi">
-                                            Filters, oils, belts, impellers and complete service kits for your servicing.
+                                        <h3 className="text-[19.55px] md:text-3xl font-serif text-slate-900 mb-3">{dict?.home?.hero?.serviceParts || "Service Parts"}</h3>
+                                        <p className="text-slate-500 text-[9.64px] md:text-sm mb-4 font-satoshi line-clamp-3">
+                                            {dict?.home?.hero?.servicePartsDesc || "Filters, oils, belts, impellers and complete service kits for your servicing."}
                                         </p>
                                         <Link href="#" className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
-                                            Shop Now <ArrowRight className="ml-1 w-4 h-4" />
+                                            {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-4 h-4" />
                                         </Link>
                                     </div>
 
@@ -167,10 +167,10 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
                         <div className="swiper-slide !h-auto">
                             <Card className="h-full border border-[#0000001A] shadow-sm hover:shadow-md transition-shadow duration-300 bg-[#F8FAFC] flex flex-col justify-center items-center text-center p-6 min-h-[232px] md:min-h-[337px] w-[168px] md:w-full">
                                 <h3 className="text-[19.55px] md:text-3xl font-serif text-slate-900 mb-6 leading-tight">
-                                    Browse all <br /> categories
+                                    {dict?.home?.browse?.title || "Browse all categories"}
                                 </h3>
                                 <Button className="bg-[#3b4b8c] hover:bg-[#2d3a6e] text-white rounded-md px-6 py-2 h-auto text-sm font-medium">
-                                    Browse all <ArrowRight className="ml-2 w-4 h-4" />
+                                    {dict?.common?.browseAll || "Browse all"} <ArrowRight className="ml-2 w-4 h-4" />
                                 </Button>
                             </Card>
                         </div>

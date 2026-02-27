@@ -26,7 +26,7 @@ export default async function Hero() {
               <p className="text-xs md:text-sm tracking-widest text-white uppercase font-satoshi font-bold mt-4">
                 {dict.home.hero.tagline}
               </p>
-              <h1 className="text-[24px] md:text-[40px] font-bold text-white mt-2 font-serif mb-5 lg:mb-0">
+              <h1 className={`text-[24px] font-bold text-white mt-2 font-serif mb-5 lg:mb-0 ${lang === 'en' ? 'md:text-[40px]' : 'md:text-[32px]'}`}>
                 {dict.home.hero.title}
               </h1>
             </div>
@@ -43,6 +43,7 @@ export default async function Hero() {
                 title={dict.home.hero.engineParts}
                 description={dict.home.hero.enginePartsDesc}
                 href="/product-category/engine-parts"
+                shopNowText={dict.common?.shopNow}
               />
             </div>
 
@@ -51,11 +52,12 @@ export default async function Hero() {
                 title={dict.home.hero.serviceParts}
                 description={dict.home.hero.servicePartsDesc}
                 href="/product-category/engine-service-parts"
+                shopNowText={dict.common?.shopNow}
               />
             </div>
           </div>
 
-          <CategoryCard title={dict.home.hero.engine} large href="/product-category/engines" />
+          <CategoryCard title={dict.home.hero.engine} large href="/product-category/engines" shopNowText={dict.common?.shopNow} />
         </div>
       </div>
     </section>
