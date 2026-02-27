@@ -4,10 +4,12 @@ import Link from "next/link";
 import AccountSidebar from "@/components/account/AccountSidebar";
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from "@/components/footer/footer";
 import { getAuthSession } from "@/lib/auth";
 import { getOrderById, type OrderBilling, type OrderShipping } from "@/lib/api/orders";
+import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
+import { getLanguage } from "@/lib/api/language";
 import { ChevronLeft, Package, MapPin, CreditCard, Tag, Truck, ExternalLink, Calendar } from "lucide-react";
 
 // ─── Status Badge ─────────────────────────────────────────────────────────────
@@ -125,6 +127,9 @@ const OrderDetailPage = async ({ params }: Props) => {
     const fmtDate = (d: string | null) =>
         d ? new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : null;
 
+    const currentLang = await getLanguage();
+    const menuItems = await getDynamicNavMenu(currentLang);
+
     return (
         <>
             <div className="hidden md:block">
@@ -132,7 +137,7 @@ const OrderDetailPage = async ({ params }: Props) => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
 
             <div className="container mx-auto max-w-7xl px-4 py-8 mb-24">

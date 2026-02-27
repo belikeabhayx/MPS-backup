@@ -1,10 +1,12 @@
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import Banner from "./_components/banner";
 import Expertise from "./_components/expertise";
 import Timeline from "./_components/timeline";
 import Footer from "@/components/footer/homeFooter";
+import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
+import { getLanguage } from "@/lib/api/language";
 import type { Metadata } from "next";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.marinesparepartssystem.com";
@@ -29,7 +31,10 @@ export const metadata: Metadata = {
     },
 };
 
-const page = () => {
+const page = async () => {
+    const currentLang = await getLanguage();
+    const menuItems = await getDynamicNavMenu(currentLang);
+
     return (
         <div>
             <div className="hidden md:block">
@@ -37,7 +42,7 @@ const page = () => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
             <Banner />
             <Timeline />

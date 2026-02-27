@@ -6,7 +6,7 @@ import SortDropdown from '@/components/listing/SortDropdown'
 import Review from '@/components/listing/Review'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from '@/components/footer/footer';
 import ContactUs from '@/components/contactUs/ContactUs';
 import MobileFilterBar from '@/components/listing/MobileFilterBar'
@@ -18,6 +18,7 @@ import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
 import { getLanguage } from '@/lib/api/language'
 import { getDictionary } from '@/lib/i18n/getDictionary'
+import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
@@ -183,6 +184,8 @@ const CategoryPage = async (props: CategoryPageProps) => {
     const start = (page - 1) * PER_PAGE + 1;
     const end = Math.min(page * PER_PAGE, total);
 
+    const menuItems = await getDynamicNavMenu(lang);
+
     return (
         <>
             <JsonLd data={{
@@ -199,7 +202,7 @@ const CategoryPage = async (props: CategoryPageProps) => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={lang} />
             </div>
 
             <div className="bg-white min-h-screen pb-20 mt-10">

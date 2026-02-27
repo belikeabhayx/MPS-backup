@@ -31,6 +31,7 @@ export default function NavMenu({ currentLang = 'en', items }: { currentLang?: s
 
 function NavNode({ item, depth, currentLang }: { item: MenuItem; depth: number; currentLang: string }) {
   const [isOpen, setIsOpen] = useState(false);
+  const hasChildren = item.items && item.items.length > 0;
 
   return (
     <li
@@ -71,23 +72,21 @@ function NavNode({ item, depth, currentLang }: { item: MenuItem; depth: number; 
 
       {/* Dropdown */}
       <AnimatePresence>
-        {item.items && isOpen && (
+        {hasChildren && isOpen && (
           <motion.ul
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.2 }}
-            className={`absolute mt-4 bg-white shadow-xl border border-gray-100 min-w-[240px] z-50
+            initial={{ opacity: 0, y: depth === 0 ? 10 : 0, x: depth === 0 ? 0 : -10 }}
+            animate={{ opacity: 1, y: 0, x: 0 }}
+            exit={{ opacity: 0, y: depth === 0 ? 10 : 0, x: depth === 0 ? 0 : -10 }}
+            transition={{ duration: 0.15 }}
+            className={`absolute bg-white shadow-xl border border-gray-100 min-w-[240px] z-50 py-1
               ${depth === 0
-                ? "left-0 top-full pt-1"
-                : "left-full top-0 ml-0 -mt-1"
+                ? "left-0 top-full mt-0 pt-1"
+                : "left-full top-0 ml-0"
               }
             `}
+            style={{ marginTop: depth === 0 ? '0' : '-1px' }}
           >
-            {/* Bridge to prevent closing on gap */}
-            <div className="absolute inset-0 -z-10 bg-transparent w-[110%] h-[110%] -left-[5%] -top-[5%]" />
-
-            {item.items.map((subItem) => (
+            {item.items!.map((subItem) => (
               <NavNode key={subItem.key ?? subItem.name} item={subItem} depth={depth + 1} currentLang={currentLang} />
             ))}
           </motion.ul>

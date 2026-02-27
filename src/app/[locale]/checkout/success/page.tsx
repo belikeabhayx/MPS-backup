@@ -3,8 +3,10 @@ import { CheckCircle2, Package, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/navbar/navbar";
 import UpperStrip from "@/components/navbar/upperStrip";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from "@/components/footer/footer";
+import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
+import { getLanguage } from "@/lib/api/language";
 
 interface Props {
     searchParams: Promise<{ order_id?: string; payment_method?: string }>;
@@ -20,11 +22,14 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
     const paymentMethod = params.payment_method ?? 'bacs';
     const isOfflinePayment = OFFLINE_METHODS.includes(paymentMethod);
 
+    const currentLang = await getLanguage();
+    const menuItems = await getDynamicNavMenu(currentLang);
+
     return (
         <>
             <div className="hidden md:block"><UpperStrip /></div>
             <Navbar />
-            <div className="hidden md:block"><NavMenu /></div>
+            <div className="hidden md:block"><NavMenu items={menuItems} currentLang={currentLang} /></div>
 
             <div className="container max-w-2xl mx-auto px-4 py-16 text-center">
                 <div className="flex justify-center mb-6">

@@ -3,11 +3,13 @@ import { redirect } from "next/navigation";
 import AccountSidebar from "@/components/account/AccountSidebar";
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from "@/components/footer/footer";
 import { getAuthSession } from "@/lib/auth";
 import { getCustomer } from "@/lib/api/customers";
 import { getOrdersByCustomer } from "@/lib/api/orders";
+import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
+import { getLanguage } from "@/lib/api/language";
 import Link from "next/link";
 import { MoveRight } from "lucide-react";
 
@@ -23,6 +25,9 @@ const OrdersPage = async () => {
 
   const orders = customerId ? await getOrdersByCustomer(customerId) : [];
 
+  const currentLang = await getLanguage();
+  const menuItems = await getDynamicNavMenu(currentLang);
+
   return (
     <>
       <div className="hidden md:block">
@@ -30,7 +35,7 @@ const OrdersPage = async () => {
       </div>
       <Navbar />
       <div className="hidden md:block">
-        <NavMenu />
+        <NavMenu items={menuItems} currentLang={currentLang} />
       </div>
       <div className="container mx-auto max-w-7xl px-4 py-8 mb-72">
         <div className="flex flex-col md:flex-row gap-8">

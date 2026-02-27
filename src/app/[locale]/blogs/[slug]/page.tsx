@@ -2,8 +2,10 @@ import React from 'react';
 import Footer from '@/components/footer/homeFooter';
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import { getBlogPost, getAllPostSlugs } from '@/lib/api/blogs';
+import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
+import { getLanguage } from '@/lib/api/language';
 import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import ShareButtons from './ShareButtons';
@@ -83,9 +85,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
 }
 
-const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
-    const { slug } = await params;
-    const post = await getBlogPost(slug);
+const BlogPage = async ({ params }: { params: Promise<{ slug: string; locale: string }> }) => {
+    const { slug, locale } = await params;
+    const [post, menuItems] = await Promise.all([
+        getBlogPost(slug),
+        getDynamicNavMenu(locale)
+    ]);
 
     if (!post) {
         notFound();
@@ -132,7 +137,7 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string }> }) => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={locale} />
             </div>
             <div className="bg-white font-sans mt-4 md:mt-5 mb-56">
 

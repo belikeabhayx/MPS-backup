@@ -5,8 +5,10 @@ import ContactUs from '@/components/contactUs/ContactUs'
 import NormalFooter from '@/components/footer/footer'
 import SuggestedProduct from './_components/suggestedProduct'
 import Navbar from '@/components/navbar/navbar'
-import NavMenu from '@/components/navbar/nav-menu'
+import NavMenu from '@/components/navbar/client-nav-menu'
 import { fetchProductBySlug, fetchProducts } from '@/lib/api/products'
+import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
+import { getDictionary } from '@/lib/i18n/getDictionary'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
@@ -98,7 +100,11 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
 
 const Page = async (props: PageProps) => {
     const params = await props.params;
-    const product = await fetchProductBySlug(params.slug, params.locale)
+    const [product, dict, menuItems] = await Promise.all([
+        fetchProductBySlug(params.slug, params.locale),
+        getDictionary(params.locale),
+        getDynamicNavMenu(params.locale)
+    ]);
 
     if (!product) {
         return notFound()
@@ -142,7 +148,7 @@ const Page = async (props: PageProps) => {
             <JsonLd data={productSchema} />
             <Navbar />
             <div className='hidden md:block'>
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={params.locale} />
             </div>
             <ProductPage product={product} />
             <Overview product={product} />

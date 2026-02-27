@@ -6,7 +6,7 @@ import SortDropdown from '@/components/listing/SortDropdown'
 import Review from '@/components/listing/Review'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from '@/components/footer/footer';
 import ContactUs from '@/components/contactUs/ContactUs';
 import MobileFilterBar from '@/components/listing/MobileFilterBar';
@@ -16,6 +16,7 @@ import { fetchCategories } from '@/lib/api/categories'
 import { AttributeFilter } from '@/lib/api/products'
 import { getLanguage } from '@/lib/api/language'
 import { getDictionary } from '@/lib/i18n/getDictionary'
+import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 
 interface ShopPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -75,6 +76,8 @@ const ShopPage = async (props: ShopPageProps) => {
     const start = (page - 1) * PER_PAGE + 1;
     const end = Math.min(page * PER_PAGE, total);
 
+    const menuItems = await getDynamicNavMenu(lang);
+
     return (
         <>
             <div className="hidden md:block">
@@ -82,7 +85,7 @@ const ShopPage = async (props: ShopPageProps) => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={lang} />
             </div>
             <div className="bg-white min-h-screen pb-20 mt-10">
                 <div className="container mx-auto px-4 max-w-7xl">

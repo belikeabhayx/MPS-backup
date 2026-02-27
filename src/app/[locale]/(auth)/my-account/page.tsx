@@ -6,11 +6,13 @@ import AddressCard from "@/components/account/AddressCard";
 import RecentOrders from "@/components/account/RecentOrders";
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from "@/components/footer/footer";
 import { getAuthSession } from "@/lib/auth";
 import { getCustomer } from "@/lib/api/customers";
 import { getOrdersByCustomer } from "@/lib/api/orders";
+import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
+import { getLanguage } from "@/lib/api/language";
 
 const MyAccountPage = async () => {
     const session = await getAuthSession();
@@ -26,6 +28,9 @@ const MyAccountPage = async () => {
     // getOrdersByCustomer returns Order[] or an empty array on error/no orders.
     const orders = customerId ? await getOrdersByCustomer(customerId) : [];
 
+    const currentLang = await getLanguage();
+    const menuItems = await getDynamicNavMenu(currentLang);
+
     return (
         <>
             <div className="hidden md:block">
@@ -33,7 +38,7 @@ const MyAccountPage = async () => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
             <div className="container mx-auto max-w-7xl px-4 py-8 mb-72">
                 <div className="flex flex-col md:flex-row gap-8">

@@ -1,11 +1,13 @@
 import Navbar from '@/components/navbar/navbar'
 import ContactUsPage from './_components/contactUs'
-import NavMenu from '@/components/navbar/nav-menu'
+import NavMenu from '@/components/navbar/client-nav-menu'
 import NormalFooter from '@/components/footer/footer'
 import { MapSection } from './_components/map'
 import UpperStrip from "@/components/navbar/upperStrip";
 import TestiCard from './_components/testiCard'
 import Check from './_components/check'
+import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
+import { getLanguage } from '@/lib/api/language'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
 
@@ -45,7 +47,10 @@ const localBusinessSchema = {
     },
 };
 
-const page = () => {
+const page = async () => {
+    const currentLang = await getLanguage();
+    const menuItems = await getDynamicNavMenu(currentLang);
+
     return (
         <div>
             <JsonLd data={localBusinessSchema} />
@@ -54,7 +59,7 @@ const page = () => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
             <ContactUsPage />
             <TestiCard />

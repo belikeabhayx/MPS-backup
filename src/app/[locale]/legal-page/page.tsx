@@ -3,10 +3,12 @@ import LegalNavigation from '@/components/legal/LegalNavigation';
 import Link from 'next/link';
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from '@/components/footer/footer';
 import ContactUs from '../product/[slug]/_components/contactUs';
 import Content from './_components/content';
+import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
+import { getLanguage } from '@/lib/api/language';
 import type { Metadata } from 'next';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
@@ -27,7 +29,10 @@ export const metadata: Metadata = {
 
 
 
-const LegalPage = () => {
+const LegalPage = async () => {
+  const currentLang = await getLanguage();
+  const menuItems = await getDynamicNavMenu(currentLang);
+
   return (
     <>
       <div className="hidden md:block">
@@ -35,7 +40,7 @@ const LegalPage = () => {
       </div>
       <Navbar />
       <div className="hidden md:block">
-        <NavMenu />
+        <NavMenu items={menuItems} currentLang={currentLang} />
       </div>
 
       <div className="container mx-auto max-w-7xl px-4 py-8">

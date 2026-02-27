@@ -1,9 +1,11 @@
 import BlogsHomepage from './_components/blogsHomepage'
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
-import NavMenu from "@/components/navbar/nav-menu";
+import NavMenu from "@/components/navbar/client-nav-menu";
 import Footer from '@/components/footer/homeFooter';
 import { fetchBlogs } from '@/lib/api/blogs';
+import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
+import { getLanguage } from '@/lib/api/language';
 import type { Metadata } from 'next';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
@@ -32,7 +34,11 @@ export const metadata: Metadata = {
 
 const page = async () => {
     const page = 1;
-    const { posts, totalPages } = await fetchBlogs(page, 9);
+    const [{ posts, totalPages }, currentLang, menuItems] = await Promise.all([
+        fetchBlogs(page, 9),
+        getLanguage(),
+        getDynamicNavMenu(await getLanguage())
+    ]);
 
     return (
         <div>
@@ -41,7 +47,7 @@ const page = async () => {
             </div>
             <Navbar />
             <div className="hidden md:block">
-                <NavMenu />
+                <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
             <BlogsHomepage posts={posts} totalPages={totalPages} currentPage={page} />
             <Footer />
