@@ -7,11 +7,15 @@ import Providers from "./providers";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  display: "swap",
+  preload: true,
 });
 
 const notoSerif = Noto_Serif({
   variable: "--font-noto-serif",
   subsets: ["latin"],
+  display: "swap",
+  preload: true,
 });
 
 const satoshi = localFont({
@@ -34,6 +38,7 @@ const satoshi = localFont({
   ],
   variable: "--font-satoshi",
   display: "swap",
+  preload: true,
 });
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
@@ -115,6 +120,15 @@ export default async function RootLayout(
 
   return (
     <html lang={locale}>
+      <head>
+        {/* Preconnect to external domains for faster resource loading */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://mps.digital-monkey.in" />
+        <link rel="dns-prefetch" href="https://mps.digital-monkey.in" />
+        {/* Preload critical hero image for LCP */}
+        <link rel="preload" as="image" href="/hero/right.avif" type="image/avif" fetchPriority="high" />
+      </head>
       <body
         className={`${inter.variable} ${notoSerif.variable} ${satoshi.variable} antialiased`}
       >

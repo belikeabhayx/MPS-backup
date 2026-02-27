@@ -18,7 +18,9 @@ export default async function Hero() {
             fill
             className="object-cover"
             priority
-            sizes="(max-width: 768px) 100vw, 50vw"
+            fetchPriority="high"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 60vw, 50vw"
+            quality={80}
           />
 
           <div className="relative z-10 bg-black/40 p-4 h-full flex flex-col justify-between">

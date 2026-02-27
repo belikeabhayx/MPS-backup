@@ -1,12 +1,8 @@
-import FeaturedProduct from "@/components/featuredProduct/featuredProduct";
+import dynamic from 'next/dynamic';
 import BrowseCategories from "@/components/hero/BrowseCategories";
 import Hero from "@/components/hero/Hero";
 import TrustCompanies from "@/components/trustedCompanies/trust";
-import Inventory from "@/components/inventory/inventory";
 import PopularCategories from "@/components/category/category";
-import TestimonialsSection from "@/components/testimonials";
-import Updates from "@/components/updates/updates";
-import BlogCarousel from "@/components/blogs/page";
 import Footer from "@/components/footer/homeFooter";
 import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
@@ -17,6 +13,27 @@ import { fetchBlogs } from "@/lib/api/blogs";
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import { getDictionary } from '@/lib/i18n/getDictionary';
+
+// Dynamic imports for below-the-fold sections to reduce initial JS bundle
+const FeaturedProduct = dynamic(() => import("@/components/featuredProduct/featuredProduct"), {
+  loading: () => <div className="h-[500px] bg-gray-50 animate-pulse" />,
+});
+
+const Inventory = dynamic(() => import("@/components/inventory/inventory"), {
+  loading: () => <div className="h-[600px] bg-gray-50 animate-pulse" />,
+});
+
+const TestimonialsSection = dynamic(() => import("@/components/testimonials"), {
+  loading: () => <div className="h-[400px] bg-gray-50 animate-pulse" />,
+});
+
+const Updates = dynamic(() => import("@/components/updates/updates"), {
+  loading: () => <div className="h-[200px] bg-gray-50 animate-pulse" />,
+});
+
+const BlogCarousel = dynamic(() => import("@/components/blogs/page"), {
+  loading: () => <div className="h-[500px] bg-gray-50 animate-pulse" />,
+});
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.marinesparepartssystem.com";
 

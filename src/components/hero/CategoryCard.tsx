@@ -24,6 +24,8 @@ export default function CategoryCard({ title, description, large, href, shopNowT
           className="absolute bottom-[-72px] left-[-75px]"
           width={300}
           height={140}
+          priority
+          sizes="150px"
         />
 
         {/* Right engine image */}
@@ -33,6 +35,8 @@ export default function CategoryCard({ title, description, large, href, shopNowT
           className="absolute bottom-[-72px] right-[-85px]"
           width={300}
           height={140}
+          priority
+          sizes="150px"
         />
 
         {/* Content */}
@@ -71,6 +75,8 @@ export default function CategoryCard({ title, description, large, href, shopNowT
         className="absolute top-[156px] md:top-[135px] lg:top-[156px] xl:top-[132px] left-[75px] md:left-[220px] lg:left-[75px] xl:left-[100px]"
         width={230}
         height={176}
+        priority
+        sizes="(max-width: 768px) 150px, 230px"
       />
     </div>
   );

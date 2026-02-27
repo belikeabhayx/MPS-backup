@@ -1,9 +1,16 @@
 'use client'
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import Swiper from 'swiper';
-import { FreeMode } from 'swiper/modules';
-import 'swiper/css';
-import 'swiper/css/free-mode';
+import type SwiperType from 'swiper';
+
+// Dynamically import Swiper to reduce initial bundle
+const loadSwiper = async () => {
+  const [{ default: Swiper }, { FreeMode }] = await Promise.all([
+    import('swiper'),
+    import('swiper/modules')
+  ]);
+  return { Swiper, FreeMode };
+};
+
 export interface BlogPostCarouselItem {
     id: number;
     title: string;
@@ -19,7 +26,7 @@ interface BlogCarouselProps {
 const BlogCarousel: React.FC<BlogCarouselProps> = ({ initialPosts, dict }) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
-    const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
+    const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
     const [blogPosts, setBlogPosts] = useState<BlogPostCarouselItem[]>(initialPosts || []);
@@ -33,37 +40,49 @@ const BlogCarousel: React.FC<BlogCarouselProps> = ({ initialPosts, dict }) => {
 
     useEffect(() => {
         if (!loading && swiperRef.current && blogPosts.length > 0) {
-            const swiper = new Swiper(swiperRef.current, {
-                modules: [FreeMode],
-                slidesPerView: 'auto',
-                spaceBetween: 32,
-                freeMode: {
-                    enabled: true,
-                    momentum: true,
-                    momentumRatio: 0.5,
-                    momentumVelocityRatio: 0.5,
+            // Use IntersectionObserver to defer Swiper initialization until visible
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            loadSwiper().then(({ Swiper, FreeMode }) => {
+                                const swiper = new Swiper(swiperRef.current!, {
+                                    modules: [FreeMode],
+                                    slidesPerView: 'auto',
+                                    spaceBetween: 32,
+                                    freeMode: {
+                                        enabled: true,
+                                        momentum: true,
+                                        momentumRatio: 0.5,
+                                        momentumVelocityRatio: 0.5,
+                                    },
+                                    breakpoints: {
+                                        320: { spaceBetween: 24 },
+                                        768: { spaceBetween: 32 },
+                                        1024: { spaceBetween: 60 },
+                                    },
+                                    on: {
+                                        progress: (s) => {
+                                            setScrollProgress(s.progress);
+                                        },
+                                    },
+                                });
+                                setSwiperInstance(swiper);
+                            });
+                            observer.disconnect();
+                        }
+                    });
                 },
-                breakpoints: {
-                    320: {
-                        spaceBetween: 24,
-                    },
-                    768: {
-                        spaceBetween: 32,
-                    },
-                    1024: {
-                        spaceBetween: 60,
-                    },
-                },
-                on: {
-                    progress: (s) => {
-                        setScrollProgress(s.progress);
-                    },
-                },
-            });
-            setSwiperInstance(swiper);
+                { rootMargin: '100px' }
+            );
+
+            observer.observe(swiperRef.current);
 
             return () => {
-                swiper.destroy();
+                observer.disconnect();
+                if (swiperInstance) {
+                    swiperInstance.destroy();
+                }
             };
         }
     }, [blogPosts, loading]);

@@ -5,6 +5,7 @@ import { useAuth, logout } from "@/lib/auth-client";
 import { User, LogOut, ChevronDown, LayoutDashboard, Package, MapPin, Settings } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Dictionary {
     account?: {
@@ -45,7 +46,10 @@ export default function AuthButton() {
 
     if (isPending) {
         return (
-            <div className="h-5 w-5 animate-pulse rounded-full bg-blue-200" />
+            <div className="flex items-center gap-1">
+                <Skeleton className="h-7 w-7 rounded-full" />
+                <Skeleton className="h-3 w-3" />
+            </div>
         );
     }
 
