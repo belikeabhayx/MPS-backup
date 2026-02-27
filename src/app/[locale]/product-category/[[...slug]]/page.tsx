@@ -174,9 +174,9 @@ const CategoryPage = async (props: CategoryPageProps) => {
     ]);
 
     // Extract per-taxonomy attribute terms and brands with category-specific counts
-    const conditionTerms = categoryData.attributes.get('pa_condition') || [];
-    const modelTerms = categoryData.attributes.get('pa_model') || [];
-    const oemTerms = categoryData.attributes.get('pa_oem-or-aftermarket') || [];
+    const conditionTerms = categoryData.attributes['pa_condition'] || [];
+    const modelTerms = categoryData.attributes['pa_model'] || [];
+    const oemTerms = categoryData.attributes['pa_oem-or-aftermarket'] || [];
     const brands = categoryData.brands;
 
     const { products, totalPages, total } = productsData;

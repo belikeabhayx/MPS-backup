@@ -1,5 +1,7 @@
+'use client';
+
 import Link from 'next/link'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 
 interface BreadcrumbItem {
     label: string;
@@ -14,14 +16,29 @@ interface BreadcrumbProps {
     lang?: string;
 }
 
+interface Dictionary {
+    breadcrumb?: {
+        home?: string;
+        productCategory?: string;
+    };
+}
+
 const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) => {
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.breadcrumb;
+
     return (
         <div className="py-2 relative z-10">
             <nav aria-label="Breadcrumb">
                 <ol className="text-sm text-slate-500 font-satoshi flex items-center flex-wrap">
                     <li>
                         <Link href="/" className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
-                            Home
+                            {t?.home || "Home"}
                         </Link>
                     </li>
                     {items ? (
@@ -48,14 +65,14 @@ const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) =>
                                 <>
                                     <li>
                                         <Link href={translateCategoryHref("/product-category", lang)} className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
-                                            Product Category
+                                            {t?.productCategory || "Product Category"}
                                         </Link>
                                     </li>
                                     <li className="mx-2 text-slate-400">/</li>
                                     <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">{currentCategory.name}</li>
                                 </>
                             ) : (
-                                <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">Product Category</li>
+                                <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">{t?.productCategory || "Product Category"}</li>
                             )}
                         </>
                     )}

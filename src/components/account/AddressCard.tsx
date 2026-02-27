@@ -1,6 +1,20 @@
-import React from "react";
+'use client';
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Customer } from "@/lib/api/types";
+import { useParams } from "next/navigation";
+
+interface Dictionary {
+    account?: {
+        address?: {
+            billingAddress?: string;
+            shippingAddress?: string;
+            noAddress?: string;
+            editAddress?: string;
+        };
+    };
+}
 
 interface AddressCardProps {
     address?: Customer['billing'] | Customer['shipping'];
@@ -8,7 +22,17 @@ interface AddressCardProps {
     editLink?: string;
 }
 
-const AddressCard = ({ address, title = "Billing Address", editLink = "/my-account/edit-address" }: AddressCardProps) => {
+const AddressCard = ({ address, title, editLink = "/my-account/edit-address" }: AddressCardProps) => {
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.account?.address;
+    const displayTitle = title || t?.billingAddress || "Billing Address";
     const hasAddress = address && (address.address_1 || address.city);
 
     return (
@@ -36,7 +60,7 @@ const AddressCard = ({ address, title = "Billing Address", editLink = "/my-accou
                         )}
                     </>
                 ) : (
-                    <p className="text-muted-foreground text-sm">No address set.</p>
+                    <p className="text-muted-foreground text-sm">{t?.noAddress || "No address set."}</p>
                 )}
             </div>
             <div className="mt-auto pt-4">
@@ -44,7 +68,7 @@ const AddressCard = ({ address, title = "Billing Address", editLink = "/my-accou
                     href={editLink}
                     className="text-primary font-medium hover:underline"
                 >
-                    Edit Address
+                    {t?.editAddress || "Edit Address"}
                 </Link>
             </div>
         </div>

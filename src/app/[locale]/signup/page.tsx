@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,35 @@ import { Input } from "@/components/ui/input";
 import { register } from "@/lib/auth-client";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 
+interface Dictionary {
+    auth?: {
+        createAccount?: string;
+        joinUs?: string;
+        firstName?: string;
+        lastName?: string;
+        username?: string;
+        email?: string;
+        password?: string;
+        createPassword?: string;
+        hidePassword?: string;
+        showPassword?: string;
+        creatingAccount?: string;
+        signUp?: string;
+        alreadyHaveAccount?: string;
+        login?: string;
+    };
+}
+
 export default function SignupPage() {
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.auth;
     const router = useRouter();
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -63,9 +91,9 @@ export default function SignupPage() {
 
                     {/* Intro Text */}
                     <div className="text-center space-y-2">
-                        <h1 className="text-2xl font-semibold tracking-tight">Create an account</h1>
+                        <h1 className="text-2xl font-semibold tracking-tight">{t?.createAccount || "Create an account"}</h1>
                         <p className="text-muted-foreground text-sm leading-relaxed">
-                            Join us to manage your orders and access exclusive marine parts.
+                            {t?.joinUs || "Join us to manage your orders and access exclusive marine parts."}
                         </p>
                     </div>
 
@@ -82,7 +110,7 @@ export default function SignupPage() {
                             <div className="space-y-2">
                                 <Input
                                     id="firstName"
-                                    placeholder="First Name"
+                                    placeholder={t?.firstName || "First Name"}
                                     type="text"
                                     className="bg-muted/30 border-none h-12"
                                     value={firstName}
@@ -94,7 +122,7 @@ export default function SignupPage() {
                             <div className="space-y-2">
                                 <Input
                                     id="lastName"
-                                    placeholder="Last Name"
+                                    placeholder={t?.lastName || "Last Name"}
                                     type="text"
                                     className="bg-muted/30 border-none h-12"
                                     value={lastName}
@@ -108,7 +136,7 @@ export default function SignupPage() {
                         <div className="space-y-2">
                             <Input
                                 id="username"
-                                placeholder="Username"
+                                placeholder={t?.username || "Username"}
                                 type="text"
                                 autoCapitalize="none"
                                 autoCorrect="off"
@@ -123,7 +151,7 @@ export default function SignupPage() {
                         <div className="space-y-2">
                             <Input
                                 id="email"
-                                placeholder="name@example.com"
+                                placeholder={t?.email || "name@example.com"}
                                 type="email"
                                 autoCapitalize="none"
                                 autoComplete="email"
@@ -139,7 +167,7 @@ export default function SignupPage() {
                         <div className="space-y-2 relative">
                             <Input
                                 id="password"
-                                placeholder="Create a password"
+                                placeholder={t?.createPassword || "Create a password"}
                                 type={showPassword ? "text" : "password"}
                                 className="bg-muted/30 border-none h-12 pr-10"
                                 value={password}
@@ -162,7 +190,7 @@ export default function SignupPage() {
                                     <Eye className="h-4 w-4 text-muted-foreground" />
                                 )}
                                 <span className="sr-only">
-                                    {showPassword ? "Hide password" : "Show password"}
+                                    {showPassword ? (t?.hidePassword || "Hide password") : (t?.showPassword || "Show password")}
                                 </span>
                             </Button>
                         </div>
@@ -175,22 +203,22 @@ export default function SignupPage() {
                             {loading ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Creating account...
+                                    {t?.creatingAccount || "Creating account..."}
                                 </>
                             ) : (
-                                "Sign Up"
+                                t?.signUp || "Sign Up"
                             )}
                         </Button>
                     </form>
 
                     {/* Login Link */}
                     <div className="text-center text-sm">
-                        Already have an account?{" "}
+                        {t?.alreadyHaveAccount || "Already have an account?"}{" "}
                         <Link
                             href="/login"
                             className="font-medium text-[#2a3b8f] hover:underline underline-offset-4"
                         >
-                            Login
+                            {t?.login || "Login"}
                         </Link>
                     </div>
                 </div>

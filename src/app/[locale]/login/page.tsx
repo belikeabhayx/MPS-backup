@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter, useParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,32 @@ import { Input } from "@/components/ui/input";
 import { login } from "@/lib/auth-client";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 
+interface Dictionary {
+    auth?: {
+        signIn?: string;
+        signInDescription?: string;
+        emailOrUsername?: string;
+        password?: string;
+        hidePassword?: string;
+        showPassword?: string;
+        forgotPassword?: string;
+        signingIn?: string;
+        login?: string;
+        noAccount?: string;
+        signupNow?: string;
+    };
+}
+
 export default function LoginPage() {
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.auth;
     const router = useRouter();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
@@ -54,8 +79,7 @@ export default function LoginPage() {
                     {/* Intro Text */}
                     <div className="text-center space-y-2">
                         <p className="text-muted-foreground text-sm leading-relaxed">
-                            Sign in to your account to access your orders,
-                            wishlist, and exclusive deals on marine spare parts.
+                            {t?.signInDescription || "Sign in to your account to access your orders, wishlist, and exclusive deals on marine spare parts."}
                         </p>
                     </div>
 
@@ -72,7 +96,7 @@ export default function LoginPage() {
                             <div className="space-y-2">
                                 <Input
                                     id="username"
-                                    placeholder="E-mail or Username"
+                                    placeholder={t?.emailOrUsername || "E-mail or Username"}
                                     type="text"
                                     autoCapitalize="none"
                                     autoComplete="username"
@@ -87,7 +111,7 @@ export default function LoginPage() {
                             <div className="relative">
                                 <Input
                                     id="password"
-                                    placeholder="Password"
+                                    placeholder={t?.password || "Password"}
                                     type={showPassword ? "text" : "password"}
                                     autoCapitalize="none"
                                     autoComplete="current-password"
@@ -111,7 +135,7 @@ export default function LoginPage() {
                                         <Eye className="h-4 w-4 text-muted-foreground" />
                                     )}
                                     <span className="sr-only">
-                                        {showPassword ? "Hide password" : "Show password"}
+                                        {showPassword ? (t?.hidePassword || "Hide password") : (t?.showPassword || "Show password")}
                                     </span>
                                 </Button>
                             </div>
@@ -122,7 +146,7 @@ export default function LoginPage() {
                                 href="/forgot-password"
                                 className="text-sm font-medium text-primary hover:underline underline-offset-4"
                             >
-                                Forgot password?
+                                {t?.forgotPassword || "Forgot password?"}
                             </Link>
                         </div>
 
@@ -134,22 +158,22 @@ export default function LoginPage() {
                             {loading ? (
                                 <>
                                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Signing in...
+                                    {t?.signingIn || "Signing in..."}
                                 </>
                             ) : (
-                                "Login"
+                                t?.login || "Login"
                             )}
                         </Button>
                     </form>
 
                     {/* Sign Up Link */}
                     <div className="text-center text-sm">
-                        Don&apos;t have an account?{" "}
+                        {t?.noAccount || "Don't have an account?"}{" "}
                         <Link
                             href="/signup"
                             className="font-medium text-[#2a3b8f] hover:underline underline-offset-4"
                         >
-                            Signup now
+                            {t?.signupNow || "Signup now"}
                         </Link>
                     </div>
                 </div>

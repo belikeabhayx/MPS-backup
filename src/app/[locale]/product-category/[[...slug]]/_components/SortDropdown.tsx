@@ -1,12 +1,33 @@
 "use client"
 
-import React, { Suspense } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams, useParams } from 'next/navigation'
+
+interface Dictionary {
+    productListing?: {
+        sort?: {
+            sortBy?: string;
+            default?: string;
+            priceLowToHigh?: string;
+            priceHighToLow?: string;
+            newest?: string;
+        };
+    };
+}
 
 const SortDropdownContent = () => {
     const router = useRouter()
     const searchParams = useSearchParams()
+    const params = useParams()
+    const lang = (params?.locale as string) || 'en'
+    const [dict, setDict] = useState<Dictionary>({})
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
+    }, [lang])
+
+    const t = dict?.productListing?.sort
 
     const currentSort = searchParams.get('orderby') === 'price'
         ? (searchParams.get('order') === 'desc' ? 'high-to-low' : 'low-to-high')
@@ -34,16 +55,16 @@ const SortDropdownContent = () => {
 
     return (
         <div className="hidden md:flex items-center gap-3">
-            <span className="text-slate-900 font-medium whitespace-nowrap">Sort by</span>
+            <span className="text-slate-900 font-medium whitespace-nowrap">{t?.sortBy || "Sort by"}</span>
             <Select value={currentSort} onValueChange={handleSortChange}>
                 <SelectTrigger className="w-[140px] h-10 border-slate-200 bg-white shadow-sm rounded-full font-medium">
-                    <SelectValue placeholder="Sort by" />
+                    <SelectValue placeholder={t?.sortBy || "Sort by"} />
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectItem value="default">Default</SelectItem>
-                    <SelectItem value="low-to-high">Price: Low to High</SelectItem>
-                    <SelectItem value="high-to-low">Price: High to Low</SelectItem>
-                    <SelectItem value="newest">Newest</SelectItem>
+                    <SelectItem value="default">{t?.default || "Default"}</SelectItem>
+                    <SelectItem value="low-to-high">{t?.priceLowToHigh || "Price: Low to High"}</SelectItem>
+                    <SelectItem value="high-to-low">{t?.priceHighToLow || "Price: High to Low"}</SelectItem>
+                    <SelectItem value="newest">{t?.newest || "Newest"}</SelectItem>
                 </SelectContent>
             </Select>
         </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,6 +8,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Customer } from "@/lib/api/types";
 import { updateBillingAddress } from "../../app/[locale]/(auth)/my-account/edit-address/billing/actions";
+import { useParams } from "next/navigation";
+
+interface Dictionary {
+    account?: {
+        address?: {
+            firstName?: string;
+            lastName?: string;
+            companyName?: string;
+            country?: string;
+            streetAddress?: string;
+            houseNumber?: string;
+            apartment?: string;
+            city?: string;
+            state?: string;
+            postcode?: string;
+            phone?: string;
+            email?: string;
+            saveChanges?: string;
+            saving?: string;
+        };
+    };
+}
 
 const billingFormSchema = z.object({
     first_name: z.string().min(1, "First name is required"),
@@ -31,6 +53,15 @@ interface BillingAddressFormProps {
 
 export default function BillingAddressForm({ customer }: BillingAddressFormProps) {
     const [serverState, setServerState] = useState<{ success: boolean; message: string } | null>(null);
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.account?.address;
 
     const form = useForm<BillingFormValues>({
         resolver: zodResolver(billingFormSchema),
@@ -68,61 +99,61 @@ export default function BillingAddressForm({ customer }: BillingAddressFormProps
             <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700">First name <span className="text-red-500">*</span></label>
+                        <label className="text-sm font-medium text-gray-700">{t?.firstName || "First name"} <span className="text-red-500">*</span></label>
                         <Input {...register("first_name")} className={errors.first_name ? "border-red-500" : ""} />
                         {errors.first_name && <p className="text-xs text-red-500">{errors.first_name.message}</p>}
                     </div>
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700">Last name <span className="text-red-500">*</span></label>
+                        <label className="text-sm font-medium text-gray-700">{t?.lastName || "Last name"} <span className="text-red-500">*</span></label>
                         <Input {...register("last_name")} className={errors.last_name ? "border-red-500" : ""} />
                         {errors.last_name && <p className="text-xs text-red-500">{errors.last_name.message}</p>}
                     </div>
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Company name (optional)</label>
+                    <label className="text-sm font-medium text-gray-700">{t?.companyName || "Company name (optional)"}</label>
                     <Input {...register("company")} />
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Country / Region <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-medium text-gray-700">{t?.country || "Country / Region"} <span className="text-red-500">*</span></label>
                     <Input {...register("country")} className={errors.country ? "border-red-500" : ""} />
                     {errors.country && <p className="text-xs text-red-500">{errors.country.message}</p>}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Street address <span className="text-red-500">*</span></label>
-                    <Input {...register("address_1")} placeholder="House number and street name" className={`mb-2 ${errors.address_1 ? "border-red-500" : ""}`} />
+                    <label className="text-sm font-medium text-gray-700">{t?.streetAddress || "Street address"} <span className="text-red-500">*</span></label>
+                    <Input {...register("address_1")} placeholder={t?.houseNumber || "House number and street name"} className={`mb-2 ${errors.address_1 ? "border-red-500" : ""}`} />
                     {errors.address_1 && <p className="text-xs text-red-500 mb-2">{errors.address_1.message}</p>}
-                    <Input {...register("address_2")} placeholder="Apartment, suite, unit, etc. (optional)" />
+                    <Input {...register("address_2")} placeholder={t?.apartment || "Apartment, suite, unit, etc. (optional)"} />
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Town / City <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-medium text-gray-700">{t?.city || "Town / City"} <span className="text-red-500">*</span></label>
                     <Input {...register("city")} className={errors.city ? "border-red-500" : ""} />
                     {errors.city && <p className="text-xs text-red-500">{errors.city.message}</p>}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">State / County <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-medium text-gray-700">{t?.state || "State / County"} <span className="text-red-500">*</span></label>
                     <Input {...register("state")} className={errors.state ? "border-red-500" : ""} />
                     {errors.state && <p className="text-xs text-red-500">{errors.state.message}</p>}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Postcode / ZIP <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-medium text-gray-700">{t?.postcode || "Postcode / ZIP"} <span className="text-red-500">*</span></label>
                     <Input {...register("postcode")} className={errors.postcode ? "border-red-500" : ""} />
                     {errors.postcode && <p className="text-xs text-red-500">{errors.postcode.message}</p>}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Phone <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-medium text-gray-700">{t?.phone || "Phone"} <span className="text-red-500">*</span></label>
                     <Input {...register("phone")} className={errors.phone ? "border-red-500" : ""} />
                     {errors.phone && <p className="text-xs text-red-500">{errors.phone.message}</p>}
                 </div>
 
                 <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">Email address <span className="text-red-500">*</span></label>
+                    <label className="text-sm font-medium text-gray-700">{t?.email || "Email address"} <span className="text-red-500">*</span></label>
                     <Input type="email" {...register("email")} className={errors.email ? "border-red-500" : ""} />
                     {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
                 </div>
@@ -134,7 +165,7 @@ export default function BillingAddressForm({ customer }: BillingAddressFormProps
                     className="bg-[#263586] hover:bg-[#1e2a6a] text-white px-8 h-12 text-base font-medium rounded-md w-full md:w-auto"
                     disabled={isSubmitting}
                 >
-                    {isSubmitting ? "Saving changes..." : "Save changes"}
+                    {isSubmitting ? (t?.saving || "Saving...") : (t?.saveChanges || "Save changes")}
                 </Button>
             </div>
         </form>

@@ -29,13 +29,13 @@ const NormalFooter = async () => {
                             />
                         </div>
                         <p className="text-sm leading-relaxed max-w-xs font-satoshi">
-                            Specialists in Volvo Penta, Yanmar, Vetus and Nanni marine parts.
+                            {dict.footer.specialists}
                         </p>
 
                         <div className="space-y-1 text-sm text-gray-300 font-satoshi">
-                            <p><span className="font-semibold text-white">Phone:</span> +31 6 8243 9981</p>
-                            <p><span className="font-semibold text-white">Email:</span> info@marinepartsystem.com</p>
-                            <p><span className="font-semibold text-white">COC:</span> 83128069 | <span className="font-semibold text-white">VAT:</span> NL003779297B32</p>
+                            <p><span className="font-semibold text-white">{dict.footer.phone}</span> +31 6 8243 9981</p>
+                            <p><span className="font-semibold text-white">{dict.footer.email}</span> info@marinepartsystem.com</p>
+                            <p><span className="font-semibold text-white">{dict.footer.coc}</span> 83128069 | <span className="font-semibold text-white">{dict.footer.vat}</span> NL003779297B32</p>
                         </div>
 
                         <div className="flex gap-4">
@@ -55,7 +55,7 @@ const NormalFooter = async () => {
 
                     {/* Column 2: Shop by Brand */}
                     <div>
-                        <h3 className="text-xl font-serif mb-6">Shop by Brand</h3>
+                        <h3 className="text-xl font-serif mb-6">{dict.footer.shopByBrand}</h3>
                         <ul className="space-y-3 text-gray-300 text-sm font-satoshi">
                             <li><Link href="#" className="hover:text-white transition-colors">Volvo Penta Parts</Link></li>
                             <li><Link href="#" className="hover:text-white transition-colors">Yanmar Parts</Link></li>
@@ -68,24 +68,24 @@ const NormalFooter = async () => {
                     <div>
                         <h3 className="text-xl font-serif mb-6">{dict.footer.quickLinks}</h3>
                         <ul className="space-y-3 text-gray-300 text-sm font-satoshi">
-                            <li><Link href="#" className="hover:text-white transition-colors">Privacy policy</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Terms & conditions</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Payment & delivery</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Right of withdrawal</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Legal notice</Link></li>
+                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.privacyPolicy || "Privacy policy"}</Link></li>
+                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.termsConditions || "Terms & conditions"}</Link></li>
+                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.paymentDelivery || "Payment & delivery"}</Link></li>
+                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.rightOfWithdrawal || "Right of withdrawal"}</Link></li>
+                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.legalNotice || "Legal notice"}</Link></li>
                         </ul>
                     </div>
 
                     {/* Column 4: Addresses */}
                     <div>
-                        <h3 className="text-xl font-serif mb-6">Addresses</h3>
+                        <h3 className="text-xl font-serif mb-6">{dict.footer.addresses}</h3>
                         <div className="space-y-4 text-gray-300 text-sm font-satoshi">
                             <div>
-                                <p className="font-semibold text-white mb-1">Main Address:</p>
+                                <p className="font-semibold text-white mb-1">{dict.footer.mainAddress}</p>
                                 <p>Secaster 10, 9051 VG Stiens, Friesland, Netherlands.</p>
                             </div>
                             <div>
-                                <p className="font-semibold text-white mb-1">Return Goods Address</p>
+                                <p className="font-semibold text-white mb-1">{dict.footer.returnAddress}</p>
                                 <p>Ljipstritte 10, 9051 AS Stiens, Friesland, Netherlands.</p>
                             </div>
                         </div>
@@ -96,7 +96,7 @@ const NormalFooter = async () => {
                 <div className="border-t-2 border-[#FFFFFF] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
                     <p className="text-sm font-satoshi">©2025 MarinePartSystem. {dict.footer.allRightsReserved}.</p>
                     <div className="flex items-center gap-3">
-                        <span className="text-sm font-satoshi">Our Delivery Partner</span>
+                        <span className="text-sm font-satoshi">{dict.footer.deliveryPartner}</span>
                         <div className="rounded h-8 w-20 relative flex items-center justify-center">
                             {/* DHL Placeholder */}
                             <Image src="/footer/dhl.png" alt="DHL" width={100} height={100} />

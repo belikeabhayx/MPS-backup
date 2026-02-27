@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -8,6 +8,27 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Customer } from "@/lib/api/types";
 import { updateProfile } from "@/app/[locale]/(auth)/my-account/edit-account/actions";
+import { useParams } from "next/navigation";
+
+interface Dictionary {
+    account?: {
+        profile?: {
+            firstName?: string;
+            lastName?: string;
+            username?: string;
+            usernameNote?: string;
+            displayName?: string;
+            displayNameNote?: string;
+            email?: string;
+            passwordChange?: string;
+            currentPassword?: string;
+            newPassword?: string;
+            confirmPassword?: string;
+            saveChanges?: string;
+            saving?: string;
+        };
+    };
+}
 
 // Define the validation schema
 const accountFormSchema = z.object({
@@ -46,6 +67,15 @@ interface EditAccountFormProps {
 
 export default function EditAccountForm({ customer }: EditAccountFormProps) {
     const [serverState, setServerState] = useState<{ success: boolean; message: string } | null>(null);
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.account?.profile;
 
     const form = useForm<AccountFormValues>({
         resolver: zodResolver(accountFormSchema),
@@ -96,7 +126,7 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                    <label htmlFor="firstName" className="text-base font-normal text-gray-700 block">First name <span className="text-red-500">*</span></label>
+                    <label htmlFor="firstName" className="text-base font-normal text-gray-700 block">{t?.firstName || "First name"} <span className="text-red-500">*</span></label>
                     <Input
                         id="firstName"
                         {...register("firstName")}
@@ -105,7 +135,7 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
                     {errors.firstName && <p className="text-sm text-red-500 mt-1">{errors.firstName.message}</p>}
                 </div>
                 <div className="space-y-2">
-                    <label htmlFor="lastName" className="text-base font-normal text-gray-700 block">Last name <span className="text-red-500">*</span></label>
+                    <label htmlFor="lastName" className="text-base font-normal text-gray-700 block">{t?.lastName || "Last name"} <span className="text-red-500">*</span></label>
                     <Input
                         id="lastName"
                         {...register("lastName")}
@@ -117,7 +147,7 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                    <label htmlFor="username" className="text-base font-normal text-gray-700 block">Username <span className="text-red-500">*</span></label>
+                    <label htmlFor="username" className="text-base font-normal text-gray-700 block">{t?.username || "Username"} <span className="text-red-500">*</span></label>
                     <Input
                         id="username"
                         value={customer?.username || ""}
@@ -125,23 +155,23 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
                         disabled
                         className="h-12 border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed"
                     />
-                    <p className="text-sm text-gray-500 italic">Usernames cannot be changed.</p>
+                    <p className="text-sm text-gray-500 italic">{t?.usernameNote || "Usernames cannot be changed."}</p>
                 </div>
 
                 <div className="space-y-2">
-                    <label htmlFor="displayName" className="text-base font-normal text-gray-700 block">Display name <span className="text-red-500">*</span></label>
+                    <label htmlFor="displayName" className="text-base font-normal text-gray-700 block">{t?.displayName || "Display name"} <span className="text-red-500">*</span></label>
                     <Input
                         id="displayName"
                         {...register("displayName")}
                         className={`h-12 border-gray-300 ${errors.displayName ? "border-red-500" : ""}`}
                     />
                     {errors.displayName && <p className="text-sm text-red-500 mt-1">{errors.displayName.message}</p>}
-                    <p className="text-sm text-gray-500 italic">This will be how your name will be displayed in the account section and in reviews</p>
+                    <p className="text-sm text-gray-500 italic">{t?.displayNameNote || "This will be how your name will be displayed in the account section and in reviews"}</p>
                 </div>
             </div>
 
             <div className="space-y-2">
-                <label htmlFor="email" className="text-base font-normal text-gray-700 block">Email address <span className="text-red-500">*</span></label>
+                <label htmlFor="email" className="text-base font-normal text-gray-700 block">{t?.email || "Email address"} <span className="text-red-500">*</span></label>
                 <Input
                     id="email"
                     type="email"
@@ -152,11 +182,11 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
             </div>
 
             <div className="pt-6">
-                <h3 className="text-xl font-medium text-gray-900 mb-6">Password change</h3>
+                <h3 className="text-xl font-medium text-gray-900 mb-6">{t?.passwordChange || "Password change"}</h3>
 
                 <div className="space-y-6">
                     <div className="space-y-2">
-                        <label htmlFor="currentPassword" className="text-base font-normal text-gray-700 block">Current password (leave blank to leave unchanged)</label>
+                        <label htmlFor="currentPassword" className="text-base font-normal text-gray-700 block">{t?.currentPassword || "Current password (leave blank to leave unchanged)"}</label>
                         <Input
                             id="currentPassword"
                             type="password"
@@ -166,7 +196,7 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
                         {errors.currentPassword && <p className="text-sm text-red-500 mt-1">{errors.currentPassword.message}</p>}
                     </div>
                     <div className="space-y-2">
-                        <label htmlFor="newPassword" className="text-base font-normal text-gray-700 block">New password (leave blank to leave unchanged)</label>
+                        <label htmlFor="newPassword" className="text-base font-normal text-gray-700 block">{t?.newPassword || "New password (leave blank to leave unchanged)"}</label>
                         <Input
                             id="newPassword"
                             type="password"
@@ -176,7 +206,7 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
                         {errors.newPassword && <p className="text-sm text-red-500 mt-1">{errors.newPassword.message}</p>}
                     </div>
                     <div className="space-y-2">
-                        <label htmlFor="confirmPassword" className="text-base font-normal text-gray-700 block">Confirm new password</label>
+                        <label htmlFor="confirmPassword" className="text-base font-normal text-gray-700 block">{t?.confirmPassword || "Confirm new password"}</label>
                         <Input
                             id="confirmPassword"
                             type="password"
@@ -194,7 +224,7 @@ export default function EditAccountForm({ customer }: EditAccountFormProps) {
                     className="bg-[#263586] hover:bg-[#1e2a6a] text-white px-8 h-12 text-base font-medium rounded-md"
                     disabled={isSubmitting}
                 >
-                    {isSubmitting ? "Saving..." : "Save changes"}
+                    {isSubmitting ? (t?.saving || "Saving...") : (t?.saveChanges || "Save changes")}
                 </Button>
             </div>
         </form>

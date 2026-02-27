@@ -1,10 +1,33 @@
+'use client';
+
 import Image from 'next/image'
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+interface Dictionary {
+    contactUs?: {
+        haveQuestion?: string;
+        about?: string;
+        pleaseContact?: string;
+        getInTouch?: string;
+        reachOut?: string;
+    };
+}
 
 interface ContactUsProps {
     productName: string;
 }
 
 const ContactUs = ({ productName }: ContactUsProps) => {
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.contactUs;
     return (
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl mb-16 md:mb-20">
             <div className="bg-[#F7F8FB] rounded-2xl md:rounded-[2rem] p-6 sm:p-8 md:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 lg:gap-12 w-full mx-auto min-h-[286px]">
@@ -20,9 +43,9 @@ const ContactUs = ({ productName }: ContactUsProps) => {
                     {/* Text Section */}
                     <div className="space-y-2 max-w-full sm:max-w-md md:max-w-lg">
                         <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif text-[#1E2548] leading-[1.3] md:leading-[1.2]">
-                            Have a question about <br className="hidden sm:block" />
+                            {t?.haveQuestion || "Have a question about"} <br className="hidden sm:block" />
                             {productName}? <br className="hidden sm:block" />
-                            Please contact us
+                            {t?.pleaseContact || "Please contact us"}
                         </h2>
                     </div>
                 </div>
@@ -30,10 +53,10 @@ const ContactUs = ({ productName }: ContactUsProps) => {
                 {/* Right: Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center font-satoshi shrink-0 w-full lg:w-auto mt-2 lg:mt-0">
                     <button className="w-full sm:w-auto sm:flex-1 lg:flex-none bg-[#263586] text-white px-6 md:px-8 py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors whitespace-nowrap">
-                        Get in touch
+                        {t?.getInTouch || "Get in touch"}
                     </button>
                     <button className="w-full sm:w-auto sm:flex-1 lg:flex-none bg-transparent border border-[#263586] text-[#263586] px-6 md:px-8 py-3 rounded-lg font-medium hover:bg-blue-50 transition-colors whitespace-nowrap">
-                        Reach out
+                        {t?.reachOut || "Reach out"}
                     </button>
                 </div>
             </div>

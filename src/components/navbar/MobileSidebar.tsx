@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     User,
     Search,
@@ -17,6 +17,18 @@ import { motion, AnimatePresence } from "framer-motion";
 
 import { MenuItem } from "./client-nav-menu";
 
+interface Dictionary {
+    mobile?: {
+        searchProducts?: string;
+        helpInfo?: string;
+        account?: string;
+        aboutUs?: string;
+        contactUs?: string;
+        buyingGuide?: string;
+        knowledgeBase?: string;
+    };
+}
+
 interface MobileSidebarProps {
     isOpen: boolean;
     onClose: () => void;
@@ -26,6 +38,13 @@ interface MobileSidebarProps {
 
 const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: MobileSidebarProps) => {
     const [expandedKeys, setExpandedKeys] = useState<Record<string, boolean>>({});
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${currentLang}.json`).then((mod) => setDict(mod.default));
+    }, [currentLang]);
+
+    const t = dict?.mobile;
 
     const toggleExpand = (key: string) => {
         setExpandedKeys(prev => ({
@@ -72,7 +91,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <input
                                     type="text"
-                                    placeholder="Search your products"
+                                    placeholder={t?.searchProducts || "Search your products"}
                                     className="w-full bg-[#FAFAFC] border border-[#F1F1F5] rounded-lg pl-10 pr-4 py-2.5 text-sm outline-none placeholder:text-gray-400 focus:border-blue-300"
                                 />
                             </div>
@@ -134,7 +153,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                         {/* Help & Info Section */}
                         <div className="px-5 mt-8">
                             <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">
-                                HELP & INFO
+                                {t?.helpInfo || "HELP & INFO"}
                             </h3>
                             <div className="flex flex-col">
                                 <Link
@@ -143,7 +162,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
                                     <User className="w-5 h-5" />
-                                    Account
+                                    {t?.account || "Account"}
                                 </Link>
                                 <Link
                                     href="/about-us"
@@ -151,7 +170,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
                                     <BookOpen className="w-5 h-5" />
-                                    About us
+                                    {t?.aboutUs || "About us"}
                                 </Link>
                                 <Link
                                     href="/contact-us"
@@ -159,7 +178,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
                                     <HelpCircle className="w-5 h-5" />
-                                    Contact us
+                                    {t?.contactUs || "Contact us"}
                                 </Link>
                                 <Link
                                     href="/buying-guide"
@@ -167,7 +186,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
                                     <FileText className="w-5 h-5" />
-                                    Buying Guide
+                                    {t?.buyingGuide || "Buying Guide"}
                                 </Link>
                                 <Link
                                     href="/knowledge-base"
@@ -175,7 +194,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
                                 >
                                     <Headphones className="w-5 h-5" />
-                                    Knowledge Base
+                                    {t?.knowledgeBase || "Knowledge Base"}
                                 </Link>
                             </div>
                         </div>

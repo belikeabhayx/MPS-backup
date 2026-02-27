@@ -1,3 +1,14 @@
+export async function getDictionary(locale: string) {
+    try {
+        const dict = await import(`@/locales/${locale}.json`);
+        return dict.default || dict;
+    } catch (error) {
+        // Fallback to English if locale file not found
+        const dict = await import(`@/locales/en.json`);
+        return dict.default || dict;
+    }
+}
+
 export const productCategoryMapping: Record<string, string> = {
     en: '/product-category',
     nl: '/nl/product-categorie',

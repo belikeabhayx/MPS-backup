@@ -13,6 +13,24 @@ import {
 } from "@/components/ui/sheet"
 import { useCartStore } from "@/store/useCartStore"
 import { useEffect, useState } from "react"
+import { useParams } from "next/navigation"
+
+interface Dictionary {
+    cart?: {
+        myCart?: string;
+        empty?: string;
+        emptyDescription?: string;
+        startShopping?: string;
+        subtotal?: string;
+        vat?: string;
+        total?: string;
+        viewCart?: string;
+        checkout?: string;
+        deliveryIn?: string;
+        freeShipping?: string;
+        spendMore?: string;
+    };
+}
 
 // Mock data for upsell
 const UPSELL_PRODUCTS = [
@@ -56,6 +74,15 @@ export default function CartSheet() {
     const { items, updateQuantity, removeFromCart, isOpen, closeCart } = useCartStore()
     const [isMounted, setIsMounted] = useState(false)
     const [couponCode, setCouponCode] = useState("")
+    const params = useParams()
+    const lang = (params?.locale as string) || 'en'
+    const [dict, setDict] = useState<Dictionary>({})
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
+    }, [lang])
+
+    const t = dict?.cart
 
     useEffect(() => {
         setIsMounted(true)
@@ -91,7 +118,7 @@ export default function CartSheet() {
                 {/* Header */}
                 <SheetHeader className="px-6 py-5 border-b border-slate-100 flex flex-row items-center justify-between space-y-0">
                     <SheetTitle className="font-serif text-3xl font-normal text-slate-900">
-                        My Cart
+                        {t?.myCart || "My Cart"}
                     </SheetTitle>
                     {/* Close button is handled by Sheet primitive but we can add a custom one if needed or rely on default X */}
                 </SheetHeader>
@@ -100,10 +127,10 @@ export default function CartSheet() {
                 <div className="bg-[#2e3b84] px-6 py-3 text-white text-center text-sm font-medium">
                     {remainingForFreeShipping > 0 ? (
                         <span>
-                            Spend {new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(remainingForFreeShipping)} to unlock free shipping
+                            {t?.spendMore?.replace('{amount}', new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(remainingForFreeShipping)) || `Spend ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(remainingForFreeShipping)} to unlock free shipping`}
                         </span>
                     ) : (
-                        <span>You have unlocked free shipping!</span>
+                        <span>{t?.freeShipping || "You have unlocked free shipping!"}</span>
                     )}
                     {/* Progress bar visual - Custom simplified version */}
                     <div className="w-full bg-[#465293] h-1.5 rounded-full mt-2 overflow-hidden">
@@ -121,12 +148,12 @@ export default function CartSheet() {
                                 <ShoppingCart className="w-10 h-10 text-slate-300" />
                             </div>
                             <div className="space-y-1">
-                                <p className="font-medium text-slate-900">Your cart is empty</p>
-                                <p className="text-sm text-slate-500">Looks like you haven&apos;t added anything yet.</p>
+                                <p className="font-medium text-slate-900">{t?.empty || "Your cart is empty"}</p>
+                                <p className="text-sm text-slate-500">{t?.emptyDescription || "Looks like you haven't added anything yet."}</p>
                             </div>
                             <SheetClose asChild>
                                 <Button variant="outline" onClick={closeCart} className="mt-4">
-                                    Start Shopping
+                                    {t?.startShopping || "Start Shopping"}
                                 </Button>
                             </SheetClose>
                         </div>
@@ -170,7 +197,7 @@ export default function CartSheet() {
                                                     €{item.price.toFixed(2)}
                                                 </div>
                                                 <p className="text-xs text-slate-400 mt-1">
-                                                    Delivery in 2 days
+                                                    {t?.deliveryIn || "Delivery in 2 days"}
                                                 </p>
                                             </div>
 
@@ -244,27 +271,27 @@ export default function CartSheet() {
                 {items.length > 0 && (
                     <div className="border-t border-slate-100 p-6 bg-slate-50/30 space-y-3">
                         <div className="flex justify-between items-center text-sm">
-                            <span className="font-medium text-slate-900">Subtotal</span>
+                            <span className="font-medium text-slate-900">{t?.subtotal || "Subtotal"}</span>
                             <span className="font-medium text-slate-700">€{subtotal.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm">
-                            <span className="font-medium text-slate-900">VAT</span>
+                            <span className="font-medium text-slate-900">{t?.vat || "VAT"}</span>
                             <span className="font-medium text-slate-700">€{calculatedVat.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between items-center text-lg mt-2 pt-2 border-t border-slate-200">
-                            <span className="font-bold text-slate-900">Total</span>
+                            <span className="font-bold text-slate-900">{t?.total || "Total"}</span>
                             <span className="font-bold text-slate-900">€{subtotal.toFixed(2)}</span>
                         </div>
 
                         <div className="flex gap-3 mt-4">
                             <Link href="/cart" onClick={closeCart} className="flex-1">
                                 <Button variant="outline" className="w-full h-12 font-medium text-base rounded-full border-[#2e3b84] text-[#2e3b84] hover:bg-[#2e3b84] hover:text-white transition-all">
-                                    View Cart
+                                    {t?.viewCart || "View Cart"}
                                 </Button>
                             </Link>
                             <Link href="/checkout" onClick={closeCart} className="flex-1">
                                 <Button className="w-full h-12 bg-[#2e3b84] hover:bg-[#232d66] text-white font-medium text-base rounded-full shadow-lg hover:shadow-xl transition-all">
-                                    Checkout
+                                    {t?.checkout || "Checkout"}
                                 </Button>
                             </Link>
                         </div>

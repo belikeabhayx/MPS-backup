@@ -3,10 +3,53 @@
 import React, { useEffect, useState, useTransition, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { Loader2, ShoppingBag, ShoppingCart, Trash2, Minus, Plus, AlertCircle, CreditCard } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { placeOrder, fetchCurrentCustomer, fetchLiveCartAction } from "@/lib/actions";
+
+interface Dictionary {
+    checkout?: {
+        yourCheckout?: string;
+        private?: string;
+        business?: string;
+        firstName?: string;
+        lastName?: string;
+        companyName?: string;
+        country?: string;
+        selectCountry?: string;
+        streetAddress?: string;
+        enterStreet?: string;
+        postcode?: string;
+        city?: string;
+        email?: string;
+        phone?: string;
+        phoneTooltip?: string;
+        invoiceAddress?: string;
+        sameAsShipping?: string;
+        differentBilling?: string;
+        selectPayment?: string;
+        selectOne?: string;
+        yourOrder?: string;
+        subtotal?: string;
+        enterAddressShipping?: string;
+        totalExcl?: string;
+        vat?: string;
+        shipping?: string;
+        free?: string;
+        totalIncl?: string;
+        placingOrder?: string;
+        proceedToCheckout?: string;
+        acceptTerms?: string;
+        acceptNewsletter?: string;
+        cartEmpty?: string;
+        addProducts?: string;
+        continueShopping?: string;
+        haveAccount?: string;
+        loginHere?: string;
+        orGuest?: string;
+    };
+}
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -133,8 +176,17 @@ function CheckoutSkeleton() {
 export default function CheckoutClient() {
     const { items, updateQuantity, removeFromCart, clearCart } = useCartStore();
     const router = useRouter();
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
     const [isMounted, setIsMounted] = useState(false);
     const [isPending, startTransition] = useTransition();
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.checkout;
 
     // Form state
     const [customerType, setCustomerType] = useState<"private" | "business">("private");
@@ -272,10 +324,10 @@ export default function CheckoutClient() {
             <div className="w-full h-full flex items-center justify-center min-h-[50vh]">
                 <div className="container max-w-4xl mx-auto px-4 py-20 text-center">
                     <ShoppingCart className="mx-auto mb-4 text-slate-300" size={64} />
-                    <h1 className="text-2xl font-bold text-slate-700 mb-2">Your cart is empty</h1>
-                    <p className="text-slate-500 mb-6">Add some products before checking out.</p>
+                    <h1 className="text-2xl font-bold text-slate-700 mb-2">{t?.cartEmpty || "Your cart is empty"}</h1>
+                    <p className="text-slate-500 mb-6">{t?.addProducts || "Add some products before checking out."}</p>
                     <Link href="/" className="inline-block bg-[#2e3b84] hover:bg-[#232d66] text-white font-medium px-6 py-3 rounded-lg transition-colors">
-                        Continue Shopping
+                        {t?.continueShopping || "Continue Shopping"}
                     </Link>
                 </div>
             </div>
@@ -361,11 +413,11 @@ export default function CheckoutClient() {
                 {/* ── Guest / Login Banner ── */}
                 {!isLoggedIn && (
                     <p className="text-center text-slate-600 text-sm mb-8">
-                        Do you have an account?{" "}
+                        {t?.haveAccount || "Do you have an account?"}{" "}
                         <Link href="/login" className="text-[#2e3b84] font-semibold underline underline-offset-2 hover:text-[#232d66]">
-                            Login here
+                            {t?.loginHere || "Login here"}
                         </Link>{" "}
-                        or Continue as guest
+                        {t?.orGuest || "or Continue as guest"}
                     </p>
                 )}
 
@@ -382,7 +434,7 @@ export default function CheckoutClient() {
                                 {/* Title */}
                                 <div className="flex items-center gap-2 mb-5">
                                     <ShoppingBag size={20} className="text-[#2e3b84]" />
-                                    <h1 className="text-xl font-bold text-[#2e3b84]">Your Checkout</h1>
+                                    <h1 className="text-xl font-bold text-[#2e3b84]">{t?.yourCheckout || "Your Checkout"}</h1>
                                 </div>
 
                                 {/* Private / Business toggle */}
@@ -397,7 +449,7 @@ export default function CheckoutClient() {
                                                 : "text-slate-500 hover:text-slate-700"
                                                 }`}
                                         >
-                                            {type.charAt(0).toUpperCase() + type.slice(1)}
+                                            {type === 'private' ? (t?.private || 'Private') : (t?.business || 'Business')}
                                         </button>
                                     ))}
                                 </div>
@@ -405,19 +457,19 @@ export default function CheckoutClient() {
                                 {/* Form fields */}
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-2 gap-4">
-                                        <Field label="First name" name="first_name" placeholder="First name" required value={formDataVal.first_name} onChange={(v) => handleFieldChange("first_name", v)} />
-                                        <Field label="Last name" name="last_name" placeholder="Last name" required value={formDataVal.last_name} onChange={(v) => handleFieldChange("last_name", v)} />
+                                        <Field label={t?.firstName || "First name"} name="first_name" placeholder={t?.firstName || "First name"} required value={formDataVal.first_name} onChange={(v) => handleFieldChange("first_name", v)} />
+                                        <Field label={t?.lastName || "Last name"} name="last_name" placeholder={t?.lastName || "Last name"} required value={formDataVal.last_name} onChange={(v) => handleFieldChange("last_name", v)} />
                                     </div>
 
                                     {/* Company — only for business */}
                                     {customerType === "business" && (
-                                        <Field label="Company name" name="company" placeholder="Company name" required value={formDataVal.company} onChange={(v) => handleFieldChange("company", v)} />
+                                        <Field label={t?.companyName || "Company name"} name="company" placeholder={t?.companyName || "Company name"} required value={formDataVal.company} onChange={(v) => handleFieldChange("company", v)} />
                                     )}
 
                                     {/* Country */}
                                     <div className="flex flex-col gap-1.5">
                                         <label htmlFor="country_select" className="text-sm text-slate-600 font-medium">
-                                            Country / Region
+                                            {t?.country || "Country / Region"}
                                         </label>
                                         <div className="relative">
                                             <select
@@ -426,7 +478,7 @@ export default function CheckoutClient() {
                                                 onChange={(e) => setCountry(e.target.value)}
                                                 className="w-full appearance-none border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white pr-10"
                                             >
-                                                <option value="">Select your country</option>
+                                                <option value="">{t?.selectCountry || "Select your country"}</option>
                                                 {COUNTRIES.map((c) => (
                                                     <option key={c} value={c}>{c}</option>
                                                 ))}
@@ -438,14 +490,14 @@ export default function CheckoutClient() {
                                     {/* Street address */}
                                     <div className="flex flex-col gap-1.5">
                                         <label htmlFor="address_1" className="text-sm text-slate-600 font-medium">
-                                            Street Address
+                                            {t?.streetAddress || "Street Address"}
                                         </label>
                                         <div className="relative">
                                             <input
                                                 id="address_1"
                                                 name="address_1"
                                                 required
-                                                placeholder="Enter street address"
+                                                placeholder={t?.enterStreet || "Enter street address"}
                                                 className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white pr-10"
                                                 value={formDataVal.address_1}
                                                 onChange={(e) => handleFieldChange("address_1", e.target.value)}
@@ -455,18 +507,18 @@ export default function CheckoutClient() {
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-4">
-                                        <Field label="Postcode / Zip" name="postcode" placeholder="Postcode/Zip" required value={formDataVal.postcode} onChange={(v) => handleFieldChange("postcode", v)} />
-                                        <Field label="Town / City" name="city" placeholder="Town/City" required value={formDataVal.city} onChange={(v) => handleFieldChange("city", v)} />
+                                        <Field label={t?.postcode || "Postcode / Zip"} name="postcode" placeholder={t?.postcode || "Postcode/Zip"} required value={formDataVal.postcode} onChange={(v) => handleFieldChange("postcode", v)} />
+                                        <Field label={t?.city || "Town / City"} name="city" placeholder={t?.city || "Town/City"} required value={formDataVal.city} onChange={(v) => handleFieldChange("city", v)} />
                                     </div>
 
-                                    <Field label="E-mail" name="email" type="email" placeholder="Enter your e-mail address" required value={formDataVal.email} onChange={(v) => handleFieldChange("email", v)} />
+                                    <Field label={t?.email || "E-mail"} name="email" type="email" placeholder={t?.email || "Enter your e-mail address"} required value={formDataVal.email} onChange={(v) => handleFieldChange("email", v)} />
 
                                     {/* Phone with tooltip */}
                                     <div className="flex flex-col gap-1.5">
                                         <div className="flex items-center gap-1.5">
-                                            <label htmlFor="phone" className="text-sm text-slate-600 font-medium">Phone number</label>
+                                            <label htmlFor="phone" className="text-sm text-slate-600 font-medium">{t?.phone || "Phone number"}</label>
                                             <span
-                                                title="We'll use this to contact you about your order"
+                                                title={t?.phoneTooltip || "We'll use this to contact you about your order"}
                                                 className="w-4 h-4 rounded-full border border-slate-400 text-slate-400 text-[10px] flex items-center justify-center cursor-help select-none"
                                             >?</span>
                                         </div>
@@ -474,7 +526,7 @@ export default function CheckoutClient() {
                                             id="phone"
                                             name="phone"
                                             type="tel"
-                                            placeholder="Enter your mobile number"
+                                            placeholder={t?.phone || "Enter your mobile number"}
                                             className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white"
                                             value={formDataVal.phone}
                                             onChange={(e) => handleFieldChange("phone", e.target.value)}
@@ -487,7 +539,7 @@ export default function CheckoutClient() {
                             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                                 <div className="flex items-center gap-2 mb-4">
                                     <span className="text-lg">🧾</span>
-                                    <h2 className="text-lg font-bold text-slate-800">Invoice address</h2>
+                                    <h2 className="text-lg font-bold text-slate-800">{t?.invoiceAddress || "Invoice address"}</h2>
                                 </div>
 
                                 <div className="space-y-3">
@@ -508,7 +560,7 @@ export default function CheckoutClient() {
                                             onChange={() => setBillingOption("same")}
                                             className="sr-only"
                                         />
-                                        <span className="text-sm text-slate-700 font-medium">Same as shipping address</span>
+                                        <span className="text-sm text-slate-700 font-medium">{t?.sameAsShipping || "Same as shipping address"}</span>
                                     </label>
 
                                     {/* Different billing address */}
@@ -528,20 +580,20 @@ export default function CheckoutClient() {
                                             onChange={() => setBillingOption("different")}
                                             className="sr-only"
                                         />
-                                        <span className="text-sm text-slate-700 font-medium">Different billing address</span>
+                                        <span className="text-sm text-slate-700 font-medium">{t?.differentBilling || "Different billing address"}</span>
                                     </label>
 
                                     {/* Extra billing fields */}
                                     {billingOption === "different" && (
                                         <div className="pt-2 space-y-4 border-t border-slate-100 mt-2">
                                             <div className="grid grid-cols-2 gap-4">
-                                                <Field label="First name" name="billing_first_name" placeholder="First name" value={formDataVal.billing_first_name} onChange={(v) => handleFieldChange("billing_first_name", v)} />
-                                                <Field label="Last name" name="billing_last_name" placeholder="Last name" value={formDataVal.billing_last_name} onChange={(v) => handleFieldChange("billing_last_name", v)} />
+                                                <Field label={t?.firstName || "First name"} name="billing_first_name" placeholder={t?.firstName || "First name"} value={formDataVal.billing_first_name} onChange={(v) => handleFieldChange("billing_first_name", v)} />
+                                                <Field label={t?.lastName || "Last name"} name="billing_last_name" placeholder={t?.lastName || "Last name"} value={formDataVal.billing_last_name} onChange={(v) => handleFieldChange("billing_last_name", v)} />
                                             </div>
-                                            <Field label="Street Address" name="billing_address_1" placeholder="Enter street address" value={formDataVal.billing_address_1} onChange={(v) => handleFieldChange("billing_address_1", v)} />
+                                            <Field label={t?.streetAddress || "Street Address"} name="billing_address_1" placeholder={t?.enterStreet || "Enter street address"} value={formDataVal.billing_address_1} onChange={(v) => handleFieldChange("billing_address_1", v)} />
                                             <div className="grid grid-cols-2 gap-4">
-                                                <Field label="Postcode / Zip" name="billing_postcode" placeholder="Postcode/Zip" value={formDataVal.billing_postcode} onChange={(v) => handleFieldChange("billing_postcode", v)} />
-                                                <Field label="Town / City" name="billing_city" placeholder="Town/City" value={formDataVal.billing_city} onChange={(v) => handleFieldChange("billing_city", v)} />
+                                                <Field label={t?.postcode || "Postcode / Zip"} name="billing_postcode" placeholder={t?.postcode || "Postcode/Zip"} value={formDataVal.billing_postcode} onChange={(v) => handleFieldChange("billing_postcode", v)} />
+                                                <Field label={t?.city || "Town / City"} name="billing_city" placeholder={t?.city || "Town/City"} value={formDataVal.billing_city} onChange={(v) => handleFieldChange("billing_city", v)} />
                                             </div>
                                         </div>
                                     )}
@@ -558,9 +610,9 @@ export default function CheckoutClient() {
                             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                                 <div className="flex items-center gap-2 mb-1">
                                     <CreditCard size={18} className="text-slate-700" />
-                                    <h2 className="text-base font-bold text-slate-800">Select Payment Mode</h2>
+                                    <h2 className="text-base font-bold text-slate-800">{t?.selectPayment || "Select Payment Mode"}</h2>
                                 </div>
-                                <p className="text-xs text-slate-500 mb-4">Select any one</p>
+                                <p className="text-xs text-slate-500 mb-4">{t?.selectOne || "Select any one"}</p>
 
                                 <div className="space-y-2">
                                     {console.log("Payment methods from API:", apiCartData?.payment_methods)}
@@ -595,7 +647,7 @@ export default function CheckoutClient() {
                             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                                 <div className="flex items-center gap-2 mb-5">
                                     <ShoppingCart size={18} className="text-slate-700" />
-                                    <h2 className="text-base font-bold text-slate-800">Your Order</h2>
+                                    <h2 className="text-base font-bold text-slate-800">{t?.yourOrder || "Your Order"}</h2>
                                 </div>
 
                                 {/* Cart Items */}
@@ -645,7 +697,7 @@ export default function CheckoutClient() {
 
                                 {/* Subtotal */}
                                 <div className="flex justify-between items-center py-3 border-t border-slate-100 text-sm">
-                                    <span className="font-semibold text-slate-800">Subtotal</span>
+                                    <span className="font-semibold text-slate-800">{t?.subtotal || "Subtotal"}</span>
                                     <span className="font-semibold text-slate-800">
                                         {apiCartData ? `€${(parseInt(apiCartData.totals?.total_items, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                     </span>
@@ -673,7 +725,7 @@ export default function CheckoutClient() {
                                     ))}
                                     {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0) && (
                                         <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded-md">
-                                            Please enter an address to view shipping options.
+                                            {t?.enterAddressShipping || "Please enter an address to view shipping options."}
                                         </p>
                                     )}
                                 </div>
@@ -686,25 +738,25 @@ export default function CheckoutClient() {
                                         </div>
                                     )}
                                     <div className="flex justify-between text-slate-600">
-                                        <span>Total (excl btw)</span>
+                                        <span>{t?.totalExcl || "Total (excl btw)"}</span>
                                         <span>
                                             {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between text-slate-600">
-                                        <span>VAT</span>
+                                        <span>{t?.vat || "VAT"}</span>
                                         <span>
                                             {apiCartData ? `€${(parseInt(apiCartData.totals?.total_tax, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                         </span>
                                     </div>
                                     <div className="flex justify-between text-slate-600">
-                                        <span>Shipping</span>
+                                        <span>{t?.shipping || "Shipping"}</span>
                                         <span>
-                                            {apiCartData?.totals?.total_shipping ? `€${(parseInt(apiCartData.totals.total_shipping, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : 'Free / Not set'}
+                                            {apiCartData?.totals?.total_shipping ? `€${(parseInt(apiCartData.totals.total_shipping, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : (t?.free || 'Free / Not set')}
                                         </span>
                                     </div>
                                     <div className="flex justify-between font-bold text-slate-900 text-base pt-2 border-t border-slate-100">
-                                        <span>Total (linc btw)</span>
+                                        <span>{t?.totalIncl || "Total (incl btw)"}</span>
                                         <span>
                                             {apiCartData ? `€${(parseInt(apiCartData.totals?.total_price, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                         </span>
@@ -728,10 +780,10 @@ export default function CheckoutClient() {
                                     {isPending ? (
                                         <>
                                             <Loader2 size={15} className="animate-spin" />
-                                            Placing Order…
+                                            {t?.placingOrder || "Placing Order…"}
                                         </>
                                     ) : (
-                                        "Proceed to checkout"
+                                        t?.proceedToCheckout || "Proceed to checkout"
                                     )}
                                 </button>
 
@@ -746,7 +798,7 @@ export default function CheckoutClient() {
                                             {acceptTerms && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                         </div>
                                         <span className="text-[11px] text-slate-500 leading-tight">
-                                            I accept terms and condition, terms of service
+                                            {t?.acceptTerms || "I accept terms and condition, terms of service"}
                                         </span>
                                     </label>
 
@@ -759,7 +811,7 @@ export default function CheckoutClient() {
                                             {acceptNewsletter && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                         </div>
                                         <span className="text-[11px] text-slate-500 leading-tight">
-                                            I accept subscribing to newsletter
+                                            {t?.acceptNewsletter || "I accept subscribing to newsletter"}
                                         </span>
                                     </label>
                                 </div>

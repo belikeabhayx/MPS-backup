@@ -4,11 +4,33 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth, logout } from "@/lib/auth-client";
 import { User, LogOut, ChevronDown, LayoutDashboard, Package, MapPin, Settings } from "lucide-react";
 import Link from "next/link";
+import { useParams } from "next/navigation";
+
+interface Dictionary {
+    account?: {
+        auth?: {
+            dashboard?: string;
+            orders?: string;
+            addresses?: string;
+            accountDetails?: string;
+            signOut?: string;
+        };
+    };
+}
 
 export default function AuthButton() {
     const { user, isPending } = useAuth();
     const [open, setOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.account?.auth;
 
     // Close dropdown on outside click
     useEffect(() => {
@@ -72,7 +94,7 @@ export default function AuthButton() {
                             className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
                         >
                             <LayoutDashboard className="h-4 w-4" />
-                            Dashboard
+                            {t?.dashboard || "Dashboard"}
                         </Link>
                         <Link
                             href="/my-account/orders"
@@ -80,7 +102,7 @@ export default function AuthButton() {
                             className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
                         >
                             <Package className="h-4 w-4" />
-                            Orders
+                            {t?.orders || "Orders"}
                         </Link>
                         <Link
                             href="/my-account/edit-address"
@@ -88,7 +110,7 @@ export default function AuthButton() {
                             className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
                         >
                             <MapPin className="h-4 w-4" />
-                            Addresses
+                            {t?.addresses || "Addresses"}
                         </Link>
                         <Link
                             href="/my-account/edit-account"
@@ -96,7 +118,7 @@ export default function AuthButton() {
                             className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition-colors"
                         >
                             <Settings className="h-4 w-4" />
-                            Account Details
+                            {t?.accountDetails || "Account Details"}
                         </Link>
                     </div>
 
@@ -110,7 +132,7 @@ export default function AuthButton() {
                         className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors"
                     >
                         <LogOut className="h-4 w-4" />
-                        Sign out
+                        {t?.signOut || "Sign out"}
                     </button>
                 </div>
             )}

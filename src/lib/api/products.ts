@@ -365,10 +365,10 @@ export const fetchCategoryAttributeCounts = unstable_cache(
         categoryId?: number,
         lang?: string
     ): Promise<{
-        attributes: Map<string, import('./types').AttributeTerm[]>;
+        attributes: Record<string, import('./types').AttributeTerm[]>;
         brands: import('./types').Brand[];
     }> => {
-        const emptyResult = { attributes: new Map<string, import('./types').AttributeTerm[]>(), brands: [] as import('./types').Brand[] };
+        const emptyResult = { attributes: {} as Record<string, import('./types').AttributeTerm[]>, brands: [] as import('./types').Brand[] };
 
         try {
             const language = await resolveLanguage(lang);
@@ -442,9 +442,9 @@ export const fetchCategoryAttributeCounts = unstable_cache(
             }
 
             // Convert to final structures
-            const attributes = new Map<string, import('./types').AttributeTerm[]>();
+            const attributes: Record<string, import('./types').AttributeTerm[]> = {};
             for (const [taxonomy, termMap] of countMap) {
-                attributes.set(taxonomy, Array.from(termMap.values()));
+                attributes[taxonomy] = Array.from(termMap.values());
             }
 
             const brands = Array.from(brandMap.values());

@@ -10,11 +10,49 @@ import { translateProductHref } from '@/lib/i18n-utils'
 import { useCartStore } from '@/store/useCartStore'
 import { fetchLiveCartAction, fetchFreeShippingThreshold } from "@/lib/actions"
 
+interface Dictionary {
+    cart?: {
+        yourShoppingCart?: string;
+        cartEmpty?: string;
+        returnToShop?: string;
+        product?: string;
+        price?: string;
+        quantity?: string;
+        clearCart?: string;
+        cart?: string;
+        products?: string;
+        or?: string;
+        wantToOrderMore?: string;
+        continueShopping?: string;
+        couponCode?: string;
+        enterCode?: string;
+        applyCoupon?: string;
+        cartTotals?: string;
+        subtotal?: string;
+        vat?: string;
+        shippingEstimator?: string;
+        proceedToCheckout?: string;
+        totalExcl?: string;
+        totalIncl?: string;
+        shipping?: string;
+        free?: string;
+        freeShipping?: string;
+        spendMore?: string;
+    };
+}
+
 export default function CartClient() {
     const { items, updateQuantity, removeFromCart } = useCartStore()
     const productCount = items.reduce((acc, item) => acc + item.quantity, 0)
     const params = useParams()
     const lang = (params?.locale as string) || 'en'
+    const [dict, setDict] = useState<Dictionary>({})
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
+    }, [lang])
+
+    const t = dict?.cart
 
     // --- Dynamic API Data ---
     const [cartToken, setCartToken] = useState<string>(() => {
@@ -115,10 +153,10 @@ export default function CartClient() {
         <div className="container max-w-7xl mx-auto px-4 py-8 md:py-12 flex-1">
             {items.length === 0 ? (
                 <div className="text-center py-16 bg-slate-50 rounded-2xl max-w-2xl mx-auto border border-slate-100 mt-12">
-                    <h2 className="text-2xl font-serif text-[#2e3b84] mb-4">Your Shopping Cart</h2>
-                    <p className="text-slate-600 mb-8 px-4">Your cart is currently empty. Start finding the correct filter for your engine!</p>
+                    <h2 className="text-2xl font-serif text-[#2e3b84] mb-4">{t?.yourShoppingCart || "Your Shopping Cart"}</h2>
+                    <p className="text-slate-600 mb-8 px-4">{t?.cartEmpty || "Your cart is currently empty. Start finding the correct filter for your engine!"}</p>
                     <Link href="/">
-                        <Button className="bg-[#2e3b84] hover:bg-[#232d66] px-8 py-6 rounded-lg text-base">Return to Shop</Button>
+                        <Button className="bg-[#2e3b84] hover:bg-[#232d66] px-8 py-6 rounded-lg text-base">{t?.returnToShop || "Return to Shop"}</Button>
                     </Link>
                 </div>
             ) : (
@@ -128,21 +166,21 @@ export default function CartClient() {
                         {/* Header Section */}
                         <div className="flex justify-between items-end mb-6">
                             <h1 className="text-4xl md:text-5xl font-serif text-[#313f8c] flex items-baseline gap-3 tracking-tight">
-                                Cart <span className="text-base md:text-[17px] font-sans text-slate-800 font-medium">({productCount} products)</span>
+                                {t?.cart || "Cart"} <span className="text-base md:text-[17px] font-sans text-slate-800 font-medium">({productCount} {t?.products || "products"})</span>
                             </h1>
                             <button
                                 onClick={handleClearCart}
                                 className="text-red-500 text-sm flex items-center gap-1 hover:underline font-medium mb-1.5"
                             >
-                                <Trash2 size={16} /> Clear cart
+                                <Trash2 size={16} /> {t?.clearCart || "Clear cart"}
                             </button>
                         </div>
 
                         {/* Table Header */}
                         <div className="hidden md:grid grid-cols-12 gap-4 bg-[#f8f9fa] px-6 py-[18px] rounded-t-xl text-sm font-medium text-slate-800 border focus:outline-none border-b-0 border-slate-100">
-                            <div className="col-span-6">Product</div>
-                            <div className="col-span-2 text-left pl-4">Price</div>
-                            <div className="col-span-2 text-center ml-2">Quantity</div>
+                            <div className="col-span-6">{t?.product || "Product"}</div>
+                            <div className="col-span-2 text-left pl-4">{t?.price || "Price"}</div>
+                            <div className="col-span-2 text-center ml-2">{t?.quantity || "Quantity"}</div>
                             <div className="col-span-2 text-right">Subtotal</div>
                         </div>
 
@@ -208,14 +246,14 @@ export default function CartClient() {
                         <div className="flex flex-col items-center mb-12 mt-4">
                             <div className="flex items-center w-[280px] mb-8">
                                 <div className="h-px bg-slate-200 flex-1"></div>
-                                <span className="text-[11px] text-slate-400 px-4 font-semibold uppercase tracking-wider">OR</span>
+                                <span className="text-[11px] text-slate-400 px-4 font-semibold uppercase tracking-wider">{t?.or || "OR"}</span>
                                 <div className="h-px bg-slate-200 flex-1"></div>
                             </div>
                             <div className="flex flex-col sm:flex-row items-center gap-4">
-                                <span className="text-slate-800 font-medium text-[15px]">Want to order more?</span>
+                                <span className="text-slate-800 font-medium text-[15px]">{t?.wantToOrderMore || "Want to order more?"}</span>
                                 <Link href="/">
                                     <Button className="bg-[#313f8c] hover:bg-[#232d66] rounded-md px-6 py-[22px] text-[15px] font-medium shadow-none">
-                                        Continue Shopping
+                                        {t?.continueShopping || "Continue Shopping"}
                                     </Button>
                                 </Link>
                             </div>
@@ -223,10 +261,10 @@ export default function CartClient() {
 
                         {/* Coupon Code Input */}
                         <div className="border border-slate-200 rounded-xl p-[7px] flex flex-col md:flex-row items-center gap-4 shadow-sm w-full">
-                            <span className="text-slate-800 font-medium pl-5 shrink-0 text-[15px] w-full md:w-auto mt-2 md:mt-0">Coupon Code</span>
+                            <span className="text-slate-800 font-medium pl-5 shrink-0 text-[15px] w-full md:w-auto mt-2 md:mt-0">{t?.couponCode || "Coupon Code"}</span>
                             <input
                                 type="text"
-                                placeholder="Enter code"
+                                placeholder={t?.enterCode || "Enter code"}
                                 value={couponCode}
                                 onChange={(e) => setCouponCode(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
@@ -237,7 +275,7 @@ export default function CartClient() {
                                 disabled={couponLoading || !couponCode.trim()}
                                 className="w-full md:w-auto bg-[#313f8c] hover:bg-[#232d66] rounded-[24px] px-[28px] py-[22px] text-[15px] font-medium shadow-none disabled:opacity-60"
                             >
-                                {couponLoading ? <Loader2 size={16} className="animate-spin" /> : 'Apply Coupon'}
+                                {couponLoading ? <Loader2 size={16} className="animate-spin" /> : (t?.applyCoupon || 'Apply Coupon')}
                             </Button>
                         </div>
                         {/* Coupon feedback messages */}
@@ -261,15 +299,10 @@ export default function CartClient() {
                                         <Truck size={19} className="text-[#46a75f]" />
                                         {remaining > 0 ? (
                                             <span className="text-slate-700 text-[15px]">
-                                                Besteed nog{' '}
-                                                <span className="font-bold text-slate-800">
-                                                    €{remaining.toFixed(2)}
-                                                </span>{' '}
-                                                voor{' '}
-                                                <span className="text-[#46a75f] font-bold">gratis verzending</span>
+                                                {t?.spendMore?.replace('{amount}', `€${remaining.toFixed(2)}`) || `Spend €${remaining.toFixed(2)} more for free shipping`}
                                             </span>
                                         ) : (
-                                            <span className="text-[#46a75f] font-bold text-[15px]">🎉 Je hebt gratis verzending!</span>
+                                            <span className="text-[#46a75f] font-bold text-[15px]">{t?.freeShipping || "🎉 You have free shipping!"}</span>
                                         )}
                                     </div>
                                     <div className="w-full bg-[#eef8f3] rounded-full h-[10px] overflow-hidden">
@@ -284,17 +317,17 @@ export default function CartClient() {
 
                         {/* Cart Totals Box */}
                         <div className="bg-[#f8f9fa] rounded-xl px-7 py-5 sticky top-4 border border-slate-100">
-                            <h2 className="text-[26px] font-serif text-slate-900 mb-6">Cart Totals</h2>
+                            <h2 className="text-[26px] font-serif text-slate-900 mb-6">{t?.cartTotals || "Cart Totals"}</h2>
 
                             <div className="flex justify-between items-center py-[14px] border-b border-slate-200 text-sm">
-                                <span className="text-slate-800 font-medium">Subtotal</span>
+                                <span className="text-slate-800 font-medium">{t?.subtotal || "Subtotal"}</span>
                                 <span className="text-slate-600">
                                     {apiCartData ? `€${(parseInt(apiCartData.totals?.total_items, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                 </span>
                             </div>
 
                             <div className={`py-6 border-b border-slate-200 ${isCartLoading ? 'opacity-50 pointer-events-none' : ''}`}>
-                                <span className="text-slate-800 font-medium block mb-4 text-[15px]">Shipping Estimator</span>
+                                <span className="text-slate-800 font-medium block mb-4 text-[15px]">{t?.shippingEstimator || "Shipping Estimator"}</span>
 
                                 <div className="space-y-[18px]">
                                     {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => (
@@ -321,7 +354,7 @@ export default function CartClient() {
 
                                     {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0) && (
                                         <p className="text-xs text-slate-500 bg-slate-50 p-2 rounded-md border border-slate-100 italic">
-                                            Proceed to checkout to enter your address and calculate accurate shipping rates.
+                                            {t?.shipping || "Proceed to checkout to enter your address and calculate accurate shipping rates."}
                                         </p>
                                     )}
                                 </div>
@@ -340,7 +373,7 @@ export default function CartClient() {
                                     </span>
                                 </div>
                                 <div className="flex justify-between items-center whitespace-nowrap">
-                                    <span className="text-slate-800 font-medium text-[15px]">VAT</span>
+                                    <span className="text-slate-800 font-medium text-[15px]">{t?.vat || "VAT"}</span>
                                     <span className="text-slate-600 text-[15px]">
                                         {apiCartData ? `€${(parseInt(apiCartData.totals?.total_tax, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                     </span>
@@ -348,7 +381,7 @@ export default function CartClient() {
                             </div>
 
                             <div className="flex justify-between items-center pt-6 pb-6">
-                                <span className="text-slate-800 font-medium text-[15px]">Total (inc BTW)</span>
+                                <span className="text-slate-800 font-medium text-[15px]">{t?.totalIncl || "Total (inc BTW)"}</span>
                                 <span className="font-medium text-slate-800 text-[22px]">
                                     {apiCartData ? `€${(parseInt(apiCartData.totals?.total_price, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                 </span>
@@ -356,7 +389,7 @@ export default function CartClient() {
 
                             <Link href="/checkout" className="block w-full">
                                 <Button className="w-full bg-[#313f8c] hover:bg-[#232d66] py-[26px] text-[15px] font-medium rounded-lg shadow-sm transition-all duration-200 group relative overflow-hidden">
-                                    Proceed to checkout
+                                    {t?.proceedToCheckout || "Proceed to checkout"}
                                 </Button>
                             </Link>
                         </div>

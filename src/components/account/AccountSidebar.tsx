@@ -4,42 +4,66 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
-const sidebarItems = [
-    {
-        name: "Dashboard",
-        href: "/my-account",
-        iconSrc: "/admin/dashboard 2.png",
-    },
-    {
-        name: "Order History",
-        href: "/my-account/orders",
-        iconSrc: "/admin/Group.png",
-    },
-    {
-        name: "Shopping Cart",
-        href: "/cart",
-        iconSrc: "/admin/Group (1).png",
-    },
-    {
-        name: "Settings",
-        href: "/my-account/settings",
-        iconSrc: "/admin/Vector.png",
-    },
-    {
-        name: "Log-out",
-        href: "/logout",
-        iconSrc: "/admin/Rectangle.png",
-    },
-];
+interface Dictionary {
+    account?: {
+        sidebar?: {
+            navigation?: string;
+            dashboard?: string;
+            orderHistory?: string;
+            shoppingCart?: string;
+            settings?: string;
+            logout?: string;
+        };
+    };
+}
 
 const AccountSidebar = () => {
     const pathname = usePathname();
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.account?.sidebar;
+
+    const sidebarItems = [
+        {
+            name: t?.dashboard || "Dashboard",
+            href: "/my-account",
+            iconSrc: "/admin/dashboard 2.png",
+        },
+        {
+            name: t?.orderHistory || "Order History",
+            href: "/my-account/orders",
+            iconSrc: "/admin/Group.png",
+        },
+        {
+            name: t?.shoppingCart || "Shopping Cart",
+            href: "/cart",
+            iconSrc: "/admin/Group (1).png",
+        },
+        {
+            name: t?.settings || "Settings",
+            href: "/my-account/settings",
+            iconSrc: "/admin/Vector.png",
+        },
+        {
+            name: t?.logout || "Log-out",
+            href: "/logout",
+            iconSrc: "/admin/Rectangle.png",
+        },
+    ];
 
     return (
         <aside className="w-full md:w-64 bg-white rounded-lg shadow-sm border border-border overflow-hidden h-fit">
             <div className="p-4 border-b border-border">
-                <h2 className="text-xl font-semibold text-foreground">Navigation</h2>
+                <h2 className="text-xl font-semibold text-foreground">{t?.navigation || "Navigation"}</h2>
             </div>
             <nav className="flex flex-col">
                 {sidebarItems.map((item) => {

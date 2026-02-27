@@ -1,8 +1,22 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { SlidersHorizontal, ArrowUpDown, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useParams } from 'next/navigation'
+
+interface Dictionary {
+    mobile?: {
+        filter?: string;
+        sort?: string;
+        filterOptions?: string;
+        sortProducts?: string;
+        priceLowToHigh?: string;
+        priceHighToLow?: string;
+        newestArrivals?: string;
+        bestSellers?: string;
+    };
+}
 
 interface MobileFilterBarProps {
     children: React.ReactNode;
@@ -10,6 +24,15 @@ interface MobileFilterBarProps {
 
 const MobileFilterBar = ({ children }: MobileFilterBarProps) => {
     const [activeTab, setActiveTab] = useState<'filter' | 'sort' | null>(null)
+    const params = useParams()
+    const lang = (params?.locale as string) || 'en'
+    const [dict, setDict] = useState<Dictionary>({})
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
+    }, [lang])
+
+    const t = dict?.mobile
 
     const closeSheet = () => setActiveTab(null)
 
@@ -23,14 +46,14 @@ const MobileFilterBar = ({ children }: MobileFilterBarProps) => {
                         className="flex items-center gap-2 px-6 py-3 border-r border-orange-400 font-medium"
                     >
                         <SlidersHorizontal size={18} />
-                        <span>Filter</span>
+                        <span>{t?.filter || "Filter"}</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('sort')}
                         className="flex items-center gap-2 px-6 py-3 font-medium"
                     >
                         <ArrowUpDown size={18} />
-                        <span>Sort</span>
+                        <span>{t?.sort || "Sort"}</span>
                     </button>
                 </div>
             </div>
@@ -61,7 +84,7 @@ const MobileFilterBar = ({ children }: MobileFilterBarProps) => {
                         {/* Drawer Header */}
                         <div className="sticky top-0 bg-white z-10 p-4 border-b flex justify-between items-center">
                             <h2 className="text-lg font-serif font-bold text-slate-900">
-                                {activeTab === 'filter' ? 'Filter Options' : 'Sort Products'}
+                                {activeTab === 'filter' ? (t?.filterOptions || "Filter Options") : (t?.sortProducts || "Sort Products")}
                             </h2>
                             <button onClick={closeSheet} className="p-2 text-slate-500 hover:text-slate-800">
                                 <X size={24} />
@@ -79,16 +102,16 @@ const MobileFilterBar = ({ children }: MobileFilterBarProps) => {
                                 <div className="space-y-4">
                                     <div className="flex flex-col gap-2">
                                         <button className="w-full text-left p-3 rounded-lg hover:bg-slate-50 font-satoshi text-slate-700 font-medium">
-                                            Price: Low to High
+                                            {t?.priceLowToHigh || "Price: Low to High"}
                                         </button>
                                         <button className="w-full text-left p-3 rounded-lg hover:bg-slate-50 font-satoshi text-slate-700 font-medium">
-                                            Price: High to Low
+                                            {t?.priceHighToLow || "Price: High to Low"}
                                         </button>
                                         <button className="w-full text-left p-3 rounded-lg hover:bg-slate-50 font-satoshi text-slate-700 font-medium">
-                                            Newest Arrivals
+                                            {t?.newestArrivals || "Newest Arrivals"}
                                         </button>
                                         <button className="w-full text-left p-3 rounded-lg hover:bg-slate-50 font-satoshi text-slate-700 font-medium">
-                                            Best Sellers
+                                            {t?.bestSellers || "Best Sellers"}
                                         </button>
                                     </div>
                                 </div>

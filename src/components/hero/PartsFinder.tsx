@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { fetchBrands, fetchSubCategoriesAction } from "@/lib/actions";
@@ -16,6 +16,21 @@ import {
 } from "../ui/select";
 import { Input } from "../ui/input";
 
+interface Dictionary {
+    partsFinder?: {
+        findPartsQuickly?: string;
+        partsFinder?: string;
+        findTheRightPart?: string;
+        brand?: string;
+        engineModel?: string;
+        partGroup?: string;
+        partNo?: string;
+        searchParts?: string;
+        loading?: string;
+        unsure?: string;
+    };
+}
+
 export default function PartsFinder() {
   const router = useRouter();
   const params = useParams();
@@ -24,6 +39,13 @@ export default function PartsFinder() {
   const [selectedModelId, setSelectedModelId] = useState<string>("");
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
   const [partNo, setPartNo] = useState<string>("");
+  const [dict, setDict] = useState<Dictionary>({});
+
+  useEffect(() => {
+    import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+  }, [lang]);
+
+  const t = dict?.partsFinder;
 
   const { data: brands, isLoading: isLoadingBrands } = useQuery({
     queryKey: ["brands"],
@@ -78,12 +100,12 @@ export default function PartsFinder() {
   return (
     <div className="bg-[linear-gradient(130.61deg,#263586_11.08%,#E5E9FF_106.5%)] rounded-2xl p-5 w-full h-auto">
       <p className="text-xs text-white/80 uppercase tracking-wide mb-1">
-        Find parts quickly
+        {t?.findPartsQuickly || "Find parts quickly"}
       </p>
-      <h2 className="text-2xl text-white font-semibold mb-2">Parts Finder</h2>
+      <h2 className="text-2xl text-white font-semibold mb-2">{t?.partsFinder || "Parts Finder"}</h2>
 
       <p className="text-xs text-white uppercase tracking-wide mb-2 font-medium mt-10">
-        Find the right part
+        {t?.findTheRightPart || "Find the right part"}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 w-full">
@@ -93,7 +115,7 @@ export default function PartsFinder() {
           disabled={isLoadingBrands}
         >
           <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
-            <SelectValue placeholder={isLoadingBrands ? "Loading..." : "Brand"} />
+            <SelectValue placeholder={isLoadingBrands ? (t?.loading || "Loading...") : (t?.brand || "Brand")} />
           </SelectTrigger>
           <SelectContent>
             {brands?.map((brand: Brand) => (
@@ -111,7 +133,7 @@ export default function PartsFinder() {
         >
           <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue
-              placeholder={isLoadingModels ? "Loading..." : "Engine / model"}
+              placeholder={isLoadingModels ? (t?.loading || "Loading...") : (t?.engineModel || "Engine / model")}
             />
           </SelectTrigger>
           <SelectContent>
@@ -130,7 +152,7 @@ export default function PartsFinder() {
         >
           <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue
-              placeholder={isLoadingGroups ? "Loading..." : "Part group"}
+              placeholder={isLoadingGroups ? (t?.loading || "Loading...") : (t?.partGroup || "Part group")}
             />
           </SelectTrigger>
           <SelectContent>
@@ -143,7 +165,7 @@ export default function PartsFinder() {
         </Select>
 
         <Input
-          placeholder="Part no. (optional)"
+          placeholder={t?.partNo || "Part no. (optional)"}
           value={partNo}
           onChange={(e) => setPartNo(e.target.value)}
           className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] text-white placeholder:text-white/60 rounded-lg h-[42px] w-full text-sm"
@@ -154,12 +176,12 @@ export default function PartsFinder() {
         onClick={handleSearch}
         className="mt-2 w-full bg-[#FF9900] hover:bg-[#e68a00] text-black font-bold rounded-lg h-[50px] uppercase tracking-wide transition"
       >
-        Search Parts
+        {t?.searchParts || "Search Parts"}
       </Button>
 
       <p className="text-xs text-black mt-2 text-center">
-        Unsure? Send us a photo of your engine <br className="block md:hidden" />{" "}
-        plate – we will help you.
+        {t?.unsure || "Unsure? Send us a photo of your engine"} <br className="block md:hidden" />{" "}
+        {t?.unsure ? "" : "plate – we will help you."}
       </p>
     </div>
   );

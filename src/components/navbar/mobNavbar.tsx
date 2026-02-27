@@ -1,13 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Menu, ShoppingCart, Search, ChevronDown } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams, useParams } from "next/navigation";
 import MobileSidebar from "./MobileSidebar";
 import CartIndicator from "./cart-indicator";
 import { MenuItem } from "./client-nav-menu";
 import LanguageSwitcher from "./language-switcher";
+
+interface Dictionary {
+    nav?: {
+        searchPlaceholder?: string;
+    };
+}
 
 interface MobileNavbarProps {
     items?: MenuItem[];
@@ -18,7 +24,14 @@ const MobileNavbar = ({ items, currentLang = 'en' }: MobileNavbarProps) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const router = useRouter();
     const searchParams = useSearchParams();
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
     const q = searchParams.get('q');
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
 
     return (
         <div className="relative z-50 w-full bg-white flex flex-col items-center pb-4 pt-4 lg:hidden">
@@ -64,7 +77,7 @@ const MobileNavbar = ({ items, currentLang = 'en' }: MobileNavbarProps) => {
                         type="text"
                         name="q"
                         defaultValue={q || ''}
-                        placeholder="Search products"
+                        placeholder={dict?.nav?.searchPlaceholder || "Search products"}
                         className="w-full bg-[#FAFAFC] border border-[#F1F1F5] rounded-xl px-12 py-3 text-sm outline-none placeholder:text-[#9A9AB0] focus:border-blue-300"
                     />
                 </form>

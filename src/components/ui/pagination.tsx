@@ -1,4 +1,8 @@
+'use client';
+
 import * as React from "react"
+import { useEffect, useState } from "react"
+import { useParams } from "next/navigation"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -7,6 +11,14 @@ import {
 
 import { cn } from "@/lib/utils"
 import { buttonVariants, type Button } from "@/components/ui/button"
+
+interface Dictionary {
+    pagination?: {
+        previous?: string;
+        next?: string;
+        morePages?: string;
+    };
+}
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -69,6 +81,14 @@ function PaginationPrevious({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
+  const params = useParams();
+  const lang = (params?.locale as string) || 'en';
+  const [dict, setDict] = useState<Dictionary>({});
+
+  useEffect(() => {
+    import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+  }, [lang]);
+
   return (
     <PaginationLink
       aria-label="Go to previous page"
@@ -77,7 +97,7 @@ function PaginationPrevious({
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="hidden sm:block">Previous</span>
+      <span className="hidden sm:block">{dict?.pagination?.previous || "Previous"}</span>
     </PaginationLink>
   )
 }
@@ -86,6 +106,14 @@ function PaginationNext({
   className,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) {
+  const params = useParams();
+  const lang = (params?.locale as string) || 'en';
+  const [dict, setDict] = useState<Dictionary>({});
+
+  useEffect(() => {
+    import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+  }, [lang]);
+
   return (
     <PaginationLink
       aria-label="Go to next page"
@@ -93,7 +121,7 @@ function PaginationNext({
       className={cn("gap-1 px-2.5 sm:pr-2.5", className)}
       {...props}
     >
-      <span className="hidden sm:block">Next</span>
+      <span className="hidden sm:block">{dict?.pagination?.next || "Next"}</span>
       <ChevronRightIcon />
     </PaginationLink>
   )
@@ -103,6 +131,14 @@ function PaginationEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const params = useParams();
+  const lang = (params?.locale as string) || 'en';
+  const [dict, setDict] = useState<Dictionary>({});
+
+  useEffect(() => {
+    import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+  }, [lang]);
+
   return (
     <span
       aria-hidden
@@ -111,7 +147,7 @@ function PaginationEllipsis({
       {...props}
     >
       <MoreHorizontalIcon className="size-4" />
-      <span className="sr-only">More pages</span>
+      <span className="sr-only">{dict?.pagination?.morePages || "More pages"}</span>
     </span>
   )
 }

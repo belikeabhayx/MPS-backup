@@ -1,7 +1,18 @@
-import React from "react";
+'use client';
+
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useParams } from "next/navigation";
+
+interface Dictionary {
+    account?: {
+        profile?: {
+            editProfile?: string;
+        };
+    };
+}
 
 interface ProfileCardProps {
     firstName?: string;
@@ -12,6 +23,15 @@ interface ProfileCardProps {
 
 const ProfileCard = ({ firstName, lastName, email, avatarUrl }: ProfileCardProps) => {
     const displayName = [firstName, lastName].filter(Boolean).join(" ") || "Customer";
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.account?.profile;
 
     return (
         <div className="bg-white rounded-lg shadow-sm border border-border p-6 flex flex-col items-center text-center h-full">
@@ -26,7 +46,7 @@ const ProfileCard = ({ firstName, lastName, email, avatarUrl }: ProfileCardProps
             <h3 className="text-xl font-bold text-foreground">{displayName}</h3>
             <p className="text-muted-foreground text-sm mb-4">{email}</p>
             <Link href="/my-account/edit-account" className="text-primary font-medium hover:underline">
-                Edit Profile
+                {t?.editProfile || "Edit Profile"}
             </Link>
         </div>
     );
