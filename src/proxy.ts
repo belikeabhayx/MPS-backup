@@ -61,7 +61,7 @@ function getLocale(request: NextRequest): string {
     }
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl
 
     // Skip Next.js internal paths and static files
