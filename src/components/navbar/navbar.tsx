@@ -59,7 +59,7 @@ export default async function Navbar() {
 
       {/* Mobile Navbar */}
       <Suspense fallback={<div className="h-[60px]" />}>
-        <MobileNavbar items={menuItems} currentLang={currentLang} />
+        <MobileNavbar items={menuItems} currentLang={currentLang} dict={{ nav: { searchPlaceholder: dict.nav?.searchPlaceholder } }} />
       </Suspense>
       <CartSheet />
     </header>

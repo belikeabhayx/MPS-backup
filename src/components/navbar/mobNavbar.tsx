@@ -1,37 +1,30 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Menu, ShoppingCart, Search, ChevronDown } from "lucide-react";
+import React, { useState } from "react";
+import Image from "next/image";
+import { Menu, ShoppingCart, Search } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams, useParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import MobileSidebar from "./MobileSidebar";
 import CartIndicator from "./cart-indicator";
 import { MenuItem } from "./client-nav-menu";
 import LanguageSwitcher from "./language-switcher";
 
-interface Dictionary {
-    nav?: {
-        searchPlaceholder?: string;
-    };
-}
-
 interface MobileNavbarProps {
     items?: MenuItem[];
     currentLang?: string;
+    dict?: {
+        nav?: {
+            searchPlaceholder?: string;
+        };
+    };
 }
 
-const MobileNavbar = ({ items, currentLang = 'en' }: MobileNavbarProps) => {
+const MobileNavbar = ({ items, currentLang = 'en', dict }: MobileNavbarProps) => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const router = useRouter();
     const searchParams = useSearchParams();
-    const params = useParams();
-    const lang = (params?.locale as string) || 'en';
-    const [dict, setDict] = useState<Dictionary>({});
     const q = searchParams.get('q');
-
-    useEffect(() => {
-        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
-    }, [lang]);
 
     return (
         <div className="relative z-50 w-full bg-white flex flex-col items-center pb-4 pt-4 lg:hidden">
@@ -43,10 +36,13 @@ const MobileNavbar = ({ items, currentLang = 'en' }: MobileNavbarProps) => {
                         <Menu className="w-8 h-8 text-[#2b2f7f]" />
                     </button>
                     <Link href="/">
-                        <img
+                        <Image
                             src="/logo.png"
                             alt="MPS"
+                            width={100}
+                            height={35}
                             className="h-[35px] w-auto object-contain"
+                            priority
                         />
                     </Link>
                 </div>

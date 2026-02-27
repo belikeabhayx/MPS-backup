@@ -10,6 +10,7 @@ import NavMenu from "@/components/navbar/client-nav-menu";
 import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { fetchFeaturedProducts } from "@/lib/api/products";
 import { fetchBlogs } from "@/lib/api/blogs";
+import { BlogPost } from "@/lib/api/types";
 import type { Metadata } from "next";
 import JsonLd from "@/components/seo/JsonLd";
 import { getDictionary } from '@/lib/i18n/getDictionary';
@@ -113,7 +114,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
     fetchBlogs(1, 9, locale)
   ]);
 
-  const carouselPosts = posts.map((post: any) => ({
+  const carouselPosts = posts.map((post: BlogPost) => ({
     id: post.id,
     title: post.title.rendered,
     image: post._embedded?.['wp:featuredmedia']?.[0]?.source_url || '/default.png',

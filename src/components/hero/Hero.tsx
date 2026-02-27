@@ -33,7 +33,7 @@ export default async function Hero() {
               </h1>
             </div>
 
-            <PartsFinder />
+            <PartsFinder dict={{ partsFinder: dict.partsFinder }} />
           </div>
         </div>
 

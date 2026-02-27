@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import { fetchBrands, fetchSubCategoriesAction } from "@/lib/actions";
 import { translateCategoryHref } from "@/lib/i18n-utils";
 import type { Brand } from "@/lib/api/types";
@@ -31,7 +30,20 @@ interface Dictionary {
     };
 }
 
-export default function PartsFinder() {
+// Simple cache for brands to avoid repeated fetches
+let brandsCache: Brand[] | null = null;
+let brandsFetchPromise: Promise<Brand[]> | null = null;
+
+const getCachedBrands = async () => {
+  if (brandsCache) return brandsCache;
+  if (brandsFetchPromise) return brandsFetchPromise;
+  
+  brandsFetchPromise = fetchBrands();
+  brandsCache = await brandsFetchPromise;
+  return brandsCache;
+};
+
+export default function PartsFinder({ dict }: { dict?: Dictionary }) {
   const router = useRouter();
   const params = useParams();
   const lang = (params?.locale as string) || 'en';
@@ -39,30 +51,50 @@ export default function PartsFinder() {
   const [selectedModelId, setSelectedModelId] = useState<string>("");
   const [selectedGroupId, setSelectedGroupId] = useState<string>("");
   const [partNo, setPartNo] = useState<string>("");
-  const [dict, setDict] = useState<Dictionary>({});
-
-  useEffect(() => {
-    import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
-  }, [lang]);
+  const [brands, setBrands] = useState<Brand[]>([]);
+  const [models, setModels] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
+  const [isLoadingBrands, setIsLoadingBrands] = useState(false);
+  const [isLoadingModels, setIsLoadingModels] = useState(false);
+  const [isLoadingGroups, setIsLoadingGroups] = useState(false);
 
   const t = dict?.partsFinder;
 
-  const { data: brands, isLoading: isLoadingBrands } = useQuery({
-    queryKey: ["brands"],
-    queryFn: () => fetchBrands(),
-  });
+  // Defer brands loading until after initial render
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoadingBrands(true);
+      getCachedBrands()
+        .then(setBrands)
+        .finally(() => setIsLoadingBrands(false));
+    }, 100); // Small delay to not block initial render
+    
+    return () => clearTimeout(timer);
+  }, []);
 
-  const { data: models, isLoading: isLoadingModels } = useQuery({
-    queryKey: ["subcategories", selectedBrandId],
-    queryFn: () => fetchSubCategoriesAction(Number(selectedBrandId)),
-    enabled: !!selectedBrandId,
-  });
+  // Load models when brand changes
+  useEffect(() => {
+    if (!selectedBrandId) {
+      setModels([]);
+      return;
+    }
+    setIsLoadingModels(true);
+    fetchSubCategoriesAction(Number(selectedBrandId))
+      .then(setModels)
+      .finally(() => setIsLoadingModels(false));
+  }, [selectedBrandId]);
 
-  const { data: groups, isLoading: isLoadingGroups } = useQuery({
-    queryKey: ["subcategories", selectedModelId],
-    queryFn: () => fetchSubCategoriesAction(Number(selectedModelId)),
-    enabled: !!selectedModelId,
-  });
+  // Load groups when model changes
+  useEffect(() => {
+    if (!selectedModelId) {
+      setGroups([]);
+      return;
+    }
+    setIsLoadingGroups(true);
+    fetchSubCategoriesAction(Number(selectedModelId))
+      .then(setGroups)
+      .finally(() => setIsLoadingGroups(false));
+  }, [selectedModelId]);
 
   const handleBrandChange = (value: string) => {
     setSelectedBrandId(value);
