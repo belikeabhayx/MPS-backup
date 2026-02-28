@@ -32,12 +32,12 @@ const Check = async () => {
                     </p>
 
                     <div className="flex flex-row gap-4 mt-[25px]">
-                        <Link href="/contact-us" className="bg-[#2B3B81] text-white px-6 py-2.5 rounded-lg font-medium text-center hover:bg-[#202d63] transition-colors flex-1 sm:flex-none min-w-0 sm:min-w-[140px]">
+                        <a href="tel:+31682439981" className="bg-[#2B3B81] text-white px-6 py-2.5 rounded-lg font-medium text-center hover:bg-[#202d63] transition-colors flex-1 sm:flex-none min-w-0 sm:min-w-[140px]">
                             {dict?.contactUs?.checkAssortment?.button1 || "Get in touch"}
-                        </Link>
-                        <button className="bg-white text-[#2B3B81] px-6 py-2.5 rounded-lg font-medium text-center hover:bg-gray-50 transition-colors flex-1 sm:flex-none min-w-0 sm:min-w-[140px]">
+                        </a>
+                        <a href="mailto:info@marinepartsystem.com" className="bg-white text-[#2B3B81] px-6 py-2.5 rounded-lg font-medium text-center hover:bg-gray-50 transition-colors flex-1 sm:flex-none min-w-0 sm:min-w-[140px]">
                             {dict?.contactUs?.checkAssortment?.button2 || "Reach out"}
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>

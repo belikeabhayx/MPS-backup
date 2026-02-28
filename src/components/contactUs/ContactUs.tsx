@@ -52,12 +52,12 @@ const ContactUs = ({ productName }: ContactUsProps) => {
 
                 {/* Right: Buttons */}
                 <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-center justify-center font-satoshi shrink-0 w-full lg:w-auto mt-2 lg:mt-0">
-                    <button className="w-full sm:w-auto sm:flex-1 lg:flex-none bg-[#263586] text-white px-6 md:px-8 py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors whitespace-nowrap">
+                    <a href="tel:+31682439981" className="w-full sm:w-auto sm:flex-1 lg:flex-none bg-[#263586] text-white px-6 md:px-8 py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors whitespace-nowrap">
                         {t?.getInTouch || "Get in touch"}
-                    </button>
-                    <button className="w-full sm:w-auto sm:flex-1 lg:flex-none bg-transparent border border-[#263586] text-[#263586] px-6 md:px-8 py-3 rounded-lg font-medium hover:bg-blue-50 transition-colors whitespace-nowrap">
+                    </a>
+                    <a href="mailto:info@marinepartsystem.com" className="w-full sm:w-auto sm:flex-1 lg:flex-none bg-transparent border border-[#263586] text-[#263586] px-6 md:px-8 py-3 rounded-lg font-medium hover:bg-blue-50 transition-colors whitespace-nowrap">
                         {t?.reachOut || "Reach out"}
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>

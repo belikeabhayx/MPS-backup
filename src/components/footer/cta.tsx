@@ -38,12 +38,12 @@ const CTA = async ({ background = '#F57C00' }: CTAProps) => {
             {dict.footer.cta.description}
           </p>
           <div className="flex flex-wrap gap-8 justify-center md:justify-start pt-2 font-satoshi">
-            <button className="bg-[#263586] text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors">
+            <a href="tel:+31682439981" className="bg-[#263586] text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors">
               {dict.footer.cta.primaryButton}
-            </button>
-            <button className="bg-white text-[#1E2548] px-8 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors">
+            </a>
+            <a href="mailto:info@marinepartsystem.com" className="bg-white text-[#1E2548] px-8 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors">
               {dict.footer.cta.secondaryButton}
-            </button>
+            </a>
           </div>
         </div>
       </div>
