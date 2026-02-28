@@ -91,7 +91,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                 <div className="flex flex-col gap-6 w-full lg:w-[635px] lg:min-h-[866px] bg-[#F7F8FB] p-5 shrink-0">
 
                     {/* Breadcrumbs */}
-                    <div className="py-2 text-xs text-gray-500 -ml-4">
+                    <div className="py-2 text-xs text-gray-500">
                         <Breadcrumb currentCategory={{ name: product.title, slug: product.slug }} />
                     </div>
 
@@ -113,7 +113,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                     {/* Description */}
                     <div className="text-gray-600 leading-6 text-md">
                         <div className="mb-3 font-satoshi line-clamp-3" dangerouslySetInnerHTML={{ __html: product.description || '' }} />
-                        <a href="#" className="text-xs font-bold text-black underline hover:text-blue-900 transition-colors uppercase tracking-wide">
+                        <a href="#overview-description" className="text-xs font-bold text-black underline hover:text-blue-900 transition-colors uppercase tracking-wide">
                             Know more
                         </a>
                     </div>

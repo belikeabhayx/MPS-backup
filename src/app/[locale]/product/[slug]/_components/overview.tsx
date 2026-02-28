@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 interface OverviewProps {
@@ -18,6 +18,16 @@ interface OverviewProps {
 export default function Overview({ product }: OverviewProps) {
     const [activeTab, setActiveTab] = useState("Overview");
 
+    useEffect(() => {
+        if (window.location.hash === "#overview-description") {
+            const el = document.getElementById("overview-description");
+            el?.scrollIntoView({ behavior: "smooth" });
+            // Wait for the scroll to finish before switching the tab
+            const timer = setTimeout(() => setActiveTab("Description"), 700);
+            return () => clearTimeout(timer);
+        }
+    }, []);
+
     const tabs = [
         { name: "Overview", label: "Overview" },
         { name: "Description", label: "Description" },
@@ -29,7 +39,7 @@ export default function Overview({ product }: OverviewProps) {
     // Compatibility might be a specific attribute or just part of description.
 
     return (
-        <section className="w-full bg-white mb-5">
+        <section id="overview-description" className="w-full bg-white mb-5">
             <div className="max-w-7xl mx-auto  md:px-6">
                 {/* Tabs Navigation */}
                 <div className="flex justify-start md:justify-center border-b border-gray-200 mb-8 md:mb-12">
@@ -56,8 +66,9 @@ export default function Overview({ product }: OverviewProps) {
 
                     {/* Left Column: Text Content */}
                     <div className="space-y-6 font-satoshi p-6 md:p-0">
+                        <style>{`@keyframes fadeInUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.tab-fadein{animation:fadeInUp 0.4s ease both}`}</style>
                         {activeTab === "Overview" && (
-                            <div className="space-y-6">
+                            <div className="space-y-6 tab-fadein">
                                 <div>
                                     <h2 className="text-xl font-bold text-gray-900 mb-2">
                                         {product.title}
@@ -84,13 +95,13 @@ export default function Overview({ product }: OverviewProps) {
                         )}
 
                         {activeTab === "Description" && (
-                            <div className="text-gray-600 leading-relaxed">
+                            <div className="text-gray-600 leading-relaxed tab-fadein">
                                 <div dangerouslySetInnerHTML={{ __html: product.description || '<p>No description available.</p>' }} />
                             </div>
                         )}
 
                         {activeTab === "Compatibility" && (
-                            <div className="text-gray-600">
+                            <div className="text-gray-600 tab-fadein">
                                 <p>Please check the description or contact us for detailed engine compatibility information.</p>
                             </div>
                         )}
