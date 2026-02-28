@@ -107,35 +107,11 @@ export async function fetchFreeShippingThreshold(lang?: string): Promise<number 
 
 // Note: getAuthHeaders is now imported from './api/auth'
 
-/**
- * Cached version of fetchBrands using unstable_cache
- * Cache for 24 hours (86400 seconds) with language-specific keys
- */
-export const fetchBrands = unstable_cache(
-    async (lang?: string): Promise<Brand[]> => {
-        try {
-            // 1. Fetch all brands from the brand taxonomy
-            const language = await resolveLanguage(lang);
-            const brandsResponse = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/brands')}?per_page=100&hide_empty=true&wpml_language=${language}`, {
-                headers: getAuthHeaders(),
-                next: { revalidate: 86400 }
-            });
-
-            if (!brandsResponse.ok) {
-                console.error(`Failed to fetch brands taxonomy: ${brandsResponse.status}`);
-                return [];
-            }
-
-            const brandsTaxonomy: Brand[] = await brandsResponse.json();
-            return brandsTaxonomy;
-        } catch (error) {
-            console.error('Error fetching dynamic brands:', error);
-            return [];
-        }
-    },
-    ['brands-cache'],
-    { revalidate: 86400, tags: ['brands'] }
-);
+// fetchBrands is now re-exported from './api/brands' with proper language filtering
+export async function fetchBrands(lang?: string) {
+    const { fetchBrands: fetchBrandsFromApi } = await import('./api/brands');
+    return fetchBrandsFromApi(lang);
+}
 
 /**
  * Cached version of fetchAttributeTerms using unstable_cache

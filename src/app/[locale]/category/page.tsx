@@ -49,7 +49,7 @@ export default async function CategoryPage(
     }
 
     // Pagination
-    const itemsPerPage = 6;
+    const itemsPerPage = 10;
     const totalPages = Math.ceil(categories.length / itemsPerPage);
     const startIndex = (page - 1) * itemsPerPage;
     const currentCategories = categories.slice(startIndex, startIndex + itemsPerPage);
@@ -80,7 +80,7 @@ export default async function CategoryPage(
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-8 lg:gap-5 mb-12">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-8 lg:gap-5 mb-12">
                         {currentCategories.map(category => (
                             <Link href={`/${locale}/product-category/${category.slug}`} key={category.id} className="group block h-full">
                                 <Card className="h-[232px] md:h-[337px] w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
