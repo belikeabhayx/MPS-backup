@@ -7,28 +7,41 @@ import { fetchBlogs } from '@/lib/api/blogs';
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
 import { getLanguage } from '@/lib/api/language';
 import type { Metadata } from 'next';
+import { getDictionary } from '@/lib/i18n/getDictionary';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
-export const metadata: Metadata = {
-    title: 'Marine Industry Blog',
-    description:
-        'Read the latest articles, guides, and news on marine spare parts, engine maintenance, filtration systems, and marine industry insights from MarineSpareParts.com.',
-    keywords: ['marine blog', 'marine industry news', 'engine maintenance guide', 'marine spare parts articles'],
-    alternates: { canonical: `${BASE_URL}/blogs` },
-    openGraph: {
-        title: 'Marine Industry Blog | MarineSpareParts.com',
-        description: 'Latest articles, guides, and news on marine spare parts and the marine industry.',
-        url: `${BASE_URL}/blogs`,
-        type: 'website',
-        images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'MarineSpareParts.com Blog' }],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Marine Industry Blog | MarineSpareParts.com',
-        description: 'Latest articles and guides on marine spare parts and engine maintenance.',
-    },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const dict = await getDictionary(locale);
+
+    return {
+        title: dict.seo.blogs.title,
+        description: dict.seo.blogs.description,
+        keywords: ['marine blog', 'marine industry news', 'engine maintenance guide', 'marine spare parts articles'],
+        alternates: {
+            canonical: `${BASE_URL}/${locale}/blogs`,
+            languages: {
+                'en': `${BASE_URL}/en/blogs`,
+                'de': `${BASE_URL}/de/blogs`,
+                'nl': `${BASE_URL}/nl/blogs`,
+                'es': `${BASE_URL}/es/blogs`,
+            }
+        },
+        openGraph: {
+            title: `${dict.seo.blogs.title} | MarineSpareParts.com`,
+            description: dict.seo.blogs.description,
+            url: `${BASE_URL}/${locale}/blogs`,
+            type: 'website',
+            images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'MarineSpareParts.com Blog' }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${dict.seo.blogs.title} | MarineSpareParts.com`,
+            description: dict.seo.blogs.description,
+        },
+    };
+}
 
 
 

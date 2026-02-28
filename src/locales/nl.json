@@ -406,5 +406,47 @@
         "previous": "Vorige",
         "next": "Volgende",
         "morePages": "Meer pagina's"
+    },
+    "seo": {
+        "home": {
+            "title": "Marine Reserveonderdelen | Wereldwijde Verzending",
+            "description": "Marine Reserveonderdelen is uw betrouwbare partner voor scheepsmotoren en onderdelen."
+        },
+        "aboutUs": {
+            "title": "Over Ons",
+            "description": "Lees meer over MarineSpareParts.com en onze toewijding aan het leveren van kwalitatieve marine onderdelen."
+        },
+        "contactUs": {
+            "title": "Neem Contact Op",
+            "description": "Neem contact op met MarineSpareParts.com. Neem contact op met ons team voor vragen over marine reserveonderdelen, motorfilters, hydraulische componenten en wereldwijde verzending."
+        },
+        "legal": {
+            "title": "Juridische Informatie",
+            "description": "Lees de juridische informatie, algemene voorwaarden en het privacybeleid van MarineSpareParts.com."
+        },
+        "blogs": {
+            "title": "Blogs & Nieuws",
+            "description": "Lees ons laatste nieuws, updates en technische artikelen over marine reserveonderdelen."
+        },
+        "cart": {
+            "title": "Winkelwagen",
+            "description": "Bekijk artikelen in uw winkelwagen."
+        },
+        "checkout": {
+            "title": "Afrekenen",
+            "description": "Reken uw bestelling van marine reserveonderdelen veilig af."
+        },
+        "catalogsearch": {
+            "title": "Zoekresultaten",
+            "description": "Zoekresultaten voor marine reserveonderdelen."
+        },
+        "login": {
+            "title": "Inloggen",
+            "description": "Log in op uw MarineSpareParts.com account."
+        },
+        "signup": {
+            "title": "Aanmelden",
+            "description": "Maak een nieuw account aan bij MarineSpareParts.com."
+        }
     }
 }

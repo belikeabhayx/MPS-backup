@@ -10,27 +10,40 @@ import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 import { getLanguage } from '@/lib/api/language'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
+import { getDictionary } from '@/lib/i18n/getDictionary'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
-export const metadata: Metadata = {
-    title: 'Contact Us',
-    description:
-        'Get in touch with MarineSpareParts.com. Contact our team for queries about marine spare parts, engine filters, hydraulic components, and worldwide shipping.',
-    keywords: ['contact marine parts', 'marine parts support', 'marine spare parts enquiry'],
-    alternates: { canonical: `${BASE_URL}/contact-us` },
-    openGraph: {
-        title: 'Contact Us | MarineSpareParts.com',
-        description: 'Reach out to our team for expert marine spare parts advice and support.',
-        url: `${BASE_URL}/contact-us`,
-        images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Contact MarineSpareParts.com' }],
-    },
-    twitter: {
-        card: 'summary_large_image',
-        title: 'Contact Us | MarineSpareParts.com',
-        description: 'Get expert advice and support on marine spare parts.',
-    },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const dict = await getDictionary(locale);
+
+    return {
+        title: dict.seo.contactUs.title,
+        description: dict.seo.contactUs.description,
+        keywords: ['contact marine parts', 'marine parts support', 'marine spare parts enquiry'],
+        alternates: {
+            canonical: `${BASE_URL}/${locale}/contact-us`,
+            languages: {
+                'en': `${BASE_URL}/en/contact-us`,
+                'de': `${BASE_URL}/de/contact-us`,
+                'nl': `${BASE_URL}/nl/contact-us`,
+                'es': `${BASE_URL}/es/contact-us`,
+            }
+        },
+        openGraph: {
+            title: `${dict.seo.contactUs.title} | MarineSpareParts.com`,
+            description: dict.seo.contactUs.description,
+            url: `${BASE_URL}/${locale}/contact-us`,
+            images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Contact MarineSpareParts.com' }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${dict.seo.contactUs.title} | MarineSpareParts.com`,
+            description: dict.seo.contactUs.description,
+        },
+    };
+}
 
 const localBusinessSchema = {
     '@context': 'https://schema.org',

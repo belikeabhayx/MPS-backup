@@ -8,28 +8,40 @@ import Footer from "@/components/footer/homeFooter";
 import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { getLanguage } from "@/lib/api/language";
 import type { Metadata } from "next";
+import { getDictionary } from "@/lib/i18n/getDictionary";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.marinesparepartssystem.com";
 
-export const metadata: Metadata = {
-    title: "About Us",
-    description:
-        "Learn about MarineSpareParts.com — your trusted supplier of premium marine spare parts, engine filters, hydraulic components, and more. Worldwide shipping.",
-    keywords: ["about marine spare parts", "marine parts supplier", "marine industry expertise"],
-    alternates: { canonical: `${BASE_URL}/about-us` },
-    openGraph: {
-        title: "About Us | MarineSpareParts.com",
-        description:
-            "Learn about MarineSpareParts.com — your trusted supplier of premium marine spare parts worldwide.",
-        url: `${BASE_URL}/about-us`,
-        images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "About MarineSpareParts.com" }],
-    },
-    twitter: {
-        card: "summary_large_image",
-        title: "About Us | MarineSpareParts.com",
-        description: "Your trusted global supplier of premium marine spare parts.",
-    },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const dict = await getDictionary(locale);
+
+    return {
+        title: dict.seo.aboutUs.title,
+        description: dict.seo.aboutUs.description,
+        keywords: ["about marine spare parts", "marine parts supplier", "marine industry expertise"],
+        alternates: {
+            canonical: `${BASE_URL}/${locale}/about-us`,
+            languages: {
+                'en': `${BASE_URL}/en/about-us`,
+                'de': `${BASE_URL}/de/about-us`,
+                'nl': `${BASE_URL}/nl/about-us`,
+                'es': `${BASE_URL}/es/about-us`,
+            }
+        },
+        openGraph: {
+            title: `${dict.seo.aboutUs.title} | MarineSpareParts.com`,
+            description: dict.seo.aboutUs.description,
+            url: `${BASE_URL}/${locale}/about-us`,
+            images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "About MarineSpareParts.com" }],
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: `${dict.seo.aboutUs.title} | MarineSpareParts.com`,
+            description: dict.seo.aboutUs.description,
+        },
+    };
+}
 
 const page = async () => {
     const currentLang = await getLanguage();

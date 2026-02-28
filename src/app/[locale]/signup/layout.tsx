@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { getDictionary } from '@/lib/i18n/getDictionary';
 
-export const metadata: Metadata = {
-    title: "Create an Account",
-    description: "Join MarineSpareParts.com to manage orders, access exclusive marine spare parts deals, and enjoy fast worldwide shipping.",
-    robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const dict = await getDictionary(locale);
+
+    return {
+        title: dict.seo.signup.title,
+        description: dict.seo.signup.description,
+        robots: { index: false, follow: false },
+    };
+}
 
 export default function SignupLayout({ children }: { children: React.ReactNode }) {
     return <>{children}</>;

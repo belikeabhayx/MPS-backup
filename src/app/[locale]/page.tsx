@@ -50,28 +50,39 @@ export async function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
-export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
-  title: "MarineSpareParts.com – Premium Marine Spare Parts & Engine Filters",
-  description:
-    "Shop premium marine spare parts, engine filters, fuel filters, and hydraulic components. OEM & aftermarket parts for boats and vessels worldwide. Fast worldwide shipping.",
-  keywords: [
-    "marine spare parts",
-    "marine engine filters",
-    "boat parts online",
-    "buy marine parts",
-    "hydraulic filters marine",
-    "OEM marine spare parts",
-  ],
-  alternates: { canonical: BASE_URL },
-  openGraph: {
-    title: "MarineSpareParts.com – Premium Marine Spare Parts",
-    description:
-      "Shop premium marine spare parts, engine filters, fuel filters, and hydraulic components worldwide.",
-    url: BASE_URL,
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "MarineSpareParts.com" }],
-  },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const dict = await getDictionary(locale);
+
+  return {
+    metadataBase: new URL(BASE_URL),
+    title: dict.seo.home.title,
+    description: dict.seo.home.description,
+    keywords: [
+      "marine spare parts",
+      "marine engine filters",
+      "boat parts online",
+      "buy marine parts",
+      "hydraulic filters marine",
+      "OEM marine spare parts",
+    ],
+    alternates: {
+      canonical: `${BASE_URL}/${locale}`,
+      languages: {
+        'en': `${BASE_URL}/en`,
+        'de': `${BASE_URL}/de`,
+        'nl': `${BASE_URL}/nl`,
+        'es': `${BASE_URL}/es`,
+      }
+    },
+    openGraph: {
+      title: dict.seo.home.title,
+      description: dict.seo.home.description,
+      url: `${BASE_URL}/${locale}`,
+      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "MarineSpareParts.com" }],
+    },
+  };
+}
 
 const websiteSchema = {
   "@context": "https://schema.org",

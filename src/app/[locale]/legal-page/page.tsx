@@ -10,22 +10,35 @@ import Content from './_components/content';
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
 import { getLanguage } from '@/lib/api/language';
 import type { Metadata } from 'next';
+import { getDictionary } from '@/lib/i18n/getDictionary';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy & Legal',
-  description:
-    'Read the privacy policy, terms of service, and legal information for MarineSpareParts.com. We are committed to protecting your data and privacy.',
-  keywords: ['privacy policy', 'terms of service', 'marine parts legal', 'data protection'],
-  alternates: { canonical: `${BASE_URL}/legal-page` },
-  openGraph: {
-    title: 'Privacy Policy & Legal | MarineSpareParts.com',
-    description: 'Privacy policy, terms of service, and legal information for MarineSpareParts.com.',
-    url: `${BASE_URL}/legal-page`,
-  },
-  robots: { index: true, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  const dict = await getDictionary(locale);
+
+  return {
+    title: dict.seo.legal.title,
+    description: dict.seo.legal.description,
+    keywords: ['privacy policy', 'terms of service', 'marine parts legal', 'data protection'],
+    alternates: {
+      canonical: `${BASE_URL}/${locale}/legal-page`,
+      languages: {
+        'en': `${BASE_URL}/en/legal-page`,
+        'de': `${BASE_URL}/de/legal-page`,
+        'nl': `${BASE_URL}/nl/legal-page`,
+        'es': `${BASE_URL}/es/legal-page`,
+      }
+    },
+    openGraph: {
+      title: `${dict.seo.legal.title} | MarineSpareParts.com`,
+      description: dict.seo.legal.description,
+      url: `${BASE_URL}/${locale}/legal-page`,
+    },
+    robots: { index: true, follow: false },
+  };
+}
 
 
 

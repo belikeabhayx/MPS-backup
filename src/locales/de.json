@@ -406,5 +406,47 @@
         "previous": "Zurück",
         "next": "Weiter",
         "morePages": "Weitere Seiten"
+    },
+    "seo": {
+        "home": {
+            "title": "Marine Ersatzteile | Weltweiter Versand",
+            "description": "Marine Ersatzteile ist Ihr zuverlässiger Partner für Schiffsmotoren und Ersatzteile."
+        },
+        "aboutUs": {
+            "title": "Über uns",
+            "description": "Erfahren Sie mehr über MarineSpareParts.com und unser Engagement für hochwertige Marine-Ersatzteile."
+        },
+        "contactUs": {
+            "title": "Kontaktieren Sie uns",
+            "description": "Treten Sie mit MarineSpareParts.com in Kontakt. Kontaktieren Sie unser Team für Fragen zu Marine-Ersatzteilen, Motorfiltern, Hydraulikkomponenten und weltweitem Versand."
+        },
+        "legal": {
+            "title": "Rechtliche Hinweise",
+            "description": "Lesen Sie die rechtlichen Hinweise, Allgemeinen Geschäftsbedingungen und Datenschutzrichtlinien von MarineSpareParts.com."
+        },
+        "blogs": {
+            "title": "Blogs & Neuigkeiten",
+            "description": "Lesen Sie unsere neuesten Nachrichten, Updates und technischen Artikel über Marine-Ersatzteile."
+        },
+        "cart": {
+            "title": "Warenkorb",
+            "description": "Artikel in Ihrem Warenkorb ansehen."
+        },
+        "checkout": {
+            "title": "Kasse",
+            "description": "Bezahlen Sie Ihre Marine-Ersatzteilen-Bestellung sicher an der Kasse."
+        },
+        "catalogsearch": {
+            "title": "Suchergebnisse",
+            "description": "Suchergebnisse für Marine-Ersatzteile."
+        },
+        "login": {
+            "title": "Anmelden",
+            "description": "Melden Sie sich bei Ihrem MarineSpareParts.com-Konto an."
+        },
+        "signup": {
+            "title": "Registrieren",
+            "description": "Erstellen Sie ein neues Konto bei MarineSpareParts.com."
+        }
     }
 }

@@ -406,5 +406,47 @@
         "previous": "Previous",
         "next": "Next",
         "morePages": "More pages"
+    },
+    "seo": {
+        "home": {
+            "title": "Marine Spare Parts | Worldwide Shipping",
+            "description": "Marine Spare Parts is your reliable partner for marine engines and parts."
+        },
+        "aboutUs": {
+            "title": "About Us",
+            "description": "Learn more about MarineSpareParts.com and our commitment to providing quality marine parts."
+        },
+        "contactUs": {
+            "title": "Contact Us",
+            "description": "Get in touch with MarineSpareParts.com. Contact our team for queries about marine spare parts, engine filters, hydraulic components, and worldwide shipping."
+        },
+        "legal": {
+            "title": "Legal Information",
+            "description": "Read the legal information, terms and conditions, and privacy policy of MarineSpareParts.com."
+        },
+        "blogs": {
+            "title": "Blogs & News",
+            "description": "Read our latest news, updates, and technical articles about marine spare parts."
+        },
+        "cart": {
+            "title": "Shopping Cart",
+            "description": "View items in your shopping cart."
+        },
+        "checkout": {
+            "title": "Checkout",
+            "description": "Securely checkout your marine spare parts order."
+        },
+        "catalogsearch": {
+            "title": "Search Results",
+            "description": "Search results for marine spare parts."
+        },
+        "login": {
+            "title": "Login",
+            "description": "Login to your MarineSpareParts.com account."
+        },
+        "signup": {
+            "title": "Sign Up",
+            "description": "Create a new account at MarineSpareParts.com."
+        }
     }
 }

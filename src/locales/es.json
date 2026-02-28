@@ -406,5 +406,47 @@
         "previous": "Anterior",
         "next": "Siguiente",
         "morePages": "Más páginas"
+    },
+    "seo": {
+        "home": {
+            "title": "Repuestos Marinos | Envío Mundial",
+            "description": "Repuestos Marinos es su socio confiable para motores y repuestos marinos."
+        },
+        "aboutUs": {
+            "title": "Sobre nosotros",
+            "description": "Conozca más sobre MarineSpareParts.com y nuestro compromiso de proporcionar repuestos marinos de calidad."
+        },
+        "contactUs": {
+            "title": "Contáctenos",
+            "description": "Póngase en contacto con MarineSpareParts.com. Contacte a nuestro equipo para consultas sobre repuestos marinos, filtros de motores, componentes hidráulicos y envío mundial."
+        },
+        "legal": {
+            "title": "Información Legal",
+            "description": "Lea la información legal, términos y condiciones y política de privacidad de MarineSpareParts.com."
+        },
+        "blogs": {
+            "title": "Blogs y Noticias",
+            "description": "Lea nuestras últimas noticias, actualizaciones y artículos técnicos sobre repuestos marinos."
+        },
+        "cart": {
+            "title": "Carrito de Compras",
+            "description": "Ver artículos en su carrito de compras."
+        },
+        "checkout": {
+            "title": "Pagar",
+            "description": "Pague de forma segura su pedido de repuestos marinos."
+        },
+        "catalogsearch": {
+            "title": "Resultados de búsqueda",
+            "description": "Resultados de búsqueda de repuestos marinos."
+        },
+        "login": {
+            "title": "Iniciar sesión",
+            "description": "Inicie sesión en su cuenta de MarineSpareParts.com."
+        },
+        "signup": {
+            "title": "Regístrate",
+            "description": "Cree una nueva cuenta en MarineSpareParts.com."
+        }
     }
 }
