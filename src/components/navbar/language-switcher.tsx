@@ -106,11 +106,11 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
     };
 
     return (
-        <div className="relative z-100">
+        <div className="relative z-[100]">
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 disabled={isPending}
-                className={`flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium transition-opacity ${isPending ? 'opacity-50' : 'opacity-100 hover:bg-[#E5E9F5]'}`}
+                className={`relative z-[101] flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium transition-opacity ${isPending ? 'opacity-50' : 'opacity-100 hover:bg-[#E5E9F5]'}`}
             >
                 <FlagIcon code={activeLang.code} />
                 <span>{activeLang.short}</span>
@@ -120,14 +120,20 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
             {isOpen && (
                 <>
                     <div
-                        className="fixed inset-0 z-40"
+                        className="fixed inset-0 z-[90]"
                         onClick={() => setIsOpen(false)}
                     />
-                    <div className="absolute top-full right-0 mt-2 w-32 bg-white rounded-md shadow-lg border border-gray-100 py-1 z-50">
+                    <div
+                        className="absolute top-full right-0 mt-2 w-32 bg-white rounded-md shadow-lg border border-gray-100 py-1 z-[100]"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         {LANGUAGES.map((lang) => (
                             <button
                                 key={lang.code}
-                                onClick={() => handleLanguageChange(lang.code)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleLanguageChange(lang.code);
+                                }}
                                 className="flex items-center gap-3 w-full px-4 py-2 text-sm text-left hover:bg-gray-50 text-gray-700"
                             >
                                 <FlagIcon code={lang.code} />

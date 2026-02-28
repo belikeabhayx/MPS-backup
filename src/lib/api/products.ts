@@ -2,29 +2,32 @@ import { unstable_cache } from 'next/cache';
 import { StoreProduct, ProductResult, ProductResponse } from './types';
 import { WC_STORE_URL } from './config';
 import { resolveLanguage } from './language';
-import { getAuthHeaders, getWooCommerceUrl } from './auth';
 
-// Minimal shape of a WooCommerce wc/v3 product for featured listing
-interface WcV3Product {
-    id: number;
-    name: string;
-    slug: string;
-    price: string;
-    regular_price: string;
-    sale_price: string;
-    on_sale: boolean;
-    description: string;
-    short_description: string;
-    sku: string;
-    stock_status: string;
-    stock_quantity: number | null;
-    images: Array<{
-        id: number;
-        src: string;
-        name: string;
-        alt: string;
-    }>;
+// ─── Language → Category ID mapping ────────────────────────────────────────
+// Each WPML language has its own set of root category IDs.
+// We use these to filter products client-side since the WC API
+// does not support language filtering on product list endpoints.
+const LANGUAGE_CATEGORY_IDS: Record<string, number[]> = {
+    en: [2084, 2261, 2280],
+    de: [2485, 2489, 2532, 2498],
+    nl: [2466, 2546, 2499, 4109],
+    es: [2493, 2497, 2518, 4111],
+};
+
+/**
+ * Returns true if the product belongs to the given language by checking
+ * whether any of its category IDs appear in the language-specific root IDs.
+ * Falls through to true when no category data is available (safe default).
+ */
+function isProductForLanguage(product: StoreProduct, lang: string): boolean {
+    const rootIds = LANGUAGE_CATEGORY_IDS[lang];
+    if (!rootIds || !product.categories || product.categories.length === 0) {
+        return true; // Cannot determine – include to avoid hiding products
+    }
+    return product.categories.some(cat => rootIds.includes(cat.id));
 }
+
+
 
 /**
  * Maps a raw WooCommerce StoreProduct to the app's ProductResult format.
@@ -91,13 +94,12 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
     };
 }
 
-// Note: getAuthHeaders is now imported from './auth'
-
-// ─── Featured Products via wc/v3 (language-aware) ──────────────────────────────
+// ─── Featured Products (language-aware, using WC Store API) ──────────────────
 
 /**
- * Fetch a small set of "featured" products using the WooCommerce wc/v3 API.
- * This endpoint natively supports wpml_language, so results can vary by language.
+ * Fetch a small set of "featured" products using the WC Store API.
+ * Falls back to latest products when none are marked featured.
+ * Language filtering is done client-side by matching category IDs.
  */
 export async function fetchFeaturedProducts(
     perPage: number = 12,
@@ -105,96 +107,59 @@ export async function fetchFeaturedProducts(
 ): Promise<ProductResponse> {
     try {
         const language = await resolveLanguage(lang);
-        const baseUrl = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
-        const headers = getAuthHeaders();
 
-        async function fetchPage(params: URLSearchParams) {
-            const response = await fetch(
-                `${baseUrl}/wp-json/wc/v3/products?${params.toString()}`,
-                {
-                    headers,
-                    next: { revalidate: 60 },
-                }
-            );
+        async function fetchRaw(extraParams: Record<string, string>) {
+            const params = new URLSearchParams({
+                per_page: Math.min(perPage * 8, 100).toString(), // fetch more to compensate for client-side filtering
+                ...extraParams,
+            });
+
+            const response = await fetch(`${WC_STORE_URL}?${params.toString()}`, {
+                next: { revalidate: 60 },
+            });
 
             if (!response.ok) {
-                console.error(`Failed to fetch products (wc/v3): ${response.status}`);
-                return { products: [] as WcV3Product[], total: 0, totalPages: 0 };
+                console.error(`Failed to fetch featured products: ${response.status}`);
+                return { products: [] as StoreProduct[], total: 0, totalPages: 0 };
             }
 
             const total = parseInt(response.headers.get('X-WP-Total') || '0', 10);
             const totalPages = parseInt(response.headers.get('X-WP-TotalPages') || '0', 10);
-            const data: WcV3Product[] = await response.json();
+            const data: StoreProduct[] = await response.json();
             return { products: data, total, totalPages };
         }
 
-        // 1) Try featured products first
-        const featuredParams = new URLSearchParams({
-            per_page: perPage.toString(),
-            status: 'publish',
-            featured: 'true',
-            wpml_language: language,
-        });
-        let { products: rawProducts, total, totalPages } = await fetchPage(featuredParams);
+        // 1) Fetch featured products
+        let { products: featuredRaw, total, totalPages } = await fetchRaw({ featured: 'true', orderby: 'date', order: 'desc' });
 
-        // 2) Fallback: latest products if there are no featured ones
-        if (rawProducts.length === 0) {
-            const latestParams = new URLSearchParams({
-                per_page: perPage.toString(),
-                status: 'publish',
-                orderby: 'date',
-                order: 'desc',
-                wpml_language: language,
-            });
-            const fallback = await fetchPage(latestParams);
-            rawProducts = fallback.products;
-            total = fallback.total;
-            totalPages = fallback.totalPages;
+        // Language-filter the featured batch
+        let filtered = featuredRaw.filter(p => isProductForLanguage(p, language));
+
+        // 2) If we still don't have enough, top up with latest non-featured products
+        if (filtered.length < perPage) {
+            const { products: latestRaw, total: t, totalPages: tp } = await fetchRaw({ orderby: 'date', order: 'desc' });
+            if (featuredRaw.length === 0) { total = t; totalPages = tp; } // use latest totals as fallback
+            const usedIds = new Set(filtered.map(p => p.id));
+            const extras = latestRaw
+                .filter(p => isProductForLanguage(p, language) && !usedIds.has(p.id));
+            filtered = [...filtered, ...extras];
         }
-        const products: ProductResult[] = rawProducts.map((p) => {
-            const price = parseFloat(p.price || p.regular_price || '0');
-            const regular = parseFloat(p.regular_price || p.price || '0');
-            const isOnSale = p.on_sale && regular > 0 && price < regular;
-            const salePercentage = isOnSale
-                ? Math.round(((regular - price) / regular) * 100)
-                : undefined;
 
-            const image = p.images?.[0]?.src || '/product.png';
-            const images = p.images?.map((img) => img.src) || ['/product.png'];
+        filtered = filtered.slice(0, perPage);
 
-            const availability =
-                p.stock_status === 'outofstock'
-                    ? 'Out of Stock'
-                    : p.stock_status === 'onbackorder'
-                        ? 'Available on backorder'
-                        : 'In Stock';
-
-            return {
-                id: p.id.toString(),
-                title: p.name,
-                price,
-                originalPrice: isOnSale ? regular : undefined,
-                image,
-                images,
-                condition: 'New',
-                isOnSale,
-                salePercentage,
-                availability,
-                description: p.description || '',
-                shortDescription: p.short_description || '',
-                sku: p.sku || '',
-                stockStatus: p.stock_status,
-                stockQuantity: p.stock_quantity ?? null,
-                slug: p.slug,
-            };
+        // Deduplicate and map
+        const uniqueMap = new Map<string, ProductResult>();
+        filtered.map(mapStoreProductToResult).forEach((p: ProductResult) => {
+            if (!uniqueMap.has(p.id)) uniqueMap.set(p.id, p);
         });
 
-        return { products, total, totalPages };
+        return { products: Array.from(uniqueMap.values()), total, totalPages };
     } catch (error) {
         console.error('Error fetching featured products:', error);
         return { products: [], total: 0, totalPages: 0 };
     }
 }
+
 
 export interface AttributeFilter {
     attribute: string;  // taxonomy slug, e.g. "pa_model"
@@ -216,13 +181,16 @@ export async function fetchProducts(
 ): Promise<ProductResponse> {
     try {
         const language = await resolveLanguage(lang);
+        // Over-fetch to compensate for client-side language filtering (WPML).
+        // We request up to 4× the desired count (capped at WC's max of 100),
+        // then slice back to perPage after filtering.
+        const fetchPerPage = Math.min(perPage * 4, 100);
         const params = new URLSearchParams({
-            per_page: perPage.toString(),
+            per_page: fetchPerPage.toString(),
             page: page.toString(),
             search: search,
             orderby: orderBy,
             order: order,
-            wpml_language: language,
         });
 
         if (categoryId) {
@@ -261,12 +229,13 @@ export async function fetchProducts(
         const totalPages = parseInt(response.headers.get('u-total-pages') || response.headers.get('X-WP-TotalPages') || '0', 10);
         const data: StoreProduct[] = await response.json();
 
-        // Map to internal format
-        const allProducts = data.map(mapStoreProductToResult);
+        // Filter by language using category IDs (API-level filtering doesn't work with WPML)
+        // Slice back to the originally-requested perPage count after filtering.
+        const languageFiltered = data.filter(p => isProductForLanguage(p, language)).slice(0, perPage);
 
-        // Deduplicate by ID
+        // Map to internal format and deduplicate by ID
         const uniqueProductsMap = new Map<string, ProductResult>();
-        allProducts.forEach(p => {
+        languageFiltered.map(mapStoreProductToResult).forEach(p => {
             if (!uniqueProductsMap.has(p.id)) {
                 uniqueProductsMap.set(p.id, p);
             }
@@ -283,7 +252,7 @@ export async function fetchProducts(
 export async function fetchProductBySlug(slug: string, lang?: string): Promise<ProductResult | null> {
     try {
         const language = await resolveLanguage(lang);
-        const url = `${WC_STORE_URL}?slug=${slug}&wpml_language=${language}`;
+        const url = `${WC_STORE_URL}?slug=${slug}&lang=${language}`;
         const response = await fetch(url, { next: { revalidate: 60 } });
 
         if (!response.ok) {
@@ -317,7 +286,6 @@ export const fetchCollectionData = unstable_cache(
             const params = new URLSearchParams({
                 per_page: '1',
                 orderby: 'price',
-                wpml_language: language,
             });
             if (categoryId) {
                 params.set('category', categoryId.toString());
@@ -375,7 +343,6 @@ export const fetchCategoryAttributeCounts = unstable_cache(
             // Fetch products (up to 100) to determine attribute counts
             const params = new URLSearchParams({
                 per_page: '100',
-                wpml_language: language,
             });
 
             if (categoryId) {
@@ -389,7 +356,9 @@ export const fetchCategoryAttributeCounts = unstable_cache(
                 throw new Error('Failed to fetch products for attribute counts');
             }
 
-            const products: StoreProduct[] = await response.json();
+            const rawProducts: StoreProduct[] = await response.json();
+            // Filter by language using category IDs (API-level filtering doesn't work with WPML)
+            const products = rawProducts.filter(p => isProductForLanguage(p, language));
 
             // --- Count attribute terms ---
             const countMap = new Map<string, Map<string, { id: number; name: string; slug: string; count: number }>>();

@@ -64,6 +64,12 @@ export interface StoreProduct {
         text: string;
         class: string;
     };
+    categories?: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        link: string;
+    }>;
     brands?: Array<{
         id: number;
         name: string;
