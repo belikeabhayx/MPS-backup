@@ -31,7 +31,7 @@
         "quickLinks": "Snelle Links",
         "contactUs": "Neem contact op",
         "allRightsReserved": "Alle rechten voorbehouden",
-        "email": "info@marinespareparts.com",
+        "emailAddress": "info@marinespareparts.com",
         "cta": {
             "title": "Voor vragen,\nneem gerust contact met ons op.",
             "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
@@ -57,8 +57,19 @@
             "title": "Gebouwd om u draaiende te houden!",
             "engineParts": "Motoronderdelen",
             "enginePartsDesc": "Alle kerncomponenten rond uw scheepsmotor: koeling, uitlaat, brandstof, pakkingen en meer.",
+            "enginePartsLink": "/nl/product-categorie/engine-parts",
             "serviceParts": "Serviceonderdelen",
             "servicePartsDesc": "Alle kerncomponenten rond uw scheepsmotor: koeling, uitlaat, brandstof, pakkingen en meer.",
+            "servicePartsLink": "/nl/product-categorie/engine-service-parts",
+            "engineCooling": "Koeling",
+            "engineCoolingDesc": "Waterpompen, thermostaten en complete koelsysteemoplossingen voor uw vaartuig.",
+            "engineCoolingLink": "/nl/product-categorie/engine-parts/cooling-systems",
+            "electrical": "Elektrisch",
+            "electricalDesc": "Marine batterijen, bedrading, startmotoren, dynamo's en andere elektrische onderdelen.",
+            "electricalLink": "/nl/product-categorie/engine-parts/electrical-systems",
+            "pumps": "Pompen",
+            "pumpsDesc": "Bilgepompen, drinkwaterpompen en complete pompoplossingen voor uw vaartuig.",
+            "pumpsLink": "/nl/product-categorie/engine-parts/cooling-systems/water-pumps",
             "engine": "Motor"
         },
         "browse": {

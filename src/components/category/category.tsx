@@ -10,12 +10,47 @@ import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
 
-const PopularCategories = ({ dict }: { dict?: any }) => {
+export interface CategoryData {
+    id: string | number;
+    title: string;
+    desc: string;
+    image: string;
+    href: string;
+    isFeatured?: boolean;
+}
+
+const PopularCategories = ({ dict, data }: { dict?: any, data?: CategoryData[] }) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
+
+    const defaultData: CategoryData[] = [
+        {
+            id: 1,
+            title: dict?.home?.hero?.serviceParts || "Service Parts",
+            desc: dict?.home?.hero?.servicePartsDesc || "Filters, oils, belts, impellers and complete service kits for your servicing.",
+            image: "/category/oil.png",
+            href: dict?.home?.hero?.servicePartsLink || "/product-category/engine-service-parts"
+        },
+        {
+            id: 2,
+            title: dict?.home?.hero?.engineCooling || "Cooling",
+            desc: dict?.home?.hero?.engineCoolingDesc || "Water pumps, thermostats, and complete cooling system solutions for your vessel.",
+            image: "/category/oil.png",
+            href: dict?.home?.hero?.engineCoolingLink || "/product-category/engine-parts/cooling-systems"
+        },
+        {
+            id: 3,
+            title: dict?.home?.hero?.electrical || "Electrical",
+            desc: dict?.home?.hero?.electricalDesc || "Marine batteries, wiring, starters, alternators and other electrical parts.",
+            image: "/category/oil.png",
+            href: dict?.home?.hero?.electricalLink || "/product-category/engine-parts/electrical-systems"
+        }
+    ];
+
+    const displayData = data || defaultData;
 
     useEffect(() => {
         if (swiperRef.current) {
@@ -96,7 +131,7 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
         <section className="py-16 bg-white max-w-7xl mx-auto">
             <div className="container mx-auto px-4">
                 <div className="mb-10">
-                    <h2 className="text-[24px] md:text-4xl md:text-5xl font-serif text-slate-900 mb-3 text-center md:text-left">{dict?.home?.popular || "Popular Categories"}</h2>
+                    <h2 className="text-[24px] md:text-4xl lg:text-5xl font-serif text-slate-900 mb-3 text-center md:text-left">{dict?.home?.popular || "Popular Categories"}</h2>
                     <p className="text-slate-500 text-[14px] md:text-lg max-w-md font-satoshi text-center md:text-left">{dict?.home?.popularDesc || "Quick access to the brands and systems you work with most."}</p>
                 </div>
 
@@ -114,7 +149,7 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
                                     <p className="text-slate-500 text-[9.64px] md:text-sm mb-4 font-satoshi line-clamp-3">
                                         {dict?.home?.hero?.enginePartsDesc || "All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."}
                                     </p>
-                                    <Link href="#" className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
+                                    <Link href={dict?.home?.hero?.enginePartsLink || "/category/engine-parts"} className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
                                         {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-4 h-4" />
                                     </Link>
                                 </div>
@@ -135,15 +170,15 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
                         </div>
 
                         {/* Service Parts Cards */}
-                        {[1, 2, 3].map((item) => (
-                            <div key={item} className="swiper-slide !h-auto">
+                        {displayData.map((item) => (
+                            <div key={item.id} className="swiper-slide !h-auto">
                                 <Card className="h-[232px] md:h-[337px] w-[168px] md:w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
                                     <div className="pt-14 px-4 pb-2 relative z-10">
-                                        <h3 className="text-[19.55px] md:text-3xl font-serif text-slate-900 mb-3">{dict?.home?.hero?.serviceParts || "Service Parts"}</h3>
+                                        <h3 className="text-[19.55px] md:text-3xl font-serif text-slate-900 mb-3">{item.title}</h3>
                                         <p className="text-slate-500 text-[9.64px] md:text-sm mb-4 font-satoshi line-clamp-3">
-                                            {dict?.home?.hero?.servicePartsDesc || "Filters, oils, belts, impellers and complete service kits for your servicing."}
+                                            {item.desc}
                                         </p>
-                                        <Link href="#" className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
+                                        <Link href={item.href} className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
                                             {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-4 h-4" />
                                         </Link>
                                     </div>
@@ -151,8 +186,8 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
                                     <div className="mt-auto relative h-40 w-full flex justify-center items-end p-4">
                                         <div className="w-full h-full relative">
                                             <Image
-                                                src="/category/oil.png" // Temporary placeholder
-                                                alt="Service Parts"
+                                                src={item.image}
+                                                alt={item.title}
                                                 height={100}
                                                 width={300}
                                                 className="absolute bottom-[-48px]"
@@ -169,8 +204,10 @@ const PopularCategories = ({ dict }: { dict?: any }) => {
                                 <h3 className="text-[19.55px] md:text-3xl font-serif text-slate-900 mb-6 leading-tight">
                                     {dict?.home?.browse?.title || "Browse all categories"}
                                 </h3>
-                                <Button className="bg-[#3b4b8c] hover:bg-[#2d3a6e] text-white rounded-md px-6 py-2 h-auto text-sm font-medium">
-                                    {dict?.common?.browseAll || "Browse all"} <ArrowRight className="ml-2 w-4 h-4" />
+                                <Button asChild className="bg-[#3b4b8c] hover:bg-[#2d3a6e] text-white rounded-md px-6 py-2 h-auto text-sm font-medium">
+                                    <Link href="/category">
+                                        {dict?.common?.browseAll || "Browse all"} <ArrowRight className="ml-2 w-4 h-4" />
+                                    </Link>
                                 </Button>
                             </Card>
                         </div>

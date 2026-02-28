@@ -31,7 +31,7 @@
         "quickLinks": "Schnellzugriff",
         "contactUs": "Kontaktiere uns",
         "allRightsReserved": "Alle Rechte vorbehalten",
-        "email": "info@marinespareparts.com",
+        "emailAddress": "info@marinespareparts.com",
         "cta": {
             "title": "Bei Fragen\nkönnen Sie uns gerne kontaktieren.",
             "description": "Lorem ipsum dolor sit amet consectetur. Vel diam est purus suspendisse ipsum dolor est sit. Est eget commodo nec et netus consectetur in. Nunc sed feugiat vel massa.",
@@ -57,8 +57,19 @@
             "title": "Gebaut, um Sie am Laufen zu halten!",
             "engineParts": "Motorenteile",
             "enginePartsDesc": "Alle Kernkomponenten rund um Ihren Schiffsmotor: Kühlung, Auspuff, Kraftstoff, Dichtungen und mehr.",
+            "enginePartsLink": "/de/produkt-kategorie/engine-parts",
             "serviceParts": "Serviceteile",
             "servicePartsDesc": "Alle Kernkomponenten rund um Ihren Schiffsmotor: Kühlung, Auspuff, Kraftstoff, Dichtungen und mehr.",
+            "servicePartsLink": "/de/produkt-kategorie/engine-service-parts",
+            "engineCooling": "Kühlung",
+            "engineCoolingDesc": "Wasserpumpen, Thermostate und komplette Kühlsystemlösungen für Ihr Schiff.",
+            "engineCoolingLink": "/de/produkt-kategorie/engine-parts/cooling-systems",
+            "electrical": "Elektrik",
+            "electricalDesc": "Marinebatterien, Verkabelung, Anlasser, Lichtmaschinen und andere elektrische Teile.",
+            "electricalLink": "/de/produkt-kategorie/engine-parts/electrical-systems",
+            "pumps": "Pumpen",
+            "pumpsDesc": "Bilgenpumpen, Frischwasserpumpen und komplette Pumpenlösungen für Ihr Schiff.",
+            "pumpsLink": "/de/produkt-kategorie/engine-parts/cooling-systems/water-pumps",
             "engine": "Motor"
         },
         "browse": {
