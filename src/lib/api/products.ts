@@ -90,7 +90,8 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
         stockQuantity: product.add_to_cart?.maximum ?? null,
         slug: product.slug,
         attributes: product.attributes || [],
-        brands: product.brands || []
+        brands: product.brands || [],
+        categories: product.categories || []
     };
 }
 

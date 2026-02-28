@@ -6,7 +6,7 @@ import NormalFooter from '@/components/footer/footer'
 import SuggestedProduct from './_components/suggestedProduct'
 import Navbar from '@/components/navbar/navbar'
 import NavMenu from '@/components/navbar/client-nav-menu'
-import { fetchProductBySlug, fetchProducts } from '@/lib/api/products'
+import { fetchProductBySlug, fetchProducts, fetchFeaturedProducts } from '@/lib/api/products'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 import { getDictionary } from '@/lib/i18n/getDictionary'
 import { notFound } from 'next/navigation'
@@ -36,11 +36,11 @@ export async function generateStaticParams() {
     try {
         // Fetch top products for static generation
         const { products } = await fetchProducts('', 1, 50);
-        
+
         // Generate params for each locale and product combination
         const locales = ['en', 'de', 'es', 'nl'];
         const params: { locale: string; slug: string }[] = [];
-        
+
         for (const locale of locales) {
             for (const product of products) {
                 if (product.slug) {
@@ -48,7 +48,7 @@ export async function generateStaticParams() {
                 }
             }
         }
-        
+
         return params;
     } catch (error) {
         console.error('Error generating static params for products:', error);
@@ -143,6 +143,22 @@ const Page = async (props: PageProps) => {
         },
     };
 
+    // Fetch related products based on first category
+    const categoryId = product.categories?.[0]?.id;
+    let relatedProducts: any[] = [];
+
+    if (categoryId) {
+        const { products } = await fetchProducts('', 1, 6, categoryId, undefined, undefined, undefined, 'date', 'desc', [], params.locale);
+        // Exclude the current product
+        relatedProducts = products.filter(p => p.id !== product.id).slice(0, 5);
+    }
+
+    // Fallback to featured products if no related category products
+    if (relatedProducts.length === 0) {
+        const { products } = await fetchFeaturedProducts(6, params.locale);
+        relatedProducts = products.filter(p => p.id !== product.id).slice(0, 5);
+    }
+
     return (
         <div>
             <JsonLd data={productSchema} />
@@ -152,7 +168,7 @@ const Page = async (props: PageProps) => {
             </div>
             <ProductPage product={product} />
             <Overview product={product} />
-            <SuggestedProduct />
+            {relatedProducts.length > 0 && <SuggestedProduct relatedProducts={relatedProducts} />}
             <Feedback />
             <ContactUs productName={product.title} />
             <NormalFooter />

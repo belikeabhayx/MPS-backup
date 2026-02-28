@@ -116,6 +116,12 @@ export interface ProductResult {
         slug: string;
         link: string;
     }>;
+    categories?: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        link: string;
+    }>;
 }
 
 export interface ProductResponse {
