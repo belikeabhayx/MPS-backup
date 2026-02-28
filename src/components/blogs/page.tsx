@@ -4,11 +4,11 @@ import type SwiperType from 'swiper';
 
 // Dynamically import Swiper to reduce initial bundle
 const loadSwiper = async () => {
-  const [{ default: Swiper }, { FreeMode }] = await Promise.all([
-    import('swiper'),
-    import('swiper/modules')
-  ]);
-  return { Swiper, FreeMode };
+    const [{ default: Swiper }, { FreeMode }] = await Promise.all([
+        import('swiper'),
+        import('swiper/modules')
+    ]);
+    return { Swiper, FreeMode };
 };
 
 export interface BlogPostCarouselItem {
@@ -174,8 +174,9 @@ const BlogCarousel: React.FC<BlogCarouselProps> = ({ initialPosts, dict }) => {
                                                 {/* Fix: object-cover instead of object-contain to prevent gaps */}
                                                 <img
                                                     src={post.image}
-                                                    alt={post.title}
-                                                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                    alt=""
+                                                    aria-hidden="true"
+                                                    className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-105"
                                                 />
 
                                                 {/* Gradient Overlay */}

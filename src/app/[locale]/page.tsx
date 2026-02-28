@@ -46,8 +46,8 @@ export const revalidate = 300;
  * This enables static generation of the homepage for each locale
  */
 export async function generateStaticParams() {
-    const locales = ['en', 'de', 'es', 'nl'];
-    return locales.map((locale) => ({ locale }));
+  const locales = ['en', 'de', 'es', 'nl'];
+  return locales.map((locale) => ({ locale }));
 }
 
 export const metadata: Metadata = {
@@ -132,17 +132,19 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       <div className="hidden md:block">
         <NavMenu items={menuItems} currentLang={locale} />
       </div>
-      <div className="bg-[#F7F8FB]">
-        <Hero />
-        <BrowseCategories />
-      </div>
-      <TrustCompanies />
-      <FeaturedProduct products={products} dict={dict} />
-      <PopularCategories dict={dict} />
-      <TestimonialsSection />
-      <Updates />
-      <Inventory dict={dict} />
-      <BlogCarousel initialPosts={carouselPosts} dict={dict} />
+      <main>
+        <div className="bg-[#F7F8FB]">
+          <Hero />
+          <BrowseCategories />
+        </div>
+        <TrustCompanies />
+        <FeaturedProduct products={products} dict={dict} />
+        <PopularCategories dict={dict} />
+        <TestimonialsSection />
+        <Updates />
+        <Inventory dict={dict} />
+        <BlogCarousel initialPosts={carouselPosts} dict={dict} />
+      </main>
       <Footer />
     </div>
   );

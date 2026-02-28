@@ -16,18 +16,18 @@ import {
 import { Input } from "../ui/input";
 
 interface Dictionary {
-    partsFinder?: {
-        findPartsQuickly?: string;
-        partsFinder?: string;
-        findTheRightPart?: string;
-        brand?: string;
-        engineModel?: string;
-        partGroup?: string;
-        partNo?: string;
-        searchParts?: string;
-        loading?: string;
-        unsure?: string;
-    };
+  partsFinder?: {
+    findPartsQuickly?: string;
+    partsFinder?: string;
+    findTheRightPart?: string;
+    brand?: string;
+    engineModel?: string;
+    partGroup?: string;
+    partNo?: string;
+    searchParts?: string;
+    loading?: string;
+    unsure?: string;
+  };
 }
 
 // Simple cache for brands to avoid repeated fetches
@@ -37,7 +37,7 @@ let brandsFetchPromise: Promise<Brand[]> | null = null;
 const getCachedBrands = async () => {
   if (brandsCache) return brandsCache;
   if (brandsFetchPromise) return brandsFetchPromise;
-  
+
   brandsFetchPromise = fetchBrands();
   brandsCache = await brandsFetchPromise;
   return brandsCache;
@@ -68,7 +68,7 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
         .then(setBrands)
         .finally(() => setIsLoadingBrands(false));
     }, 100); // Small delay to not block initial render
-    
+
     return () => clearTimeout(timer);
   }, []);
 
@@ -146,12 +146,12 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
           value={selectedBrandId}
           disabled={isLoadingBrands}
         >
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+          <SelectTrigger aria-label={t?.brand || "Brand"} className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue placeholder={isLoadingBrands ? (t?.loading || "Loading...") : (t?.brand || "Brand")} />
           </SelectTrigger>
           <SelectContent>
             {brands?.map((brand: Brand) => (
-              <SelectItem key={brand.id} value={brand.id.toString()}>
+              <SelectItem key={brand.id} value={brand.id.toString()} aria-label={brand.name}>
                 {brand.name}
               </SelectItem>
             ))}
@@ -163,14 +163,14 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
           value={selectedModelId}
           disabled={!selectedBrandId || isLoadingModels}
         >
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+          <SelectTrigger aria-label={t?.engineModel || "Engine / model"} className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue
               placeholder={isLoadingModels ? (t?.loading || "Loading...") : (t?.engineModel || "Engine / model")}
             />
           </SelectTrigger>
           <SelectContent>
             {models?.map((model: any) => (
-              <SelectItem key={model.id} value={model.id.toString()}>
+              <SelectItem key={model.id} value={model.id.toString()} aria-label={model.name}>
                 {model.name}
               </SelectItem>
             ))}
@@ -182,14 +182,14 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
           value={selectedGroupId}
           disabled={!selectedModelId || isLoadingGroups}
         >
-          <SelectTrigger className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
+          <SelectTrigger aria-label={t?.partGroup || "Part group"} className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
             <SelectValue
               placeholder={isLoadingGroups ? (t?.loading || "Loading...") : (t?.partGroup || "Part group")}
             />
           </SelectTrigger>
           <SelectContent>
             {groups?.map((group: any) => (
-              <SelectItem key={group.id} value={group.id.toString()}>
+              <SelectItem key={group.id} value={group.id.toString()} aria-label={group.name}>
                 {group.name}
               </SelectItem>
             ))}
@@ -199,6 +199,7 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
         <Input
           placeholder={t?.partNo || "Part no. (optional)"}
           value={partNo}
+          aria-label={t?.partNo || "Part no. (optional)"}
           onChange={(e) => setPartNo(e.target.value)}
           className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] text-white placeholder:text-white/60 rounded-lg h-[42px] w-full text-sm"
         />
@@ -206,6 +207,9 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
 
       <Button
         onClick={handleSearch}
+        aria-label={t?.searchParts || "Search Parts"}
+        title={t?.searchParts || "Search Parts"}
+        role="button"
         className="mt-2 w-full bg-[#FF9900] hover:bg-[#e68a00] text-black font-bold rounded-lg h-[50px] uppercase tracking-wide transition"
       >
         {t?.searchParts || "Search Parts"}

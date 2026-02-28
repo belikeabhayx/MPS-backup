@@ -32,7 +32,7 @@ const MobileNavbar = ({ items, currentLang = 'en', dict }: MobileNavbarProps) =>
             <div className="w-full px-4 flex items-center justify-between">
                 {/* Left: Menu & Logo */}
                 <div className="flex items-center gap-4">
-                    <button onClick={() => setIsSidebarOpen(true)}>
+                    <button onClick={() => setIsSidebarOpen(true)} aria-label="Toggle menu">
                         <Menu className="w-8 h-8 text-[#2b2f7f]" />
                     </button>
                     <Link href="/">

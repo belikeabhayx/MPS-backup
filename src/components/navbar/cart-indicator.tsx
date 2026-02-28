@@ -23,6 +23,7 @@ export default function CartIndicator({ className, iconClassName }: CartIndicato
     return (
         <button
             onClick={openCart}
+            aria-label="Cart"
             className={cn("relative hover:text-blue-600 transition-colors", className)}
         >
             <ShoppingCart className={cn("h-5 w-5", iconClassName)} />
