@@ -10,6 +10,7 @@ interface OverviewProps {
         images?: string[];
         attributes?: Array<{
             name: string;
+            taxonomy?: string;
             terms: Array<{ name: string }>;
         }>;
     };
@@ -28,15 +29,23 @@ export default function Overview({ product }: OverviewProps) {
         }
     }, []);
 
+    const isEngineAttr = (attr: { name: string; taxonomy?: string }) => {
+        if (attr.taxonomy && (attr.taxonomy === 'pa_model' || attr.taxonomy === 'pa_engine')) {
+            return true;
+        }
+        const lowerName = attr.name?.trim().toLowerCase();
+        return lowerName === 'model' || lowerName === 'engine' || lowerName === 'models' || lowerName === 'engines';
+    };
+
+    const hasEngineAttrs = product.attributes?.some(isEngineAttr) || false;
+
     const tabs = [
         { name: "Overview", label: "Overview" },
         { name: "Description", label: "Description" },
-        { name: "Compatibility", label: "Engine Compatibility" },
     ];
-
-    // Helper to find specific attributes if needed, or just display all in Overview
-    // For now, let's assume we display basic info in Overview and full description in Description.
-    // Compatibility might be a specific attribute or just part of description.
+    if (hasEngineAttrs) {
+        tabs.push({ name: "Compatibility", label: "Engine Compatibility" });
+    }
 
     return (
         <section id="overview-description" className="w-full bg-white mb-5">
@@ -78,9 +87,9 @@ export default function Overview({ product }: OverviewProps) {
                                     </p>
                                 </div>
 
-                                {product.attributes && product.attributes.length > 0 ? (
+                                {product.attributes && product.attributes.filter(attr => !isEngineAttr(attr)).length > 0 ? (
                                     <ul className="space-y-3">
-                                        {product.attributes.map((attr, i) => (
+                                        {product.attributes.filter(attr => !isEngineAttr(attr)).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
                                                 <span className="font-bold mr-1">{attr.name}:</span>
@@ -102,7 +111,19 @@ export default function Overview({ product }: OverviewProps) {
 
                         {activeTab === "Compatibility" && (
                             <div className="text-gray-600 tab-fadein">
-                                <p>Please check the description or contact us for detailed engine compatibility information.</p>
+                                {product.attributes && product.attributes.some(isEngineAttr) ? (
+                                    <ul className="space-y-3">
+                                        {product.attributes.filter(isEngineAttr).map((attr, i) => (
+                                            <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
+                                                <span className="font-bold mr-1">{attr.name}:</span>
+                                                <span>{attr.terms.map(t => t.name).join(", ")}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p>Please check the description or contact us for detailed engine compatibility information.</p>
+                                )}
                             </div>
                         )}
                     </div>
