@@ -6,14 +6,15 @@ import CTA from './cta';
 
 interface FooterProps {
     ctaBackground?: string;
+    lang?: string;
 }
 
-import { getLanguage } from '@/lib/api/language';
+import { resolveLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 
-const Footer = async ({ ctaBackground }: FooterProps) => {
-    const lang = await getLanguage();
-    const dict = await getDictionary(lang);
+const Footer = async ({ ctaBackground, lang }: FooterProps) => {
+    const resolvedLang = await resolveLanguage(lang);
+    const dict = await getDictionary(resolvedLang);
     return (
         <footer className="relative" style={{ background: 'linear-gradient(180deg, #263586 0%, #090D20 100%)' }}>
             {/* Orange CTA Card */}

@@ -41,15 +41,15 @@ export async function generateStaticParams() {
     try {
         // Fetch all categories
         const categories = await fetchCategories();
-        
+
         // Generate params for each locale and category combination
         const locales = ['en', 'de', 'es', 'nl'];
         const params: { locale: string; slug?: string[] }[] = [];
-        
+
         for (const locale of locales) {
             // Add root category page (no slug)
             params.push({ locale });
-            
+
             // Add each category slug
             for (const category of categories) {
                 if (category.slug) {
@@ -57,7 +57,7 @@ export async function generateStaticParams() {
                 }
             }
         }
-        
+
         return params;
     } catch (error) {
         console.error('Error generating static params for categories:', error);
@@ -198,9 +198,9 @@ const CategoryPage = async (props: CategoryPageProps) => {
                 ],
             }} />
             <div className="hidden md:block">
-                <UpperStrip />
+                <UpperStrip lang={lang} />
             </div>
-            <Navbar />
+            <Navbar lang={lang} />
             <div className="hidden md:block">
                 <NavMenu items={menuItems} currentLang={lang} />
             </div>
@@ -281,10 +281,10 @@ const CategoryPage = async (props: CategoryPageProps) => {
                 <ContactUs productName={currentCategory ? currentCategory.name : 'our products'} />
             </div>
             <div className="hidden md:block">
-                <NormalFooter />
+                <NormalFooter lang={lang} />
             </div>
             <div className="block md:hidden">
-                <Footer />
+                <Footer lang={lang} />
             </div>
         </>
     )

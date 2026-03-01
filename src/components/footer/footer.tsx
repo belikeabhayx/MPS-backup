@@ -3,12 +3,12 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Facebook, Linkedin, Twitter } from 'lucide-react';
 
-import { getLanguage } from '@/lib/api/language';
+import { resolveLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 
-const NormalFooter = async () => {
-    const lang = await getLanguage();
-    const dict = await getDictionary(lang);
+const NormalFooter = async ({ lang }: { lang?: string } = {}) => {
+    const resolvedLang = await resolveLanguage(lang);
+    const dict = await getDictionary(resolvedLang);
 
     return (
         <footer className="relative" style={{ background: 'linear-gradient(180deg, #263586 0%, #090D20 100%)' }}>

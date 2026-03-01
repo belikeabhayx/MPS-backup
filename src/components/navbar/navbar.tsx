@@ -7,12 +7,12 @@ import CartIndicator from "./cart-indicator";
 import CartSheet from "../cart/cart-sheet";
 import AuthButton from "./AuthButton";
 import LanguageSwitcher from "./language-switcher";
-import { getLanguage } from "@/lib/api/language";
+import { resolveLanguage } from "@/lib/api/language";
 import { getDynamicNavMenu } from "./nav-utils";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 
-export default async function Navbar() {
-  const currentLang = await getLanguage();
+export default async function Navbar({ lang }: { lang?: string } = {}) {
+  const currentLang = await resolveLanguage(lang);
   const dict = await getDictionary(currentLang);
   const menuItems = await getDynamicNavMenu(currentLang, dict);
 
