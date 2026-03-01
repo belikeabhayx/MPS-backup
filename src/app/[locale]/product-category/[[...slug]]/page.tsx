@@ -18,6 +18,7 @@ import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
 import { getDictionary } from '@/lib/i18n/getDictionary'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
+import { productCategoryMapping, translateCategoryHref } from '@/lib/i18n-utils'
 import { Suspense } from 'react'
 import FallbackSkeleton from './fallback'
 
@@ -51,15 +52,30 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
         }
     }
 
-    const canonicalUrl = categorySlug
-        ? `${BASE_URL}/product-category/${categorySlug}`
-        : `${BASE_URL}/product-category`;
+    const lang = resolvedParams.locale;
+    const fullRelativeSlug = resolvedParams.slug ? resolvedParams.slug.join('/') : '';
+    const langPrefix = productCategoryMapping[lang] || productCategoryMapping.en;
+
+    // The current localized path
+    const localizedPath = fullRelativeSlug ? `${langPrefix}/${fullRelativeSlug}` : langPrefix;
+    const canonicalUrl = `${BASE_URL}${localizedPath}`;
+
+    // Generate alternates
+    const languages: Record<string, string> = {};
+    const supportedLocales = ['en', 'de', 'es', 'nl'];
+
+    for (const l of supportedLocales) {
+        languages[l] = `${BASE_URL}${translateCategoryHref(localizedPath, l)}`;
+    }
 
     return {
         title: categoryName,
         description: categoryDescription,
         keywords: [categoryName, 'marine spare parts', 'marine parts category', 'buy marine parts'],
-        alternates: { canonical: canonicalUrl },
+        alternates: {
+            canonical: canonicalUrl,
+            languages: languages
+        },
         openGraph: {
             title: `${categoryName} | MarineSpareParts.com`,
             description: categoryDescription,

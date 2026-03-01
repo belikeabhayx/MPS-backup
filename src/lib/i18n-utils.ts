@@ -1,3 +1,5 @@
+import categorySlugMap from './category-slug-map.json';
+
 export async function getDictionary(locale: string) {
     try {
         const dict = await import(`@/locales/${locale}.json`);
@@ -28,20 +30,40 @@ export function translateCategoryHref(href: string, lang: string) {
         return href;
     }
 
-    let slug = href;
-    for (const prefix of Object.values(productCategoryMapping)) {
+    let slugPath = href;
+    const prefixes = Object.values(productCategoryMapping).sort((a, b) => b.length - a.length);
+    for (const prefix of prefixes) {
         if (href.startsWith(prefix)) {
-            slug = href.substring(prefix.length);
+            slugPath = href.substring(prefix.length);
             break;
         }
     }
 
+    let segments = slugPath.split('/').filter(Boolean);
+
+    const typecastMap = categorySlugMap as any;
+    const translatedSegments = segments.map(segment => {
+        // 1. Find the English key for this segment
+        let enKey = segment;
+        if (typecastMap.to_en && typecastMap.to_en[segment]) {
+            enKey = typecastMap.to_en[segment];
+        }
+
+        // 2. Translate English key to target language
+        if (lang === 'en') {
+            return enKey;
+        } else if (typecastMap.en_to && typecastMap.en_to[lang] && typecastMap.en_to[lang][enKey]) {
+            return typecastMap.en_to[lang][enKey];
+        }
+
+        return enKey;
+    });
+
     const newPrefix = productCategoryMapping[lang] || productCategoryMapping.en;
-    // ensure no double slashes if slug starts with / or is empty
-    if (!slug.startsWith('/') && slug.length > 0) {
-        slug = '/' + slug;
-    }
-    return `${newPrefix}${slug}`;
+    const newSlug = translatedSegments.length > 0 ? '/' + translatedSegments.join('/') : '';
+
+    const trailingSlash = href.endsWith('/') && newSlug !== '' ? '/' : '';
+    return `${newPrefix}${newSlug}${trailingSlash}`;
 }
 
 export function translateProductHref(href: string, lang: string) {
