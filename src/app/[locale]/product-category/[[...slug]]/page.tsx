@@ -27,15 +27,12 @@ interface CategoryPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-// Enable dynamic params for ISR fallback
+// Enable dynamic params for dynamic rendering
 export const dynamicParams = true;
-
-// Revalidate every hour for ISR
-export const revalidate = 3600;
 
 /**
  * Generate static params for category pages at build time
- * This improves initial page load and SEO
+ * This improves initial page load and SEO for known categories
  */
 export async function generateStaticParams() {
     try {
