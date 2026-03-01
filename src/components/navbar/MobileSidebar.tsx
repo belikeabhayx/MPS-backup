@@ -164,7 +164,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                     <User className="w-5 h-5" />
                                     {t?.account || "Account"}
                                 </Link>
-                                <Link
+                                {/* <Link
                                     href="/about-us"
                                     onClick={onClose}
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
@@ -179,7 +179,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                 >
                                     <HelpCircle className="w-5 h-5" />
                                     {t?.contactUs || "Contact us"}
-                                </Link>
+                                </Link> */}
                                 <Link
                                     href="/buying-guide"
                                     onClick={onClose}
