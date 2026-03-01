@@ -126,8 +126,6 @@ export default async function RootLayout(
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://mps.digital-monkey.in" />
         <link rel="dns-prefetch" href="https://mps.digital-monkey.in" />
-        {/* Preload critical hero image for LCP */}
-        <link rel="preload" as="image" href="/hero/right.avif" type="image/avif" fetchPriority="high" />
       </head>
       <body
         className={`${inter.variable} ${notoSerif.variable} ${satoshi.variable} antialiased`}

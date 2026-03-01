@@ -28,8 +28,8 @@ const TrustCompanies = async () => {
                             <Image
                                 src={company.src}
                                 alt={company.name}
-                                width={company.width}
-                                height={company.height}
+                                width="150"
+                                height="86"
                                 className="object-contain"
                                 sizes="(max-width: 768px) 128px, 160px"
                             />
