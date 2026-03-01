@@ -16,7 +16,6 @@ import { fetchCategories, fetchCategoryBySlug, fetchSubCategories } from '@/lib/
 import { AttributeFilter } from '@/lib/api/products'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
-import { getLanguage } from '@/lib/api/language'
 import { getDictionary } from '@/lib/i18n/getDictionary'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 
@@ -27,40 +26,7 @@ interface CategoryPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-// Enable dynamic params for dynamic rendering
-export const dynamicParams = true;
-
-/**
- * Generate static params for category pages at build time
- * This improves initial page load and SEO for known categories
- */
-export async function generateStaticParams() {
-    try {
-        // Fetch all categories - default to 'en' for static generation
-        const categories = await fetchCategories('en');
-
-        // Generate params for each locale and category combination
-        const locales = ['en', 'de', 'es', 'nl'];
-        const params: { locale: string; slug?: string[] }[] = [];
-
-        for (const locale of locales) {
-            // Add root category page (no slug)
-            params.push({ locale });
-
-            // Add each category slug
-            for (const category of categories) {
-                if (category.slug) {
-                    params.push({ locale, slug: [category.slug] });
-                }
-            }
-        }
-
-        return params;
-    } catch (error) {
-        console.error('Error generating static params for categories:', error);
-        return [];
-    }
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(props: CategoryPageProps): Promise<Metadata> {
     const resolvedParams = await props.params;
