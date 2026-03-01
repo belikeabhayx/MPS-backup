@@ -1,7 +1,7 @@
 "use client"
 
 import { Suspense, useTransition } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import type { Category, Brand, AttributeTerm } from '@/lib/api/types'
 import FilterCheckboxGroup from '@/components/listing/FilterCheckboxGroup'
@@ -20,6 +20,7 @@ interface FilterSidebarProps {
 
 const FilterSidebarContent = ({ categories, brands, subcategories = [], conditions = [], models = [], oemTypes = [], priceRange, dict }: FilterSidebarProps) => {
     const router = useRouter()
+    const pathname = usePathname()
     const searchParams = useSearchParams()
     const [isPending, startTransition] = useTransition()
 
@@ -37,7 +38,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
     const selectedModel = searchParams.get('attr_pa_model') || null;
     const selectedOem = searchParams.get('attr_pa_oem-or-aftermarket') || null;
 
-    // Update URL on filter change
+    // Update URL on filter change (use full pathname to preserve locale)
     const updateFilter = (key: string, value: string | number | null) => {
         const params = new URLSearchParams(searchParams.toString())
         if (value === null) {
@@ -47,7 +48,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
         }
         params.set('page', '1')
         startTransition(() => {
-            router.push(`?${params.toString()}`, { scroll: false })
+            router.push(`${pathname}?${params.toString()}`, { scroll: false })
         })
     }
 
@@ -57,11 +58,11 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
         params.set('max_price', max.toString())
         params.set('page', '1')
         startTransition(() => {
-            router.push(`?${params.toString()}`, { scroll: false })
+            router.push(`${pathname}?${params.toString()}`, { scroll: false })
         })
     }
 
-    console.log('Brands Data:', brands);
+
 
     return (
         <div className="bg-[#F8FAFC] p-6 rounded-lg w-full relative">

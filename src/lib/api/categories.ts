@@ -30,7 +30,7 @@ function getLanguageRootIds(lang: string): number[] {
  * Build a map of category ID to its root language category
  * This helps determine which language a category belongs to by traversing up the tree
  */
-function buildCategoryLanguageMap(categories: Category[]): Map<number, string> {
+export function buildCategoryLanguageMap(categories: Category[]): Map<number, string> {
     const categoryMap = new Map<number, Category>();
     const languageMap = new Map<number, string>();
 
@@ -101,7 +101,7 @@ function isCategoryForLanguage(category: Category, lang: string, allCategories: 
  * Fetch all categories without language filtering (raw data)
  * Used internally for building language maps
  */
-async function fetchAllCategoriesRaw(): Promise<Category[]> {
+export async function fetchAllCategoriesRaw(): Promise<Category[]> {
     let allCategories: Category[] = [];
     let page = 1;
     const perPage = 100;

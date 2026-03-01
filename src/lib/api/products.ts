@@ -1,43 +1,135 @@
 import { unstable_cache } from 'next/cache';
 import { StoreProduct, ProductResult, ProductResponse } from './types';
-import { WC_STORE_URL } from './config';
+import { WC_STORE_URL, WC_API_BASE, getWcAuthHeader } from './config';
 import { resolveLanguage } from './language';
+import { fetchAllCategoriesRaw, buildCategoryLanguageMap } from './categories';
 
-// ─── Language → Category ID mapping ────────────────────────────────────────
-// Each WPML language has its own set of root category IDs.
-// We use these to filter products client-side since the WC API
-// does not support language filtering on product list endpoints.
-const LANGUAGE_CATEGORY_IDS: Record<string, number[]> = {
-    en: [2084, 2261, 2280],
-    de: [2485, 2489, 2532, 2498],
-    nl: [2466, 2546, 2499, 4109],
-    es: [2493, 2497, 2518, 4111],
-};
+// ─── WooCommerce v3 REST API product type ────────────────────────────────────
 
-/**
- * Returns true if the product belongs to the given language by checking
- * whether any of its category IDs appear in the language-specific root IDs.
- * Falls through to true when no category data is available (safe default).
- */
-function isProductForLanguage(product: StoreProduct, lang: string): boolean {
-    const rootIds = LANGUAGE_CATEGORY_IDS[lang];
-    if (!rootIds || !product.categories || product.categories.length === 0) {
-        return true; // Cannot determine – include to avoid hiding products
-    }
-    return product.categories.some(cat => rootIds.includes(cat.id));
+interface WcV3Product {
+    id: number;
+    name: string;
+    slug: string;
+    permalink: string;
+    description: string;
+    short_description: string;
+    sku: string;
+    price: string;           // e.g. "14.95" (actual currency, not minor units)
+    regular_price: string;
+    sale_price: string;
+    on_sale: boolean;
+    stock_status: 'instock' | 'outofstock' | 'onbackorder';
+    stock_quantity: number | null;
+    images: Array<{ id: number; src: string; name: string; alt: string }>;
+    categories: Array<{ id: number; name: string; slug: string; link: string }>;
+    brands?: Array<{ id: number; name: string; slug: string; link?: string }>;
+    attributes: Array<{
+        id: number;
+        name: string;        // Display name, e.g. "Condition"
+        slug: string;        // Taxonomy, e.g. "pa_condition"
+        position: number;
+        visible: boolean;
+        variation: boolean;
+        options: string[];   // Term names, e.g. ["New"]
+        option_ids: number[]; // Term IDs — use for slug lookup
+    }>;
 }
 
+// Known attribute IDs for sidebar filters
+const SIDEBAR_ATTR_IDS = [14, 22, 24];
 
+// ─── Language filtering (category-based) ─────────────────────────────────────
 
 /**
- * Maps a raw WooCommerce StoreProduct to the app's ProductResult format.
- * Shared by fetchProducts and fetchProductBySlug to avoid duplication.
+ * Returns true if the product belongs to `lang` based on its category tree.
+ * If none of the product's categories are language-rooted (e.g. brand-only),
+ * the product is treated as neutral and included for all languages.
  */
+function isProductForLanguage(
+    product: { categories?: Array<{ id: number }> },
+    lang: string,
+    langMap: Map<number, string>
+): boolean {
+    if (!product.categories || product.categories.length === 0) return true;
+
+    let hasSpecificLang = false;
+    for (const cat of product.categories) {
+        const catLang = langMap.get(cat.id);
+        if (catLang === lang) return true;
+        if (catLang !== undefined) hasSpecificLang = true;
+    }
+
+    return !hasSpecificLang; // neutral products (brand-only) → include
+}
+
+// ─── Mapper: wc/v3 product → ProductResult ───────────────────────────────────
+
+function mapWcV3ProductToResult(product: WcV3Product): ProductResult {
+    const image = product.images?.[0]?.src || '/product.png';
+    const images = product.images?.map(img => img.src) || ['/product.png'];
+
+    // Determine condition
+    let condition: 'New' | 'Used' = 'New';
+    const conditionAttr = product.attributes.find(a => a.id === 14 || a.slug === 'pa_condition');
+    if (conditionAttr?.options?.[0]) {
+        const val = conditionAttr.options[0].toLowerCase();
+        if (val.includes('used') || val.includes('gebraucht') || val.includes('gebruikt') || val.includes('usad')) {
+            condition = 'Used';
+        }
+    }
+
+    // Stock
+    let availability = 'In Stock';
+    if (product.stock_status === 'outofstock') availability = 'Out of Stock';
+    else if (product.stock_status === 'onbackorder') availability = 'Available on backorder';
+
+    const price = parseFloat(product.price || '0');
+    const regularPrice = parseFloat(product.regular_price || '0');
+    const isOnSale = product.on_sale && price < regularPrice;
+    const salePercentage = isOnSale ? Math.round(((regularPrice - price) / regularPrice) * 100) : undefined;
+
+    // Map attributes — wc/v3 provides taxonomy slug on the attribute itself
+    const mappedAttributes = product.attributes.map(attr => ({
+        id: attr.id,
+        name: attr.name,
+        taxonomy: attr.slug || `pa_${attr.name.toLowerCase().replace(/\s+/g, '-')}`,
+        terms: attr.options.map((optName, i) => ({
+            id: attr.option_ids?.[i] ?? 0,
+            name: optName,
+            // Approximate slug — will be resolved accurately in fetchCategoryAttributeCounts
+            slug: optName.toLowerCase().replace(/[\s/]+/g, '-').replace(/[^a-z0-9-]/g, ''),
+        })),
+    }));
+
+    return {
+        id: product.id.toString(),
+        title: product.name,
+        price,
+        originalPrice: isOnSale ? regularPrice : undefined,
+        image,
+        images,
+        condition,
+        isOnSale: !!isOnSale,
+        salePercentage,
+        availability,
+        description: product.description || '',
+        shortDescription: product.short_description || '',
+        sku: product.sku || '',
+        stockStatus: product.stock_status || '',
+        stockQuantity: product.stock_quantity ?? null,
+        slug: product.slug,
+        attributes: mappedAttributes,
+        brands: product.brands?.map(b => ({ id: b.id, name: b.name, slug: b.slug, link: b.link || '' })) || [],
+        categories: product.categories || [],
+    };
+}
+
+// ─── Mapper: Store API product → ProductResult ───────────────────────────────
+
 function mapStoreProductToResult(product: StoreProduct): ProductResult {
     const image = product.images?.[0]?.src || '/product.png';
     const images = product.images?.map(img => img.src) || ['/product.png'];
 
-    // Determine condition from attributes
     let condition: 'New' | 'Used' = 'New';
     const conditionAttr = product.attributes.find(attr => attr.name.toLowerCase() === 'condition');
     if (conditionAttr) {
@@ -47,7 +139,6 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
         }
     }
 
-    // Determine availability
     let availability = "In Stock";
     if (product.stock_availability?.text) {
         if (product.stock_availability.text.includes("backorder")) {
@@ -62,27 +153,24 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
         else if (!product.is_in_stock) availability = "Out of Stock";
     }
 
-    // Price calculation (Store API returns minor units, e.g. 1195 for 11.95)
     const currencyMinorUnit = product.prices.currency_minor_unit || 2;
     const divisor = Math.pow(10, currencyMinorUnit);
-
     const price = parseInt(product.prices.price) / divisor;
     const regularPrice = parseInt(product.prices.regular_price) / divisor;
-
     const isOnSale = price < regularPrice;
     const salePercentage = isOnSale ? Math.round(((regularPrice - price) / regularPrice) * 100) : undefined;
 
     return {
         id: product.id.toString(),
         title: product.name,
-        price: price,
+        price,
         originalPrice: isOnSale ? regularPrice : undefined,
-        image: image,
-        images: images,
-        condition: condition,
-        isOnSale: isOnSale,
-        salePercentage: salePercentage,
-        availability: availability,
+        image,
+        images,
+        condition,
+        isOnSale,
+        salePercentage,
+        availability,
         description: product.description || '',
         shortDescription: product.short_description || '',
         sku: product.sku || '',
@@ -91,66 +179,56 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
         slug: product.slug,
         attributes: product.attributes || [],
         brands: product.brands || [],
-        categories: product.categories || []
+        categories: product.categories || [],
     };
 }
 
-// ─── Featured Products (language-aware, using WC Store API) ──────────────────
+// ─── Featured Products ────────────────────────────────────────────────────────
 
-/**
- * Fetch a small set of "featured" products using the WC Store API.
- * Falls back to latest products when none are marked featured.
- * Language filtering is done client-side by matching category IDs.
- */
 export async function fetchFeaturedProducts(
     perPage: number = 12,
     lang?: string
 ): Promise<ProductResponse> {
     try {
         const language = await resolveLanguage(lang);
+        const authHeader = getWcAuthHeader();
+        const allCats = await fetchAllCategoriesRaw();
+        const langMap = buildCategoryLanguageMap(allCats);
 
         async function fetchRaw(extraParams: Record<string, string>) {
             const params = new URLSearchParams({
-                per_page: Math.min(perPage * 8, 100).toString(), // fetch more to compensate for client-side filtering
+                per_page: Math.min(perPage * 8, 100).toString(),
                 ...extraParams,
             });
-
-            const response = await fetch(`${WC_STORE_URL}?${params.toString()}`, {
+            const response = await fetch(`${WC_API_BASE}/products?${params.toString()}`, {
+                headers: { Authorization: authHeader },
                 next: { revalidate: 60 },
             });
-
-            if (!response.ok) {
-                console.error(`Failed to fetch featured products: ${response.status}`);
-                return { products: [] as StoreProduct[], total: 0, totalPages: 0 };
-            }
-
+            if (!response.ok) return { products: [] as WcV3Product[], total: 0, totalPages: 0 };
             const total = parseInt(response.headers.get('X-WP-Total') || '0', 10);
             const totalPages = parseInt(response.headers.get('X-WP-TotalPages') || '0', 10);
-            const data: StoreProduct[] = await response.json();
+            const data: WcV3Product[] = await response.json();
             return { products: data, total, totalPages };
         }
 
-        // 1) Fetch featured products
-        let { products: featuredRaw, total, totalPages } = await fetchRaw({ featured: 'true', orderby: 'date', order: 'desc' });
+        let { products: featuredRaw, total, totalPages } =
+            await fetchRaw({ featured: 'true', orderby: 'date', order: 'desc' });
 
-        // Language-filter the featured batch
-        let filtered = featuredRaw.filter(p => isProductForLanguage(p, language));
+        let filtered = featuredRaw.filter(p => isProductForLanguage(p, language, langMap));
 
-        // 2) If we still don't have enough, top up with latest non-featured products
         if (filtered.length < perPage) {
-            const { products: latestRaw, total: t, totalPages: tp } = await fetchRaw({ orderby: 'date', order: 'desc' });
-            if (featuredRaw.length === 0) { total = t; totalPages = tp; } // use latest totals as fallback
+            const { products: latestRaw, total: t, totalPages: tp } =
+                await fetchRaw({ orderby: 'date', order: 'desc' });
+            if (featuredRaw.length === 0) { total = t; totalPages = tp; }
             const usedIds = new Set(filtered.map(p => p.id));
-            const extras = latestRaw
-                .filter(p => isProductForLanguage(p, language) && !usedIds.has(p.id));
+            const extras = latestRaw.filter(p => isProductForLanguage(p, language, langMap) && !usedIds.has(p.id));
             filtered = [...filtered, ...extras];
         }
 
         filtered = filtered.slice(0, perPage);
 
-        // Deduplicate and map
         const uniqueMap = new Map<string, ProductResult>();
-        filtered.map(mapStoreProductToResult).forEach((p: ProductResult) => {
+        filtered.map(mapWcV3ProductToResult).forEach(p => {
             if (!uniqueMap.has(p.id)) uniqueMap.set(p.id, p);
         });
 
@@ -161,12 +239,20 @@ export async function fetchFeaturedProducts(
     }
 }
 
+// ─── Attribute Filter type ────────────────────────────────────────────────────
 
 export interface AttributeFilter {
     attribute: string;  // taxonomy slug, e.g. "pa_model"
     slug: string;       // term slug, e.g. "md21"
 }
 
+// ─── Main Product Listing ─────────────────────────────────────────────────────
+
+/**
+ * Fetch paginated products, language-filtered client-side via category tree.
+ * Uses wc/v3 API (gives option_ids for term slugs), over-fetches to compensate
+ * for client-side filtering, and estimates language-specific totals.
+ */
 export async function fetchProducts(
     search: string = '',
     page: number = 1,
@@ -182,90 +268,81 @@ export async function fetchProducts(
 ): Promise<ProductResponse> {
     try {
         const language = await resolveLanguage(lang);
-        // Over-fetch to compensate for client-side language filtering (WPML).
-        // We request up to 4× the desired count (capped at WC's max of 100),
-        // then slice back to perPage after filtering.
+        const authHeader = getWcAuthHeader();
+        const allCats = await fetchAllCategoriesRaw();
+        const langMap = buildCategoryLanguageMap(allCats);
+
+        // Over-fetch to compensate for client-side language filtering
         const fetchPerPage = Math.min(perPage * 4, 100);
         const params = new URLSearchParams({
             per_page: fetchPerPage.toString(),
             page: page.toString(),
-            search: search,
             orderby: orderBy,
-            order: order,
+            order,
         });
 
-        if (categoryId) {
-            params.append('category', categoryId.toString());
+        if (search) params.set('search', search);
+        if (categoryId) params.set('category', categoryId.toString());
+        if (brandId) params.set('brand', brandId.toString());
+
+        // wc/v3 prices are in actual currency units (euros), not minor units
+        if (minPrice !== undefined) params.set('min_price', minPrice.toString());
+        if (maxPrice !== undefined) params.set('max_price', maxPrice.toString());
+
+        // Attribute filter — wc/v3 supports one attribute at a time
+        if (attributeFilters.length > 0) {
+            params.set('attribute', attributeFilters[0].attribute);
+            params.set('attribute_term', attributeFilters[0].slug);
         }
 
-        if (brandId) {
-            params.append('brand', brandId.toString());
-        }
-
-        // WC Store API expects prices in minor currency units (cents for EUR)
-        // The slider/URL values are in euros, so multiply by 100
-        if (minPrice !== undefined) {
-            params.append('min_price', (minPrice * 100).toString());
-        }
-        if (maxPrice !== undefined) {
-            params.append('max_price', (maxPrice * 100).toString());
-        }
-
-        // Build the URL, then append attribute filters with literal brackets
-        // WC Store API requires literal brackets in query keys.
-        // URLSearchParams encodes them as %5B/%5D which WooCommerce ignores.
-        let url = `${WC_STORE_URL}?${params.toString()}`;
-        attributeFilters.forEach((filter, index) => {
-            url += `&attributes[${index}][attribute]=${encodeURIComponent(filter.attribute)}&attributes[${index}][slug][0]=${encodeURIComponent(filter.slug)}`;
+        const url = `${WC_API_BASE}/products?${params.toString()}`;
+        const response = await fetch(url, {
+            headers: { Authorization: authHeader },
+            next: { revalidate: 60 },
         });
-
-        const response = await fetch(url, { next: { revalidate: 60 } });
 
         if (!response.ok) {
             console.error(`Failed to fetch products: ${response.status}`);
             return { products: [], total: 0, totalPages: 0 };
         }
 
-        const total = parseInt(response.headers.get('u-total-rows') || response.headers.get('X-WP-Total') || '0', 10);
-        const totalPages = parseInt(response.headers.get('u-total-pages') || response.headers.get('X-WP-TotalPages') || '0', 10);
-        const data: StoreProduct[] = await response.json();
+        const apiTotal = parseInt(response.headers.get('X-WP-Total') || '0', 10);
+        const data: WcV3Product[] = await response.json();
 
-        // Filter by language using category IDs (API-level filtering doesn't work with WPML)
-        // Slice back to the originally-requested perPage count after filtering.
-        const languageFiltered = data.filter(p => isProductForLanguage(p, language)).slice(0, perPage);
+        // Client-side language filter
+        const languageFiltered = data.filter(p => isProductForLanguage(p, language, langMap));
 
-        // Map to internal format and deduplicate by ID
-        const uniqueProductsMap = new Map<string, ProductResult>();
-        languageFiltered.map(mapStoreProductToResult).forEach(p => {
-            if (!uniqueProductsMap.has(p.id)) {
-                uniqueProductsMap.set(p.id, p);
-            }
+        // Estimate language-specific total by scaling the API total proportionally
+        const langTotal = data.length > 0
+            ? Math.round((languageFiltered.length / data.length) * apiTotal)
+            : apiTotal;
+        const langTotalPages = Math.ceil(langTotal / perPage);
+
+        // Slice to requested page size
+        const pageProducts = languageFiltered.slice(0, perPage);
+
+        const uniqueMap = new Map<string, ProductResult>();
+        pageProducts.map(mapWcV3ProductToResult).forEach(p => {
+            if (!uniqueMap.has(p.id)) uniqueMap.set(p.id, p);
         });
-        const products = Array.from(uniqueProductsMap.values());
 
-        return { products, total, totalPages };
+        return { products: Array.from(uniqueMap.values()), total: langTotal, totalPages: langTotalPages };
     } catch (error) {
         console.error('Error fetching products:', error);
         return { products: [], total: 0, totalPages: 0 };
     }
 }
 
+// ─── Product by Slug ──────────────────────────────────────────────────────────
+
 export async function fetchProductBySlug(slug: string, lang?: string): Promise<ProductResult | null> {
     try {
         const language = await resolveLanguage(lang);
         const url = `${WC_STORE_URL}?slug=${slug}&lang=${language}`;
         const response = await fetch(url, { next: { revalidate: 60 } });
-
-        if (!response.ok) {
-            return null;
-        }
-
+        if (!response.ok) return null;
         const data: StoreProduct[] = await response.json();
-
-        if (data && data.length > 0) {
-            return mapStoreProductToResult(data[0]);
-        }
-
+        if (data && data.length > 0) return mapStoreProductToResult(data[0]);
         return null;
     } catch (error) {
         console.error(`Error fetching product by slug ${slug}:`, error);
@@ -273,45 +350,33 @@ export async function fetchProductBySlug(slug: string, lang?: string): Promise<P
     }
 }
 
-/**
- * Fetches the actual price range (min/max) for products, optionally filtered by category.
- * Uses two parallel API calls to get the cheapest and most expensive product.
- * Returns prices in euros (converted from minor units / cents).
- * Cached for 24 hours using unstable_cache.
- */
+// ─── Price Range ──────────────────────────────────────────────────────────────
+
 export const fetchCollectionData = unstable_cache(
     async (categoryId?: number, lang?: string): Promise<{ minPrice: number; maxPrice: number }> => {
         try {
             const language = await resolveLanguage(lang);
-            const baseUrl = new URL(WC_STORE_URL);
-            const params = new URLSearchParams({
-                per_page: '1',
-                orderby: 'price',
-            });
-            if (categoryId) {
-                params.set('category', categoryId.toString());
-            }
+            const authHeader = getWcAuthHeader();
+            const params = new URLSearchParams({ per_page: '1', orderby: 'price' });
+            if (categoryId) params.set('category', categoryId.toString());
 
-            // Fetch cheapest and most expensive products in parallel
             const [cheapestRes, expensiveRes] = await Promise.all([
-                fetch(`${baseUrl}?${params.toString()}&order=asc`, { next: { revalidate: 86400 } }),
-                fetch(`${baseUrl}?${params.toString()}&order=desc`, { next: { revalidate: 86400 } }),
+                fetch(`${WC_API_BASE}/products?${params.toString()}&order=asc`, {
+                    headers: { Authorization: authHeader }, next: { revalidate: 86400 },
+                }),
+                fetch(`${WC_API_BASE}/products?${params.toString()}&order=desc`, {
+                    headers: { Authorization: authHeader }, next: { revalidate: 86400 },
+                }),
             ]);
 
-            if (!cheapestRes.ok || !expensiveRes.ok) {
-                throw new Error('Failed to fetch price range');
-            }
+            if (!cheapestRes.ok || !expensiveRes.ok) throw new Error('Failed to fetch price range');
 
-            const cheapest: StoreProduct[] = await cheapestRes.json();
-            const expensive: StoreProduct[] = await expensiveRes.json();
+            const cheapest: WcV3Product[] = await cheapestRes.json();
+            const expensive: WcV3Product[] = await expensiveRes.json();
 
-            // Extract prices (API returns in minor units / cents)
-            const minPrice = cheapest.length > 0
-                ? Math.floor(parseInt(cheapest[0].prices.price) / 100)
-                : 0;
-            const maxPrice = expensive.length > 0
-                ? Math.ceil(parseInt(expensive[0].prices.price) / 100)
-                : 2000;
+            // wc/v3 prices are already in actual currency (euros), not minor units
+            const minPrice = cheapest.length > 0 ? Math.floor(parseFloat(cheapest[0].price)) : 0;
+            const maxPrice = expensive.length > 0 ? Math.ceil(parseFloat(expensive[0].price)) : 2000;
 
             return { minPrice, maxPrice };
         } catch (error) {
@@ -319,15 +384,37 @@ export const fetchCollectionData = unstable_cache(
             return { minPrice: 0, maxPrice: 2000 };
         }
     },
-    ['collection-data-cache'],
+    ['collection-data-v3-cache'],
     { revalidate: 86400, tags: ['products', 'prices'] }
 );
 
+// ─── Attribute Counts for Sidebar ─────────────────────────────────────────────
+
 /**
- * Fetches ALL products in a category and computes attribute term + brand counts.
- * Returns attributes (Map: taxonomy → AttributeTerm[]) and brands (Brand[]),
- * all with counts specific to this category.
- * Cached for 1 hour using unstable_cache.
+ * Builds a term-ID → slug lookup from wc/v3 attribute terms API.
+ * Used to resolve option_ids from product attributes to URL-usable slugs.
+ */
+async function buildTermSlugMap(attrId: number, authHeader: string): Promise<Map<number, { name: string; slug: string }>> {
+    const map = new Map<number, { name: string; slug: string }>();
+    try {
+        // Fetch without wpml_language to get universal slugs (shared across WPML translations)
+        const res = await fetch(
+            `${WC_API_BASE}/products/attributes/${attrId}/terms?per_page=100`,
+            { headers: { Authorization: authHeader }, next: { revalidate: 86400 } }
+        );
+        if (!res.ok) return map;
+        const terms: Array<{ id: number; name: string; slug: string }> = await res.json();
+        for (const t of terms) map.set(t.id, { name: t.name, slug: t.slug });
+    } catch { /* non-fatal */ }
+    return map;
+}
+
+/**
+ * Fetches accurate attribute term counts and brand counts for the sidebar filter.
+ *
+ * Uses wc/v3 API to paginate all products, filters by language via category tree,
+ * and counts attribute terms. Term slugs are resolved from the terms API (universal,
+ * not language-specific — WPML shares slugs across translations).
  */
 export const fetchCategoryAttributeCounts = unstable_cache(
     async (
@@ -337,87 +424,113 @@ export const fetchCategoryAttributeCounts = unstable_cache(
         attributes: Record<string, import('./types').AttributeTerm[]>;
         brands: import('./types').Brand[];
     }> => {
-        const emptyResult = { attributes: {} as Record<string, import('./types').AttributeTerm[]>, brands: [] as import('./types').Brand[] };
+        const emptyResult = {
+            attributes: {} as Record<string, import('./types').AttributeTerm[]>,
+            brands: [] as import('./types').Brand[],
+        };
 
         try {
             const language = await resolveLanguage(lang);
-            // Fetch products (up to 100) to determine attribute counts
-            const params = new URLSearchParams({
-                per_page: '100',
+            const authHeader = getWcAuthHeader();
+            const allCats = await fetchAllCategoriesRaw();
+            const langMap = buildCategoryLanguageMap(allCats);
+
+            // Fetch page 1 to get total, then all remaining pages in parallel
+            const baseParams = new URLSearchParams({ per_page: '100', page: '1' });
+            if (categoryId) baseParams.set('category', categoryId.toString());
+
+            const firstRes = await fetch(`${WC_API_BASE}/products?${baseParams.toString()}`, {
+                headers: { Authorization: authHeader },
+                next: { revalidate: 3600 },
             });
+            if (!firstRes.ok) return emptyResult;
 
-            if (categoryId) {
-                params.append('category', categoryId.toString());
+            const apiTotal = parseInt(firstRes.headers.get('X-WP-Total') || '0', 10);
+            const firstBatch: WcV3Product[] = await firstRes.json();
+            const totalPages = Math.ceil(apiTotal / 100);
+
+            // Fetch remaining pages AND term slug maps in parallel
+            const remainingFetches = [];
+            for (let p = 2; p <= totalPages; p++) {
+                const params = new URLSearchParams({ per_page: '100', page: p.toString() });
+                if (categoryId) params.set('category', categoryId.toString());
+                remainingFetches.push(
+                    fetch(`${WC_API_BASE}/products?${params.toString()}`, {
+                        headers: { Authorization: authHeader },
+                        next: { revalidate: 3600 },
+                    }).then(r => r.ok ? r.json() as Promise<WcV3Product[]> : Promise.resolve([] as WcV3Product[]))
+                );
             }
 
-            const url = `${WC_STORE_URL}?${params.toString()}`;
-            const response = await fetch(url, { next: { revalidate: 3600 } });
+            // Build term ID → {name, slug} maps for each sidebar attribute
+            const termMapFetches = SIDEBAR_ATTR_IDS.map(id => buildTermSlugMap(id, authHeader));
 
-            if (!response.ok) {
-                throw new Error('Failed to fetch products for attribute counts');
-            }
+            const [remainingBatches, ...termMaps] = await Promise.all([
+                Promise.all(remainingFetches),
+                ...termMapFetches,
+            ]);
 
-            const rawProducts: StoreProduct[] = await response.json();
-            // Filter by language using category IDs (API-level filtering doesn't work with WPML)
-            const products = rawProducts.filter(p => isProductForLanguage(p, language));
+            const allRaw: WcV3Product[] = [firstBatch, ...remainingBatches].flat();
 
-            // --- Count attribute terms ---
-            const countMap = new Map<string, Map<string, { id: number; name: string; slug: string; count: number }>>();
+            // Language filter
+            const products = allRaw.filter(p => isProductForLanguage(p, language, langMap));
 
-            // --- Count brands ---
-            const brandMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
+            // Count attribute terms and brands
+            const attrCountMaps: Array<Map<string, { id: number; name: string; slug: string; count: number }>> =
+                SIDEBAR_ATTR_IDS.map(() => new Map());
+            const brandCountMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
 
             for (const product of products) {
-                // Count attributes
-                if (product.attributes) {
-                    for (const attr of product.attributes) {
-                        const taxonomy = attr.taxonomy;
-                        if (!taxonomy) continue;
+                // Attributes
+                for (let attrIdx = 0; attrIdx < SIDEBAR_ATTR_IDS.length; attrIdx++) {
+                    const attrId = SIDEBAR_ATTR_IDS[attrIdx];
+                    const attr = product.attributes.find(a => a.id === attrId);
+                    if (!attr) continue;
 
-                        if (!countMap.has(taxonomy)) {
-                            countMap.set(taxonomy, new Map());
-                        }
+                    const termMap = termMaps[attrIdx]; // Map<termId, {name, slug}>
+                    const countMap = attrCountMaps[attrIdx];
 
-                        const termMap = countMap.get(taxonomy)!;
-                        for (const term of attr.terms) {
-                            if (termMap.has(term.slug)) {
-                                termMap.get(term.slug)!.count++;
-                            } else {
-                                termMap.set(term.slug, {
-                                    id: term.id,
-                                    name: term.name,
-                                    slug: term.slug,
-                                    count: 1
-                                });
-                            }
-                        }
-                    }
-                }
+                    attr.options.forEach((optName, i) => {
+                        const termId = attr.option_ids?.[i];
+                        const termInfo = termId ? termMap.get(termId) : undefined;
+                        const slug = termInfo?.slug ?? optName.toLowerCase().replace(/\s+/g, '-');
+                        const displayName = termInfo?.name ?? optName;
 
-                // Count brands
-                if (product.brands) {
-                    for (const brand of product.brands) {
-                        if (brandMap.has(brand.id)) {
-                            brandMap.get(brand.id)!.count++;
+                        if (countMap.has(slug)) {
+                            countMap.get(slug)!.count++;
                         } else {
-                            brandMap.set(brand.id, {
-                                id: brand.id,
-                                name: brand.name,
-                                slug: brand.slug,
-                                count: 1
-                            });
+                            countMap.set(slug, { id: termId ?? 0, name: displayName, slug, count: 1 });
                         }
+                    });
+                }
+
+                // Brands
+                for (const brand of product.brands ?? []) {
+                    if (brandCountMap.has(brand.id)) {
+                        brandCountMap.get(brand.id)!.count++;
+                    } else {
+                        brandCountMap.set(brand.id, { id: brand.id, name: brand.name, slug: brand.slug, count: 1 });
                     }
                 }
             }
 
-            // Convert to final structures
+            // Build result
             const attributes: Record<string, import('./types').AttributeTerm[]> = {};
-            for (const [taxonomy, termMap] of countMap) {
-                attributes[taxonomy] = Array.from(termMap.values());
-            }
+            SIDEBAR_ATTR_IDS.forEach((attrId, i) => {
+                // Use the taxonomy slug from wc/v3 (we know these are "pa_condition" etc.)
+                // Derive from attr data in any product, or fall back to hardcoded known values
+                const knownTaxonomy: Record<number, string> = {
+                    14: 'pa_condition',
+                    22: 'pa_model',
+                    24: 'pa_oem-or-aftermarket',
+                };
+                const taxonomy = knownTaxonomy[attrId] ?? `pa_attr_${attrId}`;
+                attributes[taxonomy] = Array.from(attrCountMaps[i].values())
+                    .sort((a, b) => b.count - a.count);
+            });
 
-            const brands = Array.from(brandMap.values());
+            const brands: import('./types').Brand[] = Array.from(brandCountMap.values())
+                .sort((a, b) => b.count - a.count);
 
             return { attributes, brands };
         } catch (error) {
@@ -425,6 +538,6 @@ export const fetchCategoryAttributeCounts = unstable_cache(
             return emptyResult;
         }
     },
-    ['category-attribute-counts-cache'],
+    ['category-attribute-counts-v3'],
     { revalidate: 3600, tags: ['products', 'attributes', 'brands'] }
 );

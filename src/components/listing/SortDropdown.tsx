@@ -2,10 +2,11 @@
 
 import React, { Suspense } from 'react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 
 const SortDropdownContent = ({ dict }: { dict?: any }) => {
     const router = useRouter()
+    const pathname = usePathname()
     const searchParams = useSearchParams()
 
     const currentSort = searchParams.get('orderby') === 'price'
@@ -29,7 +30,7 @@ const SortDropdownContent = ({ dict }: { dict?: any }) => {
             params.delete('order')
         }
 
-        router.push(`?${params.toString()}`)
+        router.push(`${pathname}?${params.toString()}`)
     }
 
     return (

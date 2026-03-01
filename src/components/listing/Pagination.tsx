@@ -1,7 +1,7 @@
 "use client"
 
 import { Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import {
     Pagination as ShadcnPagination,
     PaginationContent as ShadcnPaginationContent,
@@ -18,6 +18,7 @@ interface PaginationProps {
 
 const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
     const router = useRouter()
+    const pathname = usePathname()
     const searchParams = useSearchParams()
 
     const currentPage = parseInt(searchParams.get('page') || '1');
@@ -26,7 +27,7 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
         if (page >= 1 && page <= totalPages) {
             const params = new URLSearchParams(searchParams.toString())
             params.set('page', page.toString())
-            router.push(`?${params.toString()}`, { scroll: true })
+            router.push(`${pathname}?${params.toString()}`, { scroll: true })
         }
     };
 
