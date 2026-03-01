@@ -209,7 +209,7 @@ async function CategoryContent({
                     ],
                 }} />
 
-                <div className="bg-white min-h-screen pb-20 mt-10">
+                <div className="bg-white min-h-screen pb-20 mt-10 mb-[350px] md:mb-0">
                     <div className="container mx-auto px-4 max-w-7xl">
                         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
 
