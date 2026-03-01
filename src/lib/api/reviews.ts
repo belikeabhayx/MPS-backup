@@ -1,4 +1,4 @@
-const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL!;
+const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
 import { resolveLanguage } from './language';
 
 function getAuthHeaders() {

@@ -2,7 +2,7 @@ import { getAuthSession } from "@/lib/auth";
 import { Customer } from "./types";
 import { resolveLanguage } from "./language";
 
-const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL;
+const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
 
 export async function getCustomer(id: number | "me" = "me", lang?: string): Promise<Customer | null> {
     const session = await getAuthSession();

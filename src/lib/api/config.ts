@@ -11,5 +11,8 @@ export const WC_API_BASE = 'https://mps.digital-monkey.in/wp-json/wc/v3';
 export function getWcAuthHeader(): string {
     const key = process.env.WOOCOMMERCE_CONSUMER_KEY ?? '';
     const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET ?? '';
+    if (!key || !secret) {
+        console.warn('WOOCOMMERCE_CONSUMER_KEY or WOOCOMMERCE_CONSUMER_SECRET is not set');
+    }
     return 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64');
 }

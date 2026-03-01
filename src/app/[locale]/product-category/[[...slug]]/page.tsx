@@ -114,10 +114,11 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
 
 
 const CategoryPage = async (props: CategoryPageProps) => {
-    const resolvedParams = await props.params;
-    const lang = resolvedParams.locale;
-    const dict = await getDictionary(lang);
-    const resolvedSearchParams = await props.searchParams;
+    try {
+        const resolvedParams = await props.params;
+        const lang = resolvedParams.locale;
+        const dict = await getDictionary(lang);
+        const resolvedSearchParams = await props.searchParams;
     const page = typeof resolvedSearchParams.page === 'string' ? parseInt(resolvedSearchParams.page) : 1;
     const search = typeof resolvedSearchParams.search === 'string' ? resolvedSearchParams.search : '';
     let categoryId = typeof resolvedSearchParams.category === 'string' ? parseInt(resolvedSearchParams.category) : undefined;
@@ -165,19 +166,41 @@ const CategoryPage = async (props: CategoryPageProps) => {
 
     const PER_PAGE = 12;
     // Fetch data in parallel
-    const [productsData, categories, categoryData, subcategories, priceRange] = await Promise.all([
-        isInvalidSlug ? Promise.resolve({ products: [], totalPages: 0, total: 0 }) : fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters, lang),
-        fetchCategories(lang),
-        fetchCategoryAttributeCounts(categoryId, lang),
-        currentCategory ? fetchSubCategories(currentCategory.id, lang) : Promise.resolve([]),
-        fetchCollectionData(categoryId, lang)
-    ]);
+    let productsData: { products: any[]; totalPages: number; total: number };
+    let categories: any[];
+    let categoryData: { attributes: Record<string, any[]>; brands: any[] };
+    let subcategories: any[];
+    let priceRange: { minPrice: number; maxPrice: number };
+    
+    try {
+        const results = await Promise.all([
+            isInvalidSlug ? Promise.resolve({ products: [], totalPages: 0, total: 0 }) : fetchProducts(search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters, lang),
+            fetchCategories(lang),
+            fetchCategoryAttributeCounts(categoryId, lang),
+            currentCategory ? fetchSubCategories(currentCategory.id, lang) : Promise.resolve([]),
+            fetchCollectionData(categoryId, lang)
+        ]);
+        
+        productsData = results[0] as { products: any[]; totalPages: number; total: number };
+        categories = results[1] as any[];
+        categoryData = results[2] as { attributes: Record<string, any[]>; brands: any[] };
+        subcategories = results[3] as any[];
+        priceRange = results[4] as { minPrice: number; maxPrice: number };
+    } catch (error) {
+        console.error("Error fetching data:", error);
+        // Return fallback data
+        productsData = { products: [], totalPages: 0, total: 0 };
+        categories = [];
+        categoryData = { attributes: {}, brands: [] };
+        subcategories = [];
+        priceRange = { minPrice: 0, maxPrice: 2000 };
+    }
 
     // Extract per-taxonomy attribute terms and brands with category-specific counts
-    const conditionTerms = categoryData.attributes['pa_condition'] || [];
-    const modelTerms = categoryData.attributes['pa_model'] || [];
-    const oemTerms = categoryData.attributes['pa_oem-or-aftermarket'] || [];
-    const brands = categoryData.brands;
+    const conditionTerms = categoryData?.attributes?.['pa_condition'] || [];
+    const modelTerms = categoryData?.attributes?.['pa_model'] || [];
+    const oemTerms = categoryData?.attributes?.['pa_oem-or-aftermarket'] || [];
+    const brands = categoryData?.brands || [];
 
     const { products, totalPages, total } = productsData;
 
@@ -288,6 +311,19 @@ const CategoryPage = async (props: CategoryPageProps) => {
             </div>
         </>
     )
+    } catch (error) {
+        console.error('Error in CategoryPage:', error);
+        return (
+            <div className="bg-white min-h-screen pb-20 mt-10">
+                <div className="container mx-auto px-4 max-w-7xl">
+                    <div className="py-20 text-center">
+                        <h1 className="text-2xl font-serif text-gray-800 mb-4">Something went wrong</h1>
+                        <p className="text-gray-600">We're unable to load the products right now. Please try again later.</p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
 }
 
 export default CategoryPage

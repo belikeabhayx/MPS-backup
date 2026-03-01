@@ -105,14 +105,18 @@ export async function fetchAllCategoriesRaw(): Promise<Category[]> {
     let allCategories: Category[] = [];
     let page = 1;
     const perPage = 100;
+    const maxPages = 10; // Safety limit to prevent infinite loops
 
-    while (true) {
+    while (page <= maxPages) {
         const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=${perPage}&page=${page}&hide_empty=true`, {
             next: { revalidate: 3600, tags: ['categories-raw'] }
         });
 
         if (!response.ok) {
-            if (page === 1) throw new Error('Failed to fetch categories');
+            if (page === 1) {
+                console.error('Failed to fetch categories:', response.status);
+                return []; // Return empty instead of throwing
+            }
             break;
         }
 
@@ -157,7 +161,8 @@ export async function fetchCategoryBySlug(slug: string, lang?: string): Promise<
         });
 
         if (!response.ok) {
-            throw new Error('Failed to fetch category by slug');
+            console.error(`Failed to fetch category with slug ${slug}:`, response.status);
+            return null;
         }
 
         const categories: Category[] = await response.json();
@@ -187,7 +192,8 @@ export async function fetchSubCategories(parentId: number, lang?: string): Promi
         });
 
         if (!response.ok) {
-            throw new Error(`Failed to fetch subcategories for parent ${parentId}`);
+            console.error(`Failed to fetch subcategories for parent ${parentId}:`, response.status);
+            return [];
         }
 
         const categories: Category[] = await response.json();
