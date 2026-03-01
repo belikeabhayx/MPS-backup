@@ -2,13 +2,12 @@ import Image from 'next/image'
 
 interface CTAProps {
   background?: string;
+  lang?: string;
 }
 
-import { getLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 
-const CTA = async ({ background = '#F57C00' }: CTAProps) => {
-  const lang = await getLanguage();
+const CTA = async ({ background = '#F57C00', lang = 'en' }: CTAProps) => {
   const dict = await getDictionary(lang);
   return (
     <div className="container mx-auto px-4 absolute -top-92 md:-top-60 left-1/2 -translate-x-1/2 z-20 max-w-7xl h-[286px]">
