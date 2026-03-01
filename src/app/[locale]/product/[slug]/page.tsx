@@ -61,7 +61,7 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     const product = await fetchProductBySlug(params.slug, params.locale)
 
     if (!product) {
-        return { title: 'Product Not Found' }
+        notFound();
     }
 
     const cleanDescription = product.shortDescription
