@@ -17,10 +17,11 @@ export const getLanguage = cache(async function getLanguage() {
         const locale = cookieStore.get('NEXT_LOCALE')?.value;
         return locale || 'en';
     } catch (e: any) {
-        // Next.js uses this error to interrupt static generation and switch to dynamic rendering.
-        // If we catch it, Next.js rendering fails with a 500 error.
+        // During static generation (ISR/SSG), headers() and cookies() throw DYNAMIC_SERVER_USAGE.
+        // We should return a default value instead of throwing, to allow static generation to complete.
         if (e && typeof e === 'object' && 'digest' in e && e.digest === 'DYNAMIC_SERVER_USAGE') {
-            throw e;
+            // Return default language for static generation
+            return 'en';
         }
         // If cookies() or headers() is called in an unsupported scope
         // default to 'en'.

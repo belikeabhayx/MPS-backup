@@ -46,10 +46,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         },
     ];
 
-    // Fetch all products
+    // Fetch all products - default to 'en' for sitemap
     let productRoutes: MetadataRoute.Sitemap = [];
     try {
-        const { products } = await fetchProducts('', 1, 1000);
+        const { products } = await fetchProducts('', 1, 1000, undefined, undefined, undefined, undefined, 'date', 'desc', [], 'en');
         productRoutes = products.map((product) => ({
             url: `${BASE_URL}/product/${product.slug}`,
             lastModified: new Date(),
@@ -74,10 +74,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         // silently skip if fetch fails
     }
 
-    // Fetch all categories
+    // Fetch all categories - default to 'en' for sitemap
     let categoryRoutes: MetadataRoute.Sitemap = [];
     try {
-        const categories = await fetchCategories();
+        const categories = await fetchCategories('en');
         categoryRoutes = categories.map((cat) => ({
             url: `${BASE_URL}/product-category/${cat.slug}`,
             lastModified: new Date(),

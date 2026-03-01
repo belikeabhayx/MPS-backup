@@ -34,8 +34,8 @@ export const revalidate = 3600;
  */
 export async function generateStaticParams() {
     try {
-        // Fetch top products for static generation
-        const { products } = await fetchProducts('', 1, 50);
+        // Fetch top products for static generation - default to 'en' for static generation
+        const { products } = await fetchProducts('', 1, 50, undefined, undefined, undefined, undefined, 'date', 'desc', [], 'en');
 
         // Generate params for each locale and product combination
         const locales = ['en', 'de', 'es', 'nl'];
@@ -162,7 +162,7 @@ const Page = async (props: PageProps) => {
     return (
         <div>
             <JsonLd data={productSchema} />
-            <Navbar />
+            <Navbar lang={params.locale} />
             <div className='hidden md:block'>
                 <NavMenu items={menuItems} currentLang={params.locale} />
             </div>
@@ -171,7 +171,7 @@ const Page = async (props: PageProps) => {
             {relatedProducts.length > 0 && <SuggestedProduct relatedProducts={relatedProducts} />}
             <Feedback />
             <ContactUs productName={product.title} />
-            <NormalFooter />
+            <NormalFooter lang={params.locale} />
         </div>
     )
 }

@@ -39,8 +39,8 @@ export const revalidate = 3600;
  */
 export async function generateStaticParams() {
     try {
-        // Fetch all categories
-        const categories = await fetchCategories();
+        // Fetch all categories - default to 'en' for static generation
+        const categories = await fetchCategories('en');
 
         // Generate params for each locale and category combination
         const locales = ['en', 'de', 'es', 'nl'];

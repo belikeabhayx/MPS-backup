@@ -12,7 +12,7 @@ import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts } from '@/lib/api/products'
 import { fetchBrands, fetchAttributeTerms } from '@/lib/actions'
-import { getLanguage } from '@/lib/api/language'
+
 import { getDictionary } from '@/lib/i18n/getDictionary'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 
@@ -21,14 +21,14 @@ const MODEL_ATTRIBUTE_ID = 22;
 const MODEL_TAXONOMY = 'pa_model';
 
 interface ModelPageProps {
-    params: Promise<{ slug?: string[] }>;
+    params: Promise<{ locale: string; slug?: string[] }>;
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
 const ModelPage = async (props: ModelPageProps) => {
-    const lang = await getLanguage();
-    const dict = await getDictionary(lang);
     const resolvedParams = await props.params;
+    const lang = resolvedParams.locale;
+    const dict = await getDictionary(lang);
     const resolvedSearchParams = await props.searchParams;
     const page = typeof resolvedSearchParams.page === 'string' ? parseInt(resolvedSearchParams.page) : 1;
     const search = typeof resolvedSearchParams.search === 'string' ? resolvedSearchParams.search : '';
@@ -78,9 +78,9 @@ const ModelPage = async (props: ModelPageProps) => {
     return (
         <>
             <div className="hidden md:block">
-                <UpperStrip />
+                <UpperStrip lang={lang} />
             </div>
-            <Navbar />
+            <Navbar lang={lang} />
             <div className="hidden md:block">
                 <NavMenu items={menuItems} currentLang={lang} />
             </div>
@@ -147,10 +147,10 @@ const ModelPage = async (props: ModelPageProps) => {
                 <ContactUs productName={currentModel ? `Model ${currentModel.name}` : 'our products'} />
             </div>
             <div className="hidden md:block">
-                <NormalFooter />
+                <NormalFooter lang={lang} />
             </div>
             <div className="block md:hidden">
-                <Footer />
+                <Footer lang={lang} />
             </div>
         </>
     )
