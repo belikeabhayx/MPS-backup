@@ -13,7 +13,7 @@ export default async function Banner() {
                 <div className="absolute inset-0 bg-[#0a1023]" />
                 {/* Image placeholder - darker and blended */}
                 <Image
-                    src="/hero/right.avif"
+                    src="/hero/right.webp"
                     alt="Background"
                     fill
                     className="object-cover opacity-90"

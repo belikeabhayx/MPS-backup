@@ -31,7 +31,7 @@ export default function InventoryClient({ values, dict }: InventoryClientProps) 
       <div className="relative w-full lg:w-1/2 bg-neutral-900 overflow-hidden min-h-[500px] lg:min-h-full rounded-2xl">
         {/* Background Image */}
         <Image
-          src="/hero/right.avif"
+          src="/hero/right.webp"
           alt="Warehouse Background"
           height={492}
           width={717}
