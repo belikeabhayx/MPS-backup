@@ -248,7 +248,7 @@ const SuggestedProduct = ({ relatedProducts }: SuggestedProductProps) => {
                     <p className="text-muted-foreground text-[14px] md:text-lg font-satoshi text-center md:text-left ">A snapshot of what ships daily from our warehouse.</p>
                 </div>
                 <Link href="/category" className="mt-2 md:mt-0 hidden md:block">
-                    <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi hidden md:block">
+                    <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi hidden md:inline-flex items-center">
                         Browse all products <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </Button>
                 </Link>
