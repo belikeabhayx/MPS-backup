@@ -137,7 +137,9 @@ const ModelPage = async (props: ModelPageProps) => {
                             </MobileFilterBar>
 
                             {/* Pagination */}
+                            <div className='mb-96 md:mb-0'>
                             <Pagination totalPages={totalPages} />
+                            </div>
                         </div>
                     </div>
                 </div>
