@@ -36,11 +36,11 @@ const CTA = async ({ background = '#F57C00', lang = 'en' }: CTAProps) => {
           <p className="text-[#000000] text-sm md:text-base max-w-2xl font-satoshi">
             {dict.footer.cta.description}
           </p>
-          <div className="flex flex-wrap gap-8 justify-center md:justify-start pt-2 font-satoshi">
-            <a href="tel:+31682439981" className="bg-[#263586] text-white px-8 py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors">
+          <div className="flex flex-wrap gap-4 md:gap-8 justify-center md:justify-start pt-2 font-satoshi">
+            <a href="tel:+31682439981" className={`bg-[#263586] text-white py-3 rounded-lg font-medium hover:bg-blue-900 transition-colors ${lang === 'en' ? 'px-8 text-base' : 'px-4 md:px-8 text-sm md:text-base'}`}>
               {dict.footer.cta.primaryButton}
             </a>
-            <a href="mailto:info@marinepartsystem.com" className="bg-white text-[#1E2548] px-8 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors">
+            <a href="mailto:info@marinepartsystem.com" className={`bg-white text-[#1E2548] py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors ${lang === 'en' ? 'px-8 text-base' : 'px-4 md:px-8 text-sm md:text-base'}`}>
               {dict.footer.cta.secondaryButton}
             </a>
           </div>
