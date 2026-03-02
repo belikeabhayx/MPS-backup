@@ -14,11 +14,11 @@ import type SwiperType from 'swiper';
 
 // Dynamically import Swiper to reduce initial bundle
 const loadSwiper = async () => {
-  const [{ default: Swiper }, { FreeMode }] = await Promise.all([
-    import('swiper'),
-    import('swiper/modules')
-  ]);
-  return { Swiper, FreeMode };
+    const [{ default: Swiper }, { FreeMode }] = await Promise.all([
+        import('swiper'),
+        import('swiper/modules')
+    ]);
+    return { Swiper, FreeMode };
 };
 
 interface FeaturedProductProps {
@@ -53,12 +53,12 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
     return (
         <Link href={translateProductHref(`/product/${product.slug}`, lang)}>
             <Card
-                className="w-[292px] h-[447px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col group"
+                className="w-[292px] h-[460px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col group"
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >
                 {/* IMAGE */}
-                <div className="relative mx-2 mt-2 rounded-xl h-[280px] flex items-center justify-center">
+                <div className="relative mx-2 mt-2 rounded-xl h-[250px] min-h-[250px] shrink-0 overflow-hidden flex items-center justify-center bg-white">
                     {/* Sale badge */}
                     {product.isOnSale && product.salePercentage && (
                         <Badge className="absolute top-3 left-3 bg-[#5cb85c] text-white text-[10px] font-semibold px-2 py-1 rounded-md border-none shadow-sm z-10">
@@ -66,17 +66,12 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                         </Badge>
                     )}
 
-                    {/* Logo */}
-                    {/* <div className="absolute top-3 right-3 text-[#2e3b84] font-extrabold text-base tracking-tight z-10">
-                        MPS
-                    </div> */}
-
                     <div className="relative w-full h-full transition-transform duration-300 group-hover:scale-105">
                         <Image
                             src={images[currentImageIndex]}
                             alt={product.title}
                             fill
-                            className="rounded-2xl object-contain"
+                            className="object-contain p-4"
                             sizes="292px"
                         />
                     </div>
@@ -101,7 +96,7 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                         {product.condition}
                     </p>
 
-                    <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 mb-1 shrink-0">
+                    <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 min-h-[44px] mb-1 shrink-0">
                         {product.title}
                     </h3>
 
