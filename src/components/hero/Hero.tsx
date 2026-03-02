@@ -11,7 +11,7 @@ export default async function Hero() {
     <section className="max-w-7xl mx-auto px-4 py-10">
       <div className="flex flex-col lg:flex-row justify-center gap-3">
         {/* Left Cards */}
-        <div className="relative rounded-lg overflow-hidden shadow-lg w-full min-h-[506px] lg:flex-[3] xl:flex-none xl:w-[747px] lg:h-[506px] shrink-0">
+        <div className="relative rounded-lg overflow-hidden shadow-lg w-full min-h-[506px] lg:flex-3 xl:flex-none xl:w-[747px] lg:h-[506px] shrink-0">
           <Image
             src="/hero/right.avif"
             alt="Warehouse"
@@ -38,7 +38,7 @@ export default async function Hero() {
         </div>
 
         {/* Right Cards */}
-        <div className="flex flex-col gap-[14px] w-full lg:flex-[2] xl:flex-none xl:w-[486px]">
+        <div className="flex flex-col gap-[14px] w-full lg:flex-2 xl:flex-none xl:w-[486px]">
           <div className="flex flex-row gap-3 w-full">
             <div className="flex-1 min-w-0">
               <CategoryCard
@@ -46,6 +46,7 @@ export default async function Hero() {
                 description={dict.home.hero.enginePartsDesc}
                 href="/product-category/engine-parts"
                 shopNowText={dict.common?.shopNow}
+                lang={lang}
               />
             </div>
 
@@ -55,11 +56,12 @@ export default async function Hero() {
                 description={dict.home.hero.servicePartsDesc}
                 href="/product-category/engine-service-parts"
                 shopNowText={dict.common?.shopNow}
+                lang={lang}
               />
             </div>
           </div>
 
-          <CategoryCard title={dict.home.hero.engine} large href="/product-category/engines" shopNowText={dict.common?.shopNow} />
+          <CategoryCard title={dict.home.hero.engine} large href="/product-category/engines" shopNowText={dict.common?.shopNow} lang={lang} />
         </div>
       </div>
     </section>

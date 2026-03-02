@@ -8,9 +8,10 @@ type Props = {
   large?: boolean;
   href: string;
   shopNowText?: string;
+  lang?: string;
 };
 
-export default function CategoryCard({ title, description, large, href, shopNowText = "Shop Now" }: Props) {
+export default function CategoryCard({ title, description, large, href, shopNowText = "Shop Now", lang = "en" }: Props) {
   if (large) {
     return (
       <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-full h-[223px]">
@@ -41,7 +42,9 @@ export default function CategoryCard({ title, description, large, href, shopNowT
 
         {/* Content */}
         <div className="relative z-10 h-full flex flex-col items-center justify-center px-6">
-          <h3 className="text-xl lg:text-[32px] font-serif font-light mb-6">{title}</h3>
+          <h3 className={`font-serif font-light mb-6 ${lang === 'en' ? 'text-xl lg:text-[32px]' : 'text-[18px] lg:text-[24px]'}`}>
+            {title}
+          </h3>
 
           <Button asChild className="flex justify-between rounded-sm items-center bg-white text-[#263586] px-4 py-2 font-medium hover:bg-slate-100 min-w-[140px]">
             <Link href={href}>
@@ -56,7 +59,9 @@ export default function CategoryCard({ title, description, large, href, shopNowT
   return (
     <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg h-[269px]">
       <div className="relative z-10 p-6 h-full flex flex-col">
-        <h3 className="text-xl lg:text-[24px] xl:text-[32px] font-serif font-light mb-3">{title}</h3>
+        <h3 className={`font-serif font-light mb-3 ${lang === 'en' ? 'text-xl lg:text-[24px] xl:text-[32px]' : 'text-[18px] lg:text-[20px] xl:text-[24px]'}`}>
+          {title}
+        </h3>
 
         {description && (
           <p className="text-sm mb-auto font-satoshi line-clamp-3">{description}</p>
