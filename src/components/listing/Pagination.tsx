@@ -2,6 +2,7 @@
 
 import { Suspense } from 'react'
 import { useRouter, usePathname, useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import {
     Pagination as ShadcnPagination,
     PaginationContent as ShadcnPaginationContent,
@@ -21,13 +22,32 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
     const pathname = usePathname()
     const searchParams = useSearchParams()
 
-    const currentPage = parseInt(searchParams.get('page') || '1');
+    // Get current page - check path first, then query param
+    const pathMatch = pathname.match(/\/page\/(\d+)$/);
+    const currentPage = pathMatch ? parseInt(pathMatch[1]) : (parseInt(searchParams.get('page') || '1'));
+
+    // Helper to generate the correct URL for a page
+    const generatePageUrl = (page: number) => {
+        const isProductCategory = pathname.includes('/product-category');
+        
+        if (isProductCategory) {
+            // For product category, use path-based pagination
+            // Remove any existing /page/X segment AND query params
+            const basePath = pathname.replace(/\/page\/\d+$/, '').split('?')[0];
+            return `${basePath}/page/${page}`;
+        } else {
+            // For other pages (like blogs), use query params
+            const params = new URLSearchParams(searchParams.toString())
+            params.set('page', page.toString())
+            return `${pathname}?${params.toString()}`;
+        }
+    };
 
     const handlePageChange = (page: number) => {
         if (page >= 1 && page <= totalPages) {
-            const params = new URLSearchParams(searchParams.toString())
-            params.set('page', page.toString())
-            router.push(`${pathname}?${params.toString()}`, { scroll: true })
+            const url = generatePageUrl(page);
+            // Use replace: false to add to history, scroll: true to scroll to top
+            router.push(url, { scroll: true });
         }
     };
 
@@ -82,7 +102,7 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
                 <ShadcnPaginationContent>
                     <PaginationItem>
                         <PaginationPrevious
-                            href="#"
+                            href={generatePageUrl(currentPage - 1)}
                             onClick={(e) => {
                                 e.preventDefault();
                                 if (currentPage > 1) handlePageChange(currentPage - 1);
@@ -103,7 +123,7 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
                         return (
                             <PaginationItem key={page}>
                                 <PaginationLink
-                                    href="#"
+                                    href={generatePageUrl(page as number)}
                                     isActive={currentPage === page}
                                     onClick={(e) => {
                                         e.preventDefault();
@@ -118,7 +138,7 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
 
                     <PaginationItem>
                         <PaginationNext
-                            href="#"
+                            href={generatePageUrl(currentPage + 1)}
                             onClick={(e) => {
                                 e.preventDefault();
                                 if (currentPage < totalPages) handlePageChange(currentPage + 1);

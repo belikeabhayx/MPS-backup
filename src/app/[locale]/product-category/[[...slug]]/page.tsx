@@ -37,9 +37,19 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
     let categorySlug = '';
     let categoryDescription = 'Browse our comprehensive collection of marine spare parts, engine filters, hydraulic components, and more.';
 
+    // Check for page segment in slug
+    let actualSlug = resolvedParams.slug;
     if (resolvedParams.slug && resolvedParams.slug.length > 0) {
+        const lastSegment = resolvedParams.slug[resolvedParams.slug.length - 1];
+        if (lastSegment === 'page' && resolvedParams.slug.length >= 2) {
+            // Pattern: /product-category/some-category/page/2
+            actualSlug = resolvedParams.slug.slice(0, -2);
+        }
+    }
+
+    if (actualSlug && actualSlug.length > 0) {
         const lang = resolvedParams.locale;
-        categorySlug = resolvedParams.slug[resolvedParams.slug.length - 1];
+        categorySlug = actualSlug[actualSlug.length - 1];
         const category = await fetchCategoryBySlug(categorySlug, lang);
         if (category) {
             categoryName = category.name;
@@ -53,10 +63,10 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
     }
 
     const lang = resolvedParams.locale;
-    const fullRelativeSlug = resolvedParams.slug ? resolvedParams.slug.join('/') : '';
+    const fullRelativeSlug = actualSlug ? actualSlug.join('/') : '';
     const langPrefix = productCategoryMapping[lang] || productCategoryMapping.en;
 
-    // The current localized path
+    // The current localized path (without page segment)
     const localizedPath = fullRelativeSlug ? `${langPrefix}/${fullRelativeSlug}` : langPrefix;
     const canonicalUrl = `${BASE_URL}${localizedPath}`;
 
@@ -109,7 +119,36 @@ async function CategoryContent({
     try {
         const resolvedParams = await props.params;
         const resolvedSearchParams = await props.searchParams;
-        const page = typeof resolvedSearchParams.page === 'string' ? parseInt(resolvedSearchParams.page) : 1;
+        
+        // Check if slug contains 'page' segment for path-based pagination
+        let pathPage = 1;
+        let actualSlug: string[] | undefined = resolvedParams.slug;
+        
+        if (resolvedParams.slug && resolvedParams.slug.length > 0) {
+            const lastSegment = resolvedParams.slug[resolvedParams.slug.length - 1];
+            const secondLastSegment = resolvedParams.slug.length >= 2 ? resolvedParams.slug[resolvedParams.slug.length - 2] : null;
+            
+            if (lastSegment === 'page' && secondLastSegment) {
+                // Pattern: /product-category/some-category/2/page (unlikely but handle it)
+                const parsedPage = parseInt(secondLastSegment);
+                if (!isNaN(parsedPage) && parsedPage >= 1) {
+                    pathPage = parsedPage;
+                    // Remove page number and 'page' from slug
+                    actualSlug = resolvedParams.slug.slice(0, -2);
+                }
+            } else if (secondLastSegment === 'page' && lastSegment.match(/^\d+$/)) {
+                // Pattern: /product-category/some-category/page/2
+                const parsedPage = parseInt(lastSegment);
+                if (!isNaN(parsedPage) && parsedPage >= 1) {
+                    pathPage = parsedPage;
+                    // Remove 'page' and page number from slug
+                    actualSlug = resolvedParams.slug.slice(0, -2);
+                }
+            }
+        }
+        
+        // Use path-based page first, then fallback to query param
+        const page = pathPage !== 1 ? pathPage : (typeof resolvedSearchParams.page === 'string' ? parseInt(resolvedSearchParams.page) : 1);
         const search = typeof resolvedSearchParams.search === 'string' ? resolvedSearchParams.search : '';
         let categoryId = typeof resolvedSearchParams.category === 'string' ? parseInt(resolvedSearchParams.category) : undefined;
         const brandId = typeof resolvedSearchParams.brand === 'string' ? parseInt(resolvedSearchParams.brand) : undefined;
@@ -143,8 +182,8 @@ async function CategoryContent({
         let currentCategory = null;
         let isInvalidSlug = false;
         let fallbackCategoryName = 'All Products';
-        if (resolvedParams.slug && resolvedParams.slug.length > 0) {
-            const categorySlug = resolvedParams.slug[resolvedParams.slug.length - 1];
+        if (actualSlug && actualSlug.length > 0) {
+            const categorySlug = actualSlug[actualSlug.length - 1];
             fallbackCategoryName = categorySlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
             currentCategory = await fetchCategoryBySlug(categorySlug, lang);
             if (currentCategory) {
