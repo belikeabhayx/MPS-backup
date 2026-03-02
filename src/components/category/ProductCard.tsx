@@ -76,7 +76,7 @@ const ProductCard = ({
             {/* Badges */}
             <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
                 {isOnSale && (
-                    <span className="bg-[#5ea85e] text-white text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wide">
+                    <span className="bg-[#2b7a2b] text-white text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wide">
                         Sale {salePercentage}%
                     </span>
                 )}
@@ -97,7 +97,7 @@ const ProductCard = ({
                             {images.slice(0, 3).map((_, idx) => (
                                 <div
                                     key={idx}
-                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${idx === currentImageIndex % 3 ? 'bg-slate-400' : 'bg-slate-200'
+                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${idx === currentImageIndex % 3 ? 'bg-slate-500' : 'bg-slate-300'
                                         }`}
                                 />
                             ))}
@@ -108,7 +108,7 @@ const ProductCard = ({
 
             {/* Content */}
             <CardContent className="px-3 pt-2 pb-3 flex flex-col flex-1 font-satoshi">
-                <p className="text-[10px] font-bold text-[#5cb85c] uppercase tracking-wide mb-1">
+                <p className="text-[10px] font-bold text-[#2b7a2b] uppercase tracking-wide mb-1">
                     {condition}
                 </p>
 
@@ -119,12 +119,12 @@ const ProductCard = ({
                 </Link>
 
                 <p
-                    className="text-[7.28px] md:text-[11px] text-gray-400 font-medium mb-3"
+                    className="text-[7.28px] md:text-[11px] text-gray-500 font-medium mb-3"
                     dangerouslySetInnerHTML={{ __html: availability }}
                 />
 
                 <div className="mt-auto mb-4 flex items-baseline gap-2">
-                    <span className="text-[17px] font-bold text-[#f0ad4e]">
+                    <span className="text-[17px] font-bold text-[#b45309]">
                         {new Intl.NumberFormat('en-IE', {
                             style: 'currency',
                             currency: 'EUR',
@@ -132,7 +132,7 @@ const ProductCard = ({
                     </span>
 
                     {originalPrice && (
-                        <span className="text-[12px] text-gray-400 line-through">
+                        <span className="text-[12px] text-gray-500 line-through">
                             {new Intl.NumberFormat('en-IE', {
                                 style: 'currency',
                                 currency: 'EUR',

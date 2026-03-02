@@ -6,11 +6,11 @@ import type SwiperType from 'swiper';
 
 // Dynamically import Swiper to reduce initial bundle
 const loadSwiper = async () => {
-  const [{ default: Swiper }, { FreeMode }] = await Promise.all([
-    import('swiper'),
-    import('swiper/modules')
-  ]);
-  return { Swiper, FreeMode };
+    const [{ default: Swiper }, { FreeMode }] = await Promise.all([
+        import('swiper'),
+        import('swiper/modules')
+    ]);
+    return { Swiper, FreeMode };
 };
 
 interface Props {
@@ -161,10 +161,10 @@ const TestimonialCarousel: React.FC<Props> = ({ reviews, dict }) => {
                                 <div className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow w-full max-w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
                                     <div>
                                         <h3 className="text-xl md:text-2xl font-medium text-[#263586] mb-4 font-satoshi">
-                                            {review.rating === 5 
-                                                ? (dict?.home?.testimonials?.excellent || 'Excellent') 
-                                                : review.rating >= 4 
-                                                    ? (dict?.home?.testimonials?.veryGood || 'Very Good') 
+                                            {review.rating === 5
+                                                ? (dict?.home?.testimonials?.excellent || 'Excellent')
+                                                : review.rating >= 4
+                                                    ? (dict?.home?.testimonials?.veryGood || 'Very Good')
                                                     : (dict?.home?.testimonials?.good || 'Good')}
                                         </h3>
                                         <p className="text-[#000000] mb-4 leading-relaxed line-clamp-4 font-satoshi text-sm md:text-base">
@@ -192,7 +192,7 @@ const TestimonialCarousel: React.FC<Props> = ({ reviews, dict }) => {
                                             <p className="mt-2 text-[#263586]">
                                                 <span className="font-semibold">{review.author}</span>
                                                 {review.verified && (
-                                                    <span className="text-gray-400"> • {dict?.home?.testimonials?.verifiedBuyer || "Verified buyer"}</span>
+                                                    <span className="text-gray-500"> • {dict?.home?.testimonials?.verifiedBuyer || "Verified buyer"}</span>
                                                 )}
                                             </p>
                                         </div>

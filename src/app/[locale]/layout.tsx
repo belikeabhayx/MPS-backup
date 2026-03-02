@@ -3,6 +3,7 @@ import { Inter, Noto_Serif } from "next/font/google";
 import localFont from "next/font/local";
 import "../globals.css";
 import Providers from "./providers";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -133,6 +134,7 @@ export default async function RootLayout(
         <Providers>
           {children}
         </Providers>
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -61,7 +61,7 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                 <div className="relative mx-2 mt-2 rounded-xl h-[250px] min-h-[250px] shrink-0 overflow-hidden flex items-center justify-center bg-white">
                     {/* Sale badge */}
                     {product.isOnSale && product.salePercentage && (
-                        <Badge className="absolute top-3 left-3 bg-[#5cb85c] text-white text-[10px] font-semibold px-2 py-1 rounded-md border-none shadow-sm z-10">
+                        <Badge className="absolute top-3 left-3 bg-[#2b7a2b] text-white text-[10px] font-semibold px-2 py-1 rounded-md border-none shadow-sm z-10">
                             {dict?.common?.sale || "SALE"} {product.salePercentage}%
                         </Badge>
                     )}
@@ -82,7 +82,7 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                             {images.slice(0, 3).map((_, idx) => (
                                 <span
                                     key={idx}
-                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${idx === currentImageIndex % 3 ? 'bg-gray-500' : 'bg-gray-300'
+                                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${idx === currentImageIndex % 3 ? 'bg-gray-600' : 'bg-gray-400'
                                         }`}
                                 />
                             ))}
@@ -92,7 +92,7 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
 
                 {/* CONTENT */}
                 <CardContent className="px-3 pt-2 pb-3 flex flex-col flex-1 font-satoshi">
-                    <p className="text-[10px] font-bold text-[#5cb85c] uppercase tracking-wide mb-1">
+                    <p className="text-[10px] font-bold text-[#2b7a2b] uppercase tracking-wide mb-1">
                         {product.condition}
                     </p>
 
@@ -101,12 +101,12 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                     </h3>
 
                     <p
-                        className="text-[11px] text-gray-400 mb-3"
+                        className="text-[11px] text-gray-600 mb-3"
                         dangerouslySetInnerHTML={{ __html: product.availability || '' }}
                     />
 
                     <div className="mt-auto mb-4 flex items-baseline gap-2">
-                        <span className="text-[17px] font-bold text-[#f0ad4e]">
+                        <span className="text-[17px] font-bold text-[#b45309]">
                             {new Intl.NumberFormat('en-IE', {
                                 style: 'currency',
                                 currency: 'EUR',
@@ -114,7 +114,7 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                         </span>
 
                         {product.originalPrice && (
-                            <span className="text-[12px] text-gray-400 line-through">
+                            <span className="text-[12px] text-gray-500 line-through">
                                 {new Intl.NumberFormat('en-IE', {
                                     style: 'currency',
                                     currency: 'EUR',
