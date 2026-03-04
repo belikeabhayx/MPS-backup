@@ -185,6 +185,10 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
 
 // ─── Featured Products ────────────────────────────────────────────────────────
 
+/**
+ * Fetch featured products with server-side WPML language filtering.
+ * Uses wc/v3 API with wpml_language parameter for accurate language-specific results.
+ */
 export async function fetchFeaturedProducts(
     perPage: number = 12,
     lang?: string
@@ -198,6 +202,7 @@ export async function fetchFeaturedProducts(
         async function fetchRaw(extraParams: Record<string, string>) {
             const params = new URLSearchParams({
                 per_page: Math.min(perPage * 8, 100).toString(),
+                wpml_language: language, // Server-side WPML filtering
                 ...extraParams,
             });
             const response = await fetch(`${WC_API_BASE}/products?${params.toString()}`, {
@@ -214,6 +219,7 @@ export async function fetchFeaturedProducts(
         let { products: featuredRaw, total, totalPages } =
             await fetchRaw({ featured: 'true', orderby: 'date', order: 'desc' });
 
+        // Server already filtered by wpml_language, but apply client-side filter as safety net
         let filtered = featuredRaw.filter(p => isProductForLanguage(p, language, langMap));
 
         if (filtered.length < perPage) {
@@ -249,9 +255,9 @@ export interface AttributeFilter {
 // ─── Main Product Listing ─────────────────────────────────────────────────────
 
 /**
- * Fetch paginated products, language-filtered client-side via category tree.
- * Uses wc/v3 API (gives option_ids for term slugs), over-fetches to compensate
- * for client-side filtering, and estimates language-specific totals.
+ * Fetch paginated products with server-side WPML language filtering.
+ * Uses wc/v3 API with wpml_language parameter for accurate language-specific results.
+ * Client-side category-based filtering is kept as a fallback for edge cases.
  */
 export async function fetchProducts(
     search: string = '',
@@ -272,13 +278,15 @@ export async function fetchProducts(
         const allCats = await fetchAllCategoriesRaw();
         const langMap = buildCategoryLanguageMap(allCats);
 
-        // Over-fetch to compensate for client-side language filtering
+        // Server-side filtering via wpml_language should handle most cases
+        // Client-side filter kept as fallback for edge cases
         const fetchPerPage = Math.min(perPage * 4, 100);
         const params = new URLSearchParams({
             per_page: fetchPerPage.toString(),
             page: page.toString(),
             orderby: orderBy,
             order,
+            wpml_language: language, // Server-side WPML filtering
         });
 
         if (search) params.set('search', search);
@@ -309,14 +317,11 @@ export async function fetchProducts(
         const apiTotal = parseInt(response.headers.get('X-WP-Total') || '0', 10);
         const data: WcV3Product[] = await response.json();
 
-        // Client-side language filter
+        // Server already filtered by wpml_language, but apply client-side filter as safety net
         const languageFiltered = data.filter(p => isProductForLanguage(p, language, langMap));
 
-        // Estimate language-specific total by scaling the API total proportionally
-        const langTotal = data.length > 0
-            ? Math.round((languageFiltered.length / data.length) * apiTotal)
-            : apiTotal;
-        const langTotalPages = Math.ceil(langTotal / perPage);
+        // Use API total directly since server-side filtering is accurate
+        const langTotalPages = Math.ceil(apiTotal / perPage);
 
         // Slice to requested page size
         const pageProducts = languageFiltered.slice(0, perPage);
@@ -326,7 +331,7 @@ export async function fetchProducts(
             if (!uniqueMap.has(p.id)) uniqueMap.set(p.id, p);
         });
 
-        return { products: Array.from(uniqueMap.values()), total: langTotal, totalPages: langTotalPages };
+        return { products: Array.from(uniqueMap.values()), total: apiTotal, totalPages: langTotalPages };
     } catch (error) {
         console.error('Error fetching products:', error);
         return { products: [], total: 0, totalPages: 0 };
@@ -338,7 +343,8 @@ export async function fetchProducts(
 export async function fetchProductBySlug(slug: string, lang?: string): Promise<ProductResult | null> {
     try {
         const language = await resolveLanguage(lang);
-        const url = `${WC_STORE_URL}?slug=${slug}&lang=${language}`;
+        // Use wpml_language parameter for WPML server-side filtering
+        const url = `${WC_STORE_URL}?slug=${slug}&wpml_language=${language}`;
         const response = await fetch(url, { next: { revalidate: 60 } });
         if (!response.ok) return null;
         const data: StoreProduct[] = await response.json();
@@ -357,7 +363,7 @@ export const fetchCollectionData = unstable_cache(
         try {
             const language = await resolveLanguage(lang);
             const authHeader = getWcAuthHeader();
-            const params = new URLSearchParams({ per_page: '1', orderby: 'price' });
+            const params = new URLSearchParams({ per_page: '1', orderby: 'price', wpml_language: language });
             if (categoryId) params.set('category', categoryId.toString());
 
             const [cheapestRes, expensiveRes] = await Promise.all([
@@ -436,7 +442,7 @@ export const fetchCategoryAttributeCounts = unstable_cache(
             const langMap = buildCategoryLanguageMap(allCats);
 
             // Fetch page 1 to get total, then all remaining pages in parallel
-            const baseParams = new URLSearchParams({ per_page: '100', page: '1' });
+            const baseParams = new URLSearchParams({ per_page: '100', page: '1', wpml_language: language });
             if (categoryId) baseParams.set('category', categoryId.toString());
 
             const firstRes = await fetch(`${WC_API_BASE}/products?${baseParams.toString()}`, {
@@ -452,7 +458,7 @@ export const fetchCategoryAttributeCounts = unstable_cache(
             // Fetch remaining pages AND term slug maps in parallel
             const remainingFetches = [];
             for (let p = 2; p <= totalPages; p++) {
-                const params = new URLSearchParams({ per_page: '100', page: p.toString() });
+                const params = new URLSearchParams({ per_page: '100', page: p.toString(), wpml_language: language });
                 if (categoryId) params.set('category', categoryId.toString());
                 remainingFetches.push(
                     fetch(`${WC_API_BASE}/products?${params.toString()}`, {
