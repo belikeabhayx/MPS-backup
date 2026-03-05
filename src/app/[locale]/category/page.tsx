@@ -81,34 +81,46 @@ export default async function CategoryPage(
                     </div>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-8 lg:gap-5 mb-12">
-                        {currentCategories.map(category => (
-                            <Link href={`/${locale}/product-category/${category.slug}`} key={category.id} className="group block h-full">
-                                <Card className="h-[232px] md:h-[337px] w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
-                                    <div className="pt-8 md:pt-6 px-4 md:px-6 pb-2 relative z-10">
-                                        <h3 className="text-[19.55px] md:text-2xl font-serif text-slate-900 mb-2 md:mb-3 group-hover:text-[#2e3b84] transition-colors line-clamp-2">{category.name}</h3>
-                                        <div
-                                            className="text-slate-500 text-[9.64px] md:text-sm mb-3 md:mb-4 font-satoshi line-clamp-2 md:line-clamp-3"
-                                            dangerouslySetInnerHTML={{ __html: category.description || `${category.count} items available in this category.` }}
-                                        />
-                                        <div className="inline-flex items-center text-[#3b4b8c] font-medium text-[10px] md:text-sm group-hover:underline group-hover:gap-2 transition-all">
-                                            {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-3 h-3 md:w-4 md:h-4" />
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-auto relative h-32 md:h-40 w-full flex justify-center items-end p-4">
-                                        <div className="w-full h-full relative flex justify-center items-end">
-                                            <Image
-                                                src="/category/engine.png" // Temporary placeholder using available asset
-                                                alt="Engine Parts"
-                                                width={360}
-                                                height={200}
-                                                className="absolute bottom-[-92px] right-[-96px] md:bottom-[-90px] md:right-[-140px] max-w-none w-[248px] md:w-[360px] h-auto"
+                        {currentCategories.map(category => {
+                            const categoryPaths: Record<string, string> = {
+                                en: 'product-category',
+                                nl: 'product-categorie',
+                                de: 'produkt-kategorie',
+                                es: 'categoria-producto'
+                            };
+                            const categoryPathSegment = categoryPaths[locale] || 'product-category';
+                            return (
+                                <Link href={`/${locale}/${categoryPathSegment}/${category.slug}`} key={category.id} className="group block h-full">
+                                    <Card className="h-[232px] md:h-[337px] w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
+                                        <div className="pt-8 md:pt-6 px-4 md:px-6 pb-2 relative z-10">
+                                            <h3
+                                                className="text-[19.55px] md:text-2xl font-serif text-slate-900 mb-2 md:mb-3 group-hover:text-[#2e3b84] transition-colors line-clamp-2"
+                                                dangerouslySetInnerHTML={{ __html: category.name }}
                                             />
+                                            <div
+                                                className="text-slate-500 text-[9.64px] md:text-sm mb-3 md:mb-4 font-satoshi line-clamp-2 md:line-clamp-3"
+                                                dangerouslySetInnerHTML={{ __html: category.description || `${category.count} items available in this category.` }}
+                                            />
+                                            <div className="inline-flex items-center text-[#3b4b8c] font-medium text-[10px] md:text-sm group-hover:underline group-hover:gap-2 transition-all">
+                                                {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-3 h-3 md:w-4 md:h-4" />
+                                            </div>
                                         </div>
-                                    </div>
-                                </Card>
-                            </Link>
-                        ))}
+
+                                        <div className="mt-auto relative h-32 md:h-40 w-full flex justify-center items-end p-4">
+                                            <div className="w-full h-full relative flex justify-center items-end">
+                                                <Image
+                                                    src="/category/engine.png" // Temporary placeholder using available asset
+                                                    alt="Engine Parts"
+                                                    width={360}
+                                                    height={200}
+                                                    className="absolute bottom-[-92px] right-[-96px] md:bottom-[-90px] md:right-[-140px] max-w-none w-[248px] md:w-[360px] h-auto"
+                                                />
+                                            </div>
+                                        </div>
+                                    </Card>
+                                </Link>
+                            );
+                        })}
                     </div>
 
                     {totalPages > 1 && (
