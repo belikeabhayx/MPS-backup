@@ -25,6 +25,20 @@ export const productMapping: Record<string, string> = {
     es: '/es/producto',
 };
 
+export const aboutUsMapping: Record<string, string> = {
+    en: '/about-us',
+    de: '/de/ueber-uns',
+    nl: '/nl/over-ons',
+    es: '/es/sobre-nosotros',
+};
+
+export function translateAboutUsHref(href: string, lang: string): string {
+    const allSlugs = Object.values(aboutUsMapping);
+    const isAboutUs = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isAboutUs) return href;
+    return aboutUsMapping[lang] ?? aboutUsMapping['en'];
+}
+
 export function translateCategoryHref(href: string, lang: string) {
     if (!href.startsWith('/product-category') && !href.startsWith('/nl/product-categorie') && !href.startsWith('/de/produkt-kategorie') && !href.startsWith('/es/categoria-producto')) {
         return href;

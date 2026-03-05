@@ -1,4 +1,5 @@
 import { MenuItem } from "./client-nav-menu";
+import { aboutUsMapping } from "@/lib/i18n-utils";
 
 // Category path mappings for each language
 const categoryPathMappings: Record<string, string> = {
@@ -8,12 +9,24 @@ const categoryPathMappings: Record<string, string> = {
     es: '/es/categoria-producto',
 };
 
+// Paths that have their own locale-specific translated slugs
+// (no generic /${lang}${path} prefix — they are fully mapped)
+const translatedPathMaps: Array<Record<string, string>> = [
+    aboutUsMapping,
+];
+
 // Helper to build localized href
 function getLocalizedHref(path: string, lang: string): string {
     const basePath = categoryPathMappings[lang] || categoryPathMappings.en;
     // Replace /product-category with localized path
     if (path.startsWith('/product-category')) {
         return path.replace('/product-category', basePath);
+    }
+    // Check if this path has a fully-translated slug (e.g. /about-us → /de/ueber-uns)
+    for (const map of translatedPathMaps) {
+        if (map['en'] === path) {
+            return map[lang] ?? map['en'];
+        }
     }
     // For non-category paths, add lang prefix if not default (en)
     if (lang !== 'en' && path.startsWith('/')) {

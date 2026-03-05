@@ -413,8 +413,9 @@
             "description": "Marine Reserveonderdelen is uw betrouwbare partner voor scheepsmotoren en onderdelen."
         },
         "aboutUs": {
-            "title": "Over Ons",
-            "description": "Lees meer over MarineSpareParts.com en onze toewijding aan het leveren van kwalitatieve marine onderdelen."
+            "title": "Over ons",
+            "description": "Lees meer over MarineSpareParts.com en onze toewijding aan het leveren van kwalitatieve marine onderdelen.",
+            "slug": "over-ons"
         },
         "contactUs": {
             "title": "Neem Contact Op",

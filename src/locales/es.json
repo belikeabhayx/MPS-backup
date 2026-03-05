@@ -414,7 +414,8 @@
         },
         "aboutUs": {
             "title": "Sobre nosotros",
-            "description": "Conozca más sobre MarineSpareParts.com y nuestro compromiso de proporcionar repuestos marinos de calidad."
+            "description": "Conozca más sobre MarineSpareParts.com y nuestro compromiso de proporcionar repuestos marinos de calidad.",
+            "slug": "sobre-nosotros"
         },
         "contactUs": {
             "title": "Contáctenos",

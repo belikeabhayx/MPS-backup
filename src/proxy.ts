@@ -19,6 +19,12 @@ const reverseProductMap: Record<string, string> = {
     '/es/producto': 'es',
 };
 
+const reverseAboutUsMap: Record<string, string> = {
+    '/de/ueber-uns': 'de',
+    '/nl/over-ons': 'nl',
+    '/es/sobre-nosotros': 'es',
+};
+
 // Get the preferred locale, similar to how Next.js docs suggest
 function getLocale(request: NextRequest): string {
     // Check if there is any supported locale in the pathname
@@ -36,6 +42,11 @@ function getLocale(request: NextRequest): string {
         }
     }
     for (const [prefix] of Object.entries(reverseProductMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            return '';
+        }
+    }
+    for (const [prefix] of Object.entries(reverseAboutUsMap)) {
         if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
             return '';
         }
@@ -115,6 +126,26 @@ export function proxy(request: NextRequest) {
         }
     }
 
+    // Rewrite localized about-us URLs to the internal /[locale]/about-us route
+    for (const [prefix, lang] of Object.entries(reverseAboutUsMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            const internalPath = pathname.replace(prefix, `/${lang}/about-us`);
+
+            const requestHeaders = new Headers(request.headers);
+            requestHeaders.set('x-next-locale', lang);
+
+            const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), {
+                request: { headers: requestHeaders }
+            });
+
+            const localeCookie = request.cookies.get('NEXT_LOCALE')?.value;
+            if (localeCookie !== lang) {
+                response.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 30 * 24 * 60 * 60 });
+            }
+            return response;
+        }
+    }
+
     // Check if there is any supported locale in the pathname
     const pathnameHasLocale = locales.some(
         (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}`
@@ -122,7 +153,7 @@ export function proxy(request: NextRequest) {
 
     if (pathnameHasLocale) {
         const locale = pathname.split('/')[1]
-        
+
         // If it's the default locale (en), redirect to the path without locale prefix
         if (locale === defaultLocale) {
             const newPathname = pathname.replace(`/${defaultLocale}`, '') || '/'
@@ -131,7 +162,7 @@ export function proxy(request: NextRequest) {
             response.cookies.set('NEXT_LOCALE', defaultLocale, { path: '/' })
             return response
         }
-        
+
         // For other locales, allow the request
         const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value
 
@@ -151,7 +182,7 @@ export function proxy(request: NextRequest) {
 
     // Redirect if there is no locale
     const locale = getLocale(request)
-    
+
     // If the locale is the default (en), rewrite to /en internally without showing prefix
     if (locale === defaultLocale) {
         const requestHeaders = new Headers(request.headers)
@@ -163,7 +194,7 @@ export function proxy(request: NextRequest) {
         response.cookies.set('NEXT_LOCALE', defaultLocale, { path: '/' })
         return response
     }
-    
+
     // For non-default locales, redirect with prefix
     request.nextUrl.pathname = `/${locale}${pathname}`
     const response = NextResponse.redirect(request.nextUrl)

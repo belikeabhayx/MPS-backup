@@ -414,7 +414,8 @@
         },
         "aboutUs": {
             "title": "Über uns",
-            "description": "Erfahren Sie mehr über MarineSpareParts.com und unser Engagement für hochwertige Marine-Ersatzteile."
+            "description": "Erfahren Sie mehr über MarineSpareParts.com und unser Engagement für hochwertige Marine-Ersatzteile.",
+            "slug": "ueber-uns"
         },
         "contactUs": {
             "title": "Kontaktieren Sie uns",

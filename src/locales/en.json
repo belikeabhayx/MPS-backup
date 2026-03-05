@@ -414,7 +414,8 @@
         },
         "aboutUs": {
             "title": "About Us",
-            "description": "Learn more about MarineSpareParts.com and our commitment to providing quality marine parts."
+            "description": "Learn more about MarineSpareParts.com and our commitment to providing quality marine parts.",
+            "slug": "about-us"
         },
         "contactUs": {
             "title": "Contact Us",

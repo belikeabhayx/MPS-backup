@@ -9,6 +9,7 @@ import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { getLanguage } from "@/lib/api/language";
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n/getDictionary";
+import { aboutUsMapping } from "@/lib/i18n-utils";
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.marinesparepartssystem.com";
 
@@ -21,18 +22,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         description: dict.seo.aboutUs.description,
         keywords: ["about marine spare parts", "marine parts supplier", "marine industry expertise"],
         alternates: {
-            canonical: `${BASE_URL}/${locale}/about-us`,
+            canonical: `${BASE_URL}${aboutUsMapping[locale] ?? aboutUsMapping['en']}`,
             languages: {
-                'en': `${BASE_URL}/en/about-us`,
-                'de': `${BASE_URL}/de/about-us`,
-                'nl': `${BASE_URL}/nl/about-us`,
-                'es': `${BASE_URL}/es/about-us`,
+                'en': `${BASE_URL}${aboutUsMapping['en']}`,
+                'de': `${BASE_URL}${aboutUsMapping['de']}`,
+                'nl': `${BASE_URL}${aboutUsMapping['nl']}`,
+                'es': `${BASE_URL}${aboutUsMapping['es']}`,
             }
         },
         openGraph: {
             title: `${dict.seo.aboutUs.title} | MarineSpareParts.com`,
             description: dict.seo.aboutUs.description,
-            url: `${BASE_URL}/${locale}/about-us`,
+            url: `${BASE_URL}${aboutUsMapping[locale] ?? aboutUsMapping['en']}`,
             images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "About MarineSpareParts.com" }],
         },
         twitter: {

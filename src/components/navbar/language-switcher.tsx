@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { ChevronDown } from "lucide-react";
 import { setLanguage } from "@/app/actions/language";
 import { useRouter } from "next/navigation";
-import { translateCategoryHref, translateProductHref } from "@/lib/i18n-utils";
+import { translateCategoryHref, translateProductHref, translateAboutUsHref } from "@/lib/i18n-utils";
 
 const LANGUAGES = [
     { code: 'en', label: 'English', short: 'En' },
@@ -84,7 +84,13 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
                 currentPath.startsWith('/de/produkt') ||
                 currentPath.startsWith('/es/producto');
 
-            if (isCategory) {
+            const isAboutUs = ['/about-us', '/de/ueber-uns', '/nl/over-ons', '/es/sobre-nosotros']
+                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+
+            if (isAboutUs) {
+                const newHref = translateAboutUsHref(currentPath, lang);
+                window.location.href = `${newHref}${search}`;
+            } else if (isCategory) {
                 const newHref = translateCategoryHref(currentPath, lang);
                 window.location.href = `${newHref}${search}`;
             } else if (isProduct) {
