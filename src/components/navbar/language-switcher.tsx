@@ -75,11 +75,13 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
             const search = window.location.search;
 
             const isCategory = currentPath.startsWith('/product-category') ||
+                currentPath.startsWith('/en/product-category') ||
                 currentPath.startsWith('/nl/product-categorie') ||
                 currentPath.startsWith('/de/produkt-kategorie') ||
                 currentPath.startsWith('/es/categoria-producto');
 
             const isProduct = currentPath.startsWith('/product') ||
+                currentPath.startsWith('/en/product') ||
                 currentPath.startsWith('/nl/product') ||
                 currentPath.startsWith('/de/produkt') ||
                 currentPath.startsWith('/es/producto');
@@ -128,8 +130,49 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
                 const newHref = translateCategoryHref(currentPath, lang);
                 window.location.href = `${newHref}${search}`;
             } else if (isProduct) {
-                const newHref = translateProductHref(currentPath, lang);
-                window.location.href = `${newHref}${search}`;
+                // Extract the current product slug and detect current language from path prefix
+                const productPrefixMap: Record<string, string> = {
+                    '/en/product': 'en',
+                    '/nl/product': 'nl',
+                    '/de/produkt': 'de',
+                    '/es/producto': 'es',
+                    '/product': 'en',
+                };
+                const allProductPrefixes = Object.keys(productPrefixMap).sort((a, b) => b.length - a.length);
+
+                let currentSlug = '';
+                let fromLang = 'en';
+                for (const prefix of allProductPrefixes) {
+                    if (currentPath.startsWith(prefix)) {
+                        currentSlug = currentPath.substring(prefix.length).replace(/^\//, '');
+                        fromLang = productPrefixMap[prefix];
+                        break;
+                    }
+                }
+
+                // Fetch the WPML-translated slug from the API, passing the current language
+                // so the API can find non-English slugs (e.g. Dutch oliefilter-... → German oelfilter-...)
+                let translatedSlug = currentSlug;
+                if (currentSlug) {
+                    try {
+                        const res = await fetch(`/api/translated-product-slug?slug=${encodeURIComponent(currentSlug)}&lang=${lang}&fromLang=${fromLang}`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.slug) translatedSlug = data.slug;
+                        }
+                    } catch {
+                        // fallback to original slug
+                    }
+                }
+
+                const newPrefix = {
+                    en: '/en/product',
+                    nl: '/nl/product',
+                    de: '/de/produkt',
+                    es: '/es/producto',
+                }[lang] ?? '/en/product';
+
+                window.location.href = `${newPrefix}/${translatedSlug}${search}`;
             } else {
                 const segments = currentPath.split('/');
                 const hasLocalePrefix = LANGUAGES.some(l => l.code === segments[1]);

@@ -139,12 +139,13 @@ export function translateLegalPageHref(href: string, lang: string): string {
 
 
 export function translateCategoryHref(href: string, lang: string) {
-    if (!href.startsWith('/product-category') && !href.startsWith('/nl/product-categorie') && !href.startsWith('/de/produkt-kategorie') && !href.startsWith('/es/categoria-producto')) {
+    if (!href.startsWith('/product-category') && !href.startsWith('/en/product-category') && !href.startsWith('/nl/product-categorie') && !href.startsWith('/de/produkt-kategorie') && !href.startsWith('/es/categoria-producto')) {
         return href;
     }
 
     let slugPath = href;
-    const prefixes = Object.values(productCategoryMapping).sort((a, b) => b.length - a.length);
+    // Include /en/product-category since the app uses /en/ locale prefix for English
+    const prefixes = ['/en/product-category', ...Object.values(productCategoryMapping)].sort((a, b) => b.length - a.length);
     for (const prefix of prefixes) {
         if (href.startsWith(prefix)) {
             slugPath = href.substring(prefix.length);
@@ -179,15 +180,22 @@ export function translateCategoryHref(href: string, lang: string) {
     return `${newPrefix}${newSlug}${trailingSlash}`;
 }
 
+// All product URL prefixes including locale-prefixed English
+const allProductPrefixes = [
+    '/en/product',
+    '/nl/product',
+    '/de/produkt',
+    '/es/producto',
+    '/product',
+];
+
 export function translateProductHref(href: string, lang: string) {
-    if (!href.startsWith('/product') && !href.startsWith('/nl/product') && !href.startsWith('/de/produkt') && !href.startsWith('/es/producto')) {
-        return href;
-    }
+    const matchesProduct = allProductPrefixes.some(p => href.startsWith(p));
+    if (!matchesProduct) return href;
 
     let slug = href;
-    // We sort the prefixes by length descending to match /nl/product before /product if needed, 
-    // though the base mapping should be fine if we just check accurately.
-    const prefixes = Object.values(productMapping).sort((a, b) => b.length - a.length);
+    // Sort by length descending so longer prefixes match first (e.g. /en/product before /product)
+    const prefixes = allProductPrefixes.slice().sort((a, b) => b.length - a.length);
     for (const prefix of prefixes) {
         if (href.startsWith(prefix)) {
             slug = href.substring(prefix.length);
