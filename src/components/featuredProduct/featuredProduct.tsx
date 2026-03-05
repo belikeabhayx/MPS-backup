@@ -96,9 +96,10 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                         {product.condition}
                     </p>
 
-                    <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 min-h-[44px] mb-1 shrink-0">
-                        {product.title}
-                    </h3>
+                    <h3
+                        className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 min-h-[44px] mb-1 shrink-0"
+                        dangerouslySetInnerHTML={{ __html: product.title }}
+                    />
 
                     <p
                         className="text-[11px] text-gray-600 mb-3"

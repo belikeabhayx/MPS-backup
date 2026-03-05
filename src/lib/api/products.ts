@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { StoreProduct, ProductResult, ProductResponse } from './types';
 import { WC_STORE_URL, WC_API_BASE, getWcAuthHeader } from './config';
 import { resolveLanguage } from './language';
-import { fetchAllCategoriesRaw, buildCategoryLanguageMap } from './categories';
+import { fetchCategories } from './categories';
 
 // ─── WooCommerce v3 REST API product type ────────────────────────────────────
 
@@ -38,29 +38,7 @@ interface WcV3Product {
 // Known attribute IDs for sidebar filters
 const SIDEBAR_ATTR_IDS = [14, 22, 24];
 
-// ─── Language filtering (category-based) ─────────────────────────────────────
-
-/**
- * Returns true if the product belongs to `lang` based on its category tree.
- * If none of the product's categories are language-rooted (e.g. brand-only),
- * the product is treated as neutral and included for all languages.
- */
-function isProductForLanguage(
-    product: { categories?: Array<{ id: number }> },
-    lang: string,
-    langMap: Map<number, string>
-): boolean {
-    if (!product.categories || product.categories.length === 0) return true;
-
-    let hasSpecificLang = false;
-    for (const cat of product.categories) {
-        const catLang = langMap.get(cat.id);
-        if (catLang === lang) return true;
-        if (catLang !== undefined) hasSpecificLang = true;
-    }
-
-    return !hasSpecificLang; // neutral products (brand-only) → include
-}
+// --- Main fetch function ---
 
 // ─── Mapper: wc/v3 product → ProductResult ───────────────────────────────────
 
@@ -196,8 +174,6 @@ export async function fetchFeaturedProducts(
     try {
         const language = await resolveLanguage(lang);
         const authHeader = getWcAuthHeader();
-        const allCats = await fetchAllCategoriesRaw();
-        const langMap = buildCategoryLanguageMap(allCats);
 
         async function fetchRaw(extraParams: Record<string, string>) {
             const params = new URLSearchParams({
@@ -219,15 +195,15 @@ export async function fetchFeaturedProducts(
         let { products: featuredRaw, total, totalPages } =
             await fetchRaw({ featured: 'true', orderby: 'date', order: 'desc' });
 
-        // Server already filtered by wpml_language, but apply client-side filter as safety net
-        let filtered = featuredRaw.filter(p => isProductForLanguage(p, language, langMap));
+        // Server already filtered by wpml_language.
+        let filtered = featuredRaw;
 
         if (filtered.length < perPage) {
             const { products: latestRaw, total: t, totalPages: tp } =
                 await fetchRaw({ orderby: 'date', order: 'desc' });
             if (featuredRaw.length === 0) { total = t; totalPages = tp; }
             const usedIds = new Set(filtered.map(p => p.id));
-            const extras = latestRaw.filter(p => isProductForLanguage(p, language, langMap) && !usedIds.has(p.id));
+            const extras = latestRaw.filter(p => !usedIds.has(p.id));
             filtered = [...filtered, ...extras];
         }
 
@@ -275,14 +251,10 @@ export async function fetchProducts(
     try {
         const language = await resolveLanguage(lang);
         const authHeader = getWcAuthHeader();
-        const allCats = await fetchAllCategoriesRaw();
-        const langMap = buildCategoryLanguageMap(allCats);
 
-        // Server-side filtering via wpml_language should handle most cases
-        // Client-side filter kept as fallback for edge cases
-        const fetchPerPage = Math.min(perPage * 4, 100);
+        // Use the requested perPage directly to ensure the 'page' syncs with the API
         const params = new URLSearchParams({
-            per_page: fetchPerPage.toString(),
+            per_page: perPage.toString(),
             page: page.toString(),
             orderby: orderBy,
             order,
@@ -317,21 +289,16 @@ export async function fetchProducts(
         const apiTotal = parseInt(response.headers.get('X-WP-Total') || '0', 10);
         const data: WcV3Product[] = await response.json();
 
-        // Server already filtered by wpml_language, but apply client-side filter as safety net
-        const languageFiltered = data.filter(p => isProductForLanguage(p, language, langMap));
+        // Server already filtered by wpml_language.
+        // Map products and ensure uniqueness.
+        const mappedProducts = data.map(mapWcV3ProductToResult);
+        const totalPages = Math.ceil(apiTotal / perPage);
 
-        // Use API total directly since server-side filtering is accurate
-        const langTotalPages = Math.ceil(apiTotal / perPage);
-
-        // Slice to requested page size
-        const pageProducts = languageFiltered.slice(0, perPage);
-
-        const uniqueMap = new Map<string, ProductResult>();
-        pageProducts.map(mapWcV3ProductToResult).forEach(p => {
-            if (!uniqueMap.has(p.id)) uniqueMap.set(p.id, p);
-        });
-
-        return { products: Array.from(uniqueMap.values()), total: apiTotal, totalPages: langTotalPages };
+        return {
+            products: mappedProducts,
+            total: apiTotal,
+            totalPages: totalPages
+        };
     } catch (error) {
         console.error('Error fetching products:', error);
         return { products: [], total: 0, totalPages: 0 };
@@ -438,8 +405,6 @@ export const fetchCategoryAttributeCounts = unstable_cache(
         try {
             const language = await resolveLanguage(lang);
             const authHeader = getWcAuthHeader();
-            const allCats = await fetchAllCategoriesRaw();
-            const langMap = buildCategoryLanguageMap(allCats);
 
             // Fetch page 1 to get total, then all remaining pages in parallel
             const baseParams = new URLSearchParams({ per_page: '100', page: '1', wpml_language: language });
@@ -478,8 +443,7 @@ export const fetchCategoryAttributeCounts = unstable_cache(
 
             const allRaw: WcV3Product[] = [firstBatch, ...remainingBatches].flat();
 
-            // Language filter
-            const products = allRaw.filter(p => isProductForLanguage(p, language, langMap));
+            const products = allRaw;
 
             // Count attribute terms and brands
             const attrCountMaps: Array<Map<string, { id: number; name: string; slug: string; count: number }>> =

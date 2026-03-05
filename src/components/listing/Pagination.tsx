@@ -28,8 +28,11 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
 
     // Helper to generate the correct URL for a page
     const generatePageUrl = (page: number) => {
-        const isProductCategory = pathname.includes('/product-category');
-        
+        const isProductCategory = pathname.includes('/product-category') ||
+            pathname.includes('/product-categorie') ||
+            pathname.includes('/produkt-kategorie') ||
+            pathname.includes('/categoria-producto');
+
         if (isProductCategory) {
             // For product category, use path-based pagination
             // Remove any existing /page/X segment AND query params

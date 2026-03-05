@@ -190,9 +190,10 @@ export default function CartSheet() {
                                                         {/* <span className="text-[10px] text-blue-600 font-bold">MPS</span> */}
                                                     </div>
                                                 </div>
-                                                <h4 className="font-serif text-[15px] text-slate-900 leading-tight mb-1">
-                                                    {item.title}
-                                                </h4>
+                                                <h4
+                                                    className="font-serif text-[15px] text-slate-900 leading-tight mb-1"
+                                                    dangerouslySetInnerHTML={{ __html: item.title }}
+                                                />
                                                 <div className="text-lg font-medium text-slate-700">
                                                     €{item.price.toFixed(2)}
                                                 </div>

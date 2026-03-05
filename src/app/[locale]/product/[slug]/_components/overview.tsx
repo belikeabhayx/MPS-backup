@@ -79,9 +79,10 @@ export default function Overview({ product }: OverviewProps) {
                         {activeTab === "Overview" && (
                             <div className="space-y-6 tab-fadein">
                                 <div>
-                                    <h2 className="text-xl font-bold text-gray-900 mb-2">
-                                        {product.title}
-                                    </h2>
+                                    <h2
+                                        className="text-xl font-bold text-gray-900 mb-2"
+                                        dangerouslySetInnerHTML={{ __html: product.title }}
+                                    />
                                     <p className="font-semibold text-gray-900">
                                         Product Information
                                     </p>
@@ -92,8 +93,8 @@ export default function Overview({ product }: OverviewProps) {
                                         {product.attributes.filter(attr => !isEngineAttr(attr)).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <span className="font-bold mr-1">{attr.name}:</span>
-                                                <span>{attr.terms.map(t => t.name).join(", ")}</span>
+                                                <span className="font-bold mr-1" dangerouslySetInnerHTML={{ __html: `${attr.name}:` }} />
+                                                <span dangerouslySetInnerHTML={{ __html: attr.terms.map(t => t.name).join(", ") }} />
                                             </li>
                                         ))}
                                     </ul>
@@ -116,8 +117,8 @@ export default function Overview({ product }: OverviewProps) {
                                         {product.attributes.filter(isEngineAttr).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <span className="font-bold mr-1">{attr.name}:</span>
-                                                <span>{attr.terms.map(t => t.name).join(", ")}</span>
+                                                <span className="font-bold mr-1" dangerouslySetInnerHTML={{ __html: `${attr.name}:` }} />
+                                                <span dangerouslySetInnerHTML={{ __html: attr.terms.map(t => t.name).join(", ") }} />
                                             </li>
                                         ))}
                                     </ul>

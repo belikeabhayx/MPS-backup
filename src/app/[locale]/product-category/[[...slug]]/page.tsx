@@ -119,15 +119,15 @@ async function CategoryContent({
     try {
         const resolvedParams = await props.params;
         const resolvedSearchParams = await props.searchParams;
-        
+
         // Check if slug contains 'page' segment for path-based pagination
         let pathPage = 1;
         let actualSlug: string[] | undefined = resolvedParams.slug;
-        
+
         if (resolvedParams.slug && resolvedParams.slug.length > 0) {
             const lastSegment = resolvedParams.slug[resolvedParams.slug.length - 1];
             const secondLastSegment = resolvedParams.slug.length >= 2 ? resolvedParams.slug[resolvedParams.slug.length - 2] : null;
-            
+
             if (lastSegment === 'page' && secondLastSegment) {
                 // Pattern: /product-category/some-category/2/page (unlikely but handle it)
                 const parsedPage = parseInt(secondLastSegment);
@@ -146,7 +146,7 @@ async function CategoryContent({
                 }
             }
         }
-        
+
         // Use path-based page first, then fallback to query param
         const page = pathPage !== 1 ? pathPage : (typeof resolvedSearchParams.page === 'string' ? parseInt(resolvedSearchParams.page) : 1);
         const search = typeof resolvedSearchParams.search === 'string' ? resolvedSearchParams.search : '';
@@ -182,10 +182,13 @@ async function CategoryContent({
         let currentCategory = null;
         let isInvalidSlug = false;
         let fallbackCategoryName = 'All Products';
+
         if (actualSlug && actualSlug.length > 0) {
             const categorySlug = actualSlug[actualSlug.length - 1];
             fallbackCategoryName = categorySlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+
             currentCategory = await fetchCategoryBySlug(categorySlug, lang);
+
             if (currentCategory) {
                 categoryId = currentCategory.id;
             } else {

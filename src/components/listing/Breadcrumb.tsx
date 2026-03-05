@@ -52,9 +52,11 @@ const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) =>
                                         </Link>
                                     </li>
                                 ) : (
-                                    <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">
-                                        {item.label}
-                                    </li>
+                                    <li
+                                        className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate"
+                                        aria-current="page"
+                                        dangerouslySetInnerHTML={{ __html: item.label }}
+                                    />
                                 )}
                             </React.Fragment>
                         ))
@@ -69,7 +71,11 @@ const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) =>
                                         </Link>
                                     </li>
                                     <li className="mx-2 text-slate-400">/</li>
-                                    <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">{currentCategory.name}</li>
+                                    <li
+                                        className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate"
+                                        aria-current="page"
+                                        dangerouslySetInnerHTML={{ __html: currentCategory.name }}
+                                    />
                                 </>
                             ) : (
                                 <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">{t?.productCategory || "Product Category"}</li>

@@ -106,9 +106,10 @@ export default function ProductPage({ product }: ProductPageProps) {
                     </div>
 
                     {/* Title */}
-                    <h1 className="text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-gray-900 leading-tight">
-                        {product.title}
-                    </h1>
+                    <h1
+                        className="text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-gray-900 leading-tight"
+                        dangerouslySetInnerHTML={{ __html: product.title }}
+                    />
 
                     {/* Description */}
                     <div className="text-gray-600 leading-6 text-md">
