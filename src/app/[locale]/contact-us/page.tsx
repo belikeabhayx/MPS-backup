@@ -11,6 +11,7 @@ import { getLanguage } from '@/lib/api/language'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
 import { getDictionary } from '@/lib/i18n/getDictionary'
+import { contactUsMapping } from '@/lib/i18n-utils'
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
@@ -23,18 +24,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
         description: dict.seo.contactUs.description,
         keywords: ['contact marine parts', 'marine parts support', 'marine spare parts enquiry'],
         alternates: {
-            canonical: `${BASE_URL}/${locale}/contact-us`,
+            canonical: `${BASE_URL}${contactUsMapping[locale] ?? contactUsMapping['en']}`,
             languages: {
-                'en': `${BASE_URL}/en/contact-us`,
-                'de': `${BASE_URL}/de/contact-us`,
-                'nl': `${BASE_URL}/nl/contact-us`,
-                'es': `${BASE_URL}/es/contact-us`,
+                'en': `${BASE_URL}${contactUsMapping['en']}`,
+                'de': `${BASE_URL}${contactUsMapping['de']}`,
+                'nl': `${BASE_URL}${contactUsMapping['nl']}`,
+                'es': `${BASE_URL}${contactUsMapping['es']}`,
             }
         },
         openGraph: {
             title: `${dict.seo.contactUs.title} | MarineSpareParts.com`,
             description: dict.seo.contactUs.description,
-            url: `${BASE_URL}/${locale}/contact-us`,
+            url: `${BASE_URL}${contactUsMapping[locale] ?? contactUsMapping['en']}`,
             images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Contact MarineSpareParts.com' }],
         },
         twitter: {

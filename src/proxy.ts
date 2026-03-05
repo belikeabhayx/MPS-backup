@@ -25,6 +25,12 @@ const reverseAboutUsMap: Record<string, string> = {
     '/es/sobre-nosotros': 'es',
 };
 
+const reverseContactUsMap: Record<string, string> = {
+    '/de/kontaktieren-sie-uns': 'de',
+    '/nl/neem-contact-met-ons-op': 'nl',
+    '/es/contacta-con-nosotros': 'es',
+};
+
 // Get the preferred locale, similar to how Next.js docs suggest
 function getLocale(request: NextRequest): string {
     // Check if there is any supported locale in the pathname
@@ -47,6 +53,11 @@ function getLocale(request: NextRequest): string {
         }
     }
     for (const [prefix] of Object.entries(reverseAboutUsMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            return '';
+        }
+    }
+    for (const [prefix] of Object.entries(reverseContactUsMap)) {
         if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
             return '';
         }
@@ -130,6 +141,26 @@ export function proxy(request: NextRequest) {
     for (const [prefix, lang] of Object.entries(reverseAboutUsMap)) {
         if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
             const internalPath = pathname.replace(prefix, `/${lang}/about-us`);
+
+            const requestHeaders = new Headers(request.headers);
+            requestHeaders.set('x-next-locale', lang);
+
+            const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), {
+                request: { headers: requestHeaders }
+            });
+
+            const localeCookie = request.cookies.get('NEXT_LOCALE')?.value;
+            if (localeCookie !== lang) {
+                response.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 30 * 24 * 60 * 60 });
+            }
+            return response;
+        }
+    }
+
+    // Rewrite localized contact-us URLs to the internal /[locale]/contact-us route
+    for (const [prefix, lang] of Object.entries(reverseContactUsMap)) {
+        if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+            const internalPath = pathname.replace(prefix, `/${lang}/contact-us`);
 
             const requestHeaders = new Headers(request.headers);
             requestHeaders.set('x-next-locale', lang);

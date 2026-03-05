@@ -39,6 +39,20 @@ export function translateAboutUsHref(href: string, lang: string): string {
     return aboutUsMapping[lang] ?? aboutUsMapping['en'];
 }
 
+export const contactUsMapping: Record<string, string> = {
+    en: '/contact-us',
+    de: '/de/kontaktieren-sie-uns',
+    nl: '/nl/neem-contact-met-ons-op',
+    es: '/es/contacta-con-nosotros',
+};
+
+export function translateContactUsHref(href: string, lang: string): string {
+    const allSlugs = Object.values(contactUsMapping);
+    const isContactUs = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isContactUs) return href;
+    return contactUsMapping[lang] ?? contactUsMapping['en'];
+}
+
 export function translateCategoryHref(href: string, lang: string) {
     if (!href.startsWith('/product-category') && !href.startsWith('/nl/product-categorie') && !href.startsWith('/de/produkt-kategorie') && !href.startsWith('/es/categoria-producto')) {
         return href;

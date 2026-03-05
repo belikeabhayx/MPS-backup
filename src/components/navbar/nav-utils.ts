@@ -1,5 +1,5 @@
 import { MenuItem } from "./client-nav-menu";
-import { aboutUsMapping } from "@/lib/i18n-utils";
+import { aboutUsMapping, contactUsMapping } from "@/lib/i18n-utils";
 
 // Category path mappings for each language
 const categoryPathMappings: Record<string, string> = {
@@ -13,6 +13,7 @@ const categoryPathMappings: Record<string, string> = {
 // (no generic /${lang}${path} prefix — they are fully mapped)
 const translatedPathMaps: Array<Record<string, string>> = [
     aboutUsMapping,
+    contactUsMapping,
 ];
 
 // Helper to build localized href
