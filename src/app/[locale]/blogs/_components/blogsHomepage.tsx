@@ -1,29 +1,17 @@
 'use client'
 import React from 'react'
 import BlogCard from './BlogCard'
-import { useRouter } from 'next/navigation'
-import BlogPagination from './blogPagination'
 import type { BlogPost } from '@/lib/api/types'
+import Pagination from '@/app/[locale]/product-category/[[...slug]]/_components/Pagination'
 
 interface BlogsHomepageProps {
     posts: BlogPost[];
     totalPages: number;
     currentPage: number;
+    locale: string;
 }
 
-const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, currentPage }) => {
-    const router = useRouter();
-
-    const handlePageChange = (newPage: number) => {
-        if (newPage >= 1 && newPage <= totalPages) {
-            if (newPage === 1) {
-                router.push('/blogs');
-            } else {
-                router.push(`/blogs/page/${newPage}`);
-            }
-        }
-    };
-
+const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, locale }) => {
     return (
         <div className="w-full bg-white px-4 py-16 mb-64">
             <div className="max-w-7xl mx-auto">
@@ -44,19 +32,13 @@ const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, curren
                         </div>
                     ) : (
                         posts.map((post) => (
-                            <BlogCard key={post.id} post={post} />
+                            <BlogCard key={post.id} post={post} locale={locale} />
                         ))
                     )}
                 </div>
 
                 {/* Pagination */}
-                <div className="mt-40">
-                    <BlogPagination
-                        currentPage={currentPage}
-                        totalPages={totalPages}
-                        onPageChange={handlePageChange}
-                    />
-                </div>
+                <Pagination totalPages={totalPages} />
             </div>
         </div>
     )

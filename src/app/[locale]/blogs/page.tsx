@@ -45,10 +45,19 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 
 
-const page = async () => {
-    const page = 1;
+const BlogsPage = async ({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ locale: string }>;
+    searchParams: Promise<{ page?: string }>;
+}) => {
+    const { locale } = await params;
+    const { page: pageParam } = await searchParams;
+    const currentPage = Math.max(1, parseInt(pageParam || '1', 10));
+
     const [{ posts, totalPages }, currentLang, menuItems] = await Promise.all([
-        fetchBlogs(page, 9),
+        fetchBlogs(currentPage, 9, locale),
         getLanguage(),
         getDynamicNavMenu(await getLanguage())
     ]);
@@ -62,10 +71,10 @@ const page = async () => {
             <div className="hidden md:block">
                 <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
-            <BlogsHomepage posts={posts} totalPages={totalPages} currentPage={page} />
+            <BlogsHomepage posts={posts} totalPages={totalPages} currentPage={currentPage} locale={locale} />
             <Footer />
         </div>
     )
 }
 
-export default page
+export default BlogsPage

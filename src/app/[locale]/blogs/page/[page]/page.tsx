@@ -10,12 +10,13 @@ import { getLanguage } from '@/lib/api/language';
 
 
 interface PageProps {
-    params: Promise<{ page: string }>;
+    params: Promise<{ page: string; locale: string }>;
 }
 
 const page = async (props: PageProps) => {
     const params = await props.params;
     const page = parseInt(params.page);
+    const { locale } = params;
 
     // Validate page number
     if (isNaN(page) || page < 2) {
@@ -24,7 +25,7 @@ const page = async (props: PageProps) => {
     }
 
     const [{ posts, totalPages }, currentLang, menuItems] = await Promise.all([
-        fetchBlogs(page, 9),
+        fetchBlogs(page, 9, locale),
         getLanguage(),
         getDynamicNavMenu(await getLanguage())
     ]);
@@ -38,7 +39,7 @@ const page = async (props: PageProps) => {
             <div className="hidden md:block">
                 <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
-            <BlogsHomepage posts={posts} totalPages={totalPages} currentPage={page} />
+            <BlogsHomepage posts={posts} totalPages={totalPages} currentPage={page} locale={locale} />
             <Footer />
         </div>
     )

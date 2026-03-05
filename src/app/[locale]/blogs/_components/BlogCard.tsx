@@ -6,9 +6,10 @@ import type { BlogPost } from '@/lib/api/types';
 
 interface BlogCardProps {
     post: BlogPost;
+    locale: string;
 }
 
-const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
+const BlogCard: React.FC<BlogCardProps> = ({ post, locale }) => {
     // Extract data from the post object
     const title = post.title.rendered;
     const description = post.excerpt.rendered.replace(/<[^>]+>/g, ''); // Remove HTML tags from excerpt
@@ -29,10 +30,10 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
     });
 
     return (
-        <Link href={`/blogs/${slug}`} className="block h-full">
+        <Link href={`/${locale}/blogs/${slug}`} className="block h-full">
             <Card className="border-none shadow-none bg-transparent w-full h-full group">
                 {/* Image Container */}
-                <div className="relative w-full aspect-[4/3] rounded-sm overflow-hidden mb-4 bg-gray-100">
+                <div className="relative w-full aspect-4/3 rounded-sm overflow-hidden mb-4 bg-gray-100">
                     <Image
                         src={image}
                         alt={title}
