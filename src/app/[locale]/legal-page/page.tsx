@@ -11,6 +11,7 @@ import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
 import { getLanguage } from '@/lib/api/language';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/lib/i18n/getDictionary';
+import { legalPageMapping } from '@/lib/i18n-utils';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
@@ -23,18 +24,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: dict.seo.legal.description,
     keywords: ['privacy policy', 'terms of service', 'marine parts legal', 'data protection'],
     alternates: {
-      canonical: `${BASE_URL}/${locale}/legal-page`,
+      canonical: `${BASE_URL}${legalPageMapping[locale] ?? legalPageMapping['en']}`,
       languages: {
-        'en': `${BASE_URL}/en/legal-page`,
-        'de': `${BASE_URL}/de/legal-page`,
-        'nl': `${BASE_URL}/nl/legal-page`,
-        'es': `${BASE_URL}/es/legal-page`,
+        'en': `${BASE_URL}${legalPageMapping['en']}`,
+        'de': `${BASE_URL}${legalPageMapping['de']}`,
+        'nl': `${BASE_URL}${legalPageMapping['nl']}`,
+        'es': `${BASE_URL}${legalPageMapping['es']}`,
       }
     },
     openGraph: {
       title: `${dict.seo.legal.title} | MarineSpareParts.com`,
       description: dict.seo.legal.description,
-      url: `${BASE_URL}/${locale}/legal-page`,
+      url: `${BASE_URL}${legalPageMapping[locale] ?? legalPageMapping['en']}`,
     },
     robots: { index: true, follow: false },
   };

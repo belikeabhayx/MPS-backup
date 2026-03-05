@@ -53,6 +53,91 @@ export function translateContactUsHref(href: string, lang: string): string {
     return contactUsMapping[lang] ?? contactUsMapping['en'];
 }
 
+export const cartMapping: Record<string, string> = {
+    en: '/cart',
+    de: '/de/wagen',
+    nl: '/nl/winkelwagen',
+    es: '/es/carrito',
+};
+
+export function translateCartHref(href: string, lang: string): string {
+    const allSlugs = Object.values(cartMapping);
+    const isCart = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isCart) return href;
+    return cartMapping[lang] ?? cartMapping['en'];
+}
+
+export const checkoutMapping: Record<string, string> = {
+    en: '/checkout',
+    de: '/de/zur-kasse',
+    nl: '/nl/kassa',
+    es: '/es/pago',
+};
+
+export function translateCheckoutHref(href: string, lang: string): string {
+    const allSlugs = Object.values(checkoutMapping);
+    const isCheckout = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isCheckout) return href;
+    return checkoutMapping[lang] ?? checkoutMapping['en'];
+}
+
+export const myAccountMapping: Record<string, string> = {
+    en: '/my-account',
+    de: '/de/mein-konto',
+    nl: '/nl/mijn-account',
+    es: '/es/mi-cuenta',
+};
+
+export function translateMyAccountHref(href: string, lang: string): string {
+    const allSlugs = Object.values(myAccountMapping);
+    const isMyAccount = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isMyAccount) return href;
+    return myAccountMapping[lang] ?? myAccountMapping['en'];
+}
+
+export const signUpMapping: Record<string, string> = {
+    en: '/sign-up',
+    de: '/de/registrieren',
+    nl: '/nl/aanmelden',
+    es: '/es/registrarse',
+};
+
+export function translateSignUpHref(href: string, lang: string): string {
+    const allSlugs = Object.values(signUpMapping);
+    const isSignUp = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isSignUp) return href;
+    return signUpMapping[lang] ?? signUpMapping['en'];
+}
+
+export const blogsMapping: Record<string, string> = {
+    en: '/blogs',
+    de: '/de/blog',
+    nl: '/nl/blogs',
+    es: '/es/blogs',
+};
+
+export function translateBlogsHref(href: string, lang: string): string {
+    const allSlugs = Object.values(blogsMapping);
+    const isBlogs = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isBlogs) return href;
+    return blogsMapping[lang] ?? blogsMapping['en'];
+}
+
+export const legalPageMapping: Record<string, string> = {
+    en: '/legal-page',
+    de: '/de/rechtliches',
+    nl: '/nl/juridisch',
+    es: '/es/legal',
+};
+
+export function translateLegalPageHref(href: string, lang: string): string {
+    const allSlugs = Object.values(legalPageMapping);
+    const isLegal = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
+    if (!isLegal) return href;
+    return legalPageMapping[lang] ?? legalPageMapping['en'];
+}
+
+
 export function translateCategoryHref(href: string, lang: string) {
     if (!href.startsWith('/product-category') && !href.startsWith('/nl/product-categorie') && !href.startsWith('/de/produkt-kategorie') && !href.startsWith('/es/categoria-producto')) {
         return href;

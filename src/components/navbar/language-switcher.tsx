@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { ChevronDown } from "lucide-react";
 import { setLanguage } from "@/app/actions/language";
 import { useRouter } from "next/navigation";
-import { translateCategoryHref, translateProductHref, translateAboutUsHref, translateContactUsHref } from "@/lib/i18n-utils";
+import { translateCategoryHref, translateProductHref, translateAboutUsHref, translateContactUsHref, translateCartHref, translateCheckoutHref, translateMyAccountHref, translateSignUpHref, translateBlogsHref, translateLegalPageHref } from "@/lib/i18n-utils";
 
 const LANGUAGES = [
     { code: 'en', label: 'English', short: 'En' },
@@ -90,12 +90,40 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
             const isContactUs = ['/contact-us', '/de/kontaktieren-sie-uns', '/nl/neem-contact-met-ons-op', '/es/contacta-con-nosotros']
                 .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
 
+            const isCart = ['/cart', '/de/wagen', '/nl/winkelwagen', '/es/carrito']
+                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+
+            const isCheckout = ['/checkout', '/de/zur-kasse', '/nl/kassa', '/es/pago']
+                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+
+            const isMyAccount = ['/my-account', '/de/mein-konto', '/nl/mijn-account', '/es/mi-cuenta']
+                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+
+            const isSignUp = ['/sign-up', '/signup', '/de/registrieren', '/nl/aanmelden', '/es/registrarse']
+                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+
+            const isBlogs = ['/blogs', '/de/blog', '/nl/blogs', '/es/blogs']
+                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+
+            const isLegal = ['/legal-page', '/de/rechtliches', '/nl/juridisch', '/es/legal']
+                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+
             if (isAboutUs) {
-                const newHref = translateAboutUsHref(currentPath, lang);
-                window.location.href = `${newHref}${search}`;
+                window.location.href = `${translateAboutUsHref(currentPath, lang)}${search}`;
             } else if (isContactUs) {
-                const newHref = translateContactUsHref(currentPath, lang);
-                window.location.href = `${newHref}${search}`;
+                window.location.href = `${translateContactUsHref(currentPath, lang)}${search}`;
+            } else if (isCart) {
+                window.location.href = `${translateCartHref(currentPath, lang)}${search}`;
+            } else if (isCheckout) {
+                window.location.href = `${translateCheckoutHref(currentPath, lang)}${search}`;
+            } else if (isMyAccount) {
+                window.location.href = `${translateMyAccountHref(currentPath, lang)}${search}`;
+            } else if (isSignUp) {
+                window.location.href = `${translateSignUpHref(currentPath, lang)}${search}`;
+            } else if (isBlogs) {
+                window.location.href = `${translateBlogsHref(currentPath, lang)}${search}`;
+            } else if (isLegal) {
+                window.location.href = `${translateLegalPageHref(currentPath, lang)}${search}`;
             } else if (isCategory) {
                 const newHref = translateCategoryHref(currentPath, lang);
                 window.location.href = `${newHref}${search}`;

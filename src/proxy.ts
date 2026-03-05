@@ -31,6 +31,46 @@ const reverseContactUsMap: Record<string, string> = {
     '/es/contacta-con-nosotros': 'es',
 };
 
+const reverseCartMap: Record<string, string> = {
+    '/de/wagen': 'de',
+    '/nl/winkelwagen': 'nl',
+    '/es/carrito': 'es',
+};
+
+const reverseCheckoutMap: Record<string, string> = {
+    '/de/zur-kasse': 'de',
+    '/nl/kassa': 'nl',
+    '/es/pago': 'es',
+};
+
+const reverseMyAccountMap: Record<string, string> = {
+    '/de/mein-konto': 'de',
+    '/nl/mijn-account': 'nl',
+    '/es/mi-cuenta': 'es',
+};
+
+const reverseSignUpMap: Record<string, string> = {
+    '/de/registrieren': 'de',
+    '/nl/aanmelden': 'nl',
+    '/es/registrarse': 'es',
+};
+
+const reverseBlogsMap: Record<string, string> = {
+    '/de/blog': 'de',
+};
+
+const reverseLegalPageMap: Record<string, string> = {
+    '/de/rechtliches': 'de',
+    '/nl/juridisch': 'nl',
+    '/es/legal': 'es',
+};
+
+// All translated slug maps for exclusion from locale-detection
+const allTranslatedMaps = [
+    reverseCartMap, reverseCheckoutMap, reverseMyAccountMap,
+    reverseSignUpMap, reverseBlogsMap, reverseLegalPageMap,
+];
+
 // Get the preferred locale, similar to how Next.js docs suggest
 function getLocale(request: NextRequest): string {
     // Check if there is any supported locale in the pathname
@@ -62,6 +102,15 @@ function getLocale(request: NextRequest): string {
             return '';
         }
     }
+    for (const map of allTranslatedMaps) {
+        for (const [prefix] of Object.entries(map)) {
+            if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+                return '';
+            }
+        }
+    }
+    // English sign-up alias
+    if (pathname === '/sign-up') return '';
 
     // 1. Check if a cookie exists for the locale
     const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value
@@ -161,20 +210,45 @@ export function proxy(request: NextRequest) {
     for (const [prefix, lang] of Object.entries(reverseContactUsMap)) {
         if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
             const internalPath = pathname.replace(prefix, `/${lang}/contact-us`);
-
             const requestHeaders = new Headers(request.headers);
             requestHeaders.set('x-next-locale', lang);
-
-            const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), {
-                request: { headers: requestHeaders }
-            });
-
+            const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), { request: { headers: requestHeaders } });
             const localeCookie = request.cookies.get('NEXT_LOCALE')?.value;
-            if (localeCookie !== lang) {
-                response.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 30 * 24 * 60 * 60 });
-            }
+            if (localeCookie !== lang) response.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 30 * 24 * 60 * 60 });
             return response;
         }
+    }
+
+    // Generic helper for simple page rewrites
+    const simpleRewrites: Array<[Record<string, string>, string]> = [
+        [reverseCartMap, 'cart'],
+        [reverseCheckoutMap, 'checkout'],
+        [reverseMyAccountMap, 'my-account'],
+        [reverseSignUpMap, 'signup'],
+        [reverseBlogsMap, 'blogs'],
+        [reverseLegalPageMap, 'legal-page'],
+    ];
+    for (const [map, internalPage] of simpleRewrites) {
+        for (const [prefix, lang] of Object.entries(map)) {
+            if (pathname === prefix || pathname.startsWith(`${prefix}/`)) {
+                const internalPath = pathname.replace(prefix, `/${lang}/${internalPage}`);
+                const requestHeaders = new Headers(request.headers);
+                requestHeaders.set('x-next-locale', lang);
+                const response = NextResponse.rewrite(new URL(internalPath + request.nextUrl.search, request.url), { request: { headers: requestHeaders } });
+                const localeCookie = request.cookies.get('NEXT_LOCALE')?.value;
+                if (localeCookie !== lang) response.cookies.set('NEXT_LOCALE', lang, { path: '/', maxAge: 30 * 24 * 60 * 60 });
+                return response;
+            }
+        }
+    }
+
+    // English /sign-up alias → internally serves /en/signup
+    if (pathname === '/sign-up') {
+        const requestHeaders = new Headers(request.headers);
+        requestHeaders.set('x-next-locale', 'en');
+        const response = NextResponse.rewrite(new URL(`/en/signup${request.nextUrl.search}`, request.url), { request: { headers: requestHeaders } });
+        response.cookies.set('NEXT_LOCALE', 'en', { path: '/' });
+        return response;
     }
 
     // Check if there is any supported locale in the pathname
