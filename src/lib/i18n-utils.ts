@@ -118,9 +118,13 @@ export const blogsMapping: Record<string, string> = {
 
 export function translateBlogsHref(href: string, lang: string): string {
     const allSlugs = Object.values(blogsMapping);
-    const isBlogs = allSlugs.some(slug => href === slug || href.startsWith(slug + '/'));
-    if (!isBlogs) return href;
-    return blogsMapping[lang] ?? blogsMapping['en'];
+    const matchedBase = allSlugs.find(slug => href === slug || href.startsWith(slug + '/'));
+    if (!matchedBase) return href;
+
+    // Extract the path after the base blogs slug (e.g. the post slug)
+    const remainder = href.substring(matchedBase.length); // e.g. "/my-post-slug" or ""
+    const newBase = blogsMapping[lang] ?? blogsMapping['en'];
+    return `${newBase}${remainder}`;
 }
 
 export const legalPageMapping: Record<string, string> = {

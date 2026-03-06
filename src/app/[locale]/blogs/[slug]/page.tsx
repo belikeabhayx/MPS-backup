@@ -30,17 +30,17 @@ export async function generateStaticParams() {
     try {
         // Fetch all blog post slugs
         const slugs = await getAllPostSlugs();
-        
+
         // Generate params for each locale and post combination
         const locales = ['en', 'de', 'es', 'nl'];
         const params: { locale: string; slug: string }[] = [];
-        
+
         for (const locale of locales) {
             for (const { slug } of slugs.slice(0, 50)) { // Limit to first 50 posts
                 params.push({ locale, slug });
             }
         }
-        
+
         return params;
     } catch (error) {
         console.error('Error generating static params for blogs:', error);
@@ -88,7 +88,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 const BlogPage = async ({ params }: { params: Promise<{ slug: string; locale: string }> }) => {
     const { slug, locale } = await params;
     const [post, menuItems] = await Promise.all([
-        getBlogPost(slug),
+        getBlogPost(slug, locale),
         getDynamicNavMenu(locale)
     ]);
 

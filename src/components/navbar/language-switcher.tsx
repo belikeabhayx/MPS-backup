@@ -104,8 +104,19 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
             const isSignUp = ['/sign-up', '/signup', '/de/registrieren', '/nl/aanmelden', '/es/registrarse']
                 .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
 
-            const isBlogs = ['/blogs', '/de/blog', '/nl/blogs', '/es/blogs']
-                .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
+            // Blog base paths (listing pages only — exact match)
+            const blogBases: Record<string, string> = {
+                en: '/blogs',
+                nl: '/nl/blogs',
+                de: '/de/blog',
+                es: '/es/blogs',
+            };
+            const blogBasePaths = Object.values(blogBases);
+
+            // Is this a blog listing page (exact match) or a blog post page (has slug after base)?
+            const matchedBlogBase = blogBasePaths.find(base => currentPath === base || currentPath.startsWith(base + '/'));
+            const isBlogs = !!matchedBlogBase;
+            const isBlogPost = isBlogs && matchedBlogBase !== undefined && currentPath !== matchedBlogBase;
 
             const isLegal = ['/legal-page', '/de/rechtliches', '/nl/juridisch', '/es/legal']
                 .some(slug => currentPath === slug || currentPath.startsWith(slug + '/'));
@@ -122,6 +133,30 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
                 window.location.href = `${translateMyAccountHref(currentPath, lang)}${search}`;
             } else if (isSignUp) {
                 window.location.href = `${translateSignUpHref(currentPath, lang)}${search}`;
+            } else if (isBlogs && isBlogPost) {
+                // Extract the blog post slug from the current path
+                const blogSlug = currentPath.substring(matchedBlogBase!.length).replace(/^\//, '');
+
+                // Detect current language from path
+                const fromLang = Object.entries(blogBases).find(([, base]) =>
+                    currentPath === base || currentPath.startsWith(base + '/')
+                )?.[0] ?? 'en';
+
+                let translatedSlug = blogSlug;
+                if (blogSlug) {
+                    try {
+                        const res = await fetch(`/api/translated-blog-slug?slug=${encodeURIComponent(blogSlug)}&lang=${lang}&fromLang=${fromLang}`);
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.slug) translatedSlug = data.slug;
+                        }
+                    } catch {
+                        // fallback to original slug
+                    }
+                }
+
+                const newBase = blogBases[lang] ?? blogBases['en'];
+                window.location.href = `${newBase}/${translatedSlug}${search}`;
             } else if (isBlogs) {
                 window.location.href = `${translateBlogsHref(currentPath, lang)}${search}`;
             } else if (isLegal) {
