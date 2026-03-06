@@ -408,7 +408,7 @@ export default function CheckoutClient() {
     }
 
     return (
-        <div className="flex-1 w-full bg-slate-50/50 min-h-screen">
+        <div className="flex-1 w-full min-h-screen bg-white">
             <div className="container max-w-7xl mx-auto px-4 py-8 md:py-10">
 
                 {/* ── Guest / Login Banner ── */}
@@ -608,14 +608,15 @@ export default function CheckoutClient() {
                         <div className="w-full md:w-[320px] lg:w-[380px] shrink-0 space-y-5 max-w-full">
 
                             {/* ── Select Payment Mode ── */}
-                            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <CreditCard size={18} className="text-slate-700" />
-                                    <h2 className="text-base font-bold text-slate-800">{t?.selectPayment || "Select Payment Mode"}</h2>
+                            <div className="bg-[#F7F8FB] rounded-xl p-6">
+                                <div className="flex items-center gap-3 mb-4">
+                                    <Image src="/svg/wallet.svg" alt="Wallet" width={24} height={24} className="shrink-0" />
+                                    <h2 className="text-[24px] font-medium font-satoshi text-black">{t?.selectPayment || "Select Payment Mode"}</h2>
                                 </div>
-                                <p className="text-xs text-slate-500 mb-4">{t?.selectOne || "Select any one"}</p>
+                                <div className="h-px w-full bg-slate-200 mb-4" />
+                                <p className="text-[18px] font-medium font-satoshi text-black mb-6">{t?.selectOne || "Select any one"}</p>
 
-                                <div className="space-y-2">
+                                <div className="space-y-4">
                                     {console.log("Payment methods from API:", apiCartData?.payment_methods)}
                                     {isCartLoading && !apiCartData ? (
                                         <div className="flex justify-center p-4"><Loader2 className="animate-spin text-slate-300" size={24} /></div>
@@ -624,18 +625,15 @@ export default function CheckoutClient() {
                                             <label
                                                 key={pm}
                                                 onClick={() => setPaymentMethod(pm)}
-                                                className="flex items-center gap-3 py-2.5 px-1 cursor-pointer group"
+                                                className="flex items-center gap-4 cursor-pointer group"
                                             >
-                                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${paymentMethod === pm
-                                                    ? "border-[#2e3b84]"
-                                                    : "border-slate-300"
+                                                <div className={`w-[22px] h-[22px] rounded-full shrink-0 transition-colors ${paymentMethod === pm
+                                                    ? "bg-[#2e3b84]"
+                                                    : "bg-white shadow-sm"
                                                     }`}>
-                                                    {paymentMethod === pm && (
-                                                        <div className="w-2 h-2 rounded-full bg-[#2e3b84]" />
-                                                    )}
                                                 </div>
                                                 <input type="radio" name="payment_ui" value={pm} checked={paymentMethod === pm} onChange={() => setPaymentMethod(pm)} className="sr-only" />
-                                                <span className="text-sm text-slate-700 font-medium capitalize">
+                                                <span className="text-[14px] font-satoshi capitalize text-black">
                                                     {pm.replace('mollie_wc_gateway_', '').replace('bacs', 'Direct Bank Transfer')}
                                                 </span>
                                             </label>
@@ -645,10 +643,10 @@ export default function CheckoutClient() {
                             </div>
 
                             {/* ── Your Order ── */}
-                            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <div className="bg-[#F7F8FB] rounded-2xl shadow-sm p-6">
                                 <div className="flex items-center gap-2 mb-5">
-                                    <ShoppingCart size={18} className="text-slate-700" />
-                                    <h2 className="text-base font-bold text-slate-800">{t?.yourOrder || "Your Order"}</h2>
+                                    <Image src="/svg/cart.svg" alt="cart" width={24} height={24} className="shrink-0" />
+                                    <h2 className="text-[24px] font-medium font-satoshi text-black">{t?.yourOrder || "Your Order"}</h2>
                                 </div>
 
                                 {/* Cart Items */}
@@ -778,7 +776,7 @@ export default function CheckoutClient() {
                                 <button
                                     type="submit"
                                     disabled={isPending || !canSubmit}
-                                    className="w-full bg-[#2e3b84] hover:bg-[#232d66] disabled:opacity-60 text-white font-medium py-3.5 rounded-full text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+                                    className="w-full bg-[#2e3b84] hover:bg-[#232d66] disabled:opacity-60 text-white font-medium py-3.5 rounded-lg text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
                                 >
                                     {isPending ? (
                                         <>
