@@ -3,6 +3,7 @@ import CategoryCard from "./CategoryCard";
 import Image from "next/image";
 import { getLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
+import { translateCategoryHref } from '@/lib/i18n-utils';
 
 export default async function Hero() {
   const lang = await getLanguage();
@@ -44,7 +45,7 @@ export default async function Hero() {
               <CategoryCard
                 title={dict.home.hero.engineParts}
                 description={dict.home.hero.enginePartsDesc}
-                href="/product-category/engine-parts"
+                href={translateCategoryHref("/product-category/engine-parts", lang)}
                 shopNowText={dict.common?.shopNow}
                 lang={lang}
               />
@@ -54,14 +55,14 @@ export default async function Hero() {
               <CategoryCard
                 title={dict.home.hero.serviceParts}
                 description={dict.home.hero.servicePartsDesc}
-                href="/product-category/engine-service-parts"
+                href={translateCategoryHref("/product-category/engine-service-parts", lang)}
                 shopNowText={dict.common?.shopNow}
                 lang={lang}
               />
             </div>
           </div>
 
-          <CategoryCard title={dict.home.hero.engine} large href="/product-category/engines" shopNowText={dict.common?.shopNow} lang={lang} />
+          <CategoryCard title={dict.home.hero.engine} large href={translateCategoryHref("/product-category/engines", lang)} shopNowText={dict.common?.shopNow} lang={lang} />
         </div>
       </div>
     </section>

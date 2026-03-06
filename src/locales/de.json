@@ -46,7 +46,7 @@
         }
     },
     "common": {
-        "shopNow": "Jetzt kaufen",
+        "shopNow": "Jetzt Einkaufen",
         "browseAll": "Alle ansehen",
         "addToCart": "In den Warenkorb",
         "sale": "ANGEBOT"
@@ -58,7 +58,7 @@
             "engineParts": "Motorenteile",
             "enginePartsDesc": "Alle Kernkomponenten rund um Ihren Schiffsmotor: Kühlung, Auspuff, Kraftstoff, Dichtungen und mehr.",
             "enginePartsLink": "/de/produkt-kategorie/engine-parts",
-            "serviceParts": "Serviceteile",
+            "serviceParts": "Service Teile",
             "servicePartsDesc": "Alle Kernkomponenten rund um Ihren Schiffsmotor: Kühlung, Auspuff, Kraftstoff, Dichtungen und mehr.",
             "servicePartsLink": "/de/produkt-kategorie/engine-service-parts",
             "engineCooling": "Kühlung",
@@ -70,7 +70,7 @@
             "pumps": "Pumpen",
             "pumpsDesc": "Bilgenpumpen, Frischwasserpumpen und komplette Pumpenlösungen für Ihr Schiff.",
             "pumpsLink": "/de/produkt-kategorie/engine-parts/cooling-systems/water-pumps",
-            "engine": "Motor"
+            "engine": "Motoren"
         },
         "browse": {
             "tagline": "Kategorie Übersicht",

@@ -55,10 +55,10 @@
         "hero": {
             "tagline": "Marine Part System",
             "title": "¡Construido para mantenerte en marcha!",
-            "engineParts": "Piezas del motor",
+            "engineParts": "Piezas de motor",
             "enginePartsDesc": "Todos los componentes centrales de su motor marino: refrigeración, escape, combustible, juntas y más.",
             "enginePartsLink": "/es/categoria-producto/engine-parts",
-            "serviceParts": "Servicio",
+            "serviceParts": "Piezas de recambio",
             "servicePartsDesc": "Todos los componentes centrales de su motor marino: refrigeración, escape, combustible, juntas y más.",
             "servicePartsLink": "/es/categoria-producto/engine-service-parts",
             "engineCooling": "Refrigeración",
@@ -70,7 +70,7 @@
             "pumps": "Bombas",
             "pumpsDesc": "Bombas de sentina, bombas de agua dulce y soluciones completas de bombeo para su embarcación.",
             "pumpsLink": "/es/categoria-producto/engine-parts/cooling-systems/water-pumps",
-            "engine": "Motor"
+            "engine": "Motores"
         },
         "browse": {
             "tagline": "Resumen de categorías",

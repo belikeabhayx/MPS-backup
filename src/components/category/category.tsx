@@ -10,6 +10,8 @@ import { FreeMode } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/free-mode';
 
+import { translateCategoryHref } from '@/lib/i18n-utils';
+
 export interface CategoryData {
     id: string | number;
     title: string;
@@ -19,7 +21,7 @@ export interface CategoryData {
     isFeatured?: boolean;
 }
 
-const PopularCategories = ({ dict, data }: { dict?: any, data?: CategoryData[] }) => {
+const PopularCategories = ({ dict, data, lang = 'en' }: { dict?: any, data?: CategoryData[], lang?: string }) => {
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
@@ -32,21 +34,21 @@ const PopularCategories = ({ dict, data }: { dict?: any, data?: CategoryData[] }
             title: dict?.home?.hero?.serviceParts || "Service Parts",
             desc: dict?.home?.hero?.servicePartsDesc || "Filters, oils, belts, impellers and complete service kits for your servicing.",
             image: "/category/oil.png",
-            href: dict?.home?.hero?.servicePartsLink || "/product-category/engine-service-parts"
+            href: translateCategoryHref("/product-category/engine-service-parts", lang)
         },
         {
             id: 2,
             title: dict?.home?.hero?.engineCooling || "Cooling",
             desc: dict?.home?.hero?.engineCoolingDesc || "Water pumps, thermostats, and complete cooling system solutions for your vessel.",
             image: "/category/oil.png",
-            href: dict?.home?.hero?.engineCoolingLink || "/product-category/engine-parts/cooling-systems"
+            href: translateCategoryHref("/product-category/engine-parts/cooling-systems", lang)
         },
         {
             id: 3,
             title: dict?.home?.hero?.electrical || "Electrical",
             desc: dict?.home?.hero?.electricalDesc || "Marine batteries, wiring, starters, alternators and other electrical parts.",
             image: "/category/oil.png",
-            href: dict?.home?.hero?.electricalLink || "/product-category/engine-parts/electrical-systems"
+            href: translateCategoryHref("/product-category/engine-parts/electrical-systems", lang)
         }
     ];
 
@@ -149,7 +151,7 @@ const PopularCategories = ({ dict, data }: { dict?: any, data?: CategoryData[] }
                                     <p className="text-slate-500 text-[9.64px] md:text-sm mb-4 font-satoshi line-clamp-3">
                                         {dict?.home?.hero?.enginePartsDesc || "All core components around your marine engine: cooling, exhaust, fuel, gaskets and more."}
                                     </p>
-                                    <Link href={dict?.home?.hero?.enginePartsLink || "/category/engine-parts"} className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
+                                    <Link href={translateCategoryHref("/product-category/engine-parts", lang)} className="inline-flex items-center text-[#3b4b8c] font-medium text-sm hover:underline group-hover:gap-2 transition-all">
                                         {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-4 h-4" />
                                     </Link>
                                 </div>
@@ -205,7 +207,7 @@ const PopularCategories = ({ dict, data }: { dict?: any, data?: CategoryData[] }
                                     {dict?.home?.browse?.title || "Browse all categories"}
                                 </h3>
                                 <Button asChild className="bg-[#3b4b8c] hover:bg-[#2d3a6e] text-white rounded-md px-6 py-2 h-auto text-sm font-medium">
-                                    <Link href="/category">
+                                    <Link href={translateCategoryHref("/product-category", lang)}>
                                         {dict?.common?.browseAll || "Browse all"} <ArrowRight className="ml-2 w-4 h-4" />
                                     </Link>
                                 </Button>

@@ -150,7 +150,7 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
         </div>
         <TrustCompanies />
         <FeaturedProduct products={products} dict={dict} />
-        <PopularCategories dict={dict} />
+        <PopularCategories dict={dict} lang={locale} />
         <TestimonialsSection />
         <Updates />
         <Inventory dict={dict} />

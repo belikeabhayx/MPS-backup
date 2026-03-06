@@ -46,7 +46,7 @@
         }
     },
     "common": {
-        "shopNow": "Nu kopen",
+        "shopNow": "Nu Winkelen",
         "browseAll": "Bekijk alles",
         "addToCart": "In winkelwagen",
         "sale": "AANBIEDING"
@@ -55,10 +55,10 @@
         "hero": {
             "tagline": "Marine Part System",
             "title": "Gebouwd om u draaiende te houden!",
-            "engineParts": "Motoronderdelen",
+            "engineParts": "Motor Onderdelen",
             "enginePartsDesc": "Alle kerncomponenten rond uw scheepsmotor: koeling, uitlaat, brandstof, pakkingen en meer.",
             "enginePartsLink": "/nl/product-categorie/engine-parts",
-            "serviceParts": "Serviceonderdelen",
+            "serviceParts": "Service Onderdelen",
             "servicePartsDesc": "Alle kerncomponenten rond uw scheepsmotor: koeling, uitlaat, brandstof, pakkingen en meer.",
             "servicePartsLink": "/nl/product-categorie/engine-service-parts",
             "engineCooling": "Koeling",
@@ -70,7 +70,7 @@
             "pumps": "Pompen",
             "pumpsDesc": "Bilgepompen, drinkwaterpompen en complete pompoplossingen voor uw vaartuig.",
             "pumpsLink": "/nl/product-categorie/engine-parts/cooling-systems/water-pumps",
-            "engine": "Motor"
+            "engine": "Motoren"
         },
         "browse": {
             "tagline": "Categorie Overzicht",
