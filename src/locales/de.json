@@ -351,6 +351,7 @@
         "orderReceived": "Vielen Dank für Ihre Bestellung. Wir haben sie erhalten und werden sie in Kürze bearbeiten.",
         "free": "Kostenlos / Nicht festgelegt",
         "enterAddressShipping": "Bitte geben Sie eine Adresse ein, um Versandoptionen zu sehen.",
+        "noShippingOptions": "Für diese Adresse sind keine Versandoptionen verfügbar. Bitte überprüfen Sie Ihre Adresse.",
         "createAccount": "Konto erstellen",
         "joinUs": "Treten Sie uns bei, um Ihre Bestellungen zu verwalten und exklusive Schiffsteile zu erhalten.",
         "createPassword": "Passwort erstellen",

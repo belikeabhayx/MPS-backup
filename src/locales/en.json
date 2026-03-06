@@ -351,6 +351,7 @@
         "orderReceived": "Thank you for your order. We've received it and will begin processing shortly.",
         "free": "Free / Not set",
         "enterAddressShipping": "Please enter an address to view shipping options.",
+        "noShippingOptions": "No shipping options available for this address. Please check your address.",
         "createAccount": "Create an account",
         "joinUs": "Join us to manage your orders and access exclusive marine parts.",
         "createPassword": "Create a password",

@@ -351,6 +351,7 @@
         "orderReceived": "Bedankt voor uw bestelling. We hebben deze ontvangen en zullen deze binnenkort verwerken.",
         "free": "Gratis / Niet ingesteld",
         "enterAddressShipping": "Voer een adres in om verzendopties te zien.",
+        "noShippingOptions": "Geen verzendopties beschikbaar voor dit adres.",
         "createAccount": "Account aanmaken",
         "joinUs": "Word lid om uw bestellingen te beheren en toegang te krijgen tot exclusieve scheepsonderdelen.",
         "createPassword": "Wachtwoord aanmaken",

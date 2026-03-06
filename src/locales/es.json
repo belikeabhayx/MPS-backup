@@ -351,6 +351,7 @@
         "orderReceived": "Gracias por tu pedido. Lo hemos recibido y comenzaremos a procesarlo en breve.",
         "free": "Gratis / No establecido",
         "enterAddressShipping": "Por favor, introduce una dirección para ver las opciones de envío.",
+        "noShippingOptions": "No hay opciones de envío disponibles para esta dirección. Por favor, revisa tu dirección.",
         "createAccount": "Crear una cuenta",
         "joinUs": "Únete a nosotros para gestionar tus pedidos y acceder a piezas marinas exclusivas.",
         "createPassword": "Crear una contraseña",

@@ -48,6 +48,7 @@ interface Dictionary {
         haveAccount?: string;
         loginHere?: string;
         orGuest?: string;
+        noShippingOptions?: string;
     };
 }
 
@@ -104,9 +105,9 @@ function CheckoutSkeleton() {
     return (
         <div className="flex-1 w-full bg-slate-50/50 min-h-screen">
             <div className="container max-w-7xl mx-auto px-4 py-8 md:py-10">
-                <div className="flex flex-col lg:flex-row gap-6 items-start">
+                <div className="flex flex-col md:flex-row gap-6 items-start">
                     {/* Left column skeleton */}
-                    <div className="flex-1 space-y-5 w-full">
+                    <div className="flex-1 space-y-5 w-full min-w-0">
                         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
                             {/* Title */}
                             <SkeletonBox className="h-6 w-40" />
@@ -135,7 +136,7 @@ function CheckoutSkeleton() {
                     </div>
 
                     {/* Right column skeleton */}
-                    <div className="w-full lg:w-[380px] shrink-0 space-y-5">
+                    <div className="w-full md:w-[320px] lg:w-[380px] shrink-0 space-y-5 max-w-full">
                         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
                             <SkeletonBox className="h-5 w-44" />
                             <SkeletonBox className="h-4 w-24" />
@@ -422,12 +423,12 @@ export default function CheckoutClient() {
                 )}
 
                 <form onSubmit={handleSubmit}>
-                    <div className="flex flex-col lg:flex-row gap-6 items-start">
+                    <div className="flex flex-col md:flex-row gap-6 items-start">
 
                         {/* ══════════════════════════════════════════
                                 LEFT COLUMN
                             ══════════════════════════════════════════ */}
-                        <div className="flex-1 space-y-5">
+                        <div className="flex-1 space-y-5 min-w-0">
 
                             {/* ── Your Checkout card ── */}
                             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
@@ -604,7 +605,7 @@ export default function CheckoutClient() {
                         {/* ══════════════════════════════════════════
                                 RIGHT COLUMN
                             ══════════════════════════════════════════ */}
-                        <div className="w-full lg:w-[380px] shrink-0 space-y-5">
+                        <div className="w-full md:w-[320px] lg:w-[380px] shrink-0 space-y-5 max-w-full">
 
                             {/* ── Select Payment Mode ── */}
                             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
@@ -723,9 +724,11 @@ export default function CheckoutClient() {
                                             </span>
                                         </label>
                                     ))}
-                                    {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0) && (
+                                    {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0 || apiCartData.shipping_rates[0]?.shipping_rates?.length === 0) && (
                                         <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded-md">
-                                            {t?.enterAddressShipping || "Please enter an address to view shipping options."}
+                                            {((billingOption === "same" ? formDataVal.address_1 && formDataVal.postcode && formDataVal.city : formDataVal.billing_address_1 && formDataVal.billing_postcode && formDataVal.billing_city))
+                                                ? (t?.noShippingOptions || "No shipping options available for this address. Please check your address.")
+                                                : (t?.enterAddressShipping || "Please enter an address to view shipping options.")}
                                         </p>
                                     )}
                                 </div>
