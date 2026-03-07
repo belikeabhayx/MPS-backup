@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import "../globals.css";
 import Providers from "./providers";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import NextTopLoader from 'nextjs-toploader';
 
 const inter = Inter({
   variable: "--font-inter",
@@ -131,6 +132,7 @@ export default async function RootLayout(
       <body
         className={`${inter.variable} ${notoSerif.variable} ${satoshi.variable} antialiased`}
       >
+        <NextTopLoader showSpinner={false} color="#263586" />
         <Providers>
           {children}
         </Providers>
