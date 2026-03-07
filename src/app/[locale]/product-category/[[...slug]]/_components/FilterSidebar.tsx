@@ -1,7 +1,7 @@
 "use client"
 
 import { Suspense, useTransition } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, usePathname, useSearchParams } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
 import type { Category, Brand, AttributeTerm } from '@/lib/api/types'
 import FilterCheckboxGroup from '@/components/listing/FilterCheckboxGroup'
@@ -15,10 +15,12 @@ interface FilterSidebarProps {
     models?: AttributeTerm[];
     oemTypes?: AttributeTerm[];
     priceRange?: { minPrice: number; maxPrice: number };
+    dict?: any;
 }
 
-const FilterSidebarContent = ({ categories, brands, subcategories = [], conditions = [], models = [], oemTypes = [], priceRange }: FilterSidebarProps) => {
+const FilterSidebarContent = ({ categories, brands, subcategories = [], conditions = [], models = [], oemTypes = [], priceRange, dict }: FilterSidebarProps) => {
     const router = useRouter()
+    const pathname = usePathname()
     const searchParams = useSearchParams()
     const [isPending, startTransition] = useTransition()
 
@@ -36,7 +38,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
     const selectedModel = searchParams.get('attr_pa_model') || null;
     const selectedOem = searchParams.get('attr_pa_oem-or-aftermarket') || null;
 
-    // Update URL on filter change
+    // Update URL on filter change (use full pathname to preserve locale)
     const updateFilter = (key: string, value: string | number | null) => {
         const params = new URLSearchParams(searchParams.toString())
         if (value === null) {
@@ -46,7 +48,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
         }
         params.set('page', '1')
         startTransition(() => {
-            router.push(`?${params.toString()}`, { scroll: false })
+            router.push(`${pathname}?${params.toString()}`, { scroll: false })
         })
     }
 
@@ -56,11 +58,11 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
         params.set('max_price', max.toString())
         params.set('page', '1')
         startTransition(() => {
-            router.push(`?${params.toString()}`, { scroll: false })
+            router.push(`${pathname}?${params.toString()}`, { scroll: false })
         })
     }
 
-    console.log('Brands Data:', brands);
+
 
     return (
         <div className="bg-[#F8FAFC] p-6 rounded-lg w-full relative">
@@ -69,7 +71,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                     <Loader2 className="w-8 h-8 animate-spin text-[#3b4b8c]" />
                 </div>
             )}
-            <h2 className="text-xl font-serif text-slate-900 mb-6">Filter</h2>
+            <h2 className="text-xl font-serif text-slate-900 mb-6">{dict?.productListing?.filters?.title || "Filter"}</h2>
 
             {/* Price Filter */}
             <PriceFilter
@@ -79,12 +81,13 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                 rangeMax={rangeMax}
                 step={1}
                 onApply={applyPriceFilter}
+                dict={dict}
             />
 
             {/* Condition Filter */}
             {conditions.length > 0 && (
                 <FilterCheckboxGroup
-                    title="Filter by condition"
+                    title={dict?.productListing?.filters?.condition || "Filter by condition"}
                     items={conditions}
                     selectedValue={selectedCondition}
                     onSelect={(value) => updateFilter('attr_pa_condition', value)}
@@ -95,7 +98,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             {/* Subcategories Filter */}
             {subcategories.length > 0 && (
                 <FilterCheckboxGroup
-                    title="Subcategories"
+                    title={dict?.productListing?.filters?.subcategories || "Subcategories"}
                     items={subcategories.map(s => ({ id: s.id, name: s.name, slug: s.slug, count: s.count }))}
                     selectedValue={selectedCategory}
                     onSelect={(value) => updateFilter('category', value)}
@@ -106,7 +109,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
 
             {/* Categories Filter */}
             <FilterCheckboxGroup
-                title="Filter by categories"
+                title={dict?.productListing?.filters?.categories || "Filter by categories"}
                 items={categories.map(c => ({ id: c.id, name: c.name, slug: c.slug, count: c.count }))}
                 selectedValue={selectedCategory}
                 onSelect={(value) => updateFilter('category', value)}
@@ -117,7 +120,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             {/* Brands Filter */}
             {brands.length > 0 && (
                 <FilterCheckboxGroup
-                    title="Filter by brands"
+                    title={dict?.productListing?.filters?.brands || "Filter by brands"}
                     items={brands.map(b => ({ id: b.id, name: b.name, slug: b.slug || b.id.toString(), count: b.count }))}
                     selectedValue={selectedBrand}
                     onSelect={(value) => updateFilter('brand', value)}
@@ -129,7 +132,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             {/* Model Filter */}
             {models.length > 0 && (
                 <FilterCheckboxGroup
-                    title="Filter by model"
+                    title={dict?.productListing?.filters?.model || "Filter by model"}
                     items={models}
                     selectedValue={selectedModel}
                     onSelect={(value) => updateFilter('attr_pa_model', value)}
@@ -141,7 +144,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             {/* OEM / Aftermarket Filter */}
             {oemTypes.length > 0 && (
                 <FilterCheckboxGroup
-                    title="Filter by OEM / Aftermarket"
+                    title={dict?.productListing?.filters?.oem || "Filter by OEM / Aftermarket"}
                     items={oemTypes}
                     selectedValue={selectedOem}
                     onSelect={(value) => updateFilter('attr_pa_oem-or-aftermarket', value)}

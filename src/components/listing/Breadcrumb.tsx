@@ -33,7 +33,7 @@ const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) =>
     const t = dict?.breadcrumb;
 
     return (
-        <div className="py-2 relative z-10">
+        <div className="py-2 pl-5 relative z-10">
             <nav aria-label="Breadcrumb">
                 <ol className="text-sm text-slate-500 font-satoshi flex items-center flex-wrap">
                     <li>
