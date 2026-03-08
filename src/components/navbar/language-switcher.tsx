@@ -5,6 +5,12 @@ import { ChevronDown } from "lucide-react";
 import { setLanguage } from "@/app/actions/language";
 import { useRouter } from "next/navigation";
 import { translateCategoryHref, translateProductHref, translateAboutUsHref, translateContactUsHref, translateCartHref, translateCheckoutHref, translateMyAccountHref, translateSignUpHref, translateBlogsHref, translateLegalPageHref } from "@/lib/i18n-utils";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const LANGUAGES = [
     { code: 'en', label: 'English', short: 'En' },
@@ -224,43 +230,30 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
     };
 
     return (
-        <div className="relative z-[100]">
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                disabled={isPending}
-                className={`relative z-[101] flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium transition-opacity ${isPending ? 'opacity-50' : 'opacity-100 hover:bg-[#E5E9F5]'}`}
-            >
-                <FlagIcon code={activeLang.code} />
-                <span>{activeLang.short}</span>
-                <ChevronDown className={`w-3.5 h-3.5 mt-px transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-            </button>
+        <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
+            <DropdownMenuTrigger asChild>
+                <button
+                    disabled={isPending}
+                    className={`relative z-101 flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium transition-opacity outline-none ${isPending ? 'opacity-50' : 'opacity-100 hover:bg-[#E5E9F5]'}`}
+                >
+                    <FlagIcon code={activeLang.code} />
+                    <span>{activeLang.short}</span>
+                    <ChevronDown className={`w-3.5 h-3.5 mt-px transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+            </DropdownMenuTrigger>
 
-            {isOpen && (
-                <>
-                    <div
-                        className="fixed inset-0 z-[90]"
-                        onClick={() => setIsOpen(false)}
-                    />
-                    <div
-                        className="absolute top-full right-0 mt-2 w-32 bg-white rounded-md shadow-lg border border-gray-100 py-1 z-[100]"
-                        onClick={(e) => e.stopPropagation()}
+            <DropdownMenuContent align="end" className="w-32 z-100 mt-2">
+                {LANGUAGES.map((lang) => (
+                    <DropdownMenuItem
+                        key={lang.code}
+                        onClick={() => handleLanguageChange(lang.code)}
+                        className="flex items-center gap-3 cursor-pointer py-2"
                     >
-                        {LANGUAGES.map((lang) => (
-                            <button
-                                key={lang.code}
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleLanguageChange(lang.code);
-                                }}
-                                className="flex items-center gap-3 w-full px-4 py-2 text-sm text-left hover:bg-gray-50 text-gray-700"
-                            >
-                                <FlagIcon code={lang.code} />
-                                {lang.label}
-                            </button>
-                        ))}
-                    </div>
-                </>
-            )}
-        </div>
+                        <FlagIcon code={lang.code} />
+                        {lang.label}
+                    </DropdownMenuItem>
+                ))}
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
