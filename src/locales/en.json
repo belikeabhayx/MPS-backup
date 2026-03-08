@@ -294,7 +294,8 @@
         "totalExcl": "Total (excl btw)",
         "totalIncl": "Total (inc BTW)",
         "shipping": "Shipping",
-        "free": "Free / Not set"
+        "free": "Free / Not set",
+        "stockLimit": "You cannot add more than {maxStock} items to your cart."
     },
     "checkout": {
         "yourCheckout": "Your Checkout",

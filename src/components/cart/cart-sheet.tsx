@@ -14,6 +14,7 @@ import {
 import { useCartStore } from "@/store/useCartStore"
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
+import { toast } from "sonner"
 
 interface Dictionary {
     cart?: {
@@ -29,6 +30,7 @@ interface Dictionary {
         deliveryIn?: string;
         freeShipping?: string;
         spendMore?: string;
+        stockLimit?: string;
     };
 }
 
@@ -114,7 +116,7 @@ export default function CartSheet() {
 
     return (
         <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
-            <SheetContent className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0 border-l border-slate-200 shadow-2xl">
+            <SheetContent className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0 border-l border-slate-200 shadow-2xl z-[90]">
                 {/* Header */}
                 <SheetHeader className="px-6 py-5 border-b border-slate-100 flex flex-row items-center justify-between space-y-0">
                     <SheetTitle className="font-serif text-3xl font-normal text-slate-900">
@@ -214,7 +216,15 @@ export default function CartSheet() {
                                                     </button>
                                                     <span className="min-w-[20px] text-center font-medium text-slate-900">{item.quantity}</span>
                                                     <button
-                                                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                        onClick={() => {
+                                                            if (item.stockQuantity !== null && item.quantity >= item.stockQuantity) {
+                                                                const errorMsg = t?.stockLimit?.replace('{maxStock}', item.stockQuantity.toString())
+                                                                    || `You cannot add more than ${item.stockQuantity} items to your cart.`;
+                                                                toast.error(errorMsg);
+                                                                return;
+                                                            }
+                                                            updateQuantity(item.id, item.quantity + 1);
+                                                        }}
                                                         className="px-2 py-1 text-slate-500 hover:text-slate-900"
                                                     >
                                                         <Plus size={14} />

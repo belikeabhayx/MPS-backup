@@ -14,6 +14,7 @@ import type { ProductResult } from "@/lib/api/types";
 import { useCartStore } from "@/store/useCartStore";
 import { useRouter, useParams } from "next/navigation";
 import Breadcrumb from "@/components/listing/Breadcrumb";
+import { toast } from "sonner";
 
 interface ProductPageProps {
     product: ProductResult;
@@ -25,6 +26,15 @@ export default function ProductPage({ product }: ProductPageProps) {
     const addToCart = useCartStore((state) => state.addToCart);
     const cartItems = useCartStore((state) => state.items);
     const router = useRouter();
+    const params = useParams();
+    const [dict, setDict] = useState<any>({});
+    const lang = (params?.locale as string) || 'en';
+
+    React.useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.cart;
 
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
 
@@ -170,7 +180,12 @@ export default function ProductPage({ product }: ProductPageProps) {
                             {/* Add to Cart */}
                             <Button
                                 onClick={() => {
-                                    if (quantity + currentCartQuantity > maxStock) return;
+                                    if (quantity + currentCartQuantity > maxStock) {
+                                        const errorMsg = t?.stockLimit?.replace('{maxStock}', maxStock.toString())
+                                            || `You cannot add more than ${maxStock} items to your cart.`;
+                                        toast.error(errorMsg);
+                                        return;
+                                    }
                                     for (let i = 0; i < quantity; i++) {
                                         addToCart({
                                             id: product.id,
@@ -190,7 +205,12 @@ export default function ProductPage({ product }: ProductPageProps) {
                             {/* Buy Now */}
                             <Button
                                 onClick={() => {
-                                    if (quantity + currentCartQuantity > maxStock) return;
+                                    if (quantity + currentCartQuantity > maxStock) {
+                                        const errorMsg = t?.stockLimit?.replace('{maxStock}', maxStock.toString())
+                                            || `You cannot add more than ${maxStock} items to your cart.`;
+                                        toast.error(errorMsg);
+                                        return;
+                                    }
                                     for (let i = 0; i < quantity; i++) {
                                         addToCart({
                                             id: product.id,

@@ -294,7 +294,8 @@
         "totalExcl": "Totaal (excl. BTW)",
         "totalIncl": "Totaal (incl. BTW)",
         "shipping": "Verzending",
-        "free": "Gratis / Niet ingesteld"
+        "free": "Gratis / Niet ingesteld",
+        "stockLimit": "Je kunt niet meer dan {maxStock} items aan je winkelwagen toevoegen."
     },
     "checkout": {
         "yourCheckout": "Uw afrekenen",
