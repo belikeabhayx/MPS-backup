@@ -50,7 +50,9 @@ export async function fetchLiveCartAction(
     shippingMethod?: string,
     lang?: string
 ) {
-    return fetchLiveCart(items, cartToken, billingAddress, shippingAddress, shippingMethod, lang);
+    const session = await getAuthSession();
+    const authToken = session?.token;
+    return fetchLiveCart(items, cartToken, billingAddress, shippingAddress, shippingMethod, lang, authToken);
 }
 
 /**

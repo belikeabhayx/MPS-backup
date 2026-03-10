@@ -28,101 +28,137 @@ export async function fetchLiveCart(
     billingAddress?: Record<string, string>,
     shippingAddress?: Record<string, string>,
     shippingMethod?: string,
-    lang?: string
+    lang?: string,
+    authToken?: string
 ) {
     try {
         const language = await resolveLanguage(lang);
         const langQuery = `?wpml_language=${language}`;
 
-        const headers: Record<string, string> = {
-            'Content-Type': 'application/json',
+        let currentCartToken = cartToken;
+        let currentNonce = '';
+
+        const getHeaders = () => {
+            const h: Record<string, string> = {
+                'Content-Type': 'application/json',
+            };
+            if (currentCartToken) h['Cart-Token'] = currentCartToken;
+            if (currentNonce) h['Nonce'] = currentNonce;
+            if (authToken) h['Authorization'] = `Bearer ${authToken}`;
+            return h;
         };
-        if (cartToken) {
-            headers['Cart-Token'] = cartToken;
-        }
 
-        // 1. If we have a token, we might want to clear items first or ensure it matches
-        // For absolute robustness, the best way in Next.js + Zustand + WC API is to 
-        // simply send the items array to the "Add to Cart" or "Update items" endpoints.
+        const updateFromResponse = (res: Response) => {
+            const token = res.headers.get('cart-token');
+            if (token) currentCartToken = token;
+            const nonce = res.headers.get('nonce');
+            if (nonce) currentNonce = nonce;
+        };
 
-        // To keep it simple, let's fetch the empty cart to get a token if we don't have one
-        if (!cartToken) {
-            const initialRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { headers, cache: 'no-store' });
-            const returnedToken = initialRes.headers.get('cart-token');
-            if (returnedToken) {
-                headers['Cart-Token'] = returnedToken;
-                cartToken = returnedToken;
-            }
-        }
+        // 1. Initial request to establish session/get token & nonce
+        const initialRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { 
+            headers: getHeaders(), 
+            cache: 'no-store' 
+        });
+        updateFromResponse(initialRes);
 
         // 2. Add / Sync Items
-        // Store API requires adding products one by one, or using the batch update.
-        // If the cart is already populated in session, we might need to clear it or diff it.
-        // A simpler way for calculation is to use the /wc/v3 or calculate directly if Store API is too stateful.
-        // Let's use the Store API by POSTing the items.
-        // First get current items
-        const currentCartRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items${langQuery}`, { headers, cache: 'no-store' });
+        const currentCartRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items${langQuery}`, { 
+            headers: getHeaders(), 
+            cache: 'no-store' 
+        });
+        updateFromResponse(currentCartRes);
         const currentItems = currentCartRes.ok ? await currentCartRes.json() : [];
 
         // Remove existing items that aren't in our Zustand cart or have wrong quantities
         for (const cItem of currentItems) {
-            const match = items.find(i => Number(i.id) === cItem.id || Number(i.id) === cItem.product_id); // store API uses .id for line item keys
+            const match = items.find(i => Number(i.id) === cItem.id || Number(i.id) === cItem.product_id);
             if (!match) {
-                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, { method: 'DELETE', headers });
+                const delRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, { 
+                    method: 'DELETE', 
+                    headers: getHeaders() 
+                });
+                updateFromResponse(delRes);
             } else if (match.quantity !== cItem.quantity) {
-                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, {
+                const putRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, {
                     method: 'PUT',
-                    headers,
+                    headers: getHeaders(),
                     body: JSON.stringify({ quantity: match.quantity })
                 });
+                updateFromResponse(putRes);
             }
         }
 
-        // Add NEW items from Zustand that aren't in the WooCommerce cart
+        // Add NEW items from Zustand
         for (const item of items) {
             const match = currentItems.find((c: any) => c.product_id === Number(item.id));
             if (!match) {
-                await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/add-item${langQuery}`, {
+                const addRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/add-item${langQuery}`, {
                     method: 'POST',
-                    headers,
+                    headers: getHeaders(),
                     body: JSON.stringify({
                         id: item.id,
                         quantity: item.quantity
                     })
                 });
+                updateFromResponse(addRes);
             }
         }
 
-        // 3. Update Addresses for accurate Shipping and Taxes
+        // 3. Update Addresses
         if (billingAddress || shippingAddress) {
-            await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/update-customer${langQuery}`, {
+            const updateRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/update-customer${langQuery}`, {
                 method: 'POST',
-                headers,
+                headers: getHeaders(),
                 body: JSON.stringify({
                     billing_address: billingAddress || {},
                     shipping_address: shippingAddress || {}
                 })
             });
+            updateFromResponse(updateRes);
+            if (!updateRes.ok) {
+                const err = await updateRes.json();
+                console.error("Update customer error:", err);
+            }
         }
 
         // 4. Select Shipping Method
         if (shippingMethod) {
-            await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/select-shipping-rate${langQuery}`, {
+            const selectRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/select-shipping-rate${langQuery}`, {
                 method: 'POST',
-                headers,
+                headers: getHeaders(),
                 body: JSON.stringify({
                     package_id: 0,
                     rate_id: shippingMethod
                 })
             });
+            updateFromResponse(selectRes);
+            if (!selectRes.ok) {
+                const err = await selectRes.json();
+                console.error("Select shipping rate error:", err);
+            }
         }
 
         // 5. Fetch Final State
-        const finalRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { headers, cache: 'no-store' });
+        const finalRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { 
+            headers: getHeaders(), 
+            cache: 'no-store' 
+        });
+        updateFromResponse(finalRes);
         const finalData = await finalRes.json();
 
+        // Check for shipping issues in final response
+        if (finalData.shipping_rates && finalData.shipping_rates.length > 0) {
+            const rates = finalData.shipping_rates[0].shipping_rates;
+            if (rates.length === 0) {
+                console.warn("WooCommerce returned zero shipping rates for address:", shippingAddress);
+            }
+        } else {
+            console.warn("No shipping rates object in WooCommerce response");
+        }
+
         return {
-            cartToken,
+            cartToken: currentCartToken,
             data: finalData,
             success: true
         };

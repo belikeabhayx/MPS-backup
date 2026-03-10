@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useTransition, useCallback } from "react";
+import React, { useEffect, useState, useTransition, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
@@ -224,54 +224,104 @@ export default function CheckoutClient() {
     const [paymentMethod, setPaymentMethod] = useState("");
     const [customerLoading, setCustomerLoading] = useState(true); // Fix #10: loading state for autofill
 
+    // --- Refs for stable callbacks ---
+    const formDataRef = useRef(formDataVal);
+    const cartTokenRef = useRef(cartToken);
+    const shippingMethodRef = useRef(shippingMethod);
+    const countryRef = useRef(country);
+    const customerTypeRef = useRef(customerType);
+    const billingOptionRef = useRef(billingOption);
+    const paymentMethodRef = useRef(paymentMethod);
+
+    // Sync refs with state
+    useEffect(() => { formDataRef.current = formDataVal; }, [formDataVal]);
+    useEffect(() => { cartTokenRef.current = cartToken; }, [cartToken]);
+    useEffect(() => { shippingMethodRef.current = shippingMethod; }, [shippingMethod]);
+    useEffect(() => { countryRef.current = country; }, [country]);
+    useEffect(() => { customerTypeRef.current = customerType; }, [customerType]);
+    useEffect(() => { billingOptionRef.current = billingOption; }, [billingOption]);
+    useEffect(() => { paymentMethodRef.current = paymentMethod; }, [paymentMethod]);
+
     const loadApiCart = useCallback(async () => {
         if (items.length === 0) return;
+
+        const currentFormData = formDataRef.current;
+        const currentCountry = countryRef.current;
+        const currentCustomerType = customerTypeRef.current;
+        const currentBillingOption = billingOptionRef.current;
+        const currentShippingMethod = shippingMethodRef.current;
+        const currentCartToken = cartTokenRef.current;
+
+        // Requirement: minimum address data before syncing to backend
+        // (street + postcode + city + email)
+        const isShippingFilled = !!(currentFormData.address_1 && currentFormData.postcode && currentFormData.city);
+        const isBillingFilled = currentBillingOption === 'same' 
+            ? isShippingFilled 
+            : !!(currentFormData.billing_address_1 && currentFormData.billing_postcode && currentFormData.billing_city);
+
+        if (!isShippingFilled || !isBillingFilled) {
+            console.log("Skipping cart sync: address not fully filled.");
+            return;
+        }
+
         setIsCartLoading(true);
 
-        const billingAddress = {
-            first_name: formDataVal.billing_first_name || formDataVal.first_name,
-            last_name: formDataVal.billing_last_name || formDataVal.last_name,
-            company: customerType === 'business' ? formDataVal.company : '',
-            address_1: formDataVal.billing_address_1 || formDataVal.address_1,
-            city: formDataVal.billing_city || formDataVal.city,
-            postcode: formDataVal.billing_postcode || formDataVal.postcode,
-            country: COUNTRY_CODES[country] || 'NL',
-            email: formDataVal.email,
-            phone: formDataVal.phone,
+        const shippingAddress = {
+            first_name: currentFormData.first_name,
+            last_name: currentFormData.last_name,
+            company: currentCustomerType === 'business' ? currentFormData.company : '',
+            address_1: currentFormData.address_1,
+            city: currentFormData.city,
+            postcode: currentFormData.postcode,
+            country: COUNTRY_CODES[currentCountry] || 'NL',
         };
 
-        const shippingAddress = {
-            first_name: formDataVal.first_name,
-            last_name: formDataVal.last_name,
-            company: customerType === 'business' ? formDataVal.company : '',
-            address_1: formDataVal.address_1,
-            city: formDataVal.city,
-            postcode: formDataVal.postcode,
-            country: COUNTRY_CODES[country] || 'NL',
-        };
+        const billingAddress = currentBillingOption === 'same' 
+            ? {
+                ...shippingAddress,
+                email: currentFormData.email,
+                phone: currentFormData.phone,
+            }
+            : {
+                first_name: currentFormData.billing_first_name || currentFormData.first_name,
+                last_name: currentFormData.billing_last_name || currentFormData.last_name,
+                company: currentCustomerType === 'business' ? currentFormData.company : '',
+                address_1: currentFormData.billing_address_1 || currentFormData.address_1,
+                city: currentFormData.billing_city || currentFormData.city,
+                postcode: currentFormData.billing_postcode || currentFormData.postcode,
+                country: COUNTRY_CODES[currentCountry] || 'NL',
+                email: currentFormData.email,
+                phone: currentFormData.phone,
+            };
 
         // Fix #1: Use fetchLiveCartAction (proper Server Action wrapper)
-        const res = await fetchLiveCartAction(items, cartToken || undefined, billingAddress, billingOption === 'same' ? shippingAddress : billingAddress, shippingMethod);
+        const res = await fetchLiveCartAction(
+            items, 
+            currentCartToken || undefined, 
+            billingAddress, 
+            shippingAddress, 
+            currentShippingMethod
+        );
 
         if (res.success && res.data) {
             const newToken = res.cartToken || '';
-            setCartToken(newToken);
-            // Fix #2: Persist cartToken so reloads don't lose the WC session
-            if (newToken) localStorage.setItem('wc_cart_token', newToken);
+            if (newToken !== currentCartToken) {
+                setCartToken(newToken);
+                if (newToken) localStorage.setItem('wc_cart_token', newToken);
+            }
+            
             setApiCartData(res.data);
 
             // Auto-select first options if none chosen
-            if (!shippingMethod && res.data.shipping_rates?.[0]?.shipping_rates?.length > 0) {
+            if (!currentShippingMethod && res.data.shipping_rates?.[0]?.shipping_rates?.length > 0) {
                 setShippingMethod(res.data.shipping_rates[0].shipping_rates[0].rate_id);
             }
-            if (!paymentMethod && res.data.payment_methods?.length > 0) {
+            if (!paymentMethodRef.current && res.data.payment_methods?.length > 0) {
                 setPaymentMethod(res.data.payment_methods[0]);
             }
         }
         setIsCartLoading(false);
-        // Fix #9: paymentMethod excluded from deps — changing payment method does NOT re-sync the WC cart
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [items, cartToken, formDataVal, country, customerType, billingOption, shippingMethod]);
+    }, [items]); // Stable: only re-create if items in Zustand cart change
 
     // Initial load + Customer Fetch
     useEffect(() => {
@@ -300,7 +350,6 @@ export default function CheckoutClient() {
                     }
                 }
             }
-            // Fix #10: always clear loading state
             setCustomerLoading(false);
         }).catch(() => setCustomerLoading(false));
     }, []);
@@ -308,11 +357,25 @@ export default function CheckoutClient() {
     // Sync cart when meaningful dependencies change
     useEffect(() => {
         if (!isMounted) return;
+        
+        // Only trigger sync on meaningful address/shipping changes
         const timer = setTimeout(() => {
             loadApiCart();
-        }, 800); // debounce address typing
+        }, 1000); // 1s debounce
+        
         return () => clearTimeout(timer);
-    }, [isMounted, items, country, formDataVal.postcode, shippingMethod, loadApiCart]);
+    }, [
+        isMounted, 
+        items, 
+        country, 
+        formDataVal.postcode, 
+        formDataVal.address_1, 
+        formDataVal.city, 
+        shippingMethod, 
+        loadApiCart,
+        customerType,
+        billingOption
+    ]);
 
     if (!isMounted || customerLoading) {
         return (
@@ -617,7 +680,6 @@ export default function CheckoutClient() {
                                 <p className="text-[18px] font-medium font-satoshi text-black mb-6">{t?.selectOne || "Select any one"}</p>
 
                                 <div className="space-y-4">
-                                    {console.log("Payment methods from API:", apiCartData?.payment_methods)}
                                     {isCartLoading && !apiCartData ? (
                                         <div className="flex justify-center p-4"><Loader2 className="animate-spin text-slate-300" size={24} /></div>
                                     ) : (
