@@ -1,7 +1,6 @@
-import { Button } from "../ui/button";
-import { Input } from "../ui/input";
 import { getLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
+import UpdatesForm from "./UpdatesForm";
 
 export default async function Updates() {
   const lang = await getLanguage();
@@ -15,16 +14,10 @@ export default async function Updates() {
         <p className="text-[#64748B] mb-6 max-w-lg text-sm sm:text-base font-normal leading-relaxed font-satoshi px-4">
           {dict.home.updates.desc}
         </p>
-        <div className="bg-white rounded-full p-1 flex items-center w-full max-w-[420px] shadow-sm border border-gray-100 font-satoshi">
-          <Input
-            type="email"
-            placeholder={dict.home.updates.placeholder}
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none bg-transparent text-gray-700 placeholder:text-gray-400 h-10 text-sm px-6 min-w-0 flex-1"
-          />
-          <Button className="rounded-full bg-[#313C87] hover:bg-[#253070] text-white px-6 h-10 text-sm font-normal whitespace-nowrap shadow-md transition-all">
-            {dict.home.updates.button}
-          </Button>
-        </div>
+        <UpdatesForm 
+          placeholder={dict.home.updates.placeholder} 
+          buttonText={dict.home.updates.button} 
+        />
       </div>
     </div>
   );
