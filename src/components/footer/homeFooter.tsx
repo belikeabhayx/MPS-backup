@@ -11,6 +11,15 @@ interface FooterProps {
 
 import { resolveLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
+import {
+    privacyPolicyMapping,
+    termsConditionsMapping,
+    paymentDeliveryMapping,
+    rightOfWithdrawalMapping,
+    legalNoticeMapping,
+    cookiePolicyMapping,
+} from '@/lib/i18n-utils';
+
 
 const Footer = async ({ ctaBackground, lang }: FooterProps) => {
     const resolvedLang = await resolveLanguage(lang);
@@ -64,10 +73,10 @@ const Footer = async ({ ctaBackground, lang }: FooterProps) => {
                     <div>
                         <h3 className="text-xl font-serif mb-6">{dict?.footer?.shopByBrand || "Shop by Brand"}</h3>
                         <ul className="space-y-3 text-gray-300 text-sm font-satoshi">
-                            <li><Link href="#" className="hover:text-white transition-colors">Volvo Penta Parts</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Yanmar Parts</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Nanni Parts</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">Vetus Parts</Link></li>
+                            <li><Link href={`/${resolvedLang}/product-category/volvo-penta`} className="hover:text-white transition-colors">Volvo Penta Parts</Link></li>
+                            <li><Link href={`/${resolvedLang}/product-category/yanmar`} className="hover:text-white transition-colors">Yanmar Parts</Link></li>
+                            <li><Link href={`/${resolvedLang}/product-category/nanni`} className="hover:text-white transition-colors">Nanni Parts</Link></li>
+                            <li><Link href={`/${resolvedLang}/product-category/vetus`} className="hover:text-white transition-colors">Vetus Parts</Link></li>
                         </ul>
                     </div>
 
@@ -75,11 +84,12 @@ const Footer = async ({ ctaBackground, lang }: FooterProps) => {
                     <div>
                         <h3 className="text-xl font-serif mb-6">{dict.footer.quickLinks}</h3>
                         <ul className="space-y-3 text-gray-300 text-sm font-satoshi">
-                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.privacyPolicy || "Privacy policy"}</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.termsConditions || "Terms & conditions"}</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.paymentDelivery || "Payment & delivery"}</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.rightOfWithdrawal || "Right of withdrawal"}</Link></li>
-                            <li><Link href="#" className="hover:text-white transition-colors">{dict?.footer?.legalNotice || "Legal notice"}</Link></li>
+                            <li><Link href={privacyPolicyMapping[resolvedLang] ?? `/${resolvedLang}/privacy-policy`} className="hover:text-white transition-colors">{dict.footer.privacyPolicy}</Link></li>
+                            <li><Link href={termsConditionsMapping[resolvedLang] ?? `/${resolvedLang}/terms-conditions`} className="hover:text-white transition-colors">{dict.footer.termsConditions}</Link></li>
+                            <li><Link href={paymentDeliveryMapping[resolvedLang] ?? `/${resolvedLang}/payment-delivery`} className="hover:text-white transition-colors">{dict.footer.paymentDelivery}</Link></li>
+                            <li><Link href={rightOfWithdrawalMapping[resolvedLang] ?? `/${resolvedLang}/right-of-withdrawal`} className="hover:text-white transition-colors">{dict.footer.rightOfWithdrawal}</Link></li>
+                            <li><Link href={legalNoticeMapping[resolvedLang] ?? `/${resolvedLang}/legal-notice`} className="hover:text-white transition-colors">{dict.footer.legalNotice}</Link></li>
+                            <li><Link href={cookiePolicyMapping[resolvedLang] ?? `/${resolvedLang}/cookie-policy`} className="hover:text-white transition-colors">{dict.footer.cookiePolicy}</Link></li>
                         </ul>
                     </div>
 

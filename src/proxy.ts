@@ -65,10 +65,49 @@ const reverseLegalPageMap: Record<string, string> = {
     '/es/legal': 'es',
 };
 
+const reversePrivacyPolicyMap: Record<string, string> = {
+    '/nl/privacybeleid': 'nl',
+    '/de/datenschutzbestimmungen': 'de',
+    '/es/politica-de-privacidad': 'es',
+};
+
+const reverseLegalNoticeMap: Record<string, string> = {
+    '/nl/wettelijke-kennisgeving': 'nl',
+    '/de/rechtlicher-hinweis': 'de',
+    '/es/aviso-legal': 'es',
+};
+
+const reverseCookiePolicyMap: Record<string, string> = {
+    '/nl/cookiebeleid': 'nl',
+    '/de/cookie-richtlinie': 'de',
+    '/es/politica-de-cookies': 'es',
+};
+
+const reversePaymentDeliveryMap: Record<string, string> = {
+    '/nl/betaling-levering': 'nl',
+    '/de/zahlung-lieferung': 'de',
+    '/es/pago-y-entrega': 'es',
+};
+
+const reverseTermsConditionsMap: Record<string, string> = {
+    '/nl/algemene-voorwaarden': 'nl',
+    '/de/bedingungen-und-konditionen': 'de',
+    '/es/condiciones-generales': 'es',
+};
+
+const reverseRightOfWithdrawalMap: Record<string, string> = {
+    '/nl/herroepingsrecht': 'nl',
+    '/de/recht-auf-widerruf': 'de',
+    '/es/derecho-de-desistimiento': 'es',
+};
+
+
 // All translated slug maps for exclusion from locale-detection
 const allTranslatedMaps = [
     reverseCartMap, reverseCheckoutMap, reverseMyAccountMap,
     reverseSignUpMap, reverseBlogsMap, reverseLegalPageMap,
+    reversePrivacyPolicyMap, reverseLegalNoticeMap, reverseCookiePolicyMap,
+    reversePaymentDeliveryMap, reverseTermsConditionsMap, reverseRightOfWithdrawalMap,
 ];
 
 // Get the preferred locale, similar to how Next.js docs suggest
@@ -227,6 +266,12 @@ export function proxy(request: NextRequest) {
         [reverseSignUpMap, 'signup'],
         [reverseBlogsMap, 'blogs'],
         [reverseLegalPageMap, 'legal-page'],
+        [reversePrivacyPolicyMap, 'privacy-policy'],
+        [reverseLegalNoticeMap, 'legal-notice'],
+        [reverseCookiePolicyMap, 'cookie-policy'],
+        [reversePaymentDeliveryMap, 'payment-delivery'],
+        [reverseTermsConditionsMap, 'terms-conditions'],
+        [reverseRightOfWithdrawalMap, 'right-of-withdrawal'],
     ];
     for (const [map, internalPage] of simpleRewrites) {
         for (const [prefix, lang] of Object.entries(map)) {

@@ -141,6 +141,49 @@ export function translateLegalPageHref(href: string, lang: string): string {
     return legalPageMapping[lang] ?? legalPageMapping['en'];
 }
 
+export const privacyPolicyMapping: Record<string, string> = {
+    en: '/privacy-policy',
+    nl: '/nl/privacybeleid',
+    de: '/de/datenschutzbestimmungen',
+    es: '/es/politica-de-privacidad',
+};
+
+export const legalNoticeMapping: Record<string, string> = {
+    en: '/legal-notice',
+    nl: '/nl/wettelijke-kennisgeving',
+    de: '/de/rechtlicher-hinweis',
+    es: '/es/aviso-legal',
+};
+
+export const cookiePolicyMapping: Record<string, string> = {
+    en: '/cookie-policy',
+    nl: '/nl/cookiebeleid',
+    de: '/de/cookie-richtlinie',
+    es: '/es/politica-de-cookies',
+};
+
+export const paymentDeliveryMapping: Record<string, string> = {
+    en: '/payment-delivery',
+    nl: '/nl/betaling-levering',
+    de: '/de/zahlung-lieferung',
+    es: '/es/pago-y-entrega',
+};
+
+export const termsConditionsMapping: Record<string, string> = {
+    en: '/terms-conditions',
+    nl: '/nl/algemene-voorwaarden',
+    de: '/de/bedingungen-und-konditionen',
+    es: '/es/condiciones-generales',
+};
+
+export const rightOfWithdrawalMapping: Record<string, string> = {
+    en: '/right-of-withdrawal',
+    nl: '/nl/herroepingsrecht',
+    de: '/de/recht-auf-widerruf',
+    es: '/es/derecho-de-desistimiento',
+};
+
+
 
 export function translateCategoryHref(href: string, lang: string) {
     if (!href.startsWith('/product-category') && !href.startsWith('/en/product-category') && !href.startsWith('/nl/product-categorie') && !href.startsWith('/de/produkt-kategorie') && !href.startsWith('/es/categoria-producto')) {
