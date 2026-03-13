@@ -195,6 +195,22 @@ export default function CheckoutClient() {
     const [acceptTerms, setAcceptTerms] = useState(false);
     const [acceptNewsletter, setAcceptNewsletter] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [checkoutId, setCheckoutId] = useState<string>("");
+
+    useEffect(() => {
+        // Generate a unique ID for this checkout session to prevent duplicate orders
+        const existingId = localStorage.getItem('wc_checkout_id');
+        if (existingId) {
+            setCheckoutId(existingId);
+        } else {
+            // Fallback for crypto.randomUUID() in non-secure contexts
+            const newId = typeof crypto !== 'undefined' && crypto.randomUUID 
+                ? crypto.randomUUID() 
+                : Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            setCheckoutId(newId);
+            localStorage.setItem('wc_checkout_id', newId);
+        }
+    }, []);
 
     // Country
     const [country, setCountry] = useState("Netherlands");
@@ -430,6 +446,7 @@ export default function CheckoutClient() {
         formData.set("cart", JSON.stringify(cartPayload));
         formData.set("shipping_method", shippingMethod);
         formData.set("country", COUNTRY_CODES[country] ?? "NL");
+        formData.set("checkout_id", checkoutId);
 
         // Fix #3: Pass real shipping total so WooCommerce sets it correctly on the order
         if (apiCartData?.totals?.total_shipping && apiCartData?.totals?.currency_minor_unit !== undefined) {
@@ -444,8 +461,9 @@ export default function CheckoutClient() {
             const result = await placeOrder(formData);
             if (result.success && result.orderId) {
                 clearCart();
-                // Clear the persisted cart token on successful order
+                // Clear the persisted cart token and checkout ID on successful order
                 localStorage.removeItem('wc_cart_token');
+                localStorage.removeItem('wc_checkout_id');
 
                 const isOnlinePayment = result.paymentMethod?.startsWith('mollie_wc_gateway');
 

@@ -217,6 +217,35 @@ export async function placeOrder(formData: FormData, lang?: string): Promise<Pla
             return { success: false, error: 'Session expired or cart is empty. Please refresh the page.' };
         }
 
+        const checkoutId = get('checkout_id');
+
+        // Idempotency Check: Look for existing order with this checkout ID
+        if (checkoutId) {
+            const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+            const authHeaders = getAuthHeaders();
+            
+            // Search for orders with this checkout_id in metadata via standard REST API
+            const searchResponse = await fetch(`${WP_URL}/wp-json/wc/v3/orders?search=${checkoutId}`, {
+                headers: authHeaders,
+                cache: 'no-store'
+            });
+
+            if (searchResponse.ok) {
+                const existingOrders = await searchResponse.json();
+                if (Array.isArray(existingOrders) && existingOrders.length > 0) {
+                    const order = existingOrders[0];
+                    console.log('Idempotency hit: returning existing order', order.id);
+                    return {
+                        success: true,
+                        orderId: order.id,
+                        orderKey: order.order_key,
+                        paymentMethod: order.payment_method,
+                        paymentUrl: order.payment_url,
+                    };
+                }
+            }
+        }
+
         const rawCountry = get('country') || 'NL';
 
         // Helper to format postcode to satisfy WooCommerce strict validation
@@ -269,6 +298,8 @@ export async function placeOrder(formData: FormData, lang?: string): Promise<Pla
             billing_address: billing,
             shipping_address: shipping,
             customer_note: get('customer_note'),
+            // Save checkout_id in order metadata for idempotency tracking
+            meta_data: checkoutId ? [{ key: '_checkout_id', value: checkoutId }] : []
         };
 
         const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
