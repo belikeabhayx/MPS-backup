@@ -8,7 +8,7 @@ import { useParams } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { translateProductHref } from '@/lib/i18n-utils'
 import { useCartStore } from '@/store/useCartStore'
-import { fetchLiveCartAction, fetchFreeShippingThreshold } from "@/lib/actions"
+import { fetchLiveCartAction, fetchFreeShippingThreshold, applyCouponAction } from "@/lib/actions"
 
 interface Dictionary {
     cart?: {
@@ -60,6 +60,7 @@ export default function CartClient() {
         if (typeof window !== 'undefined') return localStorage.getItem('wc_cart_token') || '';
         return '';
     });
+    const [nonce, setNonce] = useState<string>('');
     const [apiCartData, setApiCartData] = useState<any>(null);
     const [isCartLoading, setIsCartLoading] = useState(false);
     const [shippingMethod, setShippingMethod] = useState("");
@@ -90,7 +91,9 @@ export default function CartClient() {
 
         if (res.success && res.data) {
             const newToken = res.cartToken || '';
+            const newNonce = res.nonce || '';
             setCartToken(newToken);
+            setNonce(newNonce);
             // Fix #2: Persist cartToken
             if (newToken) localStorage.setItem('wc_cart_token', newToken);
             setApiCartData(res.data);
@@ -121,31 +124,25 @@ export default function CartClient() {
     // Fix #7: Apply coupon via WC Store API
     const handleApplyCoupon = async () => {
         if (!couponCode.trim()) return;
+        if (!cartToken || !nonce) {
+            setCouponError('Cart session not ready. Please wait a moment or refresh.');
+            return;
+        }
+
         setCouponLoading(true);
         setCouponError(null);
         setCouponSuccess(null);
-        try {
-            const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
-            const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-            if (cartToken) headers['Cart-Token'] = cartToken;
-            const langQuery = `?wpml_language=${lang}`;
-            const res = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons${langQuery}`, {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ code: couponCode.trim() }),
-                cache: 'no-store',
-            });
-            if (res.ok) {
-                setCouponSuccess(`Coupon "${couponCode.trim()}" applied!`);
-                // Re-fetch cart to reflect discount
-                await loadApiCart();
-            } else {
-                const err = await res.json();
-                setCouponError(err?.message || 'Invalid coupon code.');
-            }
-        } catch {
-            setCouponError('Failed to apply coupon. Please try again.');
+
+        const res = await applyCouponAction(couponCode.trim(), cartToken, nonce, lang);
+
+        if (res.success) {
+            setCouponSuccess(`Coupon "${couponCode.trim()}" applied!`);
+            // Re-fetch cart to reflect discount
+            await loadApiCart();
+        } else {
+            setCouponError(res.error || 'Invalid coupon code.');
         }
+
         setCouponLoading(false);
     };
 
@@ -279,8 +276,8 @@ export default function CartClient() {
                             </Button>
                         </div>
                         {/* Coupon feedback messages */}
-                        {couponError && <p className="text-red-500 text-sm mt-2 px-2">{couponError}</p>}
-                        {couponSuccess && <p className="text-green-600 text-sm mt-2 px-2">{couponSuccess}</p>}
+                        {couponError && <p className="text-red-500 text-sm mt-2 px-2" dangerouslySetInnerHTML={{ __html: couponError }} />}
+                        {couponSuccess && <p className="text-green-600 text-sm mt-2 px-2" dangerouslySetInnerHTML={{ __html: couponSuccess }} />}
                     </div>
 
                     {/* Right Column: Savings & Totals */}

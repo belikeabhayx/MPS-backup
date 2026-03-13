@@ -159,6 +159,7 @@ export async function fetchLiveCart(
 
         return {
             cartToken: currentCartToken,
+            nonce: currentNonce,
             data: finalData,
             success: true
         };

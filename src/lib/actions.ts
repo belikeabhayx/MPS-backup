@@ -56,6 +56,46 @@ export async function fetchLiveCartAction(
 }
 
 /**
+ * Server Action to apply a coupon code to the cart.
+ */
+export async function applyCouponAction(
+    couponCode: string,
+    cartToken: string,
+    nonce: string,
+    lang?: string
+) {
+    try {
+        const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+        const language = await resolveLanguage(lang);
+        const langQuery = `?wpml_language=${language}`;
+
+        const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            'Cart-Token': cartToken,
+            'Nonce': nonce,
+        };
+
+        const response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons${langQuery}`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ code: couponCode.trim() }),
+            cache: 'no-store',
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            return { success: false, error: result?.message || 'Invalid coupon code.' };
+        }
+
+        return { success: true, data: result };
+    } catch (error) {
+        console.error('applyCouponAction error:', error);
+        return { success: false, error: 'Failed to apply coupon. Please try again.' };
+    }
+}
+
+/**
  * Fetch the free shipping minimum order amount from WooCommerce shipping zones.
  * Iterates all zones, finds the first enabled `free_shipping` method, and returns its min_amount.
  * Returns null if no free shipping rule is configured.
