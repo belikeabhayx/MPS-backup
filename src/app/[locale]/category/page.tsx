@@ -81,7 +81,7 @@ export default async function CategoryPage(
                     </div>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-8 lg:gap-5 mb-12">
-                        {currentCategories.map(category => {
+                        {currentCategories.map((category, index) => {
                             const categoryPaths: Record<string, string> = {
                                 en: 'product-category',
                                 nl: 'product-categorie',
@@ -108,13 +108,23 @@ export default async function CategoryPage(
 
                                         <div className="mt-auto relative h-32 md:h-40 w-full flex justify-center items-end p-4">
                                             <div className="w-full h-full relative flex justify-center items-end">
-                                                <Image
-                                                    src="/category/engine.png" // Temporary placeholder using available asset
-                                                    alt="Engine Parts"
-                                                    width={360}
-                                                    height={200}
-                                                    className="absolute bottom-[-92px] right-[-96px] md:bottom-[-90px] md:right-[-140px] max-w-none w-[248px] md:w-[360px] h-auto"
-                                                />
+                                                {index === 0 ? (
+                                                    <Image
+                                                        src="/category/engine.png"
+                                                        alt="Engine Parts"
+                                                        width={360}
+                                                        height={200}
+                                                        className="absolute bottom-[-92px] right-[-96px] md:bottom-[-90px] md:right-[-140px] max-w-none w-[248px] md:w-[360px] h-auto"
+                                                    />
+                                                ) : (
+                                                    <Image
+                                                        src="/category/oil.png"
+                                                        alt="Category Parts"
+                                                        width={240}
+                                                        height={200}
+                                                        className="absolute bottom-[-48px]"
+                                                    />
+                                                )}
                                             </div>
                                         </div>
                                     </Card>
