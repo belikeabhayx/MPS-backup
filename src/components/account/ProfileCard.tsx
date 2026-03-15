@@ -45,7 +45,7 @@ const ProfileCard = ({ firstName, lastName, email, avatarUrl }: ProfileCardProps
             </div>
             <h3 className="text-xl font-bold text-foreground">{displayName}</h3>
             <p className="text-muted-foreground text-sm mb-4">{email}</p>
-            <Link href="/my-account/edit-account" className="text-primary font-medium hover:underline">
+            <Link href="/my-account/edit-account" className="text-[#263586] font-medium hover:underline">
                 {t?.editProfile || "Edit Profile"}
             </Link>
         </div>

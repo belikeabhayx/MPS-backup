@@ -66,7 +66,7 @@ const AddressCard = ({ address, title, editLink = "/my-account/edit-address" }: 
             <div className="mt-auto pt-4">
                 <Link
                     href={editLink}
-                    className="text-primary font-medium hover:underline"
+                    className="text-[#263586] font-medium hover:underline"
                 >
                     {t?.editAddress || "Edit Address"}
                 </Link>

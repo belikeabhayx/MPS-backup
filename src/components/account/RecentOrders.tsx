@@ -47,7 +47,7 @@ const RecentOrders: React.FC<RecentOrdersProps> = ({ orders = [] }) => {
                 </h2>
                 <Link
                     href="/my-account/orders"
-                    className="text-primary font-medium hover:underline flex items-center gap-1"
+                    className="text-[#263586] font-medium hover:underline flex items-center gap-1"
                 >
                     {t?.viewAll || "View All"} <MoveRight className="h-4 w-4" />
                 </Link>
@@ -90,7 +90,7 @@ const RecentOrders: React.FC<RecentOrdersProps> = ({ orders = [] }) => {
                                     <td className="px-6 py-4 text-right">
                                         <Link
                                             href={`/my-account/orders/${order.id}`}
-                                            className="text-primary font-medium hover:underline"
+                                            className="text-[#263586] font-medium hover:underline"
                                         >
                                             {t?.viewDetails || "View Details"}
                                         </Link>

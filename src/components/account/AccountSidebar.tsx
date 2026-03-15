@@ -48,11 +48,11 @@ const AccountSidebar = () => {
             href: "/cart",
             iconSrc: "/admin/Group (1).png",
         },
-        {
-            name: t?.settings || "Settings",
-            href: "/my-account/settings",
-            iconSrc: "/admin/Vector.png",
-        },
+        // {
+        //     name: t?.settings || "Settings",
+        //     href: "/my-account/settings",
+        //     iconSrc: "/admin/Vector.png",
+        // },
         {
             name: t?.logout || "Log-out",
             href: "/logout",
@@ -75,7 +75,7 @@ const AccountSidebar = () => {
                             className={cn(
                                 "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors hover:bg-muted/50",
                                 isActive
-                                    ? "bg-muted text-foreground border-l-4 border-primary"
+                                    ? "bg-muted text-black border-l-4 border-primary"
                                     : "text-muted-foreground border-l-4 border-transparent"
                             )}
                         >
