@@ -123,7 +123,9 @@ export async function CategoryContent({
 
                         {/* Sidebar */}
                         <div className="hidden lg:block w-72 shrink-0">
-                            <Breadcrumb currentCategory={currentCategory} />
+                            <div className="pl-5">
+                                <Breadcrumb currentCategory={currentCategory} />
+                            </div>
                             <Suspense fallback={<SidebarSkeleton />}>
                                 <SidebarFetcher categoryId={categoryId} lang={lang} dict={dict} />
                             </Suspense>
