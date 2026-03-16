@@ -192,7 +192,7 @@ export default function CartClient() {
                                         </div>
                                         <div className="flex flex-col justify-center">
                                             <Link href={translateProductHref(`/product/${item.slug}`, lang)} className="hover:text-[#313f8c] transition-colors">
-                                                <h3 className="font-serif text-[19px] text-slate-900 leading-tight">{item.title}</h3>
+                                                <h3 className="font-serif text-[19px] text-slate-900 leading-tight" dangerouslySetInnerHTML={{ __html: item.title }} />
                                             </Link>
                                             <p className="text-[13px] text-slate-500 mt-1">Delivers in 7 days</p>
                                         </div>
