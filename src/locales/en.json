@@ -410,6 +410,33 @@
         "next": "Next",
         "morePages": "More pages"
     },
+    "product": {
+        "rated": "Rated {rating} star by {count}+ people",
+        "knowMore": "Know more",
+        "addToCart": "+ Add to cart",
+        "buyNow": "Buy Now",
+        "shipsToday": "Ships Today if ordered before 16:00 (Benelux and most EU destinations).",
+        "shipsTomorrow": "Ships Tomorrow (Benelux and most EU destinations).",
+        "shipsMonday": "Ships Monday (Benelux and most EU destinations).",
+        "condition": "Condition:",
+        "oemOrAftermarket": "OEM or Aftermarket:",
+        "brand": "Brand:",
+        "partNumber": "Part Number:",
+        "notSure": "Not sure if this filter fits your engine? Send us your engine serial number — we will confirm before you order.",
+        "overview": "Overview",
+        "description": "Description",
+        "engineCompatibility": "Engine Compatibility",
+        "productInformation": "Product Information",
+        "noAttributes": "No specific attributes available.",
+        "noDescription": "No description available.",
+        "compatibilityInfo": "Please check the description or contact us for detailed engine compatibility information.",
+        "youMayAlsoLike": "you may also like",
+        "snapshotDesc": "A snapshot of what ships daily from our warehouse.",
+        "browseAll": "Browse all products",
+        "leaveFeedback": "Leave feedback",
+        "submitFeedback": "Submit Feedback",
+        "verifiedOwner": "verified owner"
+    },
     "seo": {
         "home": {
             "title": "Marine Spare Parts | Worldwide Shipping",

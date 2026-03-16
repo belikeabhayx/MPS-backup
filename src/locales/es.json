@@ -410,6 +410,33 @@
         "next": "Siguiente",
         "morePages": "Más páginas"
     },
+    "product": {
+        "rated": "Calificado con {rating} estrellas por {count}+ personas",
+        "knowMore": "Saber más",
+        "addToCart": "+ Añadir al carrito",
+        "buyNow": "Comprar ahora",
+        "shipsToday": "Envío hoy si se ordena antes de las 16:00 (Benelux y la mayoría de destinos de la UE).",
+        "shipsTomorrow": "Envío mañana (Benelux y la mayoría de destinos de la UE).",
+        "shipsMonday": "Envío el lunes (Benelux y la mayoría de destinos de la UE).",
+        "condition": "Condición:",
+        "oemOrAftermarket": "OEM o Aftermarket:",
+        "brand": "Marca:",
+        "partNumber": "Número de pieza:",
+        "notSure": "¿No está seguro de si este filtro se adapta a su motor? Envíenos el número de serie de su motor — confirmaremos antes de que ordene.",
+        "overview": "Resumen",
+        "description": "Descripción",
+        "engineCompatibility": "Compatibilidad del motor",
+        "productInformation": "Información del producto",
+        "noAttributes": "No hay atributos específicos disponibles.",
+        "noDescription": "No hay descripción disponible.",
+        "compatibilityInfo": "Consulte la descripción o contáctenos para obtener información detallada sobre la compatibilidad del motor.",
+        "youMayAlsoLike": "también te puede gustar",
+        "snapshotDesc": "Una muestra de lo que enviamos diariamente desde nuestro almacén.",
+        "browseAll": "Ver todos los productos",
+        "leaveFeedback": "Dejar comentario",
+        "submitFeedback": "Enviar comentario",
+        "verifiedOwner": "propietario verificado"
+    },
     "seo": {
         "home": {
             "title": "Repuestos Marinos | Envío Mundial",

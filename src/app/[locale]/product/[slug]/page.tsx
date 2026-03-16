@@ -166,10 +166,10 @@ const Page = async (props: PageProps) => {
             <div className='hidden md:block'>
                 <NavMenu items={menuItems} currentLang={params.locale} />
             </div>
-            <ProductPage product={product} />
-            <Overview product={product} />
-            {relatedProducts.length > 0 && <SuggestedProduct relatedProducts={relatedProducts} />}
-            <Feedback />
+            <ProductPage product={product} dict={dict} />
+            <Overview product={product} dict={dict} />
+            {relatedProducts.length > 0 && <SuggestedProduct relatedProducts={relatedProducts} dict={dict} />}
+            <Feedback dict={dict} />
             <ContactUs productName={product.title} />
             <NormalFooter lang={params.locale} />
         </div>

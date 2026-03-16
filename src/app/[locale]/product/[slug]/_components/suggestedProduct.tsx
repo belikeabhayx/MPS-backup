@@ -23,15 +23,17 @@ const loadSwiper = async () => {
 
 interface SuggestedProductProps {
     relatedProducts: ProductResult[]
+    dict?: any;
 }
 
-const ProductItem = ({ product }: { product: ProductResult }) => {
+const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) => {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
     const addToCart = useCartStore((state) => state.addToCart);
     const params = useParams();
     const lang = (params?.locale as string) || 'en';
+    const p = dict?.product;
 
     const handleMouseEnter = () => {
         if (images.length > 1) {
@@ -138,7 +140,7 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
                         }}
                         className="w-[272px] h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"
                     >
-                        + Add to cart
+                        {p?.addToCart || '+ Add to cart'}
                     </Button>
                 </CardContent>
             </Card>
@@ -146,7 +148,8 @@ const ProductItem = ({ product }: { product: ProductResult }) => {
     );
 };
 
-const SuggestedProduct = ({ relatedProducts }: SuggestedProductProps) => {
+const SuggestedProduct = ({ relatedProducts, dict }: SuggestedProductProps) => {
+    const p = dict?.product;
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
@@ -245,12 +248,12 @@ const SuggestedProduct = ({ relatedProducts }: SuggestedProductProps) => {
         <section className="md:py-16 py-10 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
                 <div className="w-full md:w-auto">
-                    <h2 className="text-2xl md:text-5xl font-serif text-[#0f172a] mb-3 text-center md:text-left">you may also like</h2>
-                    <p className="text-muted-foreground text-[14px] md:text-lg font-satoshi text-center md:text-left ">A snapshot of what ships daily from our warehouse.</p>
+                    <h2 className="text-2xl md:text-5xl font-serif text-[#0f172a] mb-3 text-center md:text-left">{p?.youMayAlsoLike || "you may also like"}</h2>
+                    <p className="text-muted-foreground text-[14px] md:text-lg font-satoshi text-center md:text-left ">{p?.snapshotDesc || "A snapshot of what ships daily from our warehouse."}</p>
                 </div>
                 <Link href="/category" className="mt-2 md:mt-0 hidden md:block">
                     <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi hidden md:inline-flex items-center">
-                        Browse all products <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                        {p?.browseAll || "Browse all products"} <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </Button>
                 </Link>
             </div>
@@ -259,7 +262,7 @@ const SuggestedProduct = ({ relatedProducts }: SuggestedProductProps) => {
                 <div className="swiper-wrapper pb-8">
                     {relatedProducts.map((product) => (
                         <div key={product.id} className="swiper-slide w-auto!">
-                            <ProductItem product={product} />
+                            <ProductItem product={product} dict={dict} />
                         </div>
                     ))}
                 </div>

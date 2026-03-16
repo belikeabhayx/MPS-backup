@@ -17,7 +17,12 @@ interface Feedback {
     date: string;
 }
 
-const Feedback = () => {
+interface FeedbackProps {
+    dict?: any;
+}
+
+const Feedback = ({ dict }: FeedbackProps) => {
+    const p = dict?.product;
     const swiperRef = useRef<HTMLDivElement>(null);
     const sliderTrackRef = useRef<HTMLDivElement>(null);
     const [swiperInstance, setSwiperInstance] = useState<Swiper | null>(null);
@@ -168,14 +173,14 @@ const Feedback = () => {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
                     <div>
                         <h2 className="text-[24px] md:text-5xl font-serif text-black mb-3 leading-tight">
-                            Leave feedback
+                            {p?.leaveFeedback || "Leave feedback"}
                         </h2>
                         <p className="text-gray-500 text-[14px] md:text-lg">
-                            A snapshot of what ships daily from our warehouse.
+                            {p?.snapshotDesc || "A snapshot of what ships daily from our warehouse."}
                         </p>
                     </div>
                     <Button variant="outline" className="w-[148.82px] h-[35px] md:w-auto md:h-auto rounded-md border-[#263586] text-[#263586] hover:bg-blue-50 px-0 py-0 md:px-6 md:py-5 text-[12px] md:text-base flex items-center justify-center">
-                        Submit Feedback <ArrowRight className="ml-2 w-3 h-3 md:w-4 md:h-4" />
+                        {p?.submitFeedback || "Submit Feedback"} <ArrowRight className="ml-2 w-3 h-3 md:w-4 md:h-4" />
                     </Button>
                 </div>
 
@@ -202,7 +207,7 @@ const Feedback = () => {
 
                                     {/* Footer */}
                                     <div className="text-xs md:text-sm text-[#00000099] font-light mt-auto">
-                                        {testimonial.author} {testimonial.isVerified && "(verified owner)"} {testimonial.date}
+                                        {testimonial.author} {testimonial.isVerified && `(${p?.verifiedOwner || "verified owner"})`} {testimonial.date}
                                     </div>
                                 </div>
                             </div>

@@ -410,6 +410,33 @@
         "next": "Volgende",
         "morePages": "Meer pagina's"
     },
+    "product": {
+        "rated": "Beoordeeld met {rating} sterren door {count}+ mensen",
+        "knowMore": "Meer weten",
+        "addToCart": "+ In winkelwagen",
+        "buyNow": "Nu kopen",
+        "shipsToday": "Vandaag verzonden indien besteld voor 16:00 (Benelux en de meeste EU-bestemmingen).",
+        "shipsTomorrow": "Morgen verzonden (Benelux en de meeste EU-bestemmingen).",
+        "shipsMonday": "Maandag verzonden (Benelux en de meeste EU-bestemmingen).",
+        "condition": "Staat:",
+        "oemOrAftermarket": "OEM of Aftermarket:",
+        "brand": "Merk:",
+        "partNumber": "Onderdeelnummer:",
+        "notSure": "Niet zeker of dit filter bij uw motor past? Stuur ons uw motorserienummer — wij bevestigen dit voordat u bestelt.",
+        "overview": "Overzicht",
+        "description": "Beschrijving",
+        "engineCompatibility": "Motorcompatibiliteit",
+        "productInformation": "Productinformatie",
+        "noAttributes": "Geen specifieke attributen beschikbaar.",
+        "noDescription": "Geen beschrijving beschikbaar.",
+        "compatibilityInfo": "Raadpleeg de beschrijving of neem contact met ons op voor gedetailleerde motorcompatibiliteitsinformatie.",
+        "youMayAlsoLike": "misschien vind je dit ook leuk",
+        "snapshotDesc": "Een overzicht van wat dagelijks vanuit ons magazijn wordt verzonden.",
+        "browseAll": "Alle producten bekijken",
+        "leaveFeedback": "Laat feedback achter",
+        "submitFeedback": "Feedback versturen",
+        "verifiedOwner": "geverifieerde eigenaar"
+    },
     "seo": {
         "home": {
             "title": "Marine Reserveonderdelen | Wereldwijde Verzending",

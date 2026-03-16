@@ -14,10 +14,12 @@ interface OverviewProps {
             terms: Array<{ name: string }>;
         }>;
     };
+    dict?: any;
 }
 
-export default function Overview({ product }: OverviewProps) {
+export default function Overview({ product, dict }: OverviewProps) {
     const [activeTab, setActiveTab] = useState("Overview");
+    const p = dict?.product;
 
     useEffect(() => {
         if (window.location.hash === "#overview-description") {
@@ -40,11 +42,11 @@ export default function Overview({ product }: OverviewProps) {
     const hasEngineAttrs = product.attributes?.some(isEngineAttr) || false;
 
     const tabs = [
-        { name: "Overview", label: "Overview" },
-        { name: "Description", label: "Description" },
+        { name: "Overview", label: p?.overview || "Overview" },
+        { name: "Description", label: p?.description || "Description" },
     ];
     if (hasEngineAttrs) {
-        tabs.push({ name: "Compatibility", label: "Engine Compatibility" });
+        tabs.push({ name: "Compatibility", label: p?.engineCompatibility || "Engine Compatibility" });
     }
 
     return (
@@ -84,7 +86,7 @@ export default function Overview({ product }: OverviewProps) {
                                         dangerouslySetInnerHTML={{ __html: product.title }}
                                     />
                                     <p className="font-semibold text-gray-900">
-                                        Product Information
+                                        {p?.productInformation || "Product Information"}
                                     </p>
                                 </div>
 
@@ -99,14 +101,14 @@ export default function Overview({ product }: OverviewProps) {
                                         ))}
                                     </ul>
                                 ) : (
-                                    <p className="text-gray-600">No specific attributes available.</p>
+                                    <p className="text-gray-600">{p?.noAttributes || "No specific attributes available."}</p>
                                 )}
                             </div>
                         )}
 
                         {activeTab === "Description" && (
                             <div className="text-gray-600 leading-relaxed tab-fadein">
-                                <div dangerouslySetInnerHTML={{ __html: product.description || '<p>No description available.</p>' }} />
+                                <div dangerouslySetInnerHTML={{ __html: product.description || `<p>${p?.noDescription || 'No description available.'}</p>` }} />
                             </div>
                         )}
 
@@ -123,7 +125,7 @@ export default function Overview({ product }: OverviewProps) {
                                         ))}
                                     </ul>
                                 ) : (
-                                    <p>Please check the description or contact us for detailed engine compatibility information.</p>
+                                    <p>{p?.compatibilityInfo || "Please check the description or contact us for detailed engine compatibility information."}</p>
                                 )}
                             </div>
                         )}

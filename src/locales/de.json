@@ -410,6 +410,33 @@
         "next": "Weiter",
         "morePages": "Weitere Seiten"
     },
+    "product": {
+        "rated": "Bewertet mit {rating} Sternen von {count}+ Personen",
+        "knowMore": "Mehr erfahren",
+        "addToCart": "+ In den Warenkorb",
+        "buyNow": "Jetzt kaufen",
+        "shipsToday": "Wird heute versendet bei Bestellung vor 16:00 Uhr (Benelux und die meisten EU-Ziele).",
+        "shipsTomorrow": "Wird morgen versendet (Benelux und die meisten EU-Ziele).",
+        "shipsMonday": "Wird montags versendet (Benelux und die meisten EU-Ziele).",
+        "condition": "Zustand:",
+        "oemOrAftermarket": "OEM oder Aftermarket:",
+        "brand": "Marke:",
+        "partNumber": "Teilenummer:",
+        "notSure": "Nicht sicher, ob dieses Teil zu Ihrem Motor passt? Senden Sie uns Ihre Motorseriennummer — wir bestätigen dies vor Ihrer Bestellung.",
+        "overview": "Übersicht",
+        "description": "Beschreibung",
+        "engineCompatibility": "Motorkompatibilität",
+        "productInformation": "Produktinformation",
+        "noAttributes": "Keine spezifischen Attribute verfügbar.",
+        "noDescription": "Keine Beschreibung verfügbar.",
+        "compatibilityInfo": "Bitte prüfen Sie die Beschreibung oder kontaktieren Sie uns für detaillierte Informationen zur Motorkompatibilität.",
+        "youMayAlsoLike": "das könnte Ihnen auch gefallen",
+        "snapshotDesc": "Ein Überblick über das, was täglich aus unserem Lager versendet wird.",
+        "browseAll": "Alle Produkte ansehen",
+        "leaveFeedback": "Bewertung abgeben",
+        "submitFeedback": "Bewertung senden",
+        "verifiedOwner": "verifizierter Käufer"
+    },
     "seo": {
         "home": {
             "title": "Marine Ersatzteile | Weltweiter Versand",

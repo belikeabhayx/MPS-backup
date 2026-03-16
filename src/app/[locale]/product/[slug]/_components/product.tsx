@@ -18,23 +18,20 @@ import { toast } from "sonner";
 
 interface ProductPageProps {
     product: ProductResult;
+    dict?: any;
 }
 
-export default function ProductPage({ product }: ProductPageProps) {
+export default function ProductPage({ product, dict }: ProductPageProps) {
     const [quantity, setQuantity] = useState(1);
     const [activeImage, setActiveImage] = useState(0);
     const addToCart = useCartStore((state) => state.addToCart);
     const cartItems = useCartStore((state) => state.items);
     const router = useRouter();
     const params = useParams();
-    const [dict, setDict] = useState<any>({});
     const lang = (params?.locale as string) || 'en';
 
-    React.useEffect(() => {
-        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
-    }, [lang]);
-
     const t = dict?.cart;
+    const p = dict?.product;
 
     const images = product.images && product.images.length > 0 ? product.images : [product.image];
 
@@ -112,7 +109,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                                 <Star key={i} className="w-4 h-4 fill-current" />
                             ))}
                         </div>
-                        <span className="text-sm text-black">Rated 5 star by 2000+ people</span>
+                        <span className="text-sm text-black">{p?.rated?.replace('{rating}', '5').replace('{count}', '2000') || 'Rated 5 star by 2000+ people'}</span>
                     </div>
 
                     {/* Title */}
@@ -125,7 +122,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                     <div className="text-gray-600 leading-6 text-md">
                         <div className="mb-3 font-satoshi line-clamp-3" dangerouslySetInnerHTML={{ __html: product.description || '' }} />
                         <a href="#overview-description" className="text-xs font-bold text-black underline hover:text-blue-900 transition-colors uppercase tracking-wide">
-                            Know more
+                            {p?.knowMore || 'Know more'}
                         </a>
                     </div>
 
@@ -199,7 +196,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                                 }}
                                 className="w-full md:w-auto md:flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm"
                             >
-                                + Add to cart
+                                {p?.addToCart || '+ Add to cart'}
                             </Button>
 
                             {/* Buy Now */}
@@ -226,7 +223,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                                 variant="outline"
                                 className="w-full md:w-auto md:flex-1 border-[#263586] border-2 text-[#263586] h-[48px] font-medium text-sm hover:bg-blue-50"
                             >
-                                Buy Now
+                                {p?.buyNow || 'Buy Now'}
                             </Button>
                         </div>
 
@@ -238,10 +235,10 @@ export default function ProductPage({ product }: ProductPageProps) {
                                 const day = now.getDay(); // 0 = Sun, 1 = Mon...
                                 const hour = now.getHours();
 
-                                if (day === 0 || day === 6) return "Ships Monday (Benelux and most EU destinations).";
-                                if (day === 5 && hour >= 16) return "Ships Monday (Benelux and most EU destinations).";
-                                if (hour >= 16) return "Ships Tomorrow (Benelux and most EU destinations).";
-                                return "Ships Today if ordered before 16:00 (Benelux and most EU destinations).";
+                                if (day === 0 || day === 6) return p?.shipsMonday || "Ships Monday (Benelux and most EU destinations).";
+                                if (day === 5 && hour >= 16) return p?.shipsMonday || "Ships Monday (Benelux and most EU destinations).";
+                                if (hour >= 16) return p?.shipsTomorrow || "Ships Tomorrow (Benelux and most EU destinations).";
+                                return p?.shipsToday || "Ships Today if ordered before 16:00 (Benelux and most EU destinations).";
                             })()}</span>
                         </div>
                     </div>
@@ -255,7 +252,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                     <div className="rounded-2xl overflow-hidden grid grid-cols-[240px_1fr] w-full max-w-[510px] h-auto min-h-[133px]">
                         {/* Row 1 */}
                         <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
-                            Condition:
+                            {p?.condition || 'Condition:'}
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
                             {product.condition}
@@ -263,7 +260,7 @@ export default function ProductPage({ product }: ProductPageProps) {
 
                         {/* Row 2 */}
                         <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
-                            OEM or Aftermarket:
+                            {p?.oemOrAftermarket || 'OEM or Aftermarket:'}
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
                             {product.attributes?.find(attr => attr.name.toLowerCase().includes('oem') || attr.name.toLowerCase().includes('brand'))?.terms?.[0]?.name || 'Aftermarket'}
@@ -271,7 +268,7 @@ export default function ProductPage({ product }: ProductPageProps) {
 
                         {/* Row 3 */}
                         <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
-                            Brand:
+                            {p?.brand || 'Brand:'}
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
                             {product.brands?.[0]?.name || product.attributes?.find(attr => attr.name.toLowerCase() === 'brand' || attr.name.toLowerCase() === 'manufacturer')?.terms?.[0]?.name || 'N/A'}
@@ -279,7 +276,7 @@ export default function ProductPage({ product }: ProductPageProps) {
 
                         {/* Row 4 */}
                         <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
-                            Part Number:
+                            {p?.partNumber || 'Part Number:'}
                         </div>
                         <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
                             {product.sku || 'N/A'}
@@ -293,7 +290,7 @@ export default function ProductPage({ product }: ProductPageProps) {
                         </div>
                         <div>
                             <p className="text-xs md:text-sm text-[#00000099] leading-snug">
-                                Not sure if this filter fits your engine? Send us your engine serial number — we will confirm before you order.
+                                {p?.notSure || 'Not sure if this filter fits your engine? Send us your engine serial number — we will confirm before you order.'}
                             </p>
                         </div>
                     </div>
