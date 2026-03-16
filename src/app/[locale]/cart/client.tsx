@@ -10,6 +10,14 @@ import { translateProductHref } from '@/lib/i18n-utils'
 import { useCartStore } from '@/store/useCartStore'
 import { fetchLiveCartAction, fetchFreeShippingThreshold, applyCouponAction } from "@/lib/actions"
 
+// Type for translated product info cache
+interface TranslatedProductCache {
+    [productId: string]: {
+        slug: string;
+        title: string | null;
+    };
+}
+
 interface Dictionary {
     cart?: {
         yourShoppingCart?: string;
@@ -47,10 +55,55 @@ export default function CartClient() {
     const params = useParams()
     const lang = (params?.locale as string) || 'en'
     const [dict, setDict] = useState<Dictionary>({})
+    // Cache for translated product info: productId -> {slug, title} for current language
+    const [translatedProducts, setTranslatedProducts] = useState<TranslatedProductCache>({})
+    const [isLoadingTranslations, setIsLoadingTranslations] = useState(false)
 
     useEffect(() => {
         import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
     }, [lang])
+
+    // Fetch translated product info when cart items or language changes
+    useEffect(() => {
+        const fetchTranslatedProducts = async () => {
+            if (items.length === 0) {
+                setTranslatedProducts({})
+                return
+            }
+
+            setIsLoadingTranslations(true)
+            const newCache: TranslatedProductCache = {}
+
+            // Fetch translated info for each cart item
+            await Promise.all(
+                items.map(async (item) => {
+                    try {
+                        // The stored slug is in the language it was added in
+                        // We need to detect what language the stored slug belongs to
+                        // For simplicity, we assume the stored slug is in English or we fetch by slug
+                        const res = await fetch(`/api/translated-product-slug?slug=${encodeURIComponent(item.slug)}&lang=${lang}`)
+                        if (res.ok) {
+                            const data = await res.json()
+                            newCache[item.id] = {
+                                slug: data.slug || item.slug,
+                                title: data.title || null
+                            }
+                        } else {
+                            newCache[item.id] = { slug: item.slug, title: null }
+                        }
+                    } catch {
+                        // Fallback to original
+                        newCache[item.id] = { slug: item.slug, title: null }
+                    }
+                })
+            )
+
+            setTranslatedProducts(newCache)
+            setIsLoadingTranslations(false)
+        }
+
+        fetchTranslatedProducts()
+    }, [items, lang])
 
     const t = dict?.cart
 
@@ -191,8 +244,16 @@ export default function CartClient() {
                                             <Image src={item.image} alt={item.title} fill className="object-contain p-2" />
                                         </div>
                                         <div className="flex flex-col justify-center">
-                                            <Link href={translateProductHref(`/product/${item.slug}`, lang)} className="hover:text-[#313f8c] transition-colors">
-                                                <h3 className="font-serif text-[19px] text-slate-900 leading-tight" dangerouslySetInnerHTML={{ __html: item.title }} />
+                                            <Link 
+                                                href={translateProductHref(`/product/${translatedProducts[item.id]?.slug || item.slug}`, lang)} 
+                                                className="hover:text-[#313f8c] transition-colors"
+                                            >
+                                                <h3 
+                                                    className="font-serif text-[19px] text-slate-900 leading-tight" 
+                                                    dangerouslySetInnerHTML={{ 
+                                                        __html: translatedProducts[item.id]?.title || item.title 
+                                                    }} 
+                                                />
                                             </Link>
                                             <p className="text-[13px] text-slate-500 mt-1">Delivers in 7 days</p>
                                         </div>
