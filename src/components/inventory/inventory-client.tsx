@@ -26,9 +26,9 @@ export default function InventoryClient({ values, dict }: InventoryClientProps) 
   const [activeIndex, setActiveIndex] = useState(0);
 
   return (
-    <>
+    <div className="flex flex-col lg:flex-row w-full mx-auto lg:items-center lg:gap-16 p-4 xl:p-0">
       {/* Left Side */}
-      <div className="relative w-full lg:w-1/2 bg-neutral-900 overflow-hidden min-h-[500px] lg:min-h-full rounded-2xl">
+      <div className="relative w-full lg:w-[490px] xl:w-[717px] bg-neutral-900 overflow-hidden h-[492px] rounded-[8px] shrink-0">
         {/* Background Image */}
         <Image
           src="/hero/right.webp"
@@ -52,9 +52,9 @@ export default function InventoryClient({ values, dict }: InventoryClientProps) 
               >
                 <h2
                   className={cn(
-                    "font-[var(--font-noto-serif),serif] transition-all duration-300",
+                    "font-serif transition-all duration-300",
                     index === activeIndex
-                      ? "text-[36px] text-white"
+                      ? "text-[30px] xl:text-[36px] text-white"
                       : "text-[24px] text-white/30 group-hover:text-white/50",
                   )}
                 >
@@ -67,19 +67,19 @@ export default function InventoryClient({ values, dict }: InventoryClientProps) 
       </div>
 
       {/* Right Side */}
-      <div className="w-full lg:w-1/2 bg-white flex flex-col justify-center px-8 md:px-16 lg:px-16 py-16 lg:py-0">
+      <div className="w-full lg:flex-1 bg-white flex flex-col justify-center py-16 lg:py-0 lg:h-[492px]">
         <div className="max-w-3xl">
-          <span className="text-sm font-bold text-neutral-900 mb-6 block">
+          <span className="text-sm font-bold text-neutral-900 mb-2 block">
             {values[activeIndex].id}
           </span>
-          <h3 className="text-3xl md:text-4xl lg:text-5xl font-[var(--font-noto-serif),serif] text-neutral-900 mb-8 leading-tight">
+          <h3 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal mb-8 leading-tight">
             {dict?.home?.inventory?.titles?.[activeIndex] || values[activeIndex].title}
           </h3>
-          <p className="text-neutral-500 text-lg md:text-2xl font-satoshi">
+          <p className="text-[#00000099] text-lg md:text-2xl font-satoshi">
             {values[activeIndex].description}
           </p>
         </div>
       </div>
-    </>
+    </div>
   );
 }

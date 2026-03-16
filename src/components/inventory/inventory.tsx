@@ -40,8 +40,8 @@ interface InventoryProps {
 
 export default async function Inventory({ dict }: InventoryProps) {
   return (
-    <section className="bg-white max-w-7xl mx-auto mb-0 md:mb-36 px-4 md:px-6">
-      <div className="flex flex-col lg:flex-row min-h-[600px] w-full max-w-[1920px] mx-auto">
+    <section className="bg-white max-w-7xl mx-auto mb-0 md:mb-36">
+      <div className="flex flex-col lg:flex-row w-full mx-auto lg:items-center lg:gap-8">
         <InventoryClient values={VALUES} dict={dict} />
       </div>
     </section>
