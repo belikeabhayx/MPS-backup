@@ -1,44 +1,29 @@
 import { Brand } from './types';
-import { WP_API_URL } from './config';
+import { WC_API_BASE, getWcAuthHeader } from './config';
 import { resolveLanguage } from './language';
 
-// Language-specific root category IDs for ENGINE BRANDS only (parent = 0)
-// These are the actual engine manufacturer brands for each language
-// Mapping based on child category language analysis
-const LANGUAGE_BRAND_ROOT_IDS: Record<string, number[]> = {
-    'en': [4435, 4536, 4283, 4437], // Sole, Vetus (EN), Volvo Penta (EN), Yanmar (EN)
-    'de': [4541, 4308, 4441], // Vetus (DE), Volvo Penta (DE), Yanmar (DE)
-    'nl': [4543, 4303, 4444], // Vetus (NL), Volvo Penta (NL), Yanmar (NL)
-    'es': [4539, 4302, 4448], // Vetus (ES), Volvo Penta (ES), Yanmar (ES)
-};
-
-// Brand slug mappings to identify same brand across languages
-const BRAND_SLUGS = ['sole', 'vetus', 'volvo-penta', 'yanmar'];
-
 /**
- * Check if a brand (root category) belongs to a specific language
- * Brands are root categories (parent=0) that represent engine brands
+ * Fetch all brands from WooCommerce brands API
+ * Used for PartsFinder and filtering
  */
-function isBrandForLanguage(brand: Brand, lang: string): boolean {
-    const rootIds = LANGUAGE_BRAND_ROOT_IDS[lang];
-    if (!rootIds) return false;
-
-    // Check if this brand's ID is in the language-specific list
-    return rootIds.includes(brand.id);
-}
-
-/**
- * Fetch all root categories (parent=0) which represent brands
- * Used internally for filtering
- */
-async function fetchAllBrandsRaw(): Promise<Brand[]> {
+async function fetchAllBrandsRaw(lang?: string): Promise<Brand[]> {
     let allBrands: Brand[] = [];
     let page = 1;
     const perPage = 100;
+    const language = await resolveLanguage(lang);
+    const authHeader = getWcAuthHeader();
 
     while (true) {
-        // Fetch categories with parent=0 (root categories) - these are the brands
-        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/store/products/categories')}?per_page=${perPage}&page=${page}&parent=0&hide_empty=true`, {
+        // Fetch brands from WooCommerce brands API
+        const params = new URLSearchParams({
+            per_page: perPage.toString(),
+            page: page.toString(),
+            hide_empty: 'true',
+            wpml_language: language
+        });
+
+        const response = await fetch(`${WC_API_BASE}/products/brands?${params.toString()}`, {
+            headers: { Authorization: authHeader },
             next: { revalidate: 3600, tags: ['brands-raw'] }
         });
 
@@ -70,13 +55,8 @@ async function fetchAllBrandsRaw(): Promise<Brand[]> {
 
 export async function fetchBrands(lang?: string): Promise<Brand[]> {
     try {
-        const language = await resolveLanguage(lang);
-        const allBrands = await fetchAllBrandsRaw();
-
-        // Filter brands by language since WPML doesn't filter the API
-        const filteredBrands = allBrands.filter((brand: Brand) => isBrandForLanguage(brand, language));
-
-        return filteredBrands;
+        const allBrands = await fetchAllBrandsRaw(lang);
+        return allBrands;
     } catch (error) {
         console.error('Error fetching brands:', error);
         return [];
@@ -85,18 +65,12 @@ export async function fetchBrands(lang?: string): Promise<Brand[]> {
 
 export async function fetchBrandBySlug(slug: string, lang?: string): Promise<Brand | null> {
     try {
-        const language = await resolveLanguage(lang);
-        const allBrands = await fetchAllBrandsRaw();
+        const allBrands = await fetchAllBrandsRaw(lang);
 
         // Find brand by slug
         const brand = allBrands.find((b: Brand) => b.slug === slug);
 
-        // Verify the brand belongs to the requested language
-        if (brand && isBrandForLanguage(brand, language)) {
-            return brand;
-        }
-
-        return null;
+        return brand || null;
     } catch (error) {
         console.error(`Error fetching brand with slug ${slug}:`, error);
         return null;

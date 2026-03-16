@@ -155,6 +155,29 @@ export async function fetchBrands(lang?: string) {
     return fetchBrandsFromApi(lang);
 }
 
+// Server action wrapper for fetchBrands
+export async function fetchBrandsAction(lang?: string) {
+    return fetchBrands(lang);
+}
+
+// Server action wrapper for fetchCategories
+export async function fetchCategoriesAction(lang?: string) {
+    const { fetchCategories } = await import('./api/categories');
+    return fetchCategories(lang);
+}
+
+// Server action to fetch categories that have products for a specific brand
+export async function fetchCategoriesByBrandAction(brandId: number, lang?: string) {
+    const { fetchCategoriesByBrand } = await import('./api/categories');
+    return fetchCategoriesByBrand(brandId, lang);
+}
+
+// Server action to fetch models (subcategories) for a brand and category
+export async function fetchModelsByBrandAndCategoryAction(brandId: number, categoryId: number, lang?: string) {
+    const { fetchModelsByBrandAndCategory } = await import('./api/categories');
+    return fetchModelsByBrandAndCategory(brandId, categoryId, lang);
+}
+
 /**
  * Cached version of fetchAttributeTerms using unstable_cache
  * Cache for 24 hours (86400 seconds) with attribute and language-specific keys

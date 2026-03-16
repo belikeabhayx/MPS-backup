@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { fetchBrands, fetchSubCategoriesAction } from "@/lib/actions";
+import { fetchBrandsAction, fetchCategoriesByBrandAction, fetchModelsByBrandAndCategoryAction } from "@/lib/actions";
 import { translateCategoryHref } from "@/lib/i18n-utils";
-import type { Brand } from "@/lib/api/types";
+import type { Brand, Category } from "@/lib/api/types";
 import { Button } from "../ui/button";
 import {
   Select,
@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { Input } from "../ui/input";
+import { Loader2 } from "lucide-react";
 
 interface Dictionary {
   partsFinder?: {
@@ -21,6 +22,7 @@ interface Dictionary {
     partsFinder?: string;
     findTheRightPart?: string;
     brand?: string;
+    category?: string;
     engineModel?: string;
     partGroup?: string;
     partNo?: string;
@@ -34,13 +36,13 @@ interface Dictionary {
 let brandsCache: Brand[] | null = null;
 let brandsFetchPromise: Promise<Brand[]> | null = null;
 
-const getCachedBrands = async () => {
+const getCachedBrands = async (lang?: string): Promise<Brand[]> => {
   if (brandsCache) return brandsCache;
   if (brandsFetchPromise) return brandsFetchPromise;
 
-  brandsFetchPromise = fetchBrands();
+  brandsFetchPromise = fetchBrandsAction(lang);
   brandsCache = await brandsFetchPromise;
-  return brandsCache;
+  return brandsCache ?? [];
 };
 
 export default function PartsFinder({ dict }: { dict?: Dictionary }) {
@@ -48,15 +50,16 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
   const params = useParams();
   const lang = (params?.locale as string) || 'en';
   const [selectedBrandId, setSelectedBrandId] = useState<string>("");
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string>("");
   const [selectedModelId, setSelectedModelId] = useState<string>("");
-  const [selectedGroupId, setSelectedGroupId] = useState<string>("");
   const [partNo, setPartNo] = useState<string>("");
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [models, setModels] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [models, setModels] = useState<Category[]>([]);
   const [isLoadingBrands, setIsLoadingBrands] = useState(false);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
   const [isLoadingModels, setIsLoadingModels] = useState(false);
-  const [isLoadingGroups, setIsLoadingGroups] = useState(false);
+  const [isSearchClicked, setIsSearchClicked] = useState(false);
 
   const t = dict?.partsFinder;
 
@@ -64,50 +67,54 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       setIsLoadingBrands(true);
-      getCachedBrands()
+      getCachedBrands(lang)
         .then(setBrands)
         .finally(() => setIsLoadingBrands(false));
     }, 100); // Small delay to not block initial render
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [lang]);
 
-  // Load models when brand changes
+  // Load categories when brand changes
   useEffect(() => {
     if (!selectedBrandId) {
+      setCategories([]);
+      return;
+    }
+    setIsLoadingCategories(true);
+    fetchCategoriesByBrandAction(Number(selectedBrandId), lang)
+      .then(setCategories)
+      .finally(() => setIsLoadingCategories(false));
+  }, [selectedBrandId, lang]);
+
+  // Load models when category changes
+  useEffect(() => {
+    if (!selectedBrandId || !selectedCategoryId) {
       setModels([]);
       return;
     }
     setIsLoadingModels(true);
-    fetchSubCategoriesAction(Number(selectedBrandId))
+    fetchModelsByBrandAndCategoryAction(Number(selectedBrandId), Number(selectedCategoryId), lang)
       .then(setModels)
       .finally(() => setIsLoadingModels(false));
-  }, [selectedBrandId]);
-
-  // Load groups when model changes
-  useEffect(() => {
-    if (!selectedModelId) {
-      setGroups([]);
-      return;
-    }
-    setIsLoadingGroups(true);
-    fetchSubCategoriesAction(Number(selectedModelId))
-      .then(setGroups)
-      .finally(() => setIsLoadingGroups(false));
-  }, [selectedModelId]);
+  }, [selectedBrandId, selectedCategoryId, lang]);
 
   const handleBrandChange = (value: string) => {
     setSelectedBrandId(value);
+    setSelectedCategoryId("");
     setSelectedModelId("");
-    setSelectedGroupId("");
   };
 
-  const handleModelChange = (value: string) => {
-    setSelectedModelId(value);
-    setSelectedGroupId("");
+  const handleCategoryChange = (value: string) => {
+    setSelectedCategoryId(value);
+    setSelectedModelId("");
   };
 
   const handleSearch = () => {
+    // Disable button after first click
+    if (isSearchClicked) return;
+    setIsSearchClicked(true);
+
     // If part number is provided, prioritize site search
     if (partNo.trim()) {
       router.push(`/catalogsearch/result?q=${encodeURIComponent(partNo.trim())}`);
@@ -116,10 +123,10 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
 
     // Otherwise, redirect to the most specific category
     let slug = "";
-    if (selectedGroupId) {
-      slug = groups?.find((g: any) => g.id.toString() === selectedGroupId)?.slug || "";
-    } else if (selectedModelId) {
-      slug = models?.find((m: any) => m.id.toString() === selectedModelId)?.slug || "";
+    if (selectedModelId) {
+      slug = models?.find((m: Category) => m.id.toString() === selectedModelId)?.slug || "";
+    } else if (selectedCategoryId) {
+      slug = categories?.find((c: Category) => c.id.toString() === selectedCategoryId)?.slug || "";
     } else if (selectedBrandId) {
       slug = brands?.find((b: Brand) => b.id.toString() === selectedBrandId)?.slug || "";
     }
@@ -141,67 +148,76 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2 w-full">
-        <Select
-          onValueChange={handleBrandChange}
-          value={selectedBrandId}
-          disabled={isLoadingBrands}
-        >
-          <SelectTrigger aria-label={t?.brand || "Brand"} className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
-            <SelectValue placeholder={isLoadingBrands ? (t?.loading || "Loading...") : (t?.brand || "Brand")} />
-          </SelectTrigger>
-          <SelectContent>
-            {brands?.map((brand: Brand) => (
-              <SelectItem key={brand.id} value={brand.id.toString()} aria-label={brand.name}>
-                {brand.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="relative">
+          <Select
+            onValueChange={handleBrandChange}
+            value={selectedBrandId}
+            disabled={isLoadingBrands}
+          >
+            <SelectTrigger aria-label={t?.brand || "Brand"} className="bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] rounded-lg w-full hover:bg-white/15 transition text-white px-3 py-2.5 text-sm [&>span]:text-white [&>span]:data-[placeholder=true]:text-white">
+              <SelectValue placeholder={isLoadingBrands ? (t?.loading || "Loading...") : (t?.brand || "Brand")} />
+            </SelectTrigger>
+            <SelectContent>
+              {brands?.map((brand: Brand) => (
+                <SelectItem key={brand.id} value={brand.id.toString()} aria-label={brand.name}>
+                  {brand.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isLoadingBrands && <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-white pointer-events-none" />}
+        </div>
 
-        <Select
-          onValueChange={handleModelChange}
-          value={selectedModelId}
-          disabled={!selectedBrandId || isLoadingModels}
-        >
-          <SelectTrigger aria-label={t?.engineModel || "Engine / model"} className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
-            <SelectValue
-              placeholder={isLoadingModels ? (t?.loading || "Loading...") : (t?.engineModel || "Engine / model")}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {models?.map((model: any) => (
-              <SelectItem key={model.id} value={model.id.toString()} aria-label={model.name}>
-                {model.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="relative">
+          <Select
+            onValueChange={handleCategoryChange}
+            value={selectedCategoryId}
+            disabled={!selectedBrandId || isLoadingCategories}
+          >
+            <SelectTrigger aria-label={t?.category || "Category"} className="bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] rounded-lg w-full hover:bg-white/15 transition text-white px-3 py-2.5 text-sm [&>span]:text-white [&>span]:data-[placeholder=true]:text-white">
+              <SelectValue
+                placeholder={isLoadingCategories ? (t?.loading || "Loading...") : (t?.category || "Category")}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {categories?.map((category: Category) => (
+                <SelectItem key={category.id} value={category.id.toString()} aria-label={category.name}>
+                  {category.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isLoadingCategories && <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-white pointer-events-none" />}
+        </div>
 
-        <Select
-          onValueChange={setSelectedGroupId}
-          value={selectedGroupId}
-          disabled={!selectedModelId || isLoadingGroups}
-        >
-          <SelectTrigger aria-label={t?.partGroup || "Part group"} className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] data-placeholder:text-[#DBEAFE] rounded-lg h-[42px] w-full hover:bg-white/15 transition text-white">
-            <SelectValue
-              placeholder={isLoadingGroups ? (t?.loading || "Loading...") : (t?.partGroup || "Part group")}
-            />
-          </SelectTrigger>
-          <SelectContent>
-            {groups?.map((group: any) => (
-              <SelectItem key={group.id} value={group.id.toString()} aria-label={group.name}>
-                {group.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="relative">
+          <Select
+            onValueChange={setSelectedModelId}
+            value={selectedModelId}
+            disabled={!selectedCategoryId || isLoadingModels}
+          >
+            <SelectTrigger aria-label={t?.engineModel || "Engine / model"} className="bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] rounded-lg w-full hover:bg-white/15 transition text-white px-3 py-2.5 text-sm [&>span]:text-white [&>span]:data-[placeholder=true]:text-white">
+              <SelectValue
+                placeholder={isLoadingModels ? (t?.loading || "Loading...") : (t?.engineModel || "Engine / model")}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {models?.map((model: Category) => (
+                <SelectItem key={model.id} value={model.id.toString()} aria-label={model.name}>
+                  {model.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {isLoadingModels && <Loader2 className="absolute right-10 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-white pointer-events-none" />}
+        </div>
 
         <Input
           placeholder={t?.partNo || "Part no. (optional)"}
           value={partNo}
           aria-label={t?.partNo || "Part no. (optional)"}
           onChange={(e) => setPartNo(e.target.value)}
-          className=" bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] text-white placeholder:text-white/60 rounded-lg h-[42px] w-full text-sm"
+          className="bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] rounded-lg w-full hover:bg-white/15 transition text-white placeholder:text-white px-3 py-2.5 text-sm"
         />
       </div>
 
@@ -210,9 +226,17 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
         aria-label={t?.searchParts || "Search Parts"}
         title={t?.searchParts || "Search Parts"}
         role="button"
-        className="mt-2 w-full bg-[#FF9900] hover:bg-[#e68a00] text-black font-bold rounded-lg h-[50px] uppercase tracking-wide transition"
+        disabled={isSearchClicked}
+        className="mt-2 w-full bg-[#FF9900] hover:bg-[#e68a00] text-black font-bold rounded-lg h-[50px] uppercase tracking-wide transition disabled:cursor-not-allowed"
       >
-        {t?.searchParts || "Search Parts"}
+        {isSearchClicked ? (
+          <span className="flex items-center justify-center gap-2">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            {t?.loading || "Loading..."}
+          </span>
+        ) : (
+          t?.searchParts || "Search Parts"
+        )}
       </Button>
 
       <p className="text-xs text-black mt-2 text-center">
