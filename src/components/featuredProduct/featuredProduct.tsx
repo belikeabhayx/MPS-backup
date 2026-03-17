@@ -7,7 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { translateProductHref } from '@/lib/i18n-utils'
+import { translateProductHref, translateCategoryHref } from '@/lib/i18n-utils'
 import type { ProductResult } from '@/lib/api/types'
 import { useCartStore } from '@/store/useCartStore';
 import type SwiperType from 'swiper';
@@ -153,6 +153,8 @@ const FeaturedProduct = ({ products = [], dict }: FeaturedProductProps) => {
     const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
     const [scrollProgress, setScrollProgress] = useState(0);
     const [isDraggingSlider, setIsDraggingSlider] = useState(false);
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
 
     useEffect(() => {
         if (swiperRef.current && products.length > 0) {
@@ -249,7 +251,7 @@ const FeaturedProduct = ({ products = [], dict }: FeaturedProductProps) => {
                     <h2 className="text-center md:text-left text-2xl md:text-5xl font-serif text-[#0f172a] mb-3">{dict?.home?.featured || "Featured Products"}</h2>
                     <p className="text-center md:text-left text-sm md:text-lg font-satoshi">{dict?.home?.featuredDesc || "A snapshot of what ships daily from our warehouse."}</p>
                 </div>
-                <Link href="/category" className="mt-2 md:mt-0 hidden md:block">
+                <Link href={translateCategoryHref("/product-category", lang)} className="mt-2 md:mt-0 hidden md:block">
                     <Button variant="outline" className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi">
                         Browse all products <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
                     </Button>

@@ -207,7 +207,7 @@ const PopularCategories = ({ dict, data, lang = 'en' }: { dict?: any, data?: Cat
                                     {dict?.home?.browse?.title || "Browse all categories"}
                                 </h3>
                                 <Button asChild className="bg-[#3b4b8c] hover:bg-[#2d3a6e] text-white rounded-md px-6 py-2 h-auto text-sm font-medium">
-                                    <Link href={translateCategoryHref("/product-category", lang)}>
+                                    <Link href={translateCategoryHref("/category", lang)}>
                                         {dict?.common?.browseAll || "Browse all"} <ArrowRight className="ml-2 w-4 h-4" />
                                     </Link>
                                 </Button>
