@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
+import { useParams } from 'next/navigation'
 
 interface BreadcrumbItem {
     label: string;
@@ -23,7 +24,10 @@ interface Dictionary {
     };
 }
 
-const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) => {
+const Breadcrumb = ({ currentCategory, items, lang: propLang }: BreadcrumbProps) => {
+    const params = useParams();
+    const lang = propLang || (params?.locale as string) || 'en';
+
     const [dict, setDict] = useState<Dictionary>({});
 
     useEffect(() => {
@@ -37,7 +41,7 @@ const Breadcrumb = ({ currentCategory, items, lang = 'en' }: BreadcrumbProps) =>
             <nav aria-label="Breadcrumb">
                 <ol className="text-sm text-slate-500 font-satoshi flex items-center flex-wrap">
                     <li>
-                        <Link href="/" className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
+                        <Link href={lang === 'en' ? '/' : `/${lang}`} className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
                             {t?.home || "Home"}
                         </Link>
                     </li>
