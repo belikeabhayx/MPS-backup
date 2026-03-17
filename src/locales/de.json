@@ -411,6 +411,9 @@
         "morePages": "Weitere Seiten"
     },
     "product": {
+        "inStock": "Auf Lager",
+        "outOfStock": "Nicht auf Lager",
+        "availableOnBackorder": "Auf Nachbestellung verfügbar",
         "rated": "Bewertet mit {rating} Sternen von {count}+ Personen",
         "knowMore": "Mehr erfahren",
         "addToCart": "+ In den Warenkorb",

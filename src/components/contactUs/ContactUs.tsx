@@ -42,11 +42,12 @@ const ContactUs = ({ productName }: ContactUsProps) => {
 
                     {/* Text Section */}
                     <div className="space-y-2 max-w-full sm:max-w-md md:max-w-lg">
-                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif text-[#1E2548] leading-[1.3] md:leading-[1.2]">
-                            {t?.haveQuestion || "Have a question about"} <br className="hidden sm:block" />
-                            {productName}? <br className="hidden sm:block" />
-                            {t?.pleaseContact || "Please contact us"}
-                        </h2>
+                        <h2 
+                            className="text-2xl sm:text-3xl md:text-4xl font-serif text-[#1E2548] leading-[1.3] md:leading-[1.2]"
+                            dangerouslySetInnerHTML={{
+                                __html: `${t?.haveQuestion || "Have a question about"} <br class="hidden sm:block" /> ${productName}? <br class="hidden sm:block" /> ${t?.pleaseContact || "Please contact us"}`
+                            }}
+                        />
                     </div>
                 </div>
 

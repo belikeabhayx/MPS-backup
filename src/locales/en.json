@@ -411,6 +411,9 @@
         "morePages": "More pages"
     },
     "product": {
+        "inStock": "In Stock",
+        "outOfStock": "Out of Stock",
+        "availableOnBackorder": "Available on backorder",
         "rated": "Rated {rating} star by {count}+ people",
         "knowMore": "Know more",
         "addToCart": "+ Add to cart",

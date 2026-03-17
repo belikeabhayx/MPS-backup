@@ -50,6 +50,19 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
         }
     };
 
+    const getAvailabilityText = (availability: string) => {
+        if (!availability) return '';
+        if (availability === 'Out of Stock') return p?.outOfStock || 'Out of Stock';
+        if (availability === 'In Stock') return p?.inStock || 'In Stock';
+        if (availability === 'Available on backorder') return p?.availableOnBackorder || 'Available on backorder';
+        if (availability.startsWith('Available on backorder | ')) {
+            return `${p?.availableOnBackorder || 'Available on backorder'} | ${availability.split(' | ')[1]}`;
+        }
+        return availability; 
+    };
+
+    const isOutOfStock = product.stockStatus === 'outofstock' || product.availability === 'Out of Stock';
+
     return (
         <div className="min-h-screen bg-white font-sans text-gray-900 pb-[40px]">
             <div className="max-w-fit mx-auto md:px-6 flex flex-col lg:flex-row">
@@ -140,10 +153,10 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
                     {/* Stock Status */}
                     <div className="flex items-center gap-2 text-sm">
-                        <div className={`w-3 h-3 rounded-full ${product.availability === 'Out of Stock' ? 'bg-red-500' : 'bg-green-500'}`}></div>
+                        <div className={`w-3 h-3 rounded-full ${isOutOfStock ? 'bg-red-500' : 'bg-green-500'}`}></div>
                         <span
-                            className={`${product.availability === 'Out of Stock' ? 'text-red-600' : 'text-green-600'} font-medium`}
-                            dangerouslySetInnerHTML={{ __html: product.availability || '' }}
+                            className={`${isOutOfStock ? 'text-red-600' : 'text-green-600'} font-medium`}
+                            dangerouslySetInnerHTML={{ __html: getAvailabilityText(product.availability) }}
                         />
                     </div>
 

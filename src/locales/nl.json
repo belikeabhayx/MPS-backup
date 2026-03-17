@@ -411,6 +411,9 @@
         "morePages": "Meer pagina's"
     },
     "product": {
+        "inStock": "Op voorraad",
+        "outOfStock": "Niet op voorraad",
+        "availableOnBackorder": "Beschikbaar via nabestelling",
         "rated": "Beoordeeld met {rating} sterren door {count}+ mensen",
         "knowMore": "Meer weten",
         "addToCart": "+ In winkelwagen",
