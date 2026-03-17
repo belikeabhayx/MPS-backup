@@ -14,7 +14,7 @@ type Props = {
 export default function CategoryCard({ title, description, large, href, shopNowText = "Shop Now", lang = "en" }: Props) {
   if (large) {
     return (
-      <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg w-full h-[223px]">
+      <div className="relative rounded-[8px] bg-[#263586] text-white overflow-hidden shadow-lg w-full h-[223px]">
         {/* Decorative circle background */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] rounded-full bg-[#1e2a6e]" />
 
@@ -57,7 +57,7 @@ export default function CategoryCard({ title, description, large, href, shopNowT
   }
 
   return (
-    <div className="relative rounded-lg bg-[#263586] text-white overflow-hidden shadow-lg h-[269px]">
+    <div className="relative rounded-[8px] bg-[#263586] text-white overflow-hidden shadow-lg h-[269px]">
       <div className="relative z-10 p-6 h-full flex flex-col">
         <h3 className={`font-serif font-light mb-3 ${lang === 'en' ? 'text-xl lg:text-[24px] xl:text-[32px]' : 'text-[18px] lg:text-[20px] xl:text-[24px]'}`}>
           {title}

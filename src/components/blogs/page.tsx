@@ -170,7 +170,7 @@ const BlogCarousel: React.FC<BlogCarouselProps> = ({ initialPosts, dict }) => {
                                         style={{ width: '373px', maxWidth: '90vw' }}
                                     >
                                         <a href={post.link} className="group cursor-pointer h-full block">
-                                            <div className="relative rounded-2xl overflow-hidden h-[283px] md:h-[455px]">
+                                            <div className="relative rounded-[8px] overflow-hidden h-[283px] md:h-[455px]">
                                                 {/* Fix: object-cover instead of object-contain to prevent gaps */}
                                                 <img
                                                     src={post.image}

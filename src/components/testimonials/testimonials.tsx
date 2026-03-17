@@ -158,7 +158,7 @@ const TestimonialCarousel: React.FC<Props> = ({ reviews, dict }) => {
                                 key={review.id}
                                 className="swiper-slide w-[calc(90vw-32px)]! sm:w-[500px]!"
                             >
-                                <div className="bg-white rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow w-full max-w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
+                                <div className="bg-white rounded-[8px] p-8 shadow-sm hover:shadow-md transition-shadow w-full max-w-[502px] h-[296px] border border-[#0000000D] flex flex-col justify-between">
                                     <div>
                                         <h3 className="text-xl md:text-2xl font-medium text-[#263586] mb-4 font-satoshi">
                                             {review.rating === 5

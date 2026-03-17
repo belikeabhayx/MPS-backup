@@ -53,7 +53,7 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
     return (
         <Link href={translateProductHref(`/product/${product.slug}`, lang)}>
             <Card
-                className="w-[292px] h-[460px] rounded-2xl border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col group"
+                className="w-[292px] h-[460px] rounded-[8px] border border-black/5 bg-transparent shadow-none overflow-hidden transition-opacity flex flex-col group"
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >

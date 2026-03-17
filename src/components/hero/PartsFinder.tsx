@@ -137,7 +137,7 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
   };
 
   return (
-    <div className="bg-[linear-gradient(130.61deg,#263586_11.08%,#E5E9FF_106.5%)] rounded-2xl p-5 w-full h-auto">
+    <div className="bg-[linear-gradient(130.61deg,#263586_11.08%,#E5E9FF_106.5%)] rounded-[8px] p-5 w-full h-auto">
       <p className="text-xs text-white/80 uppercase tracking-wide mb-1">
         {t?.findPartsQuickly || "Find parts quickly"}
       </p>
