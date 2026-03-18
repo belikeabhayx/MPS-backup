@@ -10,28 +10,30 @@ import { getAuthSession } from "@/lib/auth";
 import { getOrderById, type OrderBilling, type OrderShipping } from "@/lib/api/orders";
 import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { getLanguage } from "@/lib/api/language";
+import { getDictionary } from "@/lib/i18n/getDictionary";
 import { ChevronLeft, Package, MapPin, CreditCard, Tag, Truck, ExternalLink, Calendar } from "lucide-react";
 
 // ─── Status Badge ─────────────────────────────────────────────────────────────
 
-const STATUS_MAP: Record<string, { label: string; className: string }> = {
-    pending: { label: "Pending Payment", className: "bg-yellow-100 text-yellow-800" },
-    processing: { label: "Processing", className: "bg-blue-100 text-blue-800" },
-    "on-hold": { label: "On Hold", className: "bg-orange-100 text-orange-800" },
-    completed: { label: "Completed", className: "bg-green-100 text-green-800" },
-    cancelled: { label: "Cancelled", className: "bg-red-100 text-red-800" },
-    refunded: { label: "Refunded", className: "bg-purple-100 text-purple-800" },
-    failed: { label: "Failed", className: "bg-red-100 text-red-800" },
-    trash: { label: "Trashed", className: "bg-gray-100 text-gray-600" },
+const STATUS_MAP: Record<string, { className: string }> = {
+    pending: { className: "bg-yellow-100 text-yellow-800" },
+    processing: { className: "bg-blue-100 text-blue-800" },
+    "on-hold": { className: "bg-orange-100 text-orange-800" },
+    completed: { className: "bg-green-100 text-green-800" },
+    cancelled: { className: "bg-red-100 text-red-800" },
+    refunded: { className: "bg-purple-100 text-purple-800" },
+    failed: { className: "bg-red-100 text-red-800" },
+    trash: { className: "bg-gray-100 text-gray-600" },
 };
 
-function StatusBadge({ status }: { status: string }) {
-    const s = STATUS_MAP[status] ?? { label: status, className: "bg-gray-100 text-gray-600" };
+function StatusBadge({ status, dict }: { status: string; dict: any }) {
+    const s = STATUS_MAP[status] ?? { className: "bg-gray-100 text-gray-600" };
+    const label = dict.account?.orderStatus?.[status.toLowerCase()] || status;
     return (
         <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold capitalize ${s.className}`}
         >
-            {s.label}
+            {label}
         </span>
     );
 }
@@ -84,28 +86,31 @@ function AddressBlock({ address }: { address: OrderBilling | OrderShipping }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 interface Props {
-    params: Promise<{ id: string }>;
+    params: Promise<{ id: string; locale: string }>;
 }
 
 const OrderDetailPage = async ({ params }: Props) => {
-    const { id } = await params;
+    const { id, locale } = await params;
     const session = await getAuthSession();
 
     if (!session) {
         redirect("/login");
     }
 
+    const dict = await getDictionary(locale);
+    const od = dict.account.orderDetails;
+
     const orderId = Number(id);
     if (isNaN(orderId)) notFound();
 
-    const order = await getOrderById(orderId);
+    const order = await getOrderById(orderId, locale);
     if (!order) notFound();
 
     // Format helpers
     const fmt = (amount: string) =>
         `${order.currency_symbol || order.currency}${parseFloat(amount).toFixed(2)}`;
 
-    const formattedDate = new Date(order.date_created).toLocaleDateString("en-US", {
+    const formattedDate = new Date(order.date_created).toLocaleDateString(locale, {
         year: "numeric",
         month: "long",
         day: "numeric",
@@ -113,19 +118,22 @@ const OrderDetailPage = async ({ params }: Props) => {
 
     const rawShippingTitle = order.shipping_lines?.[0]?.method_title ?? "Standard Shipping";
     // Strip plugin suffix like ":14" and title-case it
-    const shippingMethod = rawShippingTitle
+    const shippingMethodRaw = rawShippingTitle
         .replace(/:[0-9]+$/, "")
         .replace(/_/g, " ")
         .replace(/\b\w/g, (c) => c.toUpperCase())
         .trim() || "Standard Shipping";
+        
+    const shippingMethodText = shippingMethodRaw === "Free shipping" ? od.freeShipping : shippingMethodRaw;
     const shippingTotal = order.shipping_lines?.[0]?.total ?? order.shipping_total;
 
     // Real tax label from API (e.g. "VAT (21%)")
     const taxLine = order.tax_lines?.[0];
-    const taxLabel = taxLine ? `${taxLine.label}` : "Tax";
+    const taxLabelApi = taxLine ? `${taxLine.label}` : "Tax";
+    const taxLabel = od.taxTitle ? od.taxTitle.replace("{label}", taxLabelApi) : taxLabelApi;
 
     const fmtDate = (d: string | null) =>
-        d ? new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : null;
+        d ? new Date(d).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }) : null;
 
     const currentLang = await getLanguage();
     const menuItems = await getDynamicNavMenu(currentLang);
@@ -157,45 +165,45 @@ const OrderDetailPage = async ({ params }: Props) => {
                                     className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-2"
                                 >
                                     <ChevronLeft className="h-4 w-4" />
-                                    Back to Orders
+                                    {od.backToOrders}
                                 </Link>
                                 <h1 className="text-2xl font-bold text-foreground">
-                                    Order #{order.number || order.id}
+                                    {od.orderNumber.replace("{number}", (order.number || order.id).toString())}
                                 </h1>
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-sm text-muted-foreground">
                                     <span className="flex items-center gap-1">
                                         <Calendar className="h-3.5 w-3.5" />
-                                        Placed {formattedDate}
+                                        {od.placed.replace("{date}", formattedDate)}
                                     </span>
                                     {fmtDate(order.date_paid) && (
                                         <span className="flex items-center gap-1">
                                             <Calendar className="h-3.5 w-3.5" />
-                                            Paid {fmtDate(order.date_paid)}
+                                            {od.paid.replace("{date}", fmtDate(order.date_paid)!)}
                                         </span>
                                     )}
                                     {fmtDate(order.date_completed) && (
                                         <span className="flex items-center gap-1">
                                             <Calendar className="h-3.5 w-3.5" />
-                                            Completed {fmtDate(order.date_completed)}
+                                            {od.completedDate ? od.completedDate.replace("{date}", fmtDate(order.date_completed)!) : `Completed ${fmtDate(order.date_completed)}`}
                                         </span>
                                     )}
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
-                                <StatusBadge status={order.status} />
+                                <StatusBadge status={order.status} dict={dict} />
                                 {order.needs_payment && order.payment_url && (
                                     <a
                                         href={order.payment_url}
                                         className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
                                     >
-                                        Pay Now <ExternalLink className="h-3 w-3" />
+                                        {od.payNow} <ExternalLink className="h-3 w-3" />
                                     </a>
                                 )}
                             </div>
                         </div>
 
                         {/* Order Items */}
-                        <SectionCard icon={<Package className="h-4 w-4" />} title="Order Items">
+                        <SectionCard icon={<Package className="h-4 w-4" />} title={od.orderItems}>
                             <div className="divide-y divide-border -mx-2">
                                 {order.line_items.map((item) => (
                                     <div
@@ -230,7 +238,7 @@ const OrderDetailPage = async ({ params }: Props) => {
                                                     </p>
                                                 ))}
                                             {item.sku && (
-                                                <p className="text-xs text-muted-foreground mt-0.5">SKU: {item.sku}</p>
+                                                <p className="text-xs text-muted-foreground mt-0.5">{od.sku} {item.sku}</p>
                                             )}
                                         </div>
 
@@ -247,26 +255,26 @@ const OrderDetailPage = async ({ params }: Props) => {
                             {/* Order totals */}
                             <div className="mt-4 pt-4 border-t border-border space-y-2 text-sm">
                                 <div className="flex justify-between text-muted-foreground">
-                                    <span>Subtotal</span>
+                                    <span>{od.subtotal}</span>
                                     <span>{fmt(order.line_items.reduce((sum, item) => sum + parseFloat(item.subtotal ?? item.total), 0).toFixed(2))}</span>
                                 </div>
                                 {parseFloat(order.discount_total || "0") > 0 && (
                                     <div className="flex justify-between text-green-600">
-                                        <span>Discount</span>
+                                        <span>{od.discount}</span>
                                         <span>−{fmt(order.discount_total)}</span>
                                     </div>
                                 )}
                                 {order.coupon_lines?.map((c) => (
                                     <div key={c.id} className="flex justify-between text-green-600 text-xs">
                                         <span className="flex items-center gap-1">
-                                            <Tag className="h-3 w-3" /> Coupon: {c.code}
+                                            <Tag className="h-3 w-3" /> {od.coupon.replace("{code}", c.code || "")}
                                         </span>
                                         <span>−{fmt(c.discount)}</span>
                                     </div>
                                 ))}
                                 <div className="flex justify-between text-muted-foreground">
-                                    <span>Shipping</span>
-                                    <span>{parseFloat(shippingTotal) === 0 ? "Free" : fmt(shippingTotal)}</span>
+                                    <span>{od.shipping}</span>
+                                    <span>{parseFloat(shippingTotal) === 0 ? od.free : fmt(shippingTotal)}</span>
                                 </div>
                                 {parseFloat(order.total_tax || "0") > 0 && (
                                     <div className="flex justify-between text-muted-foreground">
@@ -275,7 +283,7 @@ const OrderDetailPage = async ({ params }: Props) => {
                                     </div>
                                 )}
                                 <div className="flex justify-between font-semibold text-foreground pt-2 border-t border-border">
-                                    <span>Total</span>
+                                    <span>{od.total}</span>
                                     <span>{fmt(order.total)}</span>
                                 </div>
                             </div>
@@ -284,42 +292,42 @@ const OrderDetailPage = async ({ params }: Props) => {
                         {/* Two-column: Addresses + Payment */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             {/* Billing Address */}
-                            <SectionCard icon={<MapPin className="h-4 w-4" />} title="Billing Address">
+                            <SectionCard icon={<MapPin className="h-4 w-4" />} title={od.billingAddress}>
                                 <AddressBlock address={order.billing} />
                             </SectionCard>
 
                             {/* Shipping Address */}
-                            <SectionCard icon={<Truck className="h-4 w-4" />} title="Shipping Address">
+                            <SectionCard icon={<Truck className="h-4 w-4" />} title={od.shippingAddress}>
                                 {order.shipping?.address_1 ? (
                                     <AddressBlock address={order.shipping} />
                                 ) : (
-                                    <p className="text-sm text-muted-foreground">Same as billing address.</p>
+                                    <p className="text-sm text-muted-foreground">{od.sameAsBilling}</p>
                                 )}
                             </SectionCard>
                         </div>
 
                         {/* Payment + Shipping Method */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                            <SectionCard icon={<CreditCard className="h-4 w-4" />} title="Payment Method">
+                            <SectionCard icon={<CreditCard className="h-4 w-4" />} title={od.paymentMethod}>
                                 <p className="text-sm text-foreground font-medium">
                                     {order.payment_method_title || order.payment_method}
                                 </p>
                                 {order.transaction_id && (
-                                    <p className="text-xs text-muted-foreground mt-1">Txn ID: {order.transaction_id}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">{od.txnId.replace("{id}", order.transaction_id)}</p>
                                 )}
                             </SectionCard>
 
-                            <SectionCard icon={<Truck className="h-4 w-4" />} title="Shipping Method">
-                                <p className="text-sm text-foreground font-medium">{shippingMethod}</p>
+                            <SectionCard icon={<Truck className="h-4 w-4" />} title={od.shippingMethod}>
+                                <p className="text-sm text-foreground font-medium">{shippingMethodText}</p>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    {parseFloat(shippingTotal) === 0 ? "Free shipping" : fmt(shippingTotal)}
+                                    {parseFloat(shippingTotal) === 0 ? od.freeShipping : fmt(shippingTotal)}
                                 </p>
                             </SectionCard>
                         </div>
 
                         {/* Customer Note */}
                         {order.customer_note && (
-                            <SectionCard icon={<Tag className="h-4 w-4" />} title="Order Note">
+                            <SectionCard icon={<Tag className="h-4 w-4" />} title={od.orderNote}>
                                 <p className="text-sm text-muted-foreground">{order.customer_note}</p>
                             </SectionCard>
                         )}

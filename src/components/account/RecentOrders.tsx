@@ -21,6 +21,7 @@ interface Dictionary {
             viewDetails?: string;
             noOrders?: string;
         };
+        orderStatus?: Record<string, string>;
     };
 }
 
@@ -66,26 +67,28 @@ const RecentOrders: React.FC<RecentOrdersProps> = ({ orders = [] }) => {
                     <tbody className="divide-y divide-border">
                         {orders.slice(0, 5).map((order) => {
                             const itemCount = order.line_items.reduce((sum, item) => sum + item.quantity, 0);
-                            const formattedDate = new Date(order.date_created).toLocaleDateString("en-US", {
+                            const formattedDate = new Date(order.date_created).toLocaleDateString(lang, {
                                 year: "numeric",
                                 month: "short",
                                 day: "numeric"
                             });
+                            
+                            const statusLabel = dict?.account?.orderStatus?.[order.status.toLowerCase()] || order.status;
 
                             return (
                                 <tr key={order.id} className="hover:bg-muted/30 transition-colors">
                                     <td className="px-6 py-4 font-medium text-foreground">
-                                        #{order.id}
+                                        #{order.number || order.id}
                                     </td>
                                     <td className="px-6 py-4 text-muted-foreground">{formattedDate}</td>
                                     <td className="px-6 py-4 font-medium text-foreground">
-                                        ${order.total}{" "}
+                                        {order.currency_symbol || order.currency}{order.total}{" "}
                                         <span className="text-muted-foreground text-xs font-normal">
                                             ({itemCount} {itemCount !== 1 ? (t?.products || 'Products') : (t?.product || 'Product')})
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 text-foreground capitalize">
-                                        {order.status}
+                                        {statusLabel}
                                     </td>
                                     <td className="px-6 py-4 text-right">
                                         <Link

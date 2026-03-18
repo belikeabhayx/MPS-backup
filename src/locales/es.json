@@ -259,6 +259,41 @@
             "addresses": "Direcciones",
             "accountDetails": "Detalles de la cuenta",
             "signOut": "Cerrar sesión"
+        },
+        "orderDetails": {
+            "backToOrders": "Volver a Pedidos",
+            "orderNumber": "Pedido #{number}",
+            "placed": "Realizado {date}",
+            "paid": "Pagado {date}",
+            "completedDate": "Completado {date}",
+            "payNow": "Pagar Ahora",
+            "orderItems": "Artículos del Pedido",
+            "sku": "SKU:",
+            "subtotal": "Subtotal",
+            "discount": "Descuento",
+            "coupon": "Cupón:",
+            "shipping": "Envío",
+            "free": "Gratis",
+            "freeShipping": "Envío gratis",
+            "taxTitle": "{label}",
+            "total": "Total",
+            "billingAddress": "Dirección de Facturación",
+            "shippingAddress": "Dirección de Envío",
+            "sameAsBilling": "Igual que la dirección de facturación.",
+            "paymentMethod": "Método de Pago",
+            "txnId": "ID de Transacción: {id}",
+            "shippingMethod": "Método de Envío",
+            "orderNote": "Nota del Pedido"
+        },
+        "orderStatus": {
+            "pending": "Pago pendiente",
+            "processing": "Procesando",
+            "on-hold": "En espera",
+            "completed": "Completado",
+            "cancelled": "Cancelado",
+            "refunded": "Reembolsado",
+            "failed": "Fallido",
+            "trash": "En la papelera"
         }
     },
     "cart": {

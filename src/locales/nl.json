@@ -259,6 +259,41 @@
             "addresses": "Adressen",
             "accountDetails": "Accountgegevens",
             "signOut": "Uitloggen"
+        },
+        "orderDetails": {
+            "backToOrders": "Terug naar Bestellingen",
+            "orderNumber": "Bestelling #{number}",
+            "placed": "Geplaatst {date}",
+            "paid": "Betaald {date}",
+            "completedDate": "Voltooid {date}",
+            "payNow": "Nu Betalen",
+            "orderItems": "Bestelde Artikelen",
+            "sku": "SKU:",
+            "subtotal": "Subtotaal",
+            "discount": "Korting",
+            "coupon": "Kortingsbon:",
+            "shipping": "Verzending",
+            "free": "Gratis",
+            "freeShipping": "Gratis verzending",
+            "taxTitle": "{label}",
+            "total": "Totaal",
+            "billingAddress": "Factuuradres",
+            "shippingAddress": "Verzendadres",
+            "sameAsBilling": "Hetzelfde als factuuradres.",
+            "paymentMethod": "Betaalmethode",
+            "txnId": "Transactie-ID: {id}",
+            "shippingMethod": "Verzendmethode",
+            "orderNote": "Bestelnotitie"
+        },
+        "orderStatus": {
+            "pending": "In afwachting van betaling",
+            "processing": "In behandeling",
+            "on-hold": "In de wacht",
+            "completed": "Voltooid",
+            "cancelled": "Geannuleerd",
+            "refunded": "Terugbetaald",
+            "failed": "Mislukt",
+            "trash": "Verwijderd"
         }
     },
     "cart": {

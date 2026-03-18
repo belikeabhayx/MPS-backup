@@ -259,6 +259,41 @@
             "addresses": "Addresses",
             "accountDetails": "Account Details",
             "signOut": "Sign out"
+        },
+        "orderDetails": {
+            "backToOrders": "Back to Orders",
+            "orderNumber": "Order #{number}",
+            "placed": "Placed {date}",
+            "paid": "Paid {date}",
+            "completedDate": "Completed {date}",
+            "payNow": "Pay Now",
+            "orderItems": "Order Items",
+            "sku": "SKU:",
+            "subtotal": "Subtotal",
+            "discount": "Discount",
+            "coupon": "Coupon:",
+            "shipping": "Shipping",
+            "free": "Free",
+            "freeShipping": "Free shipping",
+            "taxTitle": "{label}",
+            "total": "Total",
+            "billingAddress": "Billing Address",
+            "shippingAddress": "Shipping Address",
+            "sameAsBilling": "Same as billing address.",
+            "paymentMethod": "Payment Method",
+            "txnId": "Txn ID: {id}",
+            "shippingMethod": "Shipping Method",
+            "orderNote": "Order Note"
+        },
+        "orderStatus": {
+            "pending": "Pending Payment",
+            "processing": "Processing",
+            "on-hold": "On Hold",
+            "completed": "Completed",
+            "cancelled": "Cancelled",
+            "refunded": "Refunded",
+            "failed": "Failed",
+            "trash": "Trashed"
         }
     },
     "cart": {

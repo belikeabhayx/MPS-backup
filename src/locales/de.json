@@ -259,6 +259,41 @@
             "addresses": "Adressen",
             "accountDetails": "Kontodetails",
             "signOut": "Abmelden"
+        },
+        "orderDetails": {
+            "backToOrders": "Zurück zu Bestellungen",
+            "orderNumber": "Bestellung #{number}",
+            "placed": "Platziert {date}",
+            "paid": "Bezahlt {date}",
+            "completedDate": "Abgeschlossen {date}",
+            "payNow": "Jetzt Bezahlen",
+            "orderItems": "Bestellte Artikel",
+            "sku": "SKU:",
+            "subtotal": "Zwischensumme",
+            "discount": "Rabatt",
+            "coupon": "Gutschein:",
+            "shipping": "Versand",
+            "free": "Kostenlos",
+            "freeShipping": "Kostenloser Versand",
+            "taxTitle": "{label}",
+            "total": "Gesamt",
+            "billingAddress": "Rechnungsadresse",
+            "shippingAddress": "Lieferadresse",
+            "sameAsBilling": "Gleich wie Rechnungsadresse.",
+            "paymentMethod": "Zahlungsmethode",
+            "txnId": "Transaktions-ID: {id}",
+            "shippingMethod": "Versandart",
+            "orderNote": "Bestellnotiz"
+        },
+        "orderStatus": {
+            "pending": "Zahlung ausstehend",
+            "processing": "In Bearbeitung",
+            "on-hold": "In Wartestellung",
+            "completed": "Abgeschlossen",
+            "cancelled": "Storniert",
+            "refunded": "Erstattet",
+            "failed": "Fehlgeschlagen",
+            "trash": "Gelöscht"
         }
     },
     "cart": {
