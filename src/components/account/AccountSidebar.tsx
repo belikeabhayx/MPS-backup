@@ -61,7 +61,7 @@ const AccountSidebar = () => {
     ];
 
     return (
-        <aside className="w-full md:w-64 bg-white rounded-lg shadow-sm border border-border overflow-hidden h-fit">
+        <aside className="w-full md:w-64 bg-white rounded-[8px] shadow-sm border border-border overflow-hidden h-fit">
             <div className="p-4 border-b border-border">
                 <h2 className="text-xl font-semibold text-foreground">{t?.navigation || "Navigation"}</h2>
             </div>

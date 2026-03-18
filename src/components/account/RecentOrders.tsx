@@ -41,7 +41,7 @@ const RecentOrders: React.FC<RecentOrdersProps> = ({ orders = [] }) => {
     const t = dict?.account?.orders;
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-border">
+        <div className="bg-white rounded-[8px] shadow-sm border border-border">
             <div className="flex items-center justify-between p-6 border-b border-border">
                 <h2 className="text-xl font-semibold text-foreground">
                     {t?.recentOrderHistory || "Recent Order History"}
@@ -55,7 +55,7 @@ const RecentOrders: React.FC<RecentOrdersProps> = ({ orders = [] }) => {
             </div>
             <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left">
-                    <thead className="bg-muted text-muted-foreground uppercase text-xs font-medium">
+                    <thead className="bg-[#F2F2F2] text-muted-foreground uppercase text-xs font-medium">
                         <tr>
                             <th className="px-6 py-4">{t?.orderId || "Order ID"}</th>
                             <th className="px-6 py-4">{t?.date || "Date"}</th>

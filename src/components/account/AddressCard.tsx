@@ -32,14 +32,22 @@ const AddressCard = ({ address, title, editLink = "/my-account/edit-address" }: 
     }, [lang]);
 
     const t = dict?.account?.address;
-    const displayTitle = title || t?.billingAddress || "Billing Address";
+    
+    let displayTitle = title;
+    if (title === "Billing Address" && t?.billingAddress) {
+        displayTitle = t.billingAddress;
+    } else if (title === "Shipping Address" && t?.shippingAddress) {
+        displayTitle = t.shippingAddress;
+    } else if (!title) {
+        displayTitle = t?.billingAddress || "Billing Address";
+    }
     const hasAddress = address && (address.address_1 || address.city);
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-border p-6 h-full flex flex-col">
+        <div className="bg-white rounded-[8px] shadow-sm border border-border p-6 h-full flex flex-col">
             <div className="mb-4">
                 <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2">
-                    {title}
+                    {displayTitle}
                 </h3>
                 {hasAddress ? (
                     <>

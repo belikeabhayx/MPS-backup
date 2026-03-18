@@ -34,7 +34,7 @@ const ProfileCard = ({ firstName, lastName, email, avatarUrl }: ProfileCardProps
     const t = dict?.account?.profile;
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-border p-6 flex flex-col items-center text-center h-full">
+        <div className="bg-white rounded-[8px] shadow-sm border border-border p-6 flex flex-col items-center text-center h-full">
             <div className="relative w-24 h-24 mb-4">
                 <Image
                     src={avatarUrl || "/avatar-placeholder.jpg"}

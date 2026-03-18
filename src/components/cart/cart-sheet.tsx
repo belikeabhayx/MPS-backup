@@ -174,7 +174,7 @@ export default function CartSheet() {
                                         </button>
 
                                         {/* Image */}
-                                        <div className="relative w-20 h-20 shrink-0 border border-slate-100 rounded-md bg-white p-2">
+                                        <div className="relative w-20 h-20 shrink-0 border border-slate-100 rounded-[8px] bg-white p-2">
                                             <Image
                                                 src={item.image}
                                                 alt={item.title}
@@ -186,12 +186,6 @@ export default function CartSheet() {
                                         {/* Content */}
                                         <div className="flex-1 pr-6"> {/* Padding right for delete button */}
                                             <div className="mb-1">
-                                                <div className="flex justify-between items-start">
-                                                    <div>
-                                                        {/* Brand/Logo placeholder if needed */}
-                                                        {/* <span className="text-[10px] text-blue-600 font-bold">MPS</span> */}
-                                                    </div>
-                                                </div>
                                                 <h4
                                                     className="font-serif text-[15px] text-slate-900 leading-tight mb-1"
                                                     dangerouslySetInnerHTML={{ __html: item.title }}
@@ -199,14 +193,14 @@ export default function CartSheet() {
                                                 <div className="text-lg font-medium text-slate-700">
                                                     €{item.price.toFixed(2)}
                                                 </div>
-                                                <p className="text-xs text-slate-400 mt-1">
+                                                {/* <p className="text-xs text-slate-400 mt-1">
                                                     {t?.deliveryIn || "Delivery in 2 days"}
-                                                </p>
+                                                </p> */}
                                             </div>
 
                                             {/* Quantity Control */}
                                             <div className="flex items-center mt-3">
-                                                <div className="flex items-center border border-slate-200 rounded text-sm px-1">
+                                                <div className="flex items-center border border-slate-200 rounded-[8px] text-sm px-1">
                                                     <button
                                                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
                                                         className="px-2 py-1 text-slate-500 hover:text-slate-900 disabled:opacity-30"
