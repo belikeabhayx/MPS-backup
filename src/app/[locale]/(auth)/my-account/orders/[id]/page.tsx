@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import AccountSidebar from "@/components/account/AccountSidebar";
@@ -6,10 +6,10 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import Navbar from "@/components/navbar/navbar";
 import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from "@/components/footer/footer";
-import { getAuthSession } from "@/lib/auth";
-import { getOrderById, type OrderBilling, type OrderShipping } from "@/lib/api/orders";
-import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { getLanguage } from "@/lib/api/language";
+import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
+import { OrderDetailPageSkeleton } from "../../loading";
+import { getOrderById, type OrderBilling, type OrderShipping } from "@/lib/api/orders";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { ChevronLeft, Package, MapPin, CreditCard, Tag, Truck, ExternalLink, Calendar } from "lucide-react";
 
@@ -83,17 +83,45 @@ function AddressBlock({ address }: { address: OrderBilling | OrderShipping }) {
     );
 }
 
+// Static layout components
+const StaticHeader = () => {
+    return (
+        <>
+            <div className="hidden md:block">
+                <UpperStrip />
+            </div>
+            <Navbar />
+        </>
+    );
+};
+
+const StaticFooter = () => {
+    return <NormalFooter />;
+};
+
+const NavMenuSection = async () => {
+    const currentLang = await getLanguage();
+    const menuItems = await getDynamicNavMenu(currentLang);
+    
+    return (
+        <div className="hidden md:block">
+            <NavMenu items={menuItems} currentLang={currentLang} />
+        </div>
+    );
+};
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 interface Props {
     params: Promise<{ id: string; locale: string }>;
 }
 
-const OrderDetailPage = async ({ params }: Props) => {
-    const { id, locale } = await params;
+const OrderDetailContent = async ({ id, locale }: { id: string; locale: string }) => {
+    const { getAuthSession } = await import("@/lib/auth");
+    
     const session = await getAuthSession();
-
     if (!session) {
+        const { redirect } = await import("next/navigation");
         redirect("/login");
     }
 
@@ -135,26 +163,10 @@ const OrderDetailPage = async ({ params }: Props) => {
     const fmtDate = (d: string | null) =>
         d ? new Date(d).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }) : null;
 
-    const currentLang = await getLanguage();
-    const menuItems = await getDynamicNavMenu(currentLang);
-
     return (
         <>
-            <div className="hidden md:block">
-                <UpperStrip />
-            </div>
-            <Navbar />
-            <div className="hidden md:block">
-                <NavMenu items={menuItems} currentLang={currentLang} />
-            </div>
-
-            <div className="container mx-auto max-w-7xl px-4 py-8 mb-24">
+            <div className="container mx-auto max-w-7xl mb-24">
                 <div className="flex flex-col md:flex-row gap-8">
-                    {/* Sidebar */}
-                    <div className="w-full md:w-64 shrink-0">
-                        <AccountSidebar />
-                    </div>
-
                     {/* Main Content */}
                     <div className="flex-1 space-y-6">
                         {/* Header */}
@@ -334,8 +346,30 @@ const OrderDetailPage = async ({ params }: Props) => {
                     </div>
                 </div>
             </div>
+        </>
+    );
+};
 
-            <NormalFooter />
+const OrderDetailPage = async ({ params }: Props) => {
+    const { id, locale } = await params;
+    
+    return (
+        <>
+            <StaticHeader />
+            <NavMenuSection />
+            <div className="container mx-auto max-w-7xl px-4 py-8 mb-24">
+                <div className="flex flex-col md:flex-row gap-8">
+                    <div className="w-full md:w-64 shrink-0">
+                        <AccountSidebar />
+                    </div>
+                    <div className="flex-1">
+                        <Suspense fallback={<OrderDetailPageSkeleton />}>
+                            <OrderDetailContent id={id} locale={locale} />
+                        </Suspense>
+                    </div>
+                </div>
+            </div>
+            <StaticFooter />
         </>
     );
 };
