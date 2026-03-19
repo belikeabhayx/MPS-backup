@@ -384,6 +384,57 @@ export default function CartClient() {
                                 </span>
                             </div>
 
+                            {/* Transparent breakdown of all bill components coming from WC totals */}
+                            {apiCartData?.totals && (
+                                <div className="pt-4 pb-2 space-y-2 text-sm border-b border-slate-200">
+                                    {/* Coupon / discount total */}
+                                    {apiCartData.totals.total_discount &&
+                                        parseInt(apiCartData.totals.total_discount, 10) > 0 && (
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-slate-800 font-medium">
+                                                    {t?.couponCode || "Discounts"}
+                                                </span>
+                                                <span className="text-green-600">
+                                                    -€{(
+                                                        parseInt(apiCartData.totals.total_discount, 10) /
+                                                        10 ** apiCartData.totals.currency_minor_unit
+                                                    ).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        )}
+
+                                    {/* Shipping total (if WC returned a concrete shipping amount) */}
+                                    {apiCartData.totals.total_shipping &&
+                                        parseInt(apiCartData.totals.total_shipping, 10) > 0 && (
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-slate-800 font-medium">
+                                                    {t?.shipping || "Shipping"}
+                                                </span>
+                                                <span className="text-slate-600">
+                                                    €{(
+                                                        parseInt(apiCartData.totals.total_shipping, 10) /
+                                                        10 ** apiCartData.totals.currency_minor_unit
+                                                    ).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        )}
+
+                                    {/* Additional fees if present */}
+                                    {apiCartData.totals.total_fees &&
+                                        parseInt(apiCartData.totals.total_fees, 10) > 0 && (
+                                            <div className="flex justify-between items-center">
+                                                <span className="text-slate-800 font-medium">Fees</span>
+                                                <span className="text-slate-600">
+                                                    €{(
+                                                        parseInt(apiCartData.totals.total_fees, 10) /
+                                                        10 ** apiCartData.totals.currency_minor_unit
+                                                    ).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        )}
+                                </div>
+                            )}
+
                             <div className={`py-6 border-b border-slate-200 ${isCartLoading ? 'opacity-50 pointer-events-none' : ''}`}>
                                 <span className="text-slate-800 font-medium block mb-4 text-[15px]">{t?.shippingEstimator || "Shipping Estimator"}</span>
 

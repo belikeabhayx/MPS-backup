@@ -811,7 +811,7 @@ export default function CheckoutClient() {
                                     )}
                                 </div>
 
-                                {/* Totals breakdown */}
+                                {/* Totals breakdown with transparent bill components */}
                                 <div className="space-y-2 py-4 border-t border-slate-100 text-sm relative">
                                     {isCartLoading && (
                                         <div className="absolute inset-0 bg-white/60 flex items-center justify-center backdrop-blur-[1px] z-10">
@@ -824,12 +824,38 @@ export default function CheckoutClient() {
                                             {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                         </span>
                                     </div>
+                                    {/* Coupon / discount total */}
+                                    {apiCartData?.totals?.total_discount &&
+                                        parseInt(apiCartData.totals.total_discount, 10) > 0 && (
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>{t?.subtotal || "Discounts"}</span>
+                                                <span className="text-green-600">
+                                                    -€{(
+                                                        parseInt(apiCartData.totals.total_discount, 10) /
+                                                        10 ** apiCartData.totals.currency_minor_unit
+                                                    ).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        )}
                                     <div className="flex justify-between text-slate-600">
                                         <span>{t?.vat || "VAT"}</span>
                                         <span>
                                             {apiCartData ? `€${(parseInt(apiCartData.totals?.total_tax, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                         </span>
                                     </div>
+                                    {/* Additional fees if present */}
+                                    {apiCartData?.totals?.total_fees &&
+                                        parseInt(apiCartData.totals.total_fees, 10) > 0 && (
+                                            <div className="flex justify-between text-slate-600">
+                                                <span>Fees</span>
+                                                <span>
+                                                    €{(
+                                                        parseInt(apiCartData.totals.total_fees, 10) /
+                                                        10 ** apiCartData.totals.currency_minor_unit
+                                                    ).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        )}
                                     <div className="flex justify-between text-slate-600">
                                         <span>{t?.shipping || "Shipping"}</span>
                                         <span>
