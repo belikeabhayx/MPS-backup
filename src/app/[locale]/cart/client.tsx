@@ -8,7 +8,7 @@ import { useParams } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { translateProductHref } from '@/lib/i18n-utils'
 import { useCartStore } from '@/store/useCartStore'
-import { fetchLiveCartAction, fetchFreeShippingThreshold, applyCouponAction } from "@/lib/actions"
+import { fetchLiveCartAction, fetchFreeShippingThreshold, applyCouponAction, removeCouponAction } from "@/lib/actions"
 
 // Type for translated product info cache
 interface TranslatedProductCache {
@@ -135,12 +135,12 @@ export default function CartClient() {
         fetchFreeShippingThreshold().then(setFreeShippingThreshold);
     }, [])
 
-    const loadApiCart = useCallback(async () => {
+    const loadApiCart = useCallback(async (tokenOverride?: string) => {
         if (items.length === 0) return;
         setIsCartLoading(true);
 
         // Fix #1: Use fetchLiveCartAction (proper Server Action wrapper)
-        const res = await fetchLiveCartAction(items, cartToken || undefined, undefined, undefined, shippingMethod);
+        const res = await fetchLiveCartAction(items, tokenOverride || cartToken || undefined, undefined, undefined, shippingMethod);
 
         if (res.success && res.data) {
             const newToken = res.cartToken || '';
@@ -190,12 +190,45 @@ export default function CartClient() {
 
         if (res.success) {
             setCouponSuccess(`Coupon "${couponCode.trim()}" applied!`);
+            setCouponCode(""); // Clear input on success
+            
+            // Capture updated tokens if provided
+            if (res.cartToken) {
+                setCartToken(res.cartToken);
+                localStorage.setItem('wc_cart_token', res.cartToken);
+            }
+            if (res.nonce) setNonce(res.nonce);
+
             // Re-fetch cart to reflect discount
-            await loadApiCart();
+            await loadApiCart(res.cartToken);
         } else {
             setCouponError(res.error || 'Invalid coupon code.');
         }
 
+        setCouponLoading(false);
+    };
+
+    const handleRemoveCoupon = async (code: string) => {
+        if (!cartToken || !nonce) return;
+
+        setCouponLoading(true);
+        const res = await removeCouponAction(code, cartToken, nonce, lang);
+
+        if (res.success) {
+            setCouponSuccess(`Coupon "${code}" removed.`);
+            setCouponError(null);
+
+            // Capture updated tokens if provided
+            if (res.cartToken) {
+                setCartToken(res.cartToken);
+                localStorage.setItem('wc_cart_token', res.cartToken);
+            }
+            if (res.nonce) setNonce(res.nonce);
+
+            await loadApiCart(res.cartToken);
+        } else {
+            setCouponError(res.error || 'Failed to remove coupon.');
+        }
         setCouponLoading(false);
     };
 
@@ -317,6 +350,25 @@ export default function CartClient() {
                             </div>
                         </div>
 
+                        {/* Applied Coupons List */}
+                        {apiCartData?.coupons && apiCartData.coupons.length > 0 && (
+                            <div className="mb-4 flex flex-wrap gap-2 px-2">
+                                {apiCartData.coupons.map((c: any) => (
+                                    <div key={c.code} className="bg-green-100 text-green-600 px-4 py-2 rounded-lg flex items-center gap-3 text-[14px] font-medium border border-[#e0e7ff] animate-in fade-in slide-in-from-top-1">
+                                        <span className="uppercase tracking-wider font-bold">{c.label || c.code}</span>
+                                        <button 
+                                            onClick={() => handleRemoveCoupon(c.code)}
+                                            className="text-green-600 hover:text-red-500 transition-colors ml-1 p-0.5"
+                                            disabled={couponLoading}
+                                            title="Remove coupon"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
                         {/* Coupon Code Input */}
                         <div className="border border-slate-200 rounded-xl p-[7px] flex flex-col md:flex-row items-center gap-4 shadow-sm w-full">
                             <span className="text-slate-800 font-medium pl-5 shrink-0 text-[15px] w-full md:w-auto mt-2 md:mt-0">{t?.couponCode || "Coupon Code"}</span>
@@ -387,8 +439,24 @@ export default function CartClient() {
                             {/* Transparent breakdown of all bill components coming from WC totals */}
                             {apiCartData?.totals && (
                                 <div className="pt-4 pb-2 space-y-2 text-sm border-b border-slate-200">
-                                    {/* Coupon / discount total */}
-                                    {apiCartData.totals.total_discount &&
+                                    {/* Coupon / discount breakdown */}
+                                    {apiCartData.coupons && apiCartData.coupons.length > 0 ? (
+                                        apiCartData.coupons.map((coupon: any) => (
+                                            <div key={coupon.code} className="flex justify-between items-center text-green-600">
+                                                <span className="font-medium flex items-center gap-2">
+                                                    {t?.couponCode || "Coupon"}: <span className="uppercase">{coupon.code}</span>
+                                                </span>
+                                                <span>
+                                                    -€{(
+                                                        parseInt(coupon.totals.total_discount, 10) /
+                                                        10 ** apiCartData.totals.currency_minor_unit
+                                                    ).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        /* Fallback to generic discount total if no individual coupons found but discount > 0 */
+                                        apiCartData.totals.total_discount &&
                                         parseInt(apiCartData.totals.total_discount, 10) > 0 && (
                                             <div className="flex justify-between items-center">
                                                 <span className="text-slate-800 font-medium">
@@ -401,7 +469,8 @@ export default function CartClient() {
                                                     ).toFixed(2)}
                                                 </span>
                                             </div>
-                                        )}
+                                        )
+                                    )}
 
                                     {/* Shipping total (if WC returned a concrete shipping amount) */}
                                     {apiCartData.totals.total_shipping &&

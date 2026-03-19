@@ -75,23 +75,148 @@ export async function applyCouponAction(
             'Nonce': nonce,
         };
 
-        const response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons${langQuery}`, {
+        let response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons${langQuery}`, {
             method: 'POST',
             headers,
             body: JSON.stringify({ code: couponCode.trim() }),
             cache: 'no-store',
         });
 
-        const result = await response.json();
+        let newToken = response.headers.get('cart-token');
+        let newNonce = response.headers.get('nonce');
 
-        if (!response.ok) {
-            return { success: false, error: result?.message || 'Invalid coupon code.' };
+        // If it's a 403 Forbidden, the nonce might have expired.
+        // Try to fetch a fresh nonce and retry ONCE.
+        if (response.status === 403) {
+            console.log('applyCouponAction: 403 Forbidden, retrying with fresh nonce...');
+            const freshRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, {
+                headers: { 'Cart-Token': cartToken },
+                cache: 'no-store'
+            });
+            const freshNonce = freshRes.headers.get('nonce');
+            const freshToken = freshRes.headers.get('cart-token');
+
+            if (freshNonce) {
+                const retryHeaders = { ...headers, 'Nonce': freshNonce };
+                if (freshToken) retryHeaders['Cart-Token'] = freshToken;
+
+                response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons${langQuery}`, {
+                    method: 'POST',
+                    headers: retryHeaders,
+                    body: JSON.stringify({ code: couponCode.trim() }),
+                    cache: 'no-store',
+                });
+                newToken = response.headers.get('cart-token') || freshToken;
+                newNonce = response.headers.get('nonce') || freshNonce;
+            }
         }
 
-        return { success: true, data: result };
+        let result: any = {};
+        try {
+            const text = await response.text();
+            if (text) {
+                result = JSON.parse(text);
+            }
+        } catch (e) {
+            console.warn('applyCouponAction: Could not parse response as JSON', e);
+        }
+
+        if (!response.ok) {
+            return { success: false, error: result?.message || `Invalid coupon code (status: ${response.status}).` };
+        }
+
+        return { 
+            success: true, 
+            data: result,
+            cartToken: newToken,
+            nonce: newNonce
+        };
     } catch (error) {
         console.error('applyCouponAction error:', error);
         return { success: false, error: 'Failed to apply coupon. Please try again.' };
+    }
+}
+
+/**
+ * Server Action to remove a coupon code from the cart.
+ */
+export async function removeCouponAction(
+    couponCode: string,
+    cartToken: string,
+    nonce: string,
+    lang?: string
+) {
+    try {
+        const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+        const language = await resolveLanguage(lang);
+        const langQuery = `?wpml_language=${language}`;
+
+        const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            'Cart-Token': cartToken,
+            'Nonce': nonce,
+        };
+
+        let response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons/${encodeURIComponent(couponCode.trim())}${langQuery}`, {
+            method: 'DELETE',
+            headers,
+            cache: 'no-store',
+        });
+
+        let newToken = response.headers.get('cart-token');
+        let newNonce = response.headers.get('nonce');
+
+        // If it's a 403 Forbidden, the nonce might have expired.
+        // Try to fetch a fresh nonce and retry ONCE.
+        if (response.status === 403) {
+            console.log('removeCouponAction: 403 Forbidden, retrying with fresh nonce...');
+            const freshRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, {
+                headers: { 'Cart-Token': cartToken },
+                cache: 'no-store'
+            });
+            const freshNonce = freshRes.headers.get('nonce');
+            const freshToken = freshRes.headers.get('cart-token');
+
+            if (freshNonce) {
+                const retryHeaders = { ...headers, 'Nonce': freshNonce };
+                if (freshToken) retryHeaders['Cart-Token'] = freshToken;
+
+                response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons/${encodeURIComponent(couponCode.trim())}${langQuery}`, {
+                    method: 'DELETE',
+                    headers: retryHeaders,
+                    cache: 'no-store',
+                });
+                newToken = response.headers.get('cart-token') || freshToken;
+                newNonce = response.headers.get('nonce') || freshNonce;
+            }
+        }
+
+        // WooCommerce Store API might return 204 No Content for DELETE, 
+        // or a JSON body with the updated cart. We should handle both.
+        let result: any = {};
+        try {
+            const text = await response.text();
+            if (text) {
+                result = JSON.parse(text);
+            }
+        } catch (e) {
+            console.warn('removeCouponAction: Could not parse response as JSON', e);
+        }
+
+        // If it's OK or it's a 404 (already gone), we consider it a success for the user.
+        if (response.ok || response.status === 404) {
+            return { 
+                success: true, 
+                data: result,
+                cartToken: newToken,
+                nonce: newNonce
+            };
+        }
+
+        return { success: false, error: result?.message || `Failed to remove coupon (status: ${response.status}).` };
+    } catch (error) {
+        console.error('removeCouponAction error:', error);
+        return { success: false, error: 'Failed to remove coupon. Please try again.' };
     }
 }
 
