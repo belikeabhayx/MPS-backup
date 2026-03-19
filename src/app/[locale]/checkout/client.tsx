@@ -49,7 +49,11 @@ interface Dictionary {
         loginHere?: string;
         orGuest?: string;
         noShippingOptions?: string;
+        coupon?: string;
     };
+    cart?: {
+        couponCode?: string;
+    }
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -824,8 +828,24 @@ export default function CheckoutClient() {
                                             {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                         </span>
                                     </div>
-                                    {/* Coupon / discount total */}
-                                    {apiCartData?.totals?.total_discount &&
+                                    {/* Coupon / discount breakdown */}
+                                    {apiCartData?.coupons && apiCartData.coupons.length > 0 ? (
+                                        apiCartData.coupons.map((coupon: any) => (
+                                            <div key={coupon.code} className="flex justify-between text-slate-600">
+                                                <span className="flex items-center gap-2">
+                                                    {dict?.cart?.couponCode || "Coupon"}: <span className="uppercase font-medium text-green-600">{coupon.code}</span>
+                                                </span>
+                                                <span className="text-green-600">
+                                                    -€{(
+                                                        parseInt(coupon.totals.total_discount, 10) /
+                                                        10 ** apiCartData.totals.currency_minor_unit
+                                                    ).toFixed(2)}
+                                                </span>
+                                            </div>
+                                        ))
+                                    ) : (
+                                        /* Fallback to generic discount total if no individual coupons found but discount > 0 */
+                                        apiCartData?.totals?.total_discount &&
                                         parseInt(apiCartData.totals.total_discount, 10) > 0 && (
                                             <div className="flex justify-between text-slate-600">
                                                 <span>{t?.subtotal || "Discounts"}</span>
@@ -836,7 +856,8 @@ export default function CheckoutClient() {
                                                     ).toFixed(2)}
                                                 </span>
                                             </div>
-                                        )}
+                                        )
+                                    )}
                                     <div className="flex justify-between text-slate-600">
                                         <span>{t?.vat || "VAT"}</span>
                                         <span>
