@@ -97,7 +97,7 @@ export async function applyCouponAction(
             const freshToken = freshRes.headers.get('cart-token');
 
             if (freshNonce) {
-                const retryHeaders = { ...headers, 'Nonce': freshNonce };
+                const retryHeaders: Record<string, string> = { ...headers, 'Nonce': freshNonce };
                 if (freshToken) retryHeaders['Cart-Token'] = freshToken;
 
                 response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons${langQuery}`, {
@@ -128,8 +128,8 @@ export async function applyCouponAction(
         return { 
             success: true, 
             data: result,
-            cartToken: newToken,
-            nonce: newNonce
+            cartToken: newToken ?? undefined,
+            nonce: newNonce ?? undefined
         };
     } catch (error) {
         console.error('applyCouponAction error:', error);
@@ -178,7 +178,7 @@ export async function removeCouponAction(
             const freshToken = freshRes.headers.get('cart-token');
 
             if (freshNonce) {
-                const retryHeaders = { ...headers, 'Nonce': freshNonce };
+                const retryHeaders: Record<string, string> = { ...headers, 'Nonce': freshNonce };
                 if (freshToken) retryHeaders['Cart-Token'] = freshToken;
 
                 response = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/coupons/${encodeURIComponent(couponCode.trim())}${langQuery}`, {
@@ -206,11 +206,11 @@ export async function removeCouponAction(
         // If it's OK or it's a 404 (already gone), we consider it a success for the user.
         if (response.ok || response.status === 404) {
             return { 
-                success: true, 
-                data: result,
-                cartToken: newToken,
-                nonce: newNonce
-            };
+            success: true, 
+            data: result,
+            cartToken: newToken ?? undefined,
+            nonce: newNonce ?? undefined
+        };
         }
 
         return { success: false, error: result?.message || `Failed to remove coupon (status: ${response.status}).` };
