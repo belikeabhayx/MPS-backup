@@ -788,24 +788,42 @@ export default function CheckoutClient() {
 
                                 {/* Shipping options */}
                                 <div className={`space-y-1.5 py-3 border-t border-slate-100 ${isCartLoading ? 'opacity-50 pointer-events-none' : ''}`}>
-                                    {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => (
-                                        <label
-                                            key={opt.rate_id}
-                                            onClick={() => setShippingMethod(opt.rate_id)}
-                                            className="flex items-center gap-2.5 cursor-pointer py-1"
-                                        >
-                                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${shippingMethod === opt.rate_id ? "border-[#2e3b84]" : "border-slate-300"
-                                                }`}>
-                                                {shippingMethod === opt.rate_id && (
-                                                    <div className="w-2 h-2 rounded-full bg-[#2e3b84]" />
-                                                )}
-                                            </div>
-                                            <input type="radio" name="shipping_ui" value={opt.rate_id} checked={shippingMethod === opt.rate_id} onChange={() => setShippingMethod(opt.rate_id)} className="sr-only" />
-                                            <span className="text-xs text-slate-700 font-medium">
-                                                {opt.name} {opt.price !== "0" && `(€${(parseInt(opt.price, 10) / 100).toFixed(2)})`}
-                                            </span>
-                                        </label>
-                                    ))}
+                                    {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => {
+                                        const getShippingImage = (methodName: string) => {
+                                            const name = methodName.toLowerCase();
+                                            if (name.includes('dhl')) return { src: '/ship/dhl.svg', width: 72, height: 16 };
+                                            if (name.includes('post')) return { src: '/ship/post.svg', width: 24, height: 24 };
+                                            return { src: '/ship/own.svg', width: 20, height: 20 }; // default image
+                                        };
+
+                                        const shippingImg = getShippingImage(opt.name);
+
+                                        return (
+                                            <label
+                                                key={opt.rate_id}
+                                                onClick={() => setShippingMethod(opt.rate_id)}
+                                                className="flex items-center gap-2.5 cursor-pointer py-1"
+                                            >
+                                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${shippingMethod === opt.rate_id ? "border-[#2e3b84]" : "border-slate-300"
+                                                    }`}>
+                                                    {shippingMethod === opt.rate_id && (
+                                                        <div className="w-2 h-2 rounded-full bg-[#2e3b84]" />
+                                                    )}
+                                                </div>
+                                                <input type="radio" name="shipping_ui" value={opt.rate_id} checked={shippingMethod === opt.rate_id} onChange={() => setShippingMethod(opt.rate_id)} className="sr-only" />
+                                                <Image
+                                                    src={shippingImg.src}
+                                                    alt={opt.name}
+                                                    width={shippingImg.width}
+                                                    height={shippingImg.height}
+                                                    className="object-contain"
+                                                />
+                                                <span className="text-xs text-slate-700 font-medium">
+                                                    {opt.name} {opt.price !== "0" && `(€${(parseInt(opt.price, 10) / 100).toFixed(2)})`}
+                                                </span>
+                                            </label>
+                                        );
+                                    })}
                                     {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0 || apiCartData.shipping_rates[0]?.shipping_rates?.length === 0) && (
                                         <p className="text-xs text-amber-600 bg-amber-50 p-2 rounded-md">
                                             {((billingOption === "same" ? formDataVal.address_1 && formDataVal.postcode && formDataVal.city : formDataVal.billing_address_1 && formDataVal.billing_postcode && formDataVal.billing_city))
