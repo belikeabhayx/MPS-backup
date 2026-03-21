@@ -508,27 +508,46 @@ export default function CartClient() {
                                 <span className="text-slate-800 font-medium block mb-4 text-[15px]">{t?.shippingEstimator || "Shipping Estimator"}</span>
 
                                 <div className="space-y-[18px]">
-                                    {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => (
-                                        <label
-                                            key={opt.rate_id}
-                                            onClick={() => setShippingMethod(opt.rate_id)}
-                                            className="flex items-center gap-[14px] cursor-pointer group"
-                                        >
-                                            <input
-                                                type="radio"
-                                                name="shipping"
-                                                className="w-[18px] h-[18px] accent-[#313f8c]"
-                                                value={opt.rate_id}
-                                                checked={shippingMethod === opt.rate_id}
-                                                onChange={() => setShippingMethod(opt.rate_id)}
-                                            />
-                                            <div className="flex items-center gap-[6px]">
-                                                <span className="text-[13.5px] text-slate-800 font-medium ml-1">
-                                                    {opt.name} {opt.price !== "0" && `(€${(parseInt(opt.price, 10) / 100).toFixed(2)})`}
-                                                </span>
-                                            </div>
-                                        </label>
-                                    ))}
+                                    {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => {
+                                        // Map shipping method names to images
+                                        const getShippingImage = (methodName: string) => {
+                                            const name = methodName.toLowerCase();
+                                            if (name.includes('dhl')) return { src: '/ship/dhl.svg', width: 72, height: 16 };
+                                            if (name.includes('post')) return { src: '/ship/post.svg', width: 24, height: 24 };
+                                            return { src: '/ship/own.svg', width: 20, height: 20 }; // default image
+                                        };
+
+                                        const shippingImg = getShippingImage(opt.name);
+
+                                        return (
+                                            <label
+                                                key={opt.rate_id}
+                                                onClick={() => setShippingMethod(opt.rate_id)}
+                                                className="flex items-center gap-[14px] cursor-pointer group"
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="shipping"
+                                                    className="w-[18px] h-[18px] accent-[#313f8c]"
+                                                    value={opt.rate_id}
+                                                    checked={shippingMethod === opt.rate_id}
+                                                    onChange={() => setShippingMethod(opt.rate_id)}
+                                                />
+                                                <div className="flex items-center gap-[6px]">
+                                                    <Image
+                                                        src={shippingImg.src}
+                                                        alt={opt.name}
+                                                        width={shippingImg.width}
+                                                        height={shippingImg.height}
+                                                        className="object-contain"
+                                                    />
+                                                    <span className="text-[13.5px] text-slate-800 font-medium ml-1">
+                                                        {opt.name} {opt.price !== "0" && `(€${(parseInt(opt.price, 10) / 100).toFixed(2)})`}
+                                                    </span>
+                                                </div>
+                                            </label>
+                                        );
+                                    })}
 
                                     {(!apiCartData?.shipping_rates || apiCartData.shipping_rates.length === 0) && (
                                         <p className="text-xs text-slate-500 bg-slate-50 p-2 rounded-md border border-slate-100 italic">
