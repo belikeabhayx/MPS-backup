@@ -95,7 +95,9 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
     }
     setIsLoadingModels(true);
     fetchModelsByBrandAndCategoryAction(Number(selectedBrandId), Number(selectedCategoryId), lang)
-      .then(setModels)
+      .then((data) => {
+        setModels(data);
+      })
       .finally(() => setIsLoadingModels(false));
   }, [selectedBrandId, selectedCategoryId, lang]);
 
@@ -121,11 +123,19 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
       return;
     }
 
-    // Otherwise, redirect to the most specific category
-    let slug = "";
+    // Otherwise, redirect to the most specific category or model
     if (selectedModelId) {
-      slug = models?.find((m: Category) => m.id.toString() === selectedModelId)?.slug || "";
-    } else if (selectedCategoryId) {
+      const model = models?.find((m: Category) => m.id.toString() === selectedModelId);
+      if (model) {
+        // Redirect to model page
+        const modelHref = lang === 'en' ? `/model/${model.slug}` : `/${lang}/model/${model.slug}`;
+        router.push(modelHref);
+        return;
+      }
+    }
+
+    let slug = "";
+    if (selectedCategoryId) {
       slug = categories?.find((c: Category) => c.id.toString() === selectedCategoryId)?.slug || "";
     } else if (selectedBrandId) {
       slug = brands?.find((b: Brand) => b.id.toString() === selectedBrandId)?.slug || "";

@@ -1,4 +1,4 @@
-import { Category } from './types';
+import { Category, AttributeTerm } from './types';
 import { WP_API_URL, WC_API_BASE, getWcAuthHeader } from './config';
 import { resolveLanguage } from './language';
 
@@ -6,6 +6,49 @@ import { resolveLanguage } from './language';
 interface WcV3Product {
     id: number;
     categories: Array<{ id: number; name: string; slug: string; link: string }>;
+    attributes: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        options: string[];
+        option_ids?: number[];
+    }>;
+}
+
+/**
+ * Fetch attribute terms for a specific attribute (e.g. models)
+ */
+async function fetchAttributeTerms(attributeId: number, lang?: string, include?: number[]): Promise<AttributeTerm[]> {
+    try {
+        const language = await resolveLanguage(lang);
+        const authHeader = getWcAuthHeader();
+        
+        const params = new URLSearchParams({
+            per_page: '100',
+            hide_empty: 'true',
+            wpml_language: language
+        });
+
+        if (include && include.length > 0) {
+            params.set('include', include.join(','));
+        }
+
+        const url = `${WC_API_BASE}/products/attributes/${attributeId}/terms?${params.toString()}`;
+        const response = await fetch(url, {
+            headers: { Authorization: authHeader },
+            next: { revalidate: 86400 }
+        });
+
+        if (!response.ok) {
+            console.error(`Failed to fetch terms for attribute ${attributeId}:`, response.status);
+            return [];
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error(`Error fetching terms for attribute ${attributeId}:`, error);
+        return [];
+    }
 }
 
 // Categories are now filtered server-side via the wpml_language parameter in fetchCategories.
@@ -198,27 +241,77 @@ export async function fetchModelsByBrandAndCategory(brandId: number, categoryId:
 
         const products: WcV3Product[] = await response.json();
 
-        // Fetch all categories to determine parent-child relationships
+        // Extract model term IDs from "pa_model" attribute (ID 22) or attribute named "Model"
+        const presentModelIds = new Set<number>();
+        const modelNamesMap = new Map<number, string>();
+        
+        for (const product of products) {
+            // Find "pa_model" attribute or one named "Model" (case insensitive)
+            const modelAttr = product.attributes?.find(a => 
+                a.id === 22 || 
+                a.slug === 'pa_model' || 
+                a.name?.toLowerCase() === 'model' ||
+                a.name?.toLowerCase() === 'engine / model'
+            );
+
+            if (modelAttr && modelAttr.option_ids) {
+                modelAttr.option_ids.forEach((id, index) => {
+                    if (id) {
+                        presentModelIds.add(id);
+                        if (modelAttr.options?.[index]) {
+                            modelNamesMap.set(id, modelAttr.options[index]);
+                        }
+                    }
+                });
+            }
+        }
+
+        // If we found model IDs in attributes, fetch their full details (slugs, names)
+        if (presentModelIds.size > 0) {
+            const modelIdsArray = Array.from(presentModelIds);
+            const allModelTerms = await fetchAttributeTerms(22, lang, modelIdsArray);
+            
+            if (allModelTerms.length > 0) {
+                return allModelTerms.map(term => ({
+                    id: term.id,
+                    name: term.name,
+                    slug: term.slug,
+                    count: term.count,
+                    parent: categoryId,
+                }));
+            }
+
+            // Backup: if term fetch fails, use names from products
+            return modelIdsArray.map(id => ({
+                id,
+                name: modelNamesMap.get(id) || `Model ${id}`,
+                slug: (modelNamesMap.get(id) || id.toString()).toLowerCase().replace(/[\s/]+/g, '-').replace(/[^a-z0-9-]/g, ''),
+                count: 0,
+                parent: categoryId,
+            }));
+        }
+
+        // Fallback: original logic — extract child categories (models) that are children of the selected category
+        const fallbackMap = new Map<number, Category>();
+        
+        // Fetch all categories to determine parent-child relationships for fallback
         const allCategories = await fetchCategories(lang);
         const categoryMap = new Map<number, Category>();
-        
         for (const cat of allCategories) {
             categoryMap.set(cat.id, cat);
         }
 
-        // Extract child categories (models) that are children of the selected category
-        const modelMap = new Map<number, Category>();
         for (const product of products) {
             for (const cat of product.categories) {
                 const fullCat = categoryMap.get(cat.id);
                 // Include if this category is a child of the selected category
                 if (fullCat && fullCat.parent === categoryId) {
-                    modelMap.set(cat.id, fullCat);
+                    fallbackMap.set(cat.id, fullCat);
                 }
             }
         }
 
-        return Array.from(modelMap.values());
+        return Array.from(fallbackMap.values());
     } catch (error) {
         console.error(`Error fetching models for brand ${brandId} and category ${categoryId}:`, error);
         return [];
