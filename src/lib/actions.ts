@@ -304,6 +304,29 @@ export async function fetchModelsByBrandAndCategoryAction(brandId: number, categ
 }
 
 /**
+ * Fetches a single attribute term by its slug for a given attribute ID.
+ */
+export async function fetchAttributeTermBySlug(attributeId: number, slug: string, lang?: string): Promise<AttributeTerm | null> {
+    try {
+        const language = await resolveLanguage(lang);
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?slug=${slug}&wpml_language=${language}`, {
+            headers: getAuthHeaders(),
+            next: { revalidate: 86400 }
+        });
+
+        if (!response.ok) {
+            return null;
+        }
+
+        const terms: AttributeTerm[] = await response.json();
+        return terms.length > 0 ? terms[0] : null;
+    } catch (error) {
+        console.error(`Error fetching term for attribute ${attributeId} and slug ${slug}:`, error);
+        return null;
+    }
+}
+
+/**
  * Cached version of fetchAttributeTerms using unstable_cache
  * Cache for 24 hours (86400 seconds) with attribute and language-specific keys
  */

@@ -226,6 +226,7 @@ export async function fetchFeaturedProducts(
 export interface AttributeFilter {
     attribute: string;  // taxonomy slug, e.g. "pa_model"
     slug: string;       // term slug, e.g. "md21"
+    termId?: number;    // term ID, e.g. 123
 }
 
 // ─── Main Product Listing ─────────────────────────────────────────────────────
@@ -272,17 +273,19 @@ export async function fetchProducts(
         // Attribute filter — wc/v3 supports one attribute at a time
         if (attributeFilters.length > 0) {
             params.set('attribute', attributeFilters[0].attribute);
-            params.set('attribute_term', attributeFilters[0].slug);
+            if (attributeFilters[0].termId) {
+                params.set('attribute_term', attributeFilters[0].termId.toString());
+            } else if (attributeFilters[0].slug) {
+                params.set('attribute_term', attributeFilters[0].slug);
+            }
         }
 
-        const url = `${WC_API_BASE}/products?${params.toString()}`;
-        const response = await fetch(url, {
+        const response = await fetch(`${WC_API_BASE}/products?${params.toString()}`, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 60 },
+            next: { revalidate: 60 }
         });
 
         if (!response.ok) {
-            console.error(`Failed to fetch products: ${response.status}`);
             return { products: [], total: 0, totalPages: 0 };
         }
 

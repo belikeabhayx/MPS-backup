@@ -11,7 +11,7 @@ import ContactUs from '@/components/contactUs/ContactUs';
 import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import Footer from '@/components/footer/homeFooter'
 import { fetchProducts } from '@/lib/api/products'
-import { fetchBrands, fetchAttributeTerms } from '@/lib/actions'
+import { fetchBrands, fetchAttributeTerms, fetchAttributeTermBySlug } from '@/lib/actions'
 
 import { getDictionary } from '@/lib/i18n/getDictionary'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
@@ -55,6 +55,11 @@ const ModelPage = async (props: ModelPageProps) => {
         modelSlug = resolvedParams.slug[resolvedParams.slug.length - 1];
         // Try to find the model in the terms list for display purposes (name, count)
         currentModel = modelTerms.find(t => t.slug === modelSlug) || null;
+        
+        // If not in the cached terms, fetch it specifically by slug
+        if (!currentModel && modelSlug) {
+            currentModel = await fetchAttributeTermBySlug(MODEL_ATTRIBUTE_ID, modelSlug, lang);
+        }
     }
 
     const PER_PAGE = 12;
@@ -64,7 +69,11 @@ const ModelPage = async (props: ModelPageProps) => {
         undefined, // no category filter
         brandId, minPrice, maxPrice,
         orderBy, order,
-        modelSlug ? [{ attribute: MODEL_TAXONOMY, slug: modelSlug }] : [],
+        modelSlug ? [{ 
+            attribute: MODEL_TAXONOMY, 
+            slug: modelSlug,
+            termId: currentModel?.id 
+        }] : [],
         lang
     );
 
