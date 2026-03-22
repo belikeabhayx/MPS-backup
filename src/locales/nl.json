@@ -308,7 +308,7 @@
         "checkout": "Afrekenen",
         "deliveryIn": "Levering in 2 dagen",
         "freeShipping": "Je hebt gratis verzending ontgrendeld!",
-        "spendMore": "Besteed nog {amount} voor gratis verzending",
+        "spendMore": "Besteed nog {amount} voor <strong>gratis verzending</strong>",
         "yourShoppingCart": "Uw winkelwagen",
         "cartEmpty": "Uw winkelwagen is leeg. Vind de juiste filter voor uw motor!",
         "returnToShop": "Terug naar de winkel",

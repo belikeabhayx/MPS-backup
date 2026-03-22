@@ -260,7 +260,7 @@ export default function CartClient() {
                         </div>
 
                         {/* Table Header */}
-                        <div className="hidden md:grid grid-cols-12 gap-4 bg-[#f8f9fa] px-6 py-[18px] rounded-t-xl text-sm font-medium text-slate-800 border focus:outline-none border-b-0 border-slate-100">
+                        <div className="hidden md:grid grid-cols-12 gap-4 bg-[#f8f9fa] px-6 py-[18px] rounded-t-[8px] text-sm font-medium text-slate-800 border focus:outline-none border-b-0 border-slate-100">
                             <div className="col-span-6">{t?.product || "Product"}</div>
                             <div className="col-span-2 text-left pl-4">{t?.price || "Price"}</div>
                             <div className="col-span-2 text-center ml-2">{t?.quantity || "Quantity"}</div>
@@ -405,19 +405,25 @@ export default function CartClient() {
                             const progressPct = Math.min(100, (cartTotal / freeShippingThreshold!) * 100);
                             return (
                                 <div className="mb-[26px]">
-                                    <div className="flex items-center justify-end gap-[7px] mb-[10px]">
-                                        <Truck size={19} className="text-[#46a75f]" />
+                                    <div className="flex items-center justify-start gap-[8px] mb-[10px] text-[#1b9c4b]">
+                                        <Truck size={22} strokeWidth={2.2} className="shrink-0" />
                                         {remaining > 0 ? (
-                                            <span className="text-slate-700 text-[15px]">
-                                                {t?.spendMore?.replace('{amount}', `€${remaining.toFixed(2)}`) || `Spend €${remaining.toFixed(2)} more for free shipping`}
-                                            </span>
+                                            <span 
+                                                className="text-[16px] translate-y-[1px]"
+                                                dangerouslySetInnerHTML={{
+                                                    __html: t?.spendMore?.replace(
+                                                        '{amount}', 
+                                                        `<strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`
+                                                    ) || `Spend <strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to unlock <strong>free shipping</strong>`
+                                                }}
+                                            />
                                         ) : (
-                                            <span className="text-[#46a75f] font-bold text-[15px]">{t?.freeShipping || "🎉 You have free shipping!"}</span>
+                                            <span className="font-bold text-[16px] translate-y-[1px]">{t?.freeShipping || "🎉 You have free shipping!"}</span>
                                         )}
                                     </div>
-                                    <div className="w-full bg-[#eef8f3] rounded-full h-[10px] overflow-hidden">
+                                    <div className="w-full bg-[#edf7f1] rounded-full h-[10px] overflow-hidden relative">
                                         <div
-                                            className="bg-[#46a75f] h-[10px] rounded-full transition-all duration-500"
+                                            className="bg-[#1b9c4b] h-[10px] rounded-full transition-all duration-500 absolute left-0 top-0 bottom-0"
                                             style={{ width: `${progressPct}%` }}
                                         />
                                     </div>
@@ -426,7 +432,7 @@ export default function CartClient() {
                         })()}
 
                         {/* Cart Totals Box */}
-                        <div className="bg-[#f8f9fa] rounded-xl px-7 py-5 sticky top-4 border border-slate-100">
+                        <div className="bg-[#f8f9fa] rounded-[8px] px-7 py-5 sticky top-4 border border-slate-100">
                             <h2 className="text-[26px] font-serif text-slate-900 mb-6">{t?.cartTotals || "Cart Totals"}</h2>
 
                             <div className="flex justify-between items-center py-[14px] border-b border-slate-200 text-sm">

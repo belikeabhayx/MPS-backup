@@ -256,12 +256,30 @@ export async function fetchFreeShippingThreshold(lang?: string): Promise<number 
             const methods: Array<{
                 method_id: string;
                 enabled: boolean;
-                settings: { min_amount?: { value: string } };
+                settings: any;
             }> = await methodsRes.json();
 
+            // 1. Check native WooCommerce free_shipping method
             const freeShipping = methods.find(m => m.method_id === 'free_shipping' && m.enabled);
             if (freeShipping) {
                 const minAmount = parseFloat(freeShipping.settings?.min_amount?.value ?? '0');
+                if (minAmount > 0) return minAmount;
+            }
+
+            // 2. Check Flexible Shipping plugin (flexible_shipping_single, flexible_shipping)
+            const flexibleShipping = methods.find(m => {
+                if (!m.enabled || !m.settings) return false;
+                // Some versions use 'free_shipping' (yes/no) and 'free_shipping_cart_total'
+                const legacy = m.settings.free_shipping?.value === 'yes' && m.settings.free_shipping_cart_total?.value;
+                // Others use 'method_free_shipping' directly with the cart total
+                const current = m.settings.method_free_shipping?.value && parseFloat(m.settings.method_free_shipping.value) > 0;
+                return legacy || current;
+            });
+            
+            if (flexibleShipping) {
+                const val = flexibleShipping.settings.method_free_shipping?.value 
+                            || flexibleShipping.settings.free_shipping_cart_total?.value;
+                const minAmount = parseFloat(val);
                 if (minAmount > 0) return minAmount;
             }
         }

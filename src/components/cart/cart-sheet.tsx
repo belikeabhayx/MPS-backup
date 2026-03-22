@@ -16,7 +16,7 @@ import { useEffect, useState, useRef, useCallback } from "react"
 import { useParams } from "next/navigation"
 import { toast } from "sonner"
 import { Input } from "../ui/input"
-import { fetchLiveCartAction, applyCouponAction, fetchProductsAction } from "@/lib/actions"
+import { fetchLiveCartAction, applyCouponAction, fetchProductsAction, fetchFreeShippingThreshold } from "@/lib/actions"
 
 interface Dictionary {
     cart?: {
@@ -98,8 +98,11 @@ export default function CartSheet() {
 
     const t = dict?.cart
 
+    const [freeShippingThreshold, setFreeShippingThreshold] = useState<number | null>(null);
+
     useEffect(() => {
         setIsMounted(true)
+        fetchFreeShippingThreshold().then(setFreeShippingThreshold);
     }, [])
 
     const loadApiCart = useCallback(async (tokenOverride?: string) => {
@@ -190,9 +193,11 @@ export default function CartSheet() {
         ? parseInt(apiCartData.totals?.total_price || '0', 10) / (10 ** minorUnit) 
         : baseSubtotal
 
-    const freeShippingThreshold = 50;
-    const progress = Math.min(100, (total / freeShippingThreshold) * 100)
-    const remainingForFreeShipping = Math.max(0, freeShippingThreshold - total)
+    const cartTotalForShipping = apiCartData
+        ? parseInt(apiCartData.totals?.total_items || '0', 10) / (10 ** minorUnit)
+        : baseSubtotal;
+
+    const remainingForFreeShipping = freeShippingThreshold !== null ? Math.max(0, freeShippingThreshold - cartTotalForShipping) : 0;
 
 
     if (!isMounted) return null
@@ -209,15 +214,20 @@ export default function CartSheet() {
                 </SheetHeader>
 
                 {/* Free Shipping Banner */}
-                <div className="bg-[#2e3b84] px-6 py-3 text-white text-center items-center flex justify-center text-sm font-medium h-[29px] ">
-                    {remainingForFreeShipping > 0 ? (
-                        <span>
-                            {t?.spendMore?.replace('{amount}', new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(remainingForFreeShipping)) || `Spend ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(remainingForFreeShipping)} to unlock free shipping`}
-                        </span>
-                    ) : (
-                        <span>{t?.freeShipping || "You have unlocked free shipping!"}</span>
-                    )}
-                </div>
+                {freeShippingThreshold !== null && (
+                    <div className="bg-[#2e3b84] px-6 py-3 text-white text-center items-center flex justify-center text-sm font-medium h-[29px] ">
+                        {remainingForFreeShipping > 0 ? (
+                            <span dangerouslySetInnerHTML={{
+                                __html: t?.spendMore?.replace(
+                                    '{amount}', 
+                                    `<strong>€${remainingForFreeShipping.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`
+                                ) || `Spend <strong>€${remainingForFreeShipping.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to unlock <strong>free shipping</strong>`
+                            }} />
+                        ) : (
+                            <span dangerouslySetInnerHTML={{ __html: t?.freeShipping || "<strong>You have unlocked free shipping!</strong>" }} />
+                        )}
+                    </div>
+                )}
 
                 <div className="flex-1 overflow-y-auto scrollbar-minimal">
                     {items.length === 0 ? (

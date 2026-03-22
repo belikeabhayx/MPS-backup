@@ -308,7 +308,7 @@
         "checkout": "Checkout",
         "deliveryIn": "Delivery in 2 days",
         "freeShipping": "You have unlocked free shipping!",
-        "spendMore": "Spend {amount} to unlock free shipping",
+        "spendMore": "Spend {amount} to unlock <strong>free shipping</strong>",
         "yourShoppingCart": "Your Shopping Cart",
         "cartEmpty": "Your cart is currently empty. Start finding the correct filter for your engine!",
         "returnToShop": "Return to Shop",

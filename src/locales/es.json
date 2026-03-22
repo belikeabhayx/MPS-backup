@@ -308,7 +308,7 @@
         "checkout": "Pagar",
         "deliveryIn": "Entrega en 2 días",
         "freeShipping": "¡Has desbloqueado envío gratis!",
-        "spendMore": "Gasta {amount} más para obtener envío gratis",
+        "spendMore": "Gasta {amount} más para obtener <strong>envío gratis</strong>",
         "yourShoppingCart": "Tu carrito",
         "cartEmpty": "Tu carrito está vacío. ¡Encuentra el filtro correcto para tu motor!",
         "returnToShop": "Volver a la tienda",

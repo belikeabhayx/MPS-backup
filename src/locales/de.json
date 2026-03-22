@@ -308,7 +308,7 @@
         "checkout": "Zur Kasse",
         "deliveryIn": "Lieferung in 2 Tagen",
         "freeShipping": "Sie haben kostenlosen Versand freigeschaltet!",
-        "spendMore": "Geben Sie noch {amount} aus, um kostenlosen Versand zu erhalten",
+        "spendMore": "Geben Sie noch {amount} aus, um <strong>kostenlosen Versand</strong> zu erhalten",
         "yourShoppingCart": "Ihr Warenkorb",
         "cartEmpty": "Ihr Warenkorb ist derzeit leer. Finden Sie den richtigen Filter für Ihren Motor!",
         "returnToShop": "Zurück zum Shop",
