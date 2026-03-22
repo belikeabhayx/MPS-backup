@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Trash2, Minus, Plus, ShoppingCart } from "lucide-react"
+import { Trash2, Minus, Plus, ShoppingCart, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
     Sheet,
@@ -12,10 +12,11 @@ import {
     SheetClose
 } from "@/components/ui/sheet"
 import { useCartStore } from "@/store/useCartStore"
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef, useCallback } from "react"
 import { useParams } from "next/navigation"
 import { toast } from "sonner"
 import { Input } from "../ui/input"
+import { fetchLiveCartAction, applyCouponAction, fetchProductsAction } from "@/lib/actions"
 
 interface Dictionary {
     cart?: {
@@ -35,43 +36,6 @@ interface Dictionary {
     };
 }
 
-// Mock data for upsell
-const UPSELL_PRODUCTS = [
-    {
-        id: "upsell-1",
-        title: "Volvo Penta Zinc Anode | 855105",
-        price: 12.50,
-        image: "/images/upsell-1.png", // specific images might not exist, use placeholders or existing product images if known. 
-        // Using a placeholder approach or reused images for now. in real app valid images are needed.
-        // I will use a generic placeholder or reuse an existing one if I knew it.
-        // For now, I'll use a valid placeholder url if possible or just comments.
-        // Actually, I'll use a placeholder text if image fails or just omit image src to be safe or use a known one.
-        // Let's assume standard placeholder structure.
-        slug: "volvo-penta-zinc-anode-855105"
-    },
-    {
-        id: "upsell-2",
-        title: "Volvo Penta Zinc Anode | 855105",
-        price: 12.50,
-        image: "/images/upsell-2.png",
-        slug: "volvo-penta-zinc-anode-855105-2"
-    },
-    {
-        id: "upsell-3",
-        title: "Volvo Penta Zinc Anode | 855105",
-        price: 12.50,
-        image: "/images/upsell-3.png",
-        slug: "volvo-penta-zinc-anode-855105-3"
-    },
-    {
-        id: "upsell-4",
-        title: "Volvo Penta Zinc Anode | 855105",
-        price: 12.50,
-        image: "/images/upsell-4.png",
-        slug: "volvo-penta-zinc-anode-855105-4"
-    }
-]
-
 
 export default function CartSheet() {
     const { items, updateQuantity, removeFromCart, isOpen, closeCart } = useCartStore()
@@ -80,6 +44,18 @@ export default function CartSheet() {
     const params = useParams()
     const lang = (params?.locale as string) || 'en'
     const [dict, setDict] = useState<Dictionary>({})
+
+    const [apiCartData, setApiCartData] = useState<any>(null)
+    const [cartToken, setCartToken] = useState<string>(() => {
+        if (typeof window !== 'undefined') return localStorage.getItem('wc_cart_token') || '';
+        return '';
+    })
+    const [nonce, setNonce] = useState<string>('')
+    const [isCartLoading, setIsCartLoading] = useState(false)
+    const [couponLoading, setCouponLoading] = useState(false)
+    const [couponError, setCouponError] = useState<string | null>(null)
+    const [couponSuccess, setCouponSuccess] = useState<string | null>(null)
+    const [upsellProducts, setUpsellProducts] = useState<any[]>([])
 
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [isDragging, setIsDragging] = useState(false)
@@ -126,26 +102,97 @@ export default function CartSheet() {
         setIsMounted(true)
     }, [])
 
-    const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0)
-    // 21% VAT assumption from previous code or standard
-    const vat = subtotal * 0.21
-    // Total is subtotal (which usually includes tax in B2C or we add it? 
-    // The previous code had "DHL Standard (Inc. 21% VAT)" but subtotal was sum of prices.
-    // Let's assume prices include VAT for simplicity or follow the Image "Total".
-    // In image: Subtotal €79.62, VAT €9.62, Total €79.62. 
-    // This implies Subtotal INCLUDES VAT, and VAT line is just informative "Including VAT €9.62".
-    // Let's calculate VAT from the total if it's inclusive. VAT = Total - (Total / 1.21)
+    const loadApiCart = useCallback(async (tokenOverride?: string) => {
+        if (items.length === 0) return;
+        setIsCartLoading(true);
+        try {
+            const res = await fetchLiveCartAction(items, tokenOverride || cartToken || undefined);
+            if (res.success && res.data) {
+                const newToken = res.cartToken || '';
+                if (newToken) {
+                    setCartToken(newToken);
+                    localStorage.setItem('wc_cart_token', newToken);
+                }
+                setNonce(res.nonce || '');
+                setApiCartData(res.data);
+            }
+        } finally {
+            setIsCartLoading(false);
+        }
+    }, [items, cartToken]);
 
-    // However, looking at the image: Subtotal 79.62, Total 79.62. VAT 9.62.
-    // 79.62 - 70 = 9.62. So 70 + 9.62 = 79.62. 
-    // 9.62 / 70 = ~13.7% ? No.
-    // 9.62 / 79.62 = 0.12.
-    // Let's stick to the visual: Subtotal, VAT (informative), Total.
-    const calculatedVat = subtotal - (subtotal / 1.21); // Assuming 21% VAT included
+    useEffect(() => {
+        if (isMounted && isOpen) {
+            const timer = setTimeout(() => {
+                loadApiCart();
+            }, 500);
+            return () => clearTimeout(timer);
+        }
+    }, [isMounted, isOpen, items, loadApiCart]);
 
-    const freeShippingThreshold = 50; // Example threshold
-    const progress = Math.min(100, (subtotal / freeShippingThreshold) * 100)
-    const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotal)
+    useEffect(() => {
+        async function loadUpsell() {
+            try {
+                const res = await fetchProductsAction('', 1, 4, undefined, undefined, undefined, undefined, 'popularity', 'desc', lang);
+                if (res?.products && res.products.length > 0) {
+                    setUpsellProducts(res.products);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+        if (isOpen) {
+            loadUpsell();
+        }
+    }, [lang, isOpen]);
+
+    const handleApplyCoupon = async () => {
+        if (!couponCode.trim()) return;
+        if (!cartToken || !nonce) {
+            setCouponError("Cart session not ready. Please wait.");
+            return;
+        }
+        setCouponLoading(true);
+        setCouponError(null);
+        setCouponSuccess(null);
+        const res = await applyCouponAction(couponCode.trim(), cartToken, nonce, lang);
+        if (res.success) {
+            setCouponSuccess(`Coupon "${couponCode.trim()}" applied!`);
+            setCouponCode("");
+            if (res.cartToken) {
+                setCartToken(res.cartToken);
+                localStorage.setItem('wc_cart_token', res.cartToken);
+            }
+            if (res.nonce) setNonce(res.nonce);
+            await loadApiCart(res.cartToken);
+        } else {
+            setCouponError(res.error || "Invalid coupon code.");
+        }
+        setCouponLoading(false);
+    }
+
+    const baseSubtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0)
+    const minorUnit = apiCartData?.totals?.currency_minor_unit ?? 2
+    
+    const subtotal = apiCartData 
+        ? parseInt(apiCartData.totals?.total_items || '0', 10) / (10 ** minorUnit) 
+        : baseSubtotal
+
+    const calculatedVat = apiCartData 
+        ? parseInt(apiCartData.totals?.total_tax || '0', 10) / (10 ** minorUnit) 
+        : (baseSubtotal - (baseSubtotal / 1.21))
+
+    const discount = apiCartData?.totals?.total_discount 
+        ? parseInt(apiCartData.totals.total_discount, 10) / (10 ** minorUnit) 
+        : 0
+
+    const total = apiCartData 
+        ? parseInt(apiCartData.totals?.total_price || '0', 10) / (10 ** minorUnit) 
+        : baseSubtotal
+
+    const freeShippingThreshold = 50;
+    const progress = Math.min(100, (total / freeShippingThreshold) * 100)
+    const remainingForFreeShipping = Math.max(0, freeShippingThreshold - total)
 
 
     if (!isMounted) return null
@@ -272,15 +319,35 @@ export default function CartSheet() {
                                     onMouseUp={handleMouseUp}
                                     onMouseMove={handleMouseMove}
                                 >
-                                    {UPSELL_PRODUCTS.map((product) => (
+                                    {upsellProducts.map((product: any) => (
                                         <div key={product.id} className="flex flex-col gap-2 shrink-0 min-w-[120px] w-[120px] group cursor-pointer">
                                             <div className="relative bg-[#F4F4F5] border border-slate-200 rounded-[10px] flex items-center justify-center overflow-hidden transition-all group-hover:border-[#2e3b84]">
-                                                <button className="absolute top-[5px] left-[78px] bg-[#2e3b84] text-white w-[36px] h-[36px] flex items-center justify-center rounded-bl-[10px] z-10 transition-colors hover:bg-[#232d66] rounded-[8px]">
+                                                <button 
+                                                    onClick={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        const p = {
+                                                            id: product.id.toString(),
+                                                            title: product.title || product.name,
+                                                            price: parseFloat(product.price),
+                                                            image: product.image || (product.images && product.images.length > 0 ? product.images[0] : '/placeholder.png'),
+                                                            slug: product.slug,
+                                                            stockQuantity: product.stockQuantity ?? null
+                                                        };
+                                                        if (p.stockQuantity !== null && p.stockQuantity <= 0) {
+                                                            toast.error("Product is out of stock.");
+                                                            return;
+                                                        }
+                                                        useCartStore.getState().addToCart(p);
+                                                        toast.success("Added to cart");
+                                                    }}
+                                                    className="absolute top-[5px] left-[78px] bg-[#2e3b84] text-white w-[36px] h-[36px] flex items-center justify-center rounded-bl-[10px] z-10 transition-colors hover:bg-[#232d66] rounded-[8px]"
+                                                >
                                                     <Plus size={16} />
                                                 </button>
                                                 <div className="relative p-3 flex items-center justify-center h-[120px] w-[120px] rounded-[8px]">
                                                     <Image 
-                                                        src={product.image} 
+                                                        src={product.image || (product.images && product.images.length > 0 ? product.images[0] : '/placeholder.png')} 
                                                         alt={product.title} 
                                                         fill 
                                                         draggable={false}
@@ -298,16 +365,26 @@ export default function CartSheet() {
 
 
                             {/* Coupon Section */}
-                            <div className="bg-[#F7F8FB] p-4 rounded-[8px] flex justify-center items-center gap-2 w-[387px] h-[61px]">
-                                <Input
-                                    placeholder="Enter coupon code"
-                                    className="bg-white border-dashed border border-black/5 h-9 text-sm rounded-[8px]"
-                                    value={couponCode}
-                                    onChange={(e) => setCouponCode(e.target.value)}
-                                />
-                                <Button className="bg-[#2e3b84] hover:bg-[#232d66] h-9 text-xs px-4 rounded-[8px]">
-                                    Apply
-                                </Button>
+                            <div className="bg-[#F7F8FB] p-4 rounded-[8px] flex flex-col justify-center items-start gap-2 w-[387px] min-h-[61px]">
+                                <div className="flex w-full gap-2">
+                                    <Input
+                                        placeholder="Enter coupon code"
+                                        className="bg-white border-dashed border border-black/5 h-9 text-sm rounded-[8px] flex-1"
+                                        value={couponCode}
+                                        onChange={(e) => setCouponCode(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                handleApplyCoupon();
+                                            }
+                                        }}
+                                    />
+                                    <Button onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()} className="bg-[#2e3b84] hover:bg-[#232d66] h-9 text-xs px-4 rounded-[8px] w-[70px]">
+                                        {couponLoading ? <Loader2 size={16} className="animate-spin" /> : "Apply"}
+                                    </Button>
+                                </div>
+                                {couponError && <p className="text-red-500 text-[11px] leading-tight m-0">{couponError}</p>}
+                                {couponSuccess && <p className="text-green-600 text-[11px] leading-tight m-0">{couponSuccess}</p>}
                             </div>
 
                         </div>
@@ -321,13 +398,19 @@ export default function CartSheet() {
                             <span className="font-medium text-slate-900">{t?.subtotal || "Subtotal"}</span>
                             <span className="font-medium text-slate-700">€{subtotal.toFixed(2)}</span>
                         </div>
+                        {discount > 0 && (
+                            <div className="flex justify-between items-center text-sm text-green-600">
+                                <span className="font-medium">Discount</span>
+                                <span className="font-medium">-€{discount.toFixed(2)}</span>
+                            </div>
+                        )}
                         <div className="flex justify-between items-center text-sm">
                             <span className="font-medium text-slate-900">{t?.vat || "VAT"}</span>
                             <span className="font-medium text-slate-700">€{calculatedVat.toFixed(2)}</span>
                         </div>
                         <div className="flex justify-between items-center text-lg mt-2 pt-2 border-t border-slate-200">
                             <span className="font-bold text-slate-900">{t?.total || "Total"}</span>
-                            <span className="font-bold text-slate-900">€{subtotal.toFixed(2)}</span>
+                            <span className="font-bold text-slate-900">€{total.toFixed(2)}</span>
                         </div>
 
                         <div className="flex gap-3 mt-4">
