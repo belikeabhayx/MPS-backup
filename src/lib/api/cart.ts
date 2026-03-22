@@ -119,6 +119,19 @@ export async function fetchLiveCart(
             if (!updateRes.ok) {
                 const err = await updateRes.json();
                 console.error("Update customer error:", err);
+                // Extract detailed field-specific errors if available (e.g., "The provided postcode / ZIP is not valid")
+                let fieldErrors: Record<string, string> = {};
+                if (err.data?.params) {
+                    Object.entries(err.data.params).forEach(([key, val]) => {
+                        if (typeof val === 'string') fieldErrors[key] = val;
+                    });
+                }
+                return { 
+                    success: false, 
+                    data: null, 
+                    error: err?.message || 'Failed to update address.',
+                    errors: Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined
+                };
             }
         }
 

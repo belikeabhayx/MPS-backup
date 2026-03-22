@@ -12,6 +12,7 @@ import { fetchProducts } from "./api/products";
 import { resolveLanguage } from "./api/language";
 import { getAuthHeaders, getWooCommerceUrl } from "./api/auth";
 import { CartItem } from "@/store/useCartStore";
+import { formatPostcode } from "./utils";
 const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
 
 // ─── Payment Method Titles ────────────────────────────────────────────────────
@@ -406,6 +407,7 @@ export interface PlaceOrderResult {
     paymentMethod?: string;  // the WC payment_method id saved on the order
     paymentUrl?: string;     // the WooCommerce-provided redirect URL (Mollie / gateway)
     error?: string;
+    errors?: Record<string, string>; // Field-specific errors (e.g., billing_address: "Postcode invalid")
 }
 
 interface CartItemInput {
@@ -458,22 +460,6 @@ export async function placeOrder(formData: FormData, lang?: string): Promise<Pla
         }
 
         const rawCountry = get('country') || 'NL';
-
-        // Helper to format postcode to satisfy WooCommerce strict validation
-        const formatPostcode = (postcode: string, countryCode: string) => {
-            if (!postcode) return '';
-            const clean = postcode.toUpperCase().trim();
-            // WooCommerce often expects NL postcodes to have a space (e.g., '1234 AB') or no space ('1234AB') depending on settings.
-            // But if the user types '1234ab', WC sometimes rejects it due to case or spacing.
-            if (countryCode === 'NL') {
-                // Remove all spaces, then re-add one space before the last two letters
-                const compressed = clean.replace(/\s+/g, '');
-                if (compressed.length >= 6 && /^[0-9]{4}[A-Z]{2}$/i.test(compressed)) {
-                    return `${compressed.substring(0, 4)} ${compressed.substring(4)}`.toUpperCase();
-                }
-            }
-            return clean;
-        };
 
         const billing = {
             first_name: get('first_name'),
@@ -538,7 +524,22 @@ export async function placeOrder(formData: FormData, lang?: string): Promise<Pla
 
         if (!response.ok) {
             console.error('Store API checkout error:', result);
-            return { success: false, error: result?.message || 'Failed to place order.' };
+            
+            // Extract detailed field-specific errors if available (e.g., "The provided postcode / ZIP is not valid")
+            let fieldErrors: Record<string, string> = {};
+            if (result.data?.params) {
+                Object.entries(result.data.params).forEach(([key, val]) => {
+                    if (typeof val === 'string') {
+                        fieldErrors[key] = val;
+                    }
+                });
+            }
+
+            return { 
+                success: false, 
+                error: result?.message || 'Failed to place order.',
+                errors: Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined
+            };
         }
 
         const redirectUrl: string | undefined =

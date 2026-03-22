@@ -4,9 +4,12 @@ import React, { useEffect, useState, useTransition, useCallback, useRef } from "
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
-import { Loader2, ShoppingBag, ShoppingCart, Trash2, Minus, Plus, AlertCircle, CreditCard } from "lucide-react";
+import { Loader2, ShoppingBag, ShoppingCart, Trash2, Minus, Plus, AlertCircle } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { placeOrder, fetchCurrentCustomer, fetchLiveCartAction } from "@/lib/actions";
+import { subscribeToNewsletter } from "@/components/updates/actions";
+import { formatPostcode } from "@/lib/utils";
+import { toast } from "sonner";
 
 interface Dictionary {
     checkout?: {
@@ -75,10 +78,11 @@ const COUNTRY_CODES: Record<string, string> = {
 
 function Field({
     label, name, type = "text", placeholder = "", required = false,
-    value, onChange,
+    value, onChange, error
 }: {
     label: string; name: string; type?: string; placeholder?: string;
     required?: boolean; value?: string; onChange?: (v: string) => void;
+    error?: string;
 }) {
     return (
         <div className="flex flex-col gap-1.5">
@@ -93,8 +97,17 @@ function Field({
                 placeholder={placeholder}
                 value={value}
                 onChange={onChange ? (e) => onChange(e.target.value) : undefined}
-                className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white transition-all"
+                className={`w-full border rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 bg-white transition-all ${
+                    error 
+                    ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
+                    : "border-slate-200 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84]"
+                }`}
             />
+            {error && (
+                <span className="text-xs text-red-500 font-medium">
+                    {error}
+                </span>
+            )}
         </div>
     );
 }
@@ -199,6 +212,7 @@ export default function CheckoutClient() {
     const [acceptTerms, setAcceptTerms] = useState(false);
     const [acceptNewsletter, setAcceptNewsletter] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
     const [checkoutId, setCheckoutId] = useState<string>("");
 
     useEffect(() => {
@@ -286,14 +300,16 @@ export default function CheckoutClient() {
 
         setIsCartLoading(true);
 
+        const currentCountryCode = COUNTRY_CODES[currentCountry] || 'NL';
+
         const shippingAddress = {
             first_name: currentFormData.first_name,
             last_name: currentFormData.last_name,
             company: currentCustomerType === 'business' ? currentFormData.company : '',
             address_1: currentFormData.address_1,
             city: currentFormData.city,
-            postcode: currentFormData.postcode,
-            country: COUNTRY_CODES[currentCountry] || 'NL',
+            postcode: formatPostcode(currentFormData.postcode, currentCountryCode),
+            country: currentCountryCode,
         };
 
         const billingAddress = currentBillingOption === 'same' 
@@ -308,8 +324,8 @@ export default function CheckoutClient() {
                 company: currentCustomerType === 'business' ? currentFormData.company : '',
                 address_1: currentFormData.billing_address_1 || currentFormData.address_1,
                 city: currentFormData.billing_city || currentFormData.city,
-                postcode: currentFormData.billing_postcode || currentFormData.postcode,
-                country: COUNTRY_CODES[currentCountry] || 'NL',
+                postcode: formatPostcode(currentFormData.billing_postcode || currentFormData.postcode, currentCountryCode),
+                country: currentCountryCode,
                 email: currentFormData.email,
                 phone: currentFormData.phone,
             };
@@ -331,6 +347,7 @@ export default function CheckoutClient() {
             }
             
             setApiCartData(res.data);
+            setFieldErrors({}); // Clear any previous sync errors
 
             // Auto-select first options if none chosen
             if (!currentShippingMethod && res.data.shipping_rates?.[0]?.shipping_rates?.length > 0) {
@@ -339,6 +356,8 @@ export default function CheckoutClient() {
             if (!paymentMethodRef.current && res.data.payment_methods?.length > 0) {
                 setPaymentMethod(res.data.payment_methods[0]);
             }
+        } else if (res.errors) {
+            setFieldErrors(res.errors);
         }
         setIsCartLoading(false);
     }, [items]); // Stable: only re-create if items in Zustand cart change
@@ -440,6 +459,7 @@ export default function CheckoutClient() {
         }
 
         setError(null);
+        setFieldErrors({});
 
         const formData = new FormData(e.currentTarget);
 
@@ -462,6 +482,21 @@ export default function CheckoutClient() {
         formData.set("payment_method_id", paymentMethod);
 
         startTransition(async () => {
+            // Handle newsletter subscription if checked
+            if (acceptNewsletter && formDataVal.email) {
+                const newsletterFormData = new FormData();
+                newsletterFormData.set('email', formDataVal.email);
+                subscribeToNewsletter(null, newsletterFormData).then(res => {
+                    if (res.success) {
+                        toast.success("Subscribed to newsletter successfully!");
+                    } else if (res.error) {
+                        toast.error(res.error);
+                    }
+                }).catch(err => {
+                    console.error("Newsletter subscription error:", err);
+                });
+            }
+
             const result = await placeOrder(formData);
             if (result.success && result.orderId) {
                 clearCart();
@@ -488,6 +523,9 @@ export default function CheckoutClient() {
                 }
             } else {
                 setError(result.error ?? "Something went wrong. Please try again.");
+                if (result.errors) {
+                    setFieldErrors(result.errors);
+                }
             }
         });
     }
@@ -543,13 +581,13 @@ export default function CheckoutClient() {
                                 {/* Form fields */}
                                 <div className="space-y-4">
                                     <div className="grid grid-cols-2 gap-4">
-                                        <Field label={t?.firstName || "First name"} name="first_name" placeholder={t?.firstName || "First name"} required value={formDataVal.first_name} onChange={(v) => handleFieldChange("first_name", v)} />
-                                        <Field label={t?.lastName || "Last name"} name="last_name" placeholder={t?.lastName || "Last name"} required value={formDataVal.last_name} onChange={(v) => handleFieldChange("last_name", v)} />
+                                        <Field label={t?.firstName || "First name"} name="first_name" placeholder={t?.firstName || "First name"} required value={formDataVal.first_name} onChange={(v) => handleFieldChange("first_name", v)} error={fieldErrors.first_name} />
+                                        <Field label={t?.lastName || "Last name"} name="last_name" placeholder={t?.lastName || "Last name"} required value={formDataVal.last_name} onChange={(v) => handleFieldChange("last_name", v)} error={fieldErrors.last_name} />
                                     </div>
 
                                     {/* Company — only for business */}
                                     {customerType === "business" && (
-                                        <Field label={t?.companyName || "Company name"} name="company" placeholder={t?.companyName || "Company name"} required value={formDataVal.company} onChange={(v) => handleFieldChange("company", v)} />
+                                        <Field label={t?.companyName || "Company name"} name="company" placeholder={t?.companyName || "Company name"} required value={formDataVal.company} onChange={(v) => handleFieldChange("company", v)} error={fieldErrors.company} />
                                     )}
 
                                     {/* Country */}
@@ -562,7 +600,11 @@ export default function CheckoutClient() {
                                                 id="country_select"
                                                 value={country}
                                                 onChange={(e) => setCountry(e.target.value)}
-                                                className="w-full appearance-none border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white pr-10"
+                                                className={`w-full appearance-none border rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 bg-white pr-10 ${
+                                                    fieldErrors.country 
+                                                    ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
+                                                    : "border-slate-200 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84]"
+                                                }`}
                                             >
                                                 <option value="">{t?.selectCountry || "Select your country"}</option>
                                                 {COUNTRIES.map((c) => (
@@ -571,6 +613,7 @@ export default function CheckoutClient() {
                                             </select>
                                             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">▼</span>
                                         </div>
+                                        {fieldErrors.country && <span className="text-xs text-red-500 font-medium">{fieldErrors.country}</span>}
                                     </div>
 
                                     {/* Street address */}
@@ -584,20 +627,33 @@ export default function CheckoutClient() {
                                                 name="address_1"
                                                 required
                                                 placeholder={t?.enterStreet || "Enter street address"}
-                                                className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white pr-10"
+                                                className={`w-full border rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 bg-white pr-10 ${
+                                                    fieldErrors.address_1 || (fieldErrors.shipping_address && fieldErrors.shipping_address.toLowerCase().includes('street'))
+                                                    ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
+                                                    : "border-slate-200 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84]"
+                                                }`}
                                                 value={formDataVal.address_1}
                                                 onChange={(e) => handleFieldChange("address_1", e.target.value)}
                                             />
                                             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">▼</span>
                                         </div>
+                                        {fieldErrors.address_1 && <span className="text-xs text-red-500 font-medium">{fieldErrors.address_1}</span>}
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-4">
-                                        <Field label={t?.postcode || "Postcode / Zip"} name="postcode" placeholder={t?.postcode || "Postcode/Zip"} required value={formDataVal.postcode} onChange={(v) => handleFieldChange("postcode", v)} />
-                                        <Field label={t?.city || "Town / City"} name="city" placeholder={t?.city || "Town/City"} required value={formDataVal.city} onChange={(v) => handleFieldChange("city", v)} />
+                                        <Field 
+                                            label={t?.postcode || "Postcode / Zip"} 
+                                            name="postcode" 
+                                            placeholder={t?.postcode || "Postcode/Zip"} 
+                                            required 
+                                            value={formDataVal.postcode} 
+                                            onChange={(v) => handleFieldChange("postcode", v)} 
+                                            error={fieldErrors.postcode || (fieldErrors.shipping_address && fieldErrors.shipping_address.toLowerCase().includes('postcode') ? fieldErrors.shipping_address : undefined)} 
+                                        />
+                                        <Field label={t?.city || "Town / City"} name="city" placeholder={t?.city || "Town/City"} required value={formDataVal.city} onChange={(v) => handleFieldChange("city", v)} error={fieldErrors.city} />
                                     </div>
 
-                                    <Field label={t?.email || "E-mail"} name="email" type="email" placeholder={t?.email || "Enter your e-mail address"} required value={formDataVal.email} onChange={(v) => handleFieldChange("email", v)} />
+                                    <Field label={t?.email || "E-mail"} name="email" type="email" placeholder={t?.email || "Enter your e-mail address"} required value={formDataVal.email} onChange={(v) => handleFieldChange("email", v)} error={fieldErrors.email} />
 
                                     {/* Phone with tooltip */}
                                     <div className="flex flex-col gap-1.5">
@@ -613,10 +669,15 @@ export default function CheckoutClient() {
                                             name="phone"
                                             type="tel"
                                             placeholder={t?.phone || "Enter your mobile number"}
-                                            className="w-full border border-slate-200 rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84] bg-white"
+                                            className={`w-full border rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 bg-white ${
+                                                fieldErrors.phone 
+                                                ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
+                                                : "border-slate-200 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84]"
+                                            }`}
                                             value={formDataVal.phone}
                                             onChange={(e) => handleFieldChange("phone", e.target.value)}
                                         />
+                                        {fieldErrors.phone && <span className="text-xs text-red-500 font-medium">{fieldErrors.phone}</span>}
                                     </div>
                                 </div>
                             </div>
@@ -673,13 +734,20 @@ export default function CheckoutClient() {
                                     {billingOption === "different" && (
                                         <div className="pt-2 space-y-4 border-t border-slate-100 mt-2">
                                             <div className="grid grid-cols-2 gap-4">
-                                                <Field label={t?.firstName || "First name"} name="billing_first_name" placeholder={t?.firstName || "First name"} value={formDataVal.billing_first_name} onChange={(v) => handleFieldChange("billing_first_name", v)} />
-                                                <Field label={t?.lastName || "Last name"} name="billing_last_name" placeholder={t?.lastName || "Last name"} value={formDataVal.billing_last_name} onChange={(v) => handleFieldChange("billing_last_name", v)} />
+                                                <Field label={t?.firstName || "First name"} name="billing_first_name" placeholder={t?.firstName || "First name"} value={formDataVal.billing_first_name} onChange={(v) => handleFieldChange("billing_first_name", v)} error={fieldErrors.billing_first_name} />
+                                                <Field label={t?.lastName || "Last name"} name="billing_last_name" placeholder={t?.lastName || "Last name"} value={formDataVal.billing_last_name} onChange={(v) => handleFieldChange("billing_last_name", v)} error={fieldErrors.billing_last_name} />
                                             </div>
-                                            <Field label={t?.streetAddress || "Street Address"} name="billing_address_1" placeholder={t?.enterStreet || "Enter street address"} value={formDataVal.billing_address_1} onChange={(v) => handleFieldChange("billing_address_1", v)} />
+                                            <Field label={t?.streetAddress || "Street Address"} name="billing_address_1" placeholder={t?.enterStreet || "Enter street address"} value={formDataVal.billing_address_1} onChange={(v) => handleFieldChange("billing_address_1", v)} error={fieldErrors.billing_address_1 || (fieldErrors.billing_address && fieldErrors.billing_address.toLowerCase().includes('street') ? fieldErrors.billing_address : undefined)} />
                                             <div className="grid grid-cols-2 gap-4">
-                                                <Field label={t?.postcode || "Postcode / Zip"} name="billing_postcode" placeholder={t?.postcode || "Postcode/Zip"} value={formDataVal.billing_postcode} onChange={(v) => handleFieldChange("billing_postcode", v)} />
-                                                <Field label={t?.city || "Town / City"} name="billing_city" placeholder={t?.city || "Town/City"} value={formDataVal.billing_city} onChange={(v) => handleFieldChange("billing_city", v)} />
+                                                <Field 
+                                                    label={t?.postcode || "Postcode / Zip"} 
+                                                    name="billing_postcode" 
+                                                    placeholder={t?.postcode || "Postcode/Zip"} 
+                                                    value={formDataVal.billing_postcode} 
+                                                    onChange={(v) => handleFieldChange("billing_postcode", v)} 
+                                                    error={fieldErrors.billing_postcode || (fieldErrors.billing_address && fieldErrors.billing_address.toLowerCase().includes('postcode') ? fieldErrors.billing_address : undefined)} 
+                                                />
+                                                <Field label={t?.city || "Town / City"} name="billing_city" placeholder={t?.city || "Town/City"} value={formDataVal.billing_city} onChange={(v) => handleFieldChange("billing_city", v)} error={fieldErrors.billing_city} />
                                             </div>
                                         </div>
                                     )}
@@ -935,9 +1003,11 @@ export default function CheckoutClient() {
 
                                 {/* Checkboxes */}
                                 <div className="mt-4 space-y-2">
-                                    <label className="flex items-start gap-2.5 cursor-pointer">
+                                    <label 
+                                        onClick={() => setAcceptTerms(!acceptTerms)}
+                                        className="flex items-start gap-2.5 cursor-pointer"
+                                    >
                                         <div
-                                            onClick={() => setAcceptTerms(!acceptTerms)}
                                             className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center mt-0.5 transition-colors ${acceptTerms ? "border-[#2e3b84] bg-[#2e3b84]" : "border-slate-300"
                                                 }`}
                                         >
@@ -948,9 +1018,11 @@ export default function CheckoutClient() {
                                         </span>
                                     </label>
 
-                                    <label className="flex items-start gap-2.5 cursor-pointer">
+                                    <label 
+                                        onClick={() => setAcceptNewsletter(!acceptNewsletter)}
+                                        className="flex items-start gap-2.5 cursor-pointer"
+                                    >
                                         <div
-                                            onClick={() => setAcceptNewsletter(!acceptNewsletter)}
                                             className={`w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center mt-0.5 transition-colors ${acceptNewsletter ? "border-[#2e3b84] bg-[#2e3b84]" : "border-slate-300"
                                                 }`}
                                         >
