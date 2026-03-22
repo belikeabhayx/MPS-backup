@@ -12,9 +12,10 @@ import {
     SheetClose
 } from "@/components/ui/sheet"
 import { useCartStore } from "@/store/useCartStore"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useParams } from "next/navigation"
 import { toast } from "sonner"
+import { Input } from "../ui/input"
 
 interface Dictionary {
     cart?: {
@@ -80,6 +81,41 @@ export default function CartSheet() {
     const lang = (params?.locale as string) || 'en'
     const [dict, setDict] = useState<Dictionary>({})
 
+    const scrollContainerRef = useRef<HTMLDivElement>(null)
+    const [isDragging, setIsDragging] = useState(false)
+    const [startX, setStartX] = useState(0)
+    const [scrollLeftState, setScrollLeftState] = useState(0)
+
+    useEffect(() => {
+        const el = scrollContainerRef.current
+        if (!el) return
+
+        const onWheel = (e: WheelEvent) => {
+            if (e.deltaY === 0) return
+            e.preventDefault()
+            el.scrollLeft += e.deltaY
+        }
+        
+        el.addEventListener('wheel', onWheel, { passive: false })
+        return () => el.removeEventListener('wheel', onWheel)
+    }, [isOpen, isMounted])
+
+    const handleMouseDown = (e: React.MouseEvent) => {
+        if (!scrollContainerRef.current) return
+        setIsDragging(true)
+        setStartX(e.pageX - scrollContainerRef.current.offsetLeft)
+        setScrollLeftState(scrollContainerRef.current.scrollLeft)
+    }
+    const handleMouseLeave = () => setIsDragging(false)
+    const handleMouseUp = () => setIsDragging(false)
+    const handleMouseMove = (e: React.MouseEvent) => {
+        if (!isDragging || !scrollContainerRef.current) return
+        e.preventDefault()
+        const x = e.pageX - scrollContainerRef.current.offsetLeft
+        const walk = (x - startX) * 2
+        scrollContainerRef.current.scrollLeft = scrollLeftState - walk
+    }
+
     useEffect(() => {
         import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
     }, [lang])
@@ -126,7 +162,7 @@ export default function CartSheet() {
                 </SheetHeader>
 
                 {/* Free Shipping Banner */}
-                <div className="bg-[#2e3b84] px-6 py-3 text-white text-center text-sm font-medium">
+                <div className="bg-[#2e3b84] px-6 py-3 text-white text-center items-center flex justify-center text-sm font-medium h-[29px] ">
                     {remainingForFreeShipping > 0 ? (
                         <span>
                             {t?.spendMore?.replace('{amount}', new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(remainingForFreeShipping)) || `Spend ${new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' }).format(remainingForFreeShipping)} to unlock free shipping`}
@@ -134,16 +170,9 @@ export default function CartSheet() {
                     ) : (
                         <span>{t?.freeShipping || "You have unlocked free shipping!"}</span>
                     )}
-                    {/* Progress bar visual - Custom simplified version */}
-                    <div className="w-full bg-[#465293] h-1.5 rounded-full mt-2 overflow-hidden">
-                        <div
-                            className="bg-white h-full rounded-full transition-all duration-500"
-                            style={{ width: `${progress}%` }}
-                        />
-                    </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto">
+                <div className="flex-1 overflow-y-auto scrollbar-minimal">
                     {items.length === 0 ? (
                         <div className="flex flex-col items-center justify-center h-full text-center space-y-4 p-6">
                             <div className="bg-slate-50 p-6 rounded-full">
@@ -174,12 +203,12 @@ export default function CartSheet() {
                                         </button>
 
                                         {/* Image */}
-                                        <div className="relative w-20 h-20 shrink-0 border border-slate-100 rounded-[8px] bg-white p-2">
+                                        <div className="relative w-20 h-20 shrink-0 border border-[#0000001A] rounded-[8px] bg-white p-2">
                                             <Image
                                                 src={item.image}
                                                 alt={item.title}
                                                 fill
-                                                className="object-contain"
+                                                className="object-contain rounded-[8px]"
                                             />
                                         </div>
 
@@ -231,42 +260,55 @@ export default function CartSheet() {
                             </div>
 
                             {/* Upsell Section */}
-                            {/* Upsell Section (Commented Out)
                             <div className="pt-4">
-                                <h3 className="font-medium text-slate-900 mb-4">You may also like</h3>
+                                <h3 className="font-medium text-slate-900 mb-4 font-satoshi text-[18px]">You may also like</h3>
                                 <div className="grid grid-cols-2 gap-3 overflow-x-auto pb-2 scrollbar-hide">
                                 </div>
-                                <div className="flex gap-3 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide">
+                                <div 
+                                    ref={scrollContainerRef}
+                                    className={`flex gap-3 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide select-none ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                                    onMouseDown={handleMouseDown}
+                                    onMouseLeave={handleMouseLeave}
+                                    onMouseUp={handleMouseUp}
+                                    onMouseMove={handleMouseMove}
+                                >
                                     {UPSELL_PRODUCTS.map((product) => (
-                                        <div key={product.id} className="min-w-[120px] w-[120px] bg-slate-50 rounded-lg p-3 flex flex-col gap-2 shrink-0">
-                                            <div className="relative w-full aspect-square bg-white rounded-md p-1">
-                                                <div className="absolute top-1 right-1 bg-[#2e3b84] text-white p-0.5 rounded text-[8px] flex items-center justify-center w-5 h-5">
-                                                    <Plus size={10} />
+                                        <div key={product.id} className="flex flex-col gap-2 shrink-0 min-w-[120px] w-[120px] group cursor-pointer">
+                                            <div className="relative bg-[#F4F4F5] border border-slate-200 rounded-[10px] flex items-center justify-center overflow-hidden transition-all group-hover:border-[#2e3b84]">
+                                                <button className="absolute top-[5px] left-[78px] bg-[#2e3b84] text-white w-[36px] h-[36px] flex items-center justify-center rounded-bl-[10px] z-10 transition-colors hover:bg-[#232d66] rounded-[8px]">
+                                                    <Plus size={16} />
+                                                </button>
+                                                <div className="relative p-3 flex items-center justify-center h-[120px] w-[120px] rounded-[8px]">
+                                                    <Image 
+                                                        src={product.image} 
+                                                        alt={product.title} 
+                                                        fill 
+                                                        draggable={false}
+                                                        className="object-contain mix-blend-multiply drop-shadow-sm pointer-events-none" 
+                                                    />
                                                 </div>
-
-                                                <div className="w-full h-full flex items-center justify-center text-xs text-slate-300">Img</div>
                                             </div>
                                             <div>
-                                                <p className="text-[10px] leading-tight text-slate-700 line-clamp-2 mb-1">{product.title}</p>
+                                                <p className="text-[11px] leading-[1.3] text-slate-800 font-medium line-clamp-2">{product.title}</p>
                                             </div>
                                         </div>
                                     ))}
                                 </div>
                             </div>
-                            */}
+
 
                             {/* Coupon Section */}
-                            {/* <div className="bg-slate-50 p-4 rounded-lg flex gap-2">
+                            <div className="bg-[#F7F8FB] p-4 rounded-[8px] flex justify-center items-center gap-2 w-[387px] h-[61px]">
                                 <Input
                                     placeholder="Enter coupon code"
-                                    className="bg-white border-slate-200 h-9 text-sm"
+                                    className="bg-white border-dashed border border-black/5 h-9 text-sm rounded-[8px]"
                                     value={couponCode}
                                     onChange={(e) => setCouponCode(e.target.value)}
                                 />
-                                <Button className="bg-[#2e3b84] hover:bg-[#232d66] h-9 text-xs px-4">
+                                <Button className="bg-[#2e3b84] hover:bg-[#232d66] h-9 text-xs px-4 rounded-[8px]">
                                     Apply
                                 </Button>
-                            </div> */}
+                            </div>
 
                         </div>
                     )}
