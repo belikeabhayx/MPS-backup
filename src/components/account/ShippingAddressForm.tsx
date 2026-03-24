@@ -38,7 +38,7 @@ const shippingFormSchema = z.object({
     address_1: z.string().min(1, "Street address is required"),
     address_2: z.string(),
     city: z.string().min(1, "City is required"),
-    state: z.string().min(1, "State is required"),
+    state: z.string().optional(),
     postcode: z.string().min(1, "Postcode / ZIP is required"),
 });
 
@@ -88,7 +88,10 @@ export default function ShippingAddressForm({ customer, countries }: ShippingAdd
 
     async function onSubmit(data: ShippingFormValues) {
         setServerState(null);
-        const result = await updateShippingAddress(null, data);
+        const result = await updateShippingAddress(null, {
+            ...data,
+            state: data.state || ""
+        });
         setServerState(result);
     }
 

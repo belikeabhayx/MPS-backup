@@ -10,6 +10,7 @@ import { placeOrder, fetchCurrentCustomer, fetchLiveCartAction } from "@/lib/act
 import { subscribeToNewsletter } from "@/components/updates/actions";
 import { formatPostcode } from "@/lib/utils";
 import { toast } from "sonner";
+import { WcCountry } from "@/lib/api/locations";
 
 interface Dictionary {
     checkout?: {
@@ -60,19 +61,6 @@ interface Dictionary {
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const COUNTRIES = [
-    "Netherlands", "Belgium", "Germany", "France", "United Kingdom",
-    "United States", "Spain", "Italy", "Portugal", "Sweden",
-    "Norway", "Denmark", "Finland", "Australia", "Canada",
-];
-
-const COUNTRY_CODES: Record<string, string> = {
-    "Netherlands": "NL", "Belgium": "BE", "Germany": "DE", "France": "FR",
-    "United Kingdom": "GB", "United States": "US", "Spain": "ES",
-    "Italy": "IT", "Portugal": "PT", "Sweden": "SE", "Norway": "NO",
-    "Denmark": "DK", "Finland": "FI", "Australia": "AU", "Canada": "CA",
-};
 
 // ─── Form Input ───────────────────────────────────────────────────────────────
 
@@ -191,7 +179,7 @@ function CheckoutSkeleton() {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
-export default function CheckoutClient() {
+export default function CheckoutClient({ countries }: { countries: WcCountry[] }) {
     const { items, updateQuantity, removeFromCart, clearCart } = useCartStore();
     const router = useRouter();
     const params = useParams();
@@ -231,13 +219,16 @@ export default function CheckoutClient() {
     }, []);
 
     // Country
-    const [country, setCountry] = useState("Netherlands");
+    const [country, setCountry] = useState("NL");
+
+    const selectedCountryObj = countries?.find((c) => c.code === country);
+    const hasStates = selectedCountryObj?.states && selectedCountryObj.states.length > 0;
 
     const [isLoggedIn, setIsLoggedIn] = useState(false);
 
     const [formDataVal, setFormDataVal] = useState({
-        first_name: "", last_name: "", company: "", address_1: "", postcode: "", city: "", email: "", phone: "",
-        billing_first_name: "", billing_last_name: "", billing_address_1: "", billing_postcode: "", billing_city: ""
+        first_name: "", last_name: "", company: "", address_1: "", postcode: "", city: "", state: "", email: "", phone: "",
+        billing_first_name: "", billing_last_name: "", billing_address_1: "", billing_postcode: "", billing_city: "", billing_state: ""
     });
 
     const handleFieldChange = (name: string, value: string) => {
@@ -300,7 +291,7 @@ export default function CheckoutClient() {
 
         setIsCartLoading(true);
 
-        const currentCountryCode = COUNTRY_CODES[currentCountry] || 'NL';
+        const currentCountryCode = currentCountry || 'NL';
 
         const shippingAddress = {
             first_name: currentFormData.first_name,
@@ -308,6 +299,7 @@ export default function CheckoutClient() {
             company: currentCustomerType === 'business' ? currentFormData.company : '',
             address_1: currentFormData.address_1,
             city: currentFormData.city,
+            state: currentFormData.state,
             postcode: formatPostcode(currentFormData.postcode, currentCountryCode),
             country: currentCountryCode,
         };
@@ -324,6 +316,7 @@ export default function CheckoutClient() {
                 company: currentCustomerType === 'business' ? currentFormData.company : '',
                 address_1: currentFormData.billing_address_1 || currentFormData.address_1,
                 city: currentFormData.billing_city || currentFormData.city,
+                state: currentFormData.billing_state || currentFormData.state,
                 postcode: formatPostcode(currentFormData.billing_postcode || currentFormData.postcode, currentCountryCode),
                 country: currentCountryCode,
                 email: currentFormData.email,
@@ -383,10 +376,7 @@ export default function CheckoutClient() {
                     setCustomerType("business");
                 }
                 if (customer.billing?.country) {
-                    const countryEntry = Object.entries(COUNTRY_CODES).find(([_, code]) => code === customer.billing?.country);
-                    if (countryEntry) {
-                        setCountry(countryEntry[0]);
-                    }
+                    setCountry(customer.billing.country);
                 }
             }
             setCustomerLoading(false);
@@ -469,7 +459,7 @@ export default function CheckoutClient() {
         const cartPayload = items.map((item) => ({ id: item.id, quantity: item.quantity }));
         formData.set("cart", JSON.stringify(cartPayload));
         formData.set("shipping_method", shippingMethod);
-        formData.set("country", COUNTRY_CODES[country] ?? "NL");
+        formData.set("country", country || "NL");
         formData.set("checkout_id", checkoutId);
 
         // Fix #3: Pass real shipping total so WooCommerce sets it correctly on the order
@@ -590,7 +580,7 @@ export default function CheckoutClient() {
                                         <Field label={t?.companyName || "Company name"} name="company" placeholder={t?.companyName || "Company name"} required value={formDataVal.company} onChange={(v) => handleFieldChange("company", v)} error={fieldErrors.company} />
                                     )}
 
-                                    {/* Country */}
+                                    {/* Country & State */}
                                     <div className="flex flex-col gap-1.5">
                                         <label htmlFor="country_select" className="text-sm text-slate-600 font-medium">
                                             {t?.country || "Country / Region"}
@@ -599,7 +589,11 @@ export default function CheckoutClient() {
                                             <select
                                                 id="country_select"
                                                 value={country}
-                                                onChange={(e) => setCountry(e.target.value)}
+                                                onChange={(e) => {
+                                                    setCountry(e.target.value);
+                                                    handleFieldChange("state", "");
+                                                    handleFieldChange("billing_state", "");
+                                                }}
                                                 className={`w-full appearance-none border rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 bg-white pr-10 ${
                                                     fieldErrors.country 
                                                     ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
@@ -607,14 +601,41 @@ export default function CheckoutClient() {
                                                 }`}
                                             >
                                                 <option value="">{t?.selectCountry || "Select your country"}</option>
-                                                {COUNTRIES.map((c) => (
-                                                    <option key={c} value={c}>{c}</option>
+                                                {countries?.map((c) => (
+                                                    <option key={c.code} value={c.code}>{c.name}</option>
                                                 ))}
                                             </select>
                                             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">▼</span>
                                         </div>
                                         {fieldErrors.country && <span className="text-xs text-red-500 font-medium">{fieldErrors.country}</span>}
                                     </div>
+
+                                    {/* State */}
+                                    {hasStates && (
+                                        <div className="flex flex-col gap-1.5 mt-1">
+                                            <label htmlFor="state_input" className="text-sm text-slate-600 font-medium">State / County</label>
+                                            <div className="relative">
+                                                <select
+                                                    id="state_input"
+                                                    name="state"
+                                                    value={formDataVal.state}
+                                                    onChange={(e) => handleFieldChange("state", e.target.value)}
+                                                    className={`w-full appearance-none border rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 bg-white pr-10 ${
+                                                        fieldErrors.state || (fieldErrors.shipping_address && fieldErrors.shipping_address.toLowerCase().includes('state'))
+                                                        ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
+                                                        : "border-slate-200 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84]"
+                                                    }`}
+                                                >
+                                                    <option value="">Select a state</option>
+                                                    {selectedCountryObj?.states.map((s) => (
+                                                        <option key={s.code} value={s.code}>{s.name}</option>
+                                                    ))}
+                                                </select>
+                                                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">▼</span>
+                                            </div>
+                                            {fieldErrors.state && <span className="text-xs text-red-500 font-medium">{fieldErrors.state}</span>}
+                                        </div>
+                                    )}
 
                                     {/* Street address */}
                                     <div className="flex flex-col gap-1.5">
@@ -749,6 +770,32 @@ export default function CheckoutClient() {
                                                 />
                                                 <Field label={t?.city || "Town / City"} name="billing_city" placeholder={t?.city || "Town/City"} value={formDataVal.billing_city} onChange={(v) => handleFieldChange("billing_city", v)} error={fieldErrors.billing_city} />
                                             </div>
+                                            {/* Billing State */}
+                                            {hasStates && (
+                                                <div className="flex flex-col gap-1.5 mt-1">
+                                                    <label htmlFor="billing_state_input" className="text-sm text-slate-600 font-medium">State / County</label>
+                                                    <div className="relative">
+                                                        <select
+                                                            id="billing_state_input"
+                                                            name="billing_state"
+                                                            value={formDataVal.billing_state}
+                                                            onChange={(e) => handleFieldChange("billing_state", e.target.value)}
+                                                            className={`w-full appearance-none border rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 bg-white pr-10 ${
+                                                                fieldErrors.billing_state || (fieldErrors.billing_address && fieldErrors.billing_address.toLowerCase().includes('state'))
+                                                                ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
+                                                                : "border-slate-200 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84]"
+                                                            }`}
+                                                        >
+                                                            <option value="">Select a state</option>
+                                                            {selectedCountryObj?.states.map((s) => (
+                                                                <option key={s.code} value={s.code}>{s.name}</option>
+                                                            ))}
+                                                        </select>
+                                                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">▼</span>
+                                                    </div>
+                                                    {fieldErrors.billing_state && <span className="text-xs text-red-500 font-medium">{fieldErrors.billing_state}</span>}
+                                                </div>
+                                            )}
                                         </div>
                                     )}
                                 </div>

@@ -501,7 +501,7 @@ export async function placeOrder(formData: FormData, lang?: string): Promise<Pla
             address_1: shippingOption === 'different' ? get('billing_address_1') : billing.address_1,
             address_2: '',
             city: shippingOption === 'different' ? get('billing_city') : billing.city,
-            state: '',
+            state: shippingOption === 'different' ? get('billing_state') : billing.state,
             postcode: shippingOption === 'different' ? formatPostcode(get('billing_postcode'), rawCountry) : billing.postcode,
             country: billing.country, // frontend only has one country field currently, but could be separate
         };

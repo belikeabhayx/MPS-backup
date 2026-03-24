@@ -5,10 +5,14 @@ import NavMenu from "@/components/navbar/client-nav-menu";
 import NormalFooter from "@/components/footer/footer";
 import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { getLanguage } from "@/lib/api/language";
+import { fetchCountries } from "@/lib/api/locations";
 
 export default async function CheckoutPage() {
     const currentLang = await getLanguage();
-    const menuItems = await getDynamicNavMenu(currentLang);
+    const [menuItems, countries] = await Promise.all([
+        getDynamicNavMenu(currentLang),
+        fetchCountries()
+    ]);
 
     return (
         <div className="bg-slate-50/50 min-h-screen flex flex-col">
@@ -16,7 +20,7 @@ export default async function CheckoutPage() {
             <Navbar />
             <div className="hidden md:block"><NavMenu items={menuItems} currentLang={currentLang} /></div>
 
-            <CheckoutClient />
+            <CheckoutClient countries={countries} />
 
             <NormalFooter />
         </div>

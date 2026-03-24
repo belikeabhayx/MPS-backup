@@ -40,7 +40,7 @@ const billingFormSchema = z.object({
     address_1: z.string().min(1, "Street address is required"),
     address_2: z.string(),
     city: z.string().min(1, "City is required"),
-    state: z.string().min(1, "State is required"),
+    state: z.string().optional(),
     postcode: z.string().min(1, "Postcode / ZIP is required"),
     phone: z.string().min(1, "Phone is required"),
     email: z.string().email("Invalid email address"),
@@ -94,7 +94,10 @@ export default function BillingAddressForm({ customer, countries }: BillingAddre
 
     async function onSubmit(data: BillingFormValues) {
         setServerState(null);
-        const result = await updateBillingAddress(null, data);
+        const result = await updateBillingAddress(null, {
+            ...data,
+            state: data.state || ""
+        });
         setServerState(result);
     }
 
