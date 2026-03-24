@@ -42,6 +42,7 @@ const NavMenuSection = async () => {
 const BillingAddressContent = async () => {
     const { getAuthSession } = await import("@/lib/auth");
     const { getCustomer } = await import("@/lib/api/customers");
+    const { fetchCountries } = await import("@/lib/api/locations");
     
     const session = await getAuthSession();
     if (!session) {
@@ -49,7 +50,10 @@ const BillingAddressContent = async () => {
         redirect("/login");
     }
 
-    const customer = await getCustomer();
+    const [customer, countries] = await Promise.all([
+        getCustomer(),
+        fetchCountries()
+    ]);
 
     return (
         <div>
@@ -59,7 +63,7 @@ const BillingAddressContent = async () => {
                 </Link>
                 <h1 className="text-2xl font-bold text-gray-900">Edit Billing Address</h1>
             </div>
-            <BillingAddressForm customer={customer} />
+            <BillingAddressForm customer={customer} countries={countries} />
         </div>
     );
 };

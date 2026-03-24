@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Customer } from "@/lib/api/types";
+import { WcCountry } from "@/lib/api/locations";
 import { updateShippingAddress } from "../../app/[locale]/(auth)/my-account/edit-address/shipping/actions";
 import { useParams } from "next/navigation";
 
@@ -45,9 +46,10 @@ type ShippingFormValues = z.infer<typeof shippingFormSchema>;
 
 interface ShippingAddressFormProps {
     customer: Customer | null;
+    countries: WcCountry[];
 }
 
-export default function ShippingAddressForm({ customer }: ShippingAddressFormProps) {
+export default function ShippingAddressForm({ customer, countries }: ShippingAddressFormProps) {
     const [serverState, setServerState] = useState<{ success: boolean; message: string } | null>(null);
     const params = useParams();
     const lang = (params?.locale as string) || 'en';
@@ -74,7 +76,15 @@ export default function ShippingAddressForm({ customer }: ShippingAddressFormPro
         },
     });
 
-    const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
+    const { register, handleSubmit, formState: { errors, isSubmitting }, control } = form;
+
+    const selectedCountryCode = useWatch({
+        control,
+        name: "country",
+    });
+
+    const selectedCountry = countries?.find(c => c.code === selectedCountryCode);
+    const hasStates = selectedCountry && selectedCountry.states && selectedCountry.states.length > 0;
 
     async function onSubmit(data: ShippingFormValues) {
         setServerState(null);
@@ -111,7 +121,15 @@ export default function ShippingAddressForm({ customer }: ShippingAddressFormPro
 
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700">{t?.country || "Country / Region"} <span className="text-red-500">*</span></label>
-                    <Input {...register("country")} className={errors.country ? "border-red-500" : ""} />
+                    <select
+                        {...register("country")}
+                        className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${errors.country ? "border-red-500" : ""}`}
+                    >
+                        <option value="">{t?.country ? `Select ${t.country}` : "Select a country"}</option>
+                        {countries?.map((c) => (
+                            <option key={c.code} value={c.code}>{c.name}</option>
+                        ))}
+                    </select>
                     {errors.country && <p className="text-xs text-red-500">{errors.country.message}</p>}
                 </div>
 
@@ -130,7 +148,19 @@ export default function ShippingAddressForm({ customer }: ShippingAddressFormPro
 
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700">{t?.state || "State / County"} <span className="text-red-500">*</span></label>
-                    <Input {...register("state")} className={errors.state ? "border-red-500" : ""} />
+                    {hasStates ? (
+                        <select
+                            {...register("state")}
+                            className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${errors.state ? "border-red-500" : ""}`}
+                        >
+                            <option value="">{t?.state ? `Select ${t.state}` : "Select a state"}</option>
+                            {selectedCountry.states.map((s: any) => (
+                                <option key={s.code} value={s.code}>{s.name}</option>
+                            ))}
+                        </select>
+                    ) : (
+                        <Input {...register("state")} className={errors.state ? "border-red-500" : ""} />
+                    )}
                     {errors.state && <p className="text-xs text-red-500">{errors.state.message}</p>}
                 </div>
 
