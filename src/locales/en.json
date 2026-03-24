@@ -400,7 +400,13 @@
         "forgotPassword": "Forgot password?",
         "signingIn": "Signing in...",
         "noAccount": "Don't have an account?",
-        "signupNow": "Signup now"
+        "signupNow": "Signup now",
+        "paymentFailed": "Payment Failed",
+        "paymentFailedDesc": "Your payment could not be processed. Please try again or choose a different payment method.",
+        "paymentPending": "Payment Pending",
+        "paymentPendingDesc": "Your payment is being processed. We'll send you an email confirmation once it's complete.",
+        "retryPayment": "Retry Payment",
+        "backToCheckout": "Back to Checkout"
     },
     "partsFinder": {
         "findPartsQuickly": "Find parts quickly",

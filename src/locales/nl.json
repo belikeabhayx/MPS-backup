@@ -400,7 +400,13 @@
         "forgotPassword": "Wachtwoord vergeten?",
         "signingIn": "Inloggen...",
         "noAccount": "Nog geen account?",
-        "signupNow": "Nu aanmelden"
+        "signupNow": "Nu aanmelden",
+        "paymentFailed": "Betaling mislukt",
+        "paymentFailedDesc": "Uw betaling kon niet worden verwerkt. Probeer het opnieuw of kies een andere betaalmethode.",
+        "paymentPending": "Betaling in behandeling",
+        "paymentPendingDesc": "Uw betaling wordt verwerkt. We sturen u een bevestigingsmail zodra deze is voltooid.",
+        "retryPayment": "Opnieuw betalen",
+        "backToCheckout": "Terug naar afrekenen"
     },
     "partsFinder": {
         "findPartsQuickly": "Vind onderdelen snel",

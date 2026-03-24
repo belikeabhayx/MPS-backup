@@ -400,7 +400,13 @@
         "forgotPassword": "¿Olvidaste tu contraseña?",
         "signingIn": "Iniciando sesión...",
         "noAccount": "¿No tienes una cuenta?",
-        "signupNow": "Regístrate ahora"
+        "signupNow": "Regístrate ahora",
+        "paymentFailed": "Pago fallido",
+        "paymentFailedDesc": "Tu pago no pudo procesarse. Por favor, inténtalo de nuevo o elige otro método de pago.",
+        "paymentPending": "Pago pendiente",
+        "paymentPendingDesc": "Tu pago está siendo procesado. Te enviaremos una confirmación por correo electrónico cuando esté completado.",
+        "retryPayment": "Reintentar pago",
+        "backToCheckout": "Volver al pago"
     },
     "partsFinder": {
         "findPartsQuickly": "Encuentra piezas rápidamente",
