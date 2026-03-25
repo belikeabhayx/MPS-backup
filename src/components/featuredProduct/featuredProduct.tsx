@@ -125,6 +125,7 @@ const ProductItem = ({ product, dict }: { product: ProductResult; dict?: any }) 
                     </div>
 
                     <Button
+                        type="button"
                         onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();

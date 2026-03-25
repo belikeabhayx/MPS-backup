@@ -14,7 +14,7 @@ export interface CartItem {
 interface CartStore {
     items: CartItem[]
     isOpen: boolean
-    addToCart: (product: Omit<CartItem, 'quantity'>) => void
+    addToCart: (product: Omit<CartItem, 'quantity'>, quantity?: number) => void
     removeFromCart: (productId: string) => void
     updateQuantity: (productId: string, quantity: number) => void
     clearCart: () => void
@@ -29,36 +29,62 @@ export const useCartStore = create<CartStore>()(
         (set, get) => ({
             items: [],
             isOpen: false,
-            addToCart: (product) => {
+            addToCart: (product, quantity = 1) => {
                 set((state) => {
                     const existingItem = state.items.find((item) => item.id === product.id)
-                    let newItems;
+                    
                     if (existingItem) {
-                        // Check stock limit
-                        if (existingItem.stockQuantity !== null && existingItem.quantity >= existingItem.stockQuantity) {
-                            // Optionally return early or show error (UI should handle this ideally)
-                            return { items: state.items, isOpen: true };
+                        // Calculate new quantity
+                        const newQuantity = existingItem.quantity + quantity;
+                        
+                        // Check if would exceed stock
+                        if (existingItem.stockQuantity !== null && newQuantity > existingItem.stockQuantity) {
+                            // Already at max stock - don't add more
+                            if (existingItem.quantity >= existingItem.stockQuantity) {
+                                return { ...state, isOpen: true };
+                            }
+                            // Cap to max stock
+                            return {
+                                ...state,
+                                items: state.items.map((item) =>
+                                    item.id === product.id
+                                        ? { ...item, quantity: existingItem.stockQuantity! }
+                                        : item
+                                ),
+                                isOpen: true
+                            };
                         }
-
-                        newItems = state.items.map((item) =>
-                            item.id === product.id
-                                ? { ...item, quantity: item.quantity + 1 }
-                                : item
-                        );
-                    } else {
-                        newItems = [...state.items, { ...product, quantity: 1 }];
+                        
+                        // Update quantity
+                        return {
+                            ...state,
+                            items: state.items.map((item) =>
+                                item.id === product.id
+                                    ? { ...item, quantity: newQuantity }
+                                    : item
+                            ),
+                            isOpen: true
+                        };
                     }
-                    return { items: newItems, isOpen: true };
+                    
+                    // New item - add to cart
+                    return {
+                        ...state,
+                        items: [...state.items, { ...product, quantity }],
+                        isOpen: true
+                    };
                 })
             },
             removeFromCart: (productId) => {
                 set((state) => ({
+                    ...state,
                     items: state.items.filter((item) => item.id !== productId),
                 }))
             },
             updateQuantity: (productId, quantity) => {
-                if (quantity < 1) return
+                if (quantity < 1) return;
                 set((state) => ({
+                    ...state,
                     items: state.items.map((item) => {
                         if (item.id === productId) {
                             if (item.stockQuantity !== null && quantity > item.stockQuantity) {
@@ -71,26 +97,19 @@ export const useCartStore = create<CartStore>()(
                 }))
             },
             clearCart: () => {
-                set({ items: [] })
+                set({ items: [], isOpen: false })
             },
             count: () => {
                 return get().items.reduce((acc, item) => acc + item.quantity, 0)
             },
-            openCart: () => set({ isOpen: true }),
-            closeCart: () => set({ isOpen: false }),
-            toggleCart: () => set((state) => ({ isOpen: !state.isOpen })),
+            openCart: () => set((state) => ({ ...state, isOpen: true })),
+            closeCart: () => set((state) => ({ ...state, isOpen: false })),
+            toggleCart: () => set((state) => ({ ...state, isOpen: !state.isOpen })),
         }),
         {
             name: 'cart-storage',
             storage: createJSONStorage(() => localStorage),
+            skipHydration: false,
         }
     )
 )
-
-if (typeof window !== 'undefined') {
-    window.addEventListener('storage', (e) => {
-        if (e.key === 'cart-storage') {
-            useCartStore.persist.rehydrate()
-        }
-    })
-}

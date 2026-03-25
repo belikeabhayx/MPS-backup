@@ -142,6 +142,7 @@ const ProductCard = ({
                 </div>
 
                 <Button
+                    type="button"
                     onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();

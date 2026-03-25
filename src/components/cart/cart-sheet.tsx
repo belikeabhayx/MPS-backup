@@ -333,6 +333,7 @@ export default function CartSheet() {
                                         <div key={product.id} className="flex flex-col gap-2 shrink-0 min-w-[120px] w-[120px] group cursor-pointer">
                                             <div className="relative bg-[#F4F4F5] border border-slate-200 rounded-[10px] flex items-center justify-center overflow-hidden transition-all group-hover:border-[#2e3b84]">
                                                 <button 
+                                                    type="button"
                                                     onClick={(e) => {
                                                         e.preventDefault();
                                                         e.stopPropagation();

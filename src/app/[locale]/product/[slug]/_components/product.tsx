@@ -189,6 +189,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
                             {/* Add to Cart */}
                             <Button
+                                type="button"
                                 onClick={() => {
                                     if (quantity + currentCartQuantity > maxStock) {
                                         const errorMsg = t?.stockLimit?.replace('{maxStock}', maxStock.toString())
@@ -196,16 +197,14 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                         toast.error(errorMsg);
                                         return;
                                     }
-                                    for (let i = 0; i < quantity; i++) {
-                                        addToCart({
-                                            id: product.id,
-                                            title: product.title,
-                                            price: product.price,
-                                            image: images[0],
-                                            slug: product.slug,
-                                            stockQuantity: product.stockQuantity ?? null
-                                        });
-                                    }
+                                    addToCart({
+                                        id: product.id,
+                                        title: product.title,
+                                        price: product.price,
+                                        image: images[0],
+                                        slug: product.slug,
+                                        stockQuantity: product.stockQuantity ?? null
+                                    }, quantity);
                                 }}
                                 className="w-full md:w-auto md:flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm"
                             >
@@ -214,6 +213,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
                             {/* Buy Now */}
                             <Button
+                                type="button"
                                 onClick={() => {
                                     if (quantity + currentCartQuantity > maxStock) {
                                         const errorMsg = t?.stockLimit?.replace('{maxStock}', maxStock.toString())
@@ -221,16 +221,14 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                         toast.error(errorMsg);
                                         return;
                                     }
-                                    for (let i = 0; i < quantity; i++) {
-                                        addToCart({
-                                            id: product.id,
-                                            title: product.title,
-                                            price: product.price,
-                                            image: images[0],
-                                            slug: product.slug,
-                                            stockQuantity: product.stockQuantity ?? null
-                                        });
-                                    }
+                                    addToCart({
+                                        id: product.id,
+                                        title: product.title,
+                                        price: product.price,
+                                        image: images[0],
+                                        slug: product.slug,
+                                        stockQuantity: product.stockQuantity ?? null
+                                    }, quantity);
                                     router.push('/cart');
                                 }}
                                 variant="outline"
