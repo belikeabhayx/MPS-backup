@@ -661,16 +661,36 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
                                         {fieldErrors.address_1 && <span className="text-xs text-red-500 font-medium">{fieldErrors.address_1}</span>}
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <Field 
-                                            label={t?.postcode || "Postcode / Zip"} 
-                                            name="postcode" 
-                                            placeholder={t?.postcode || "Postcode/Zip"} 
-                                            required 
-                                            value={formDataVal.postcode} 
-                                            onChange={(v) => handleFieldChange("postcode", v)} 
-                                            error={fieldErrors.postcode || (fieldErrors.shipping_address && fieldErrors.shipping_address.toLowerCase().includes('postcode') ? fieldErrors.shipping_address : undefined)} 
-                                        />
+                                   <div className="grid grid-cols-2 gap-4">
+                                        <div className="flex flex-col gap-1.5">
+                                            <label htmlFor="postcode" className="text-sm text-slate-600 font-medium">
+                                                {t?.postcode || "Postcode / Zip"}
+                                            </label>
+                                            <div className="relative">
+                                                <input
+                                                    id="postcode"
+                                                    name="postcode"
+                                                    type="text"
+                                                    required
+                                                    placeholder={t?.postcode || "Postcode/Zip"}
+                                                    value={formDataVal.postcode}
+                                                    onChange={(e) => handleFieldChange("postcode", e.target.value)}
+                                                    className={`w-full border rounded-lg px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 bg-white transition-all ${
+                                                        (fieldErrors.postcode || (fieldErrors.shipping_address && fieldErrors.shipping_address.toLowerCase().includes('postcode')))
+                                                        ? "border-red-500 focus:ring-red-500/20 focus:border-red-500" 
+                                                        : "border-slate-200 focus:ring-[#2e3b84]/20 focus:border-[#2e3b84]"
+                                                    } ${isCartLoading && formDataVal.postcode ? "pr-10" : ""}`}
+                                                />
+                                                {isCartLoading && formDataVal.postcode && (
+                                                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-[#2e3b84]" size={16} />
+                                                )}
+                                            </div>
+                                            {(fieldErrors.postcode || (fieldErrors.shipping_address && fieldErrors.shipping_address.toLowerCase().includes('postcode'))) && (
+                                                <span className="text-xs text-red-500 font-medium">
+                                                    {fieldErrors.postcode || fieldErrors.shipping_address}
+                                                </span>
+                                            )}
+                                        </div>
                                         <Field label={t?.city || "Town / City"} name="city" placeholder={t?.city || "Town/City"} required value={formDataVal.city} onChange={(v) => handleFieldChange("city", v)} error={fieldErrors.city} />
                                     </div>
 
