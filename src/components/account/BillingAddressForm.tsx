@@ -35,10 +35,10 @@ interface Dictionary {
 const billingFormSchema = z.object({
     first_name: z.string().min(1, "First name is required"),
     last_name: z.string().min(1, "Last name is required"),
-    company: z.string(),
+    company: z.string().optional(),
     country: z.string().min(1, "Country is required"),
     address_1: z.string().min(1, "Street address is required"),
-    address_2: z.string(),
+    address_2: z.string().optional(),
     city: z.string().min(1, "City is required"),
     state: z.string().optional(),
     postcode: z.string().min(1, "Postcode / ZIP is required"),
@@ -96,7 +96,9 @@ export default function BillingAddressForm({ customer, countries }: BillingAddre
         setServerState(null);
         const result = await updateBillingAddress(null, {
             ...data,
-            state: data.state || ""
+            state: data.state || "",
+            company: data.company || "",
+            address_2: data.address_2 || ""
         });
         setServerState(result);
     }
@@ -155,11 +157,11 @@ export default function BillingAddressForm({ customer, countries }: BillingAddre
                     {errors.city && <p className="text-xs text-red-500">{errors.city.message}</p>}
                 </div>
 
-                <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">{t?.state || "State / County"} <span className="text-red-500">*</span></label>
-                    {hasStates ? (
+                {hasStates ? (
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-700">{t?.state || "State / County"} <span className="text-red-500">*</span></label>
                         <select
-                            {...register("state")}
+                            {...register("state", { required: hasStates })}
                             className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${errors.state ? "border-red-500" : ""}`}
                         >
                             <option value="">{t?.state ? `Select ${t.state}` : "Select a state"}</option>
@@ -167,11 +169,9 @@ export default function BillingAddressForm({ customer, countries }: BillingAddre
                                 <option key={s.code} value={s.code}>{s.name}</option>
                             ))}
                         </select>
-                    ) : (
-                        <Input {...register("state")} className={errors.state ? "border-red-500" : ""} />
-                    )}
-                    {errors.state && <p className="text-xs text-red-500">{errors.state.message}</p>}
-                </div>
+                        {errors.state && <p className="text-xs text-red-500">{errors.state.message}</p>}
+                    </div>
+                ) : null}
 
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700">{t?.postcode || "Postcode / ZIP"} <span className="text-red-500">*</span></label>

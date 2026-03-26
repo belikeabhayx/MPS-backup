@@ -7,12 +7,12 @@ import { revalidatePath } from "next/cache";
 const shippingSchema = z.object({
     first_name: z.string().min(1, "First name is required"),
     last_name: z.string().min(1, "Last name is required"),
-    company: z.string(),
+    company: z.string().optional(),
     country: z.string().min(1, "Country is required"),
     address_1: z.string().min(1, "Street address is required"),
-    address_2: z.string(),
+    address_2: z.string().optional(),
     city: z.string().min(1, "City is required"),
-    state: z.string().min(1, "State is required"),
+    state: z.string().optional(),
     postcode: z.string().min(1, "Postcode / ZIP is required"),
 });
 
@@ -27,7 +27,12 @@ export async function updateShippingAddress(prevState: any, data: z.infer<typeof
     }
 
     const result = await updateCustomer("me", {
-        shipping: parsed.data,
+        shipping: {
+            ...parsed.data,
+            company: parsed.data.company || "",
+            address_2: parsed.data.address_2 || "",
+            state: parsed.data.state || "",
+        } as any,
     });
 
     if (result.success) {

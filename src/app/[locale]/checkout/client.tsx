@@ -619,6 +619,7 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
                                                     id="state_input"
                                                     name="state"
                                                     value={formDataVal.state}
+                                                    required={hasStates}
                                                     onChange={(e) => handleFieldChange("state", e.target.value)}
                                                     className={`w-full appearance-none border rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 bg-white pr-10 ${
                                                         fieldErrors.state || (fieldErrors.shipping_address && fieldErrors.shipping_address.toLowerCase().includes('state'))
@@ -799,6 +800,7 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
                                                             id="billing_state_input"
                                                             name="billing_state"
                                                             value={formDataVal.billing_state}
+                                                            required={hasStates}
                                                             onChange={(e) => handleFieldChange("billing_state", e.target.value)}
                                                             className={`w-full appearance-none border rounded-lg px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 bg-white pr-10 ${
                                                                 fieldErrors.billing_state || (fieldErrors.billing_address && fieldErrors.billing_address.toLowerCase().includes('state'))
