@@ -255,30 +255,50 @@ export async function fetchProducts(
 
         // Use the requested perPage directly to ensure the 'page' syncs with the API
         const params = new URLSearchParams({
-            per_page: perPage.toString(),
-            page: page.toString(),
+            per_page: '100', // Fetch more to filter manually
+            page: '1', // Fetch all pages for manual filtering
             orderby: orderBy,
             order,
             wpml_language: language, // Server-side WPML filtering
         });
 
-        if (search) params.set('search', search);
-        if (categoryId) params.set('category', categoryId.toString());
-        if (brandId) params.set('brand', brandId.toString());
+        // If we are filtering by a specific attribute (like a model),
+        // we should NOT pass brand and category to the API to avoid the 'OR' issue.
+        // We will fetch all products for the model and filter brand/category manually.
+        if (attributeFilters.length > 0) {
+            const firstFilter = attributeFilters[0];
+            
+            // Resolve termId if missing
+            let effectiveTermId = firstFilter.termId;
+            if (!effectiveTermId && firstFilter.slug) {
+                // If it's the model attribute (ID 22), we can try to resolve it
+                if (firstFilter.attribute === 'pa_model') {
+                    const { fetchAttributeTermBySlug } = await import('@/lib/actions');
+                    const term = await fetchAttributeTermBySlug(22, firstFilter.slug, lang);
+                    if (term) effectiveTermId = term.id;
+                }
+            }
+
+            // We MUST have a termId to filter by attribute. The API does not work with slugs here.
+            if (!effectiveTermId) {
+                console.warn(`fetchProducts: Attempted to filter by attribute '${firstFilter.attribute}' but no termId could be resolved. Returning empty results.`);
+                return { products: [], total: 0, totalPages: 0 };
+            }
+
+            params.set('attribute', firstFilter.attribute);
+            params.set('attribute_term', effectiveTermId.toString());
+            
+            // Update the filter in memory for manual verification later
+            firstFilter.termId = effectiveTermId;
+        } else {
+            // Only apply these filters if not filtering by a model attribute
+            if (categoryId) params.set('category', categoryId.toString());
+            if (brandId) params.set('brand', brandId.toString());
+        }
 
         // wc/v3 prices are in actual currency units (euros), not minor units
         if (minPrice !== undefined) params.set('min_price', minPrice.toString());
         if (maxPrice !== undefined) params.set('max_price', maxPrice.toString());
-
-        // Attribute filter — wc/v3 supports one attribute at a time
-        if (attributeFilters.length > 0) {
-            params.set('attribute', attributeFilters[0].attribute);
-            if (attributeFilters[0].termId) {
-                params.set('attribute_term', attributeFilters[0].termId.toString());
-            } else if (attributeFilters[0].slug) {
-                params.set('attribute_term', attributeFilters[0].slug);
-            }
-        }
 
         const response = await fetch(`${WC_API_BASE}/products?${params.toString()}`, {
             headers: { Authorization: authHeader },
@@ -289,13 +309,67 @@ export async function fetchProducts(
             return { products: [], total: 0, totalPages: 0 };
         }
 
-        const apiTotal = parseInt(response.headers.get('X-WP-Total') || '0', 10);
         const data: WcV3Product[] = await response.json();
+
+        // Manual filtering to enforce AND logic for brand, category, and model attribute
+        let filteredData = data;
+        
+        // 1. Strict Brand Filter
+        if (brandId) {
+            filteredData = filteredData.filter(p => {
+                // Check if brand ID is in product.brands
+                const productBrandIds = p.brands?.map(b => Number(b.id)) || [];
+                return productBrandIds.includes(Number(brandId));
+            });
+        }
+        
+        // 2. Strict Category Filter
+        if (categoryId) {
+            filteredData = filteredData.filter(p => {
+                // Check if category ID is in product.categories
+                const productCategoryIds = p.categories?.map(c => Number(c.id)) || [];
+                return productCategoryIds.includes(Number(categoryId));
+            });
+        }
+        
+        // 3. Strict Model Attribute Filter
+        if (attributeFilters.length > 0) {
+            const firstFilter = attributeFilters[0];
+            const targetTermId = firstFilter.termId;
+            const targetTaxonomy = firstFilter.attribute;
+            
+            if (targetTermId) {
+                filteredData = filteredData.filter(p => {
+                    // Check attributes for the specific taxonomy and term ID
+                    const hasAttribute = p.attributes?.some(attr => {
+                        const isCorrectTaxonomy = attr.slug === targetTaxonomy || 
+                                                 attr.slug === 'pa_model' ||
+                                                 attr.name?.toLowerCase() === 'model' || 
+                                                 attr.name?.toLowerCase() === 'engine / model';
+                        
+                        if (!isCorrectTaxonomy) return false;
+                        
+                        // Check if term ID is in option_ids
+                        const optionIds = attr.option_ids?.map(id => Number(id)) || [];
+                        if (optionIds.includes(Number(targetTermId))) return true;
+                        
+                        // Fallback: Check if slug matches
+                        if (attr.options?.some(opt => opt.toLowerCase().replace(/[\s/]+/g, '-').replace(/[^a-z0-9-]/g, '') === firstFilter.slug)) return true;
+                        
+                        return false;
+                    });
+                    return hasAttribute;
+                });
+            }
+        }
+
+        const apiTotal = filteredData.length;
+        const totalPages = Math.ceil(apiTotal / perPage);
+        const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage);
 
         // Server already filtered by wpml_language.
         // Map products and ensure uniqueness.
-        const mappedProducts = data.map(mapWcV3ProductToResult);
-        const totalPages = Math.ceil(apiTotal / perPage);
+        const mappedProducts = paginatedData.map(mapWcV3ProductToResult);
 
         return {
             products: mappedProducts,

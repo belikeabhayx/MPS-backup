@@ -241,11 +241,18 @@ export async function fetchModelsByBrandAndCategory(brandId: number, categoryId:
 
         const products: WcV3Product[] = await response.json();
 
+        // Manually filter products to ensure they are in the selected category AND brand,
+        // as a safeguard against the API treating brand/category as OR.
+        const correctlyFilteredProducts = products.filter(p => 
+            p.categories.some(cat => cat.id === categoryId) &&
+            p.brands?.some(b => b.id === brandId)
+        );
+
         // Extract model term IDs from "pa_model" attribute (ID 22) or attribute named "Model"
         const presentModelIds = new Set<number>();
         const modelNamesMap = new Map<number, string>();
         
-        for (const product of products) {
+        for (const product of correctlyFilteredProducts) {
             // Find "pa_model" attribute or one named "Model" (case insensitive)
             const modelAttr = product.attributes?.find(a => 
                 a.id === 22 || 
@@ -301,7 +308,7 @@ export async function fetchModelsByBrandAndCategory(brandId: number, categoryId:
             categoryMap.set(cat.id, cat);
         }
 
-        for (const product of products) {
+        for (const product of correctlyFilteredProducts) {
             for (const cat of product.categories) {
                 const fullCat = categoryMap.get(cat.id);
                 // Include if this category is a child of the selected category

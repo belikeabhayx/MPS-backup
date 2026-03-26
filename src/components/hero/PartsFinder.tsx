@@ -124,25 +124,48 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
     }
 
     // Otherwise, redirect to the most specific category or model
+    const searchParams = new URLSearchParams();
+    if (selectedBrandId) {
+      searchParams.set("brand", selectedBrandId);
+    }
+
+    // Case 1: Category is selected (with or without model)
+    if (selectedCategoryId) {
+      const category = categories?.find((c: Category) => c.id.toString() === selectedCategoryId);
+      if (category) {
+        if (selectedModelId) {
+          const model = models?.find((m: Category) => m.id.toString() === selectedModelId);
+          if (model) {
+            searchParams.set("attr_pa_model", model.slug);
+          }
+        }
+        const queryString = searchParams.toString();
+        const baseHref = translateCategoryHref(`/product-category/${category.slug}`, lang);
+        router.push(`${baseHref}${queryString ? (baseHref.includes('?') ? '&' : '?') + queryString : ''}`);
+        return;
+      }
+    }
+
+    // Case 2: Only Model is selected (no category)
     if (selectedModelId) {
       const model = models?.find((m: Category) => m.id.toString() === selectedModelId);
       if (model) {
-        // Redirect to model page
-        const modelHref = lang === 'en' ? `/model/${model.slug}` : `/${lang}/model/${model.slug}`;
+        const queryString = searchParams.toString();
+        const modelHref = lang === 'en' 
+          ? `/model/${model.slug}${queryString ? `?${queryString}` : ''}` 
+          : `/${lang}/model/${model.slug}${queryString ? `?${queryString}` : ''}`;
         router.push(modelHref);
         return;
       }
     }
 
-    let slug = "";
-    if (selectedCategoryId) {
-      slug = categories?.find((c: Category) => c.id.toString() === selectedCategoryId)?.slug || "";
-    } else if (selectedBrandId) {
-      slug = brands?.find((b: Brand) => b.id.toString() === selectedBrandId)?.slug || "";
-    }
-
-    if (slug) {
-      router.push(translateCategoryHref(`/product-category/${slug}`, lang));
+    // Case 3: Only Brand is selected
+    if (selectedBrandId) {
+      const brand = brands?.find((b: Brand) => b.id.toString() === selectedBrandId);
+      if (brand) {
+        router.push(translateCategoryHref(`/product-category/${brand.slug}`, lang));
+        return;
+      }
     }
   };
 
