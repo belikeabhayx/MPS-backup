@@ -227,11 +227,17 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
           <Select
             onValueChange={setSelectedModelId}
             value={selectedModelId}
-            disabled={!selectedCategoryId || isLoadingModels}
+            disabled={!selectedCategoryId || isLoadingModels || models.length === 0}
           >
             <SelectTrigger icon={<img src="/down.svg" alt="" className="size-3 pointer-events-none" />} aria-label={t?.engineModel || "Engine / model"} className="bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] rounded-lg w-full hover:bg-white/15 transition text-white px-3 py-2.5 text-sm [&>span]:text-white [&>span]:data-[placeholder=true]:text-white">
               <SelectValue
-                placeholder={isLoadingModels ? (t?.loading || "Loading...") : (t?.engineModel || "Engine / model")}
+                placeholder={
+                  isLoadingModels
+                    ? (t?.loading || "Loading...")
+                    : models.length === 0 && selectedCategoryId
+                    ? "No models found"
+                    : (t?.engineModel || "Engine / model")
+                }
               />
             </SelectTrigger>
             <SelectContent>
