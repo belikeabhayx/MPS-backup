@@ -5,7 +5,10 @@ import { resolveLanguage } from './language';
 // WooCommerce v3 product type for category extraction
 interface WcV3Product {
     id: number;
+    name: string;
+    slug: string;
     categories: Array<{ id: number; name: string; slug: string; link: string }>;
+    brands?: Array<{ id: number; name: string; slug: string; link?: string }>;
     attributes: Array<{
         id: number;
         name: string;
