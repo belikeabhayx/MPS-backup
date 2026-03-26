@@ -68,7 +68,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
             <div className="max-w-fit mx-auto md:px-6 flex flex-col lg:flex-row">
 
                 {/* Left Column: Image Gallery */}
-                <div className="relative w-full lg:w-[810px] lg:h-[810px] shrink-0">
+                <div className="relative w-full lg:w-[510px] lg:h-[510px] xl:w-[810px] xl:h-[810px] shrink-0">
                     {/* Main Image Container */}
                     <div className="relative w-full h-full bg-white border border-gray-200 overflow-hidden flex items-center justify-center group">
 
@@ -108,7 +108,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                 </div>
 
                 {/* Right Column: Product Details */}
-                <div className="flex flex-col gap-6 w-full lg:w-[635px] lg:min-h-[866px] bg-[#F7F8FB] p-5 shrink-0">
+                <div className="flex flex-col gap-6 w-full lg:w-[435px] xl:w-[635px] xl:min-h-[866px] bg-[#F7F8FB] p-5 shrink-0">
 
                     {/* Breadcrumbs */}
                     <div className="py-2 text-xs text-gray-500">
@@ -127,7 +127,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
                     {/* Title */}
                     <h1
-                        className="text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-gray-900 leading-tight"
+                        className="text-2xl md:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold text-gray-900 leading-tight"
                         dangerouslySetInnerHTML={{ __html: product.title }}
                     />
 
