@@ -70,29 +70,41 @@ export async function fetchLiveCart(
         updateFromResponse(currentCartRes);
         const currentItems = currentCartRes.ok ? await currentCartRes.json() : [];
 
-        // Remove existing items that aren't in our Zustand cart or have wrong quantities
+        // Track which Zustand items have been matched to existing WooCommerce items
+        const matchedZustandIds = new Set<string>();
+
+        // Remove existing items that aren't in our Zustand cart or are duplicates
         for (const cItem of currentItems) {
-            const match = items.find(i => Number(i.id) === cItem.id || Number(i.id) === cItem.product_id);
+            // Match against Zustand items. Match by item ID (could be product or variation ID)
+            const match = items.find(i => 
+                (Number(i.id) === cItem.id || Number(i.id) === cItem.product_id) && 
+                !matchedZustandIds.has(i.id)
+            );
+
             if (!match) {
+                // Not in Zustand store OR we already matched this product (duplicate in session)
                 const delRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, { 
                     method: 'DELETE', 
                     headers: getHeaders() 
                 });
                 updateFromResponse(delRes);
-            } else if (match.quantity !== cItem.quantity) {
-                const putRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, {
-                    method: 'PUT',
-                    headers: getHeaders(),
-                    body: JSON.stringify({ quantity: match.quantity })
-                });
-                updateFromResponse(putRes);
+            } else {
+                matchedZustandIds.add(match.id);
+                // Update quantity if discrepancy exists
+                if (match.quantity !== cItem.quantity) {
+                    const putRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, {
+                        method: 'PUT',
+                        headers: getHeaders(),
+                        body: JSON.stringify({ quantity: match.quantity })
+                    });
+                    updateFromResponse(putRes);
+                }
             }
         }
 
-        // Add NEW items from Zustand
+        // Add NEW items from Zustand that weren't found in WooCommerce
         for (const item of items) {
-            const match = currentItems.find((c: any) => c.product_id === Number(item.id));
-            if (!match) {
+            if (!matchedZustandIds.has(item.id)) {
                 const addRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/add-item${langQuery}`, {
                     method: 'POST',
                     headers: getHeaders(),

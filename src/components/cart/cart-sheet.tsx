@@ -193,6 +193,14 @@ export default function CartSheet() {
         ? parseInt(apiCartData.totals?.total_price || '0', 10) / (10 ** minorUnit) 
         : baseSubtotal
 
+    const shippingTotal = apiCartData?.totals?.total_shipping
+        ? parseInt(apiCartData.totals.total_shipping, 10) / (10 ** minorUnit)
+        : 0
+
+    const fees = apiCartData?.totals?.total_fees
+        ? parseInt(apiCartData.totals.total_fees, 10) / (10 ** minorUnit)
+        : 0
+
     const cartTotalForShipping = apiCartData
         ? parseInt(apiCartData.totals?.total_items || '0', 10) / (10 ** minorUnit)
         : baseSubtotal;
@@ -413,6 +421,18 @@ export default function CartSheet() {
                             <div className="flex justify-between items-center text-sm text-green-600">
                                 <span className="font-medium">Discount</span>
                                 <span className="font-medium">-€{discount.toFixed(2)}</span>
+                            </div>
+                        )}
+                        {shippingTotal > 0 && (
+                            <div className="flex justify-between items-center text-sm">
+                                <span className="font-medium text-slate-900">Shipping</span>
+                                <span className="font-medium text-slate-700">€{shippingTotal.toFixed(2)}</span>
+                            </div>
+                        )}
+                        {fees > 0 && (
+                            <div className="flex justify-between items-center text-sm">
+                                <span className="font-medium text-slate-900">Fees</span>
+                                <span className="font-medium text-slate-700">€{fees.toFixed(2)}</span>
                             </div>
                         )}
                         <div className="flex justify-between items-center text-sm">
