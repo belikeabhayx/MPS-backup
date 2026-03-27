@@ -49,6 +49,41 @@ interface Dictionary {
     };
 }
 
+interface ShippingRate {
+    rate_id: string;
+    name: string;
+    price: string;
+}
+
+interface ShippingRateGroup {
+    package_id: number;
+    shipping_rates: ShippingRate[];
+}
+
+interface CartTotals {
+    total_items: string;
+    total_tax: string;
+    total_discount: string;
+    total_price: string;
+    total_shipping: string;
+    total_fees: string;
+    currency_minor_unit: number;
+}
+
+interface CartCoupon {
+    code: string;
+    label: string;
+    totals: {
+        total_discount: string;
+    };
+}
+
+interface CartData {
+    totals: CartTotals;
+    coupons: CartCoupon[];
+    shipping_rates: ShippingRateGroup[];
+}
+
 export default function CartClient() {
     const { items, updateQuantity, removeFromCart } = useCartStore()
     const productCount = items.reduce((acc, item) => acc + item.quantity, 0)
@@ -114,7 +149,7 @@ export default function CartClient() {
         return '';
     });
     const [nonce, setNonce] = useState<string>('');
-    const [apiCartData, setApiCartData] = useState<any>(null);
+    const [apiCartData, setApiCartData] = useState<CartData | null>(null);
     const [isCartLoading, setIsCartLoading] = useState(false);
     const [shippingMethod, setShippingMethod] = useState("");
 
@@ -149,11 +184,12 @@ export default function CartClient() {
             setNonce(newNonce);
             // Fix #2: Persist cartToken
             if (newToken) localStorage.setItem('wc_cart_token', newToken);
-            setApiCartData(res.data);
+            const data = res.data as unknown as CartData;
+            setApiCartData(data);
 
             // Auto-select first option if none chosen
-            if (!shippingMethod && res.data.shipping_rates?.[0]?.shipping_rates?.length > 0) {
-                setShippingMethod(res.data.shipping_rates[0].shipping_rates[0].rate_id);
+            if (!shippingMethod && data.shipping_rates?.[0]?.shipping_rates?.length > 0) {
+                setShippingMethod(data.shipping_rates[0].shipping_rates[0].rate_id);
             }
         }
         setIsCartLoading(false);
@@ -353,7 +389,7 @@ export default function CartClient() {
                         {/* Applied Coupons List */}
                         {apiCartData?.coupons && apiCartData.coupons.length > 0 && (
                             <div className="mb-4 flex flex-wrap gap-2 px-2">
-                                {apiCartData.coupons.map((c: any) => (
+                                {apiCartData.coupons.map((c: CartCoupon) => (
                                     <div key={c.code} className="bg-green-100 text-green-600 px-4 py-2 rounded-lg flex items-center gap-3 text-[14px] font-medium border border-[#e0e7ff] animate-in fade-in slide-in-from-top-1">
                                         <span className="uppercase tracking-wider font-bold">{c.label || c.code}</span>
                                         <button 
@@ -447,7 +483,7 @@ export default function CartClient() {
                                 <div className="pt-4 pb-2 space-y-2 text-sm border-b border-slate-200">
                                     {/* Coupon / discount breakdown */}
                                     {apiCartData.coupons && apiCartData.coupons.length > 0 ? (
-                                        apiCartData.coupons.map((coupon: any) => (
+                                        apiCartData.coupons.map((coupon: CartCoupon) => (
                                             <div key={coupon.code} className="flex justify-between items-center text-green-600">
                                                 <span className="font-medium flex items-center gap-2">
                                                     {t?.couponCode || "Coupon"}: <span className="uppercase">{coupon.code}</span>
@@ -514,7 +550,7 @@ export default function CartClient() {
                                 <span className="text-slate-800 font-medium block mb-4 text-[15px]">{t?.shippingEstimator || "Shipping Estimator"}</span>
 
                                 <div className="space-y-[18px]">
-                                    {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: any) => {
+                                    {apiCartData?.shipping_rates?.[0]?.shipping_rates?.map((opt: ShippingRate) => {
                                         // Map shipping method names to images
                                         const getShippingImage = (methodName: string) => {
                                             const name = methodName.toLowerCase();
