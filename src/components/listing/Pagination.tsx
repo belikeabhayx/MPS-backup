@@ -35,9 +35,12 @@ const PaginationContent = ({ totalPages = 1 }: PaginationProps) => {
 
         if (isProductCategory) {
             // For product category, use path-based pagination
-            // Remove any existing /page/X segment AND query params
+            // Remove any existing /page/X segment, preserve query params (filters)
             const basePath = pathname.replace(/\/page\/\d+$/, '').split('?')[0];
-            return `${basePath}/page/${page}`;
+            const params = new URLSearchParams(searchParams.toString());
+            params.delete('page'); // page is now encoded in the path
+            const qs = params.toString();
+            return `${basePath}/page/${page}${qs ? `?${qs}` : ''}`;
         } else {
             // For other pages (like blogs), use query params
             const params = new URLSearchParams(searchParams.toString())

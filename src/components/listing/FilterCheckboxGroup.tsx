@@ -17,6 +17,7 @@ interface FilterCheckboxGroupProps {
     idPrefix: string;
     showCount?: boolean;
     scrollable?: boolean;
+    valueField?: 'id' | 'slug';
 }
 
 const FilterCheckboxGroup = ({
@@ -27,6 +28,7 @@ const FilterCheckboxGroup = ({
     idPrefix,
     showCount = true,
     scrollable = false,
+    valueField = 'slug',
 }: FilterCheckboxGroupProps) => {
     return (
         <div className="mb-8">
@@ -39,7 +41,7 @@ const FilterCheckboxGroup = ({
                                 id={`${idPrefix}-${item.id}`}
                                 checked={selectedValue === item.slug || selectedValue === item.id}
                                 onChange={(e) => onSelect(
-                                    e.target.checked ? (typeof selectedValue === 'number' ? item.id : item.slug) : null,
+                                    e.target.checked ? (valueField === 'id' ? item.id : item.slug) : null,
                                     e.target.checked
                                 )}
                             />

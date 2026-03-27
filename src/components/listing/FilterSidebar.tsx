@@ -104,6 +104,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                     onSelect={(value) => updateFilter('category', value)}
                     idPrefix="subcat"
                     scrollable
+                    valueField="id"
                 />
             )}
 
@@ -115,6 +116,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                 onSelect={(value) => updateFilter('category', value)}
                 idPrefix="cat"
                 scrollable
+                valueField="id"
             />
 
             {/* Brands Filter */}
@@ -126,6 +128,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                     onSelect={(value) => updateFilter('brand', value)}
                     idPrefix="brand"
                     scrollable
+                    valueField="id"
                 />
             )}
 
