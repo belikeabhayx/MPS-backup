@@ -416,6 +416,7 @@
         "partsFinder": "Parts Finder",
         "findTheRightPart": "Find the right part",
         "brand": "Brand",
+        "category": "Part",
         "engineModel": "Engine / model",
         "partGroup": "Part group",
         "partNo": "Part no. (optional)",

@@ -416,6 +416,7 @@
         "partsFinder": "Teile-Finder",
         "findTheRightPart": "Das richtige Teil finden",
         "brand": "Marke",
+        "category": "Teil",
         "engineModel": "Motor / Modell",
         "partGroup": "Teilegruppe",
         "partNo": "Teilenummer (optional)",

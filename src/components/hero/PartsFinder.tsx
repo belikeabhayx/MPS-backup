@@ -209,7 +209,7 @@ export default function PartsFinder({ dict }: { dict?: Dictionary }) {
           >
             <SelectTrigger icon={<img src="/down.svg" alt="" className="size-3 pointer-events-none" />} aria-label={t?.category || "Category"} className="bg-[#1E3A8A4D] backdrop-blur-sm border border-[#93C5FD] rounded-lg w-full hover:bg-white/15 transition text-white px-3 py-2.5 text-sm [&>span]:text-white [&>span]:data-[placeholder=true]:text-white">
               <SelectValue
-                placeholder={isLoadingCategories ? (t?.loading || "Loading...") : (t?.category || "Category")}
+                placeholder={isLoadingCategories ? (t?.loading || "Loading...") : (t?.category || "Part")}
               />
             </SelectTrigger>
             <SelectContent>
