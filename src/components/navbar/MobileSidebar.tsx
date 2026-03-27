@@ -99,7 +99,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
 
                         {/* Main Navigation */}
                         <div className="px-5 mt-8 flex flex-col">
-                            {items.map((item, index) => {
+                            {items.filter(item => item.href !== "/about-us" && item.href !== "/contact-us").map((item, index) => {
                                 const hasChildren = item.items && item.items.length > 0;
                                 const isExpanded = expandedKeys[item.key || item.name];
 
@@ -132,7 +132,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                                     exit={{ height: 0, opacity: 0 }}
                                                     className="pl-4 overflow-hidden flex flex-col"
                                                 >
-                                                    {item.items!.map((subItem, subIndex) => (
+                                                    {item.items!.filter(subItem => subItem.href !== "/about-us" && subItem.href !== "/contact-us").map((subItem, subIndex) => (
                                                         <Link
                                                             key={subItem.key || subIndex}
                                                             href={subItem.href || "#"}
@@ -164,7 +164,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                     <User className="w-5 h-5" />
                                     {t?.account || "Account"}
                                 </Link>
-                                {/* <Link
+                                <Link
                                     href="/about-us"
                                     onClick={onClose}
                                     className="flex items-center gap-3 py-3 text-[16px] font-medium text-[#0F0F0F]"
@@ -179,7 +179,7 @@ const MobileSidebar = ({ isOpen, onClose, items = [], currentLang = 'en' }: Mobi
                                 >
                                     <HelpCircle className="w-5 h-5" />
                                     {t?.contactUs || "Contact us"}
-                                </Link> */}
+                                </Link>
                                 <Link
                                     href="/buying-guide"
                                     onClick={onClose}

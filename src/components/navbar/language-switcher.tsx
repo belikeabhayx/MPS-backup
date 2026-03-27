@@ -234,7 +234,7 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: string 
             <DropdownMenuTrigger asChild>
                 <button
                     disabled={isPending}
-                    className={`relative z-101 flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium transition-opacity outline-none ${isPending ? 'opacity-50' : 'opacity-100 hover:bg-[#E5E9F5]'}`}
+                    className={`relative z-0 md:z-101 flex items-center gap-2 bg-[#F3F5FC] px-3 py-1.5 rounded text-sm text-[#0F0F0F] font-medium transition-opacity outline-none ${isPending ? 'opacity-50' : 'opacity-100 hover:bg-[#E5E9F5]'}`}
                 >
                     <FlagIcon code={activeLang.code} />
                     <span>{activeLang.short}</span>
