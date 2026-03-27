@@ -20,19 +20,22 @@ interface Dictionary {
 
 interface MobileFilterBarProps {
     children: React.ReactNode;
+    dict?: Dictionary;
 }
 
-const MobileFilterBar = ({ children }: MobileFilterBarProps) => {
+const MobileFilterBar = ({ children, dict: initialDict }: MobileFilterBarProps) => {
     const [activeTab, setActiveTab] = useState<'filter' | 'sort' | null>(null)
     const params = useParams()
     const lang = (params?.locale as string) || 'en'
-    const [dict, setDict] = useState<Dictionary>({})
+    const [dict, setDict] = useState<Dictionary>(initialDict || {})
 
     useEffect(() => {
-        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
-    }, [lang])
+        if (!initialDict) {
+            import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default))
+        }
+    }, [lang, initialDict])
 
-    const t = dict?.mobile
+    const t = dict?.mobile || initialDict?.mobile
 
     const closeSheet = () => setActiveTab(null)
 

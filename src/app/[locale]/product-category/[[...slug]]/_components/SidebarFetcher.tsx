@@ -1,8 +1,9 @@
-import { cache } from 'react';
+import { cache, Suspense } from 'react';
 import FilterSidebar from '@/components/listing/FilterSidebar';
 import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import { fetchCategories, fetchSubCategories } from '@/lib/api/categories';
 import { fetchCategoryAttributeCounts, fetchCollectionData } from '@/lib/api/products';
+import { SidebarSkeleton } from './CategoryPageSkeletons';
 
 export const getSidebarData = cache(async (categoryId: number | undefined, lang: string) => {
     let categories: any[];
@@ -50,11 +51,17 @@ export async function SidebarFetcher({ categoryId, lang, dict }: { categoryId?: 
     return <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />;
 }
 
-export async function MobileSidebarFetcher({ categoryId, lang, dict }: { categoryId?: number, lang: string, /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ dict: any }) {
-    const data = await getSidebarData(categoryId, lang);
+export function MobileSidebarFetcher({ categoryId, lang, dict }: { categoryId?: number, lang: string, /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ dict: any }) {
     return (
-        <MobileFilterBar>
-            <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />
+        <MobileFilterBar dict={dict}>
+            <Suspense fallback={<SidebarSkeleton />}>
+                <MobileSidebarContent categoryId={categoryId} lang={lang} dict={dict} />
+            </Suspense>
         </MobileFilterBar>
     );
+}
+
+async function MobileSidebarContent({ categoryId, lang, dict }: { categoryId?: number, lang: string, dict: any }) {
+    const data = await getSidebarData(categoryId, lang);
+    return <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />;
 }

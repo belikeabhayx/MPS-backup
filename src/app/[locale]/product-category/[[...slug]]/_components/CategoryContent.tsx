@@ -154,9 +154,7 @@ export async function CategoryContent({
                                 />
                             </Suspense>
 
-                            <Suspense fallback={null}>
-                                <MobileSidebarFetcher categoryId={categoryId} lang={lang} dict={dict} />
-                            </Suspense>
+                            <MobileSidebarFetcher categoryId={categoryId} lang={lang} dict={dict} />
                         </div>
                     </div>
                 </div>
