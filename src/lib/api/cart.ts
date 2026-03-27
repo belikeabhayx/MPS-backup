@@ -1,196 +1,308 @@
 import { CartItem } from "@/store/useCartStore";
 import { resolveLanguage } from "./language";
 
-const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+// ✅ No NEXT_PUBLIC_ — this runs server-side only (API routes / Server Actions)
+const WP_URL = process.env.WOOCOMMERCE_URL || "https://mps.digital-monkey.in";
 
 /*
  * Note: The Store API `/wc/store/v1/cart` uses user sessions, not basic auth.
- * To interact with a specific user's cart, we either need a nonce (if logged in on WP) 
- * or a server-maintained session token (Cart-Token header). 
- * 
- * For simplicity in a headless setup, we can POST the local Zustand cart to `/wc/store/v1/cart/extensions`
- * or process it entirely on the fly to fetch accurate totals, but Woocommerce expects the 
- * items to physically exist in a server session if we want it to calculate taxes perfectly.
+ * To interact with a specific user's cart, we either need a nonce (if logged in on WP)
+ * or a server-maintained session token (Cart-Token header).
+ *
+ * For simplicity in a headless setup, we sync the local Zustand cart to a WooCommerce
+ * server session identified by `cartToken`. The token is returned on first request and
+ * must be persisted (e.g. in a cookie or Zustand) for subsequent calls.
  */
 
-// Helper to construct a temporary Store API request
-// In a true headless setup, you maintain the `Cart-Token` returned in the header of the first
-// /wc/store/v1/cart request so the server remembers this guest's cart.
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface WooCartItem {
+  key: string;
+  id: number;
+  product_id: number;
+  variation_id: number;
+  quantity: number;
+}
+
+interface SyncResult {
+  success: boolean;
+  data: Record<string, unknown> | null;
+  cartToken?: string;
+  nonce?: string;
+  error?: string;
+  errors?: Record<string, string>;
+}
+
+// ─── Main Function ────────────────────────────────────────────────────────────
 
 /**
- * Sync the Zustand cart items to the WooCommerce Store API and return the full calculated response.
- * Uses a stateless approach by clearing the session cart and re-adding everything, 
- * or you can pass a `cartToken` to maintain session.
+ * Sync the Zustand cart items to the WooCommerce Store API and return the full
+ * calculated cart response (totals, taxes, shipping rates, etc.).
+ *
+ * Pass `cartToken` from a previous call (stored in a cookie / Zustand) to
+ * maintain the same guest session across page loads.
  */
 export async function fetchLiveCart(
-    items: CartItem[],
-    cartToken?: string,
-    billingAddress?: Record<string, string>,
-    shippingAddress?: Record<string, string>,
-    shippingMethod?: string,
-    lang?: string,
-    authToken?: string
-) {
-    try {
-        const language = await resolveLanguage(lang);
-        const langQuery = `?wpml_language=${language}`;
+  items: CartItem[],
+  cartToken?: string,
+  billingAddress?: Record<string, string>,
+  shippingAddress?: Record<string, string>,
+  shippingMethod?: string,
+  lang?: string,
+  authToken?: string
+): Promise<SyncResult> {
+  try {
+    const language = await resolveLanguage(lang);
+    const langQuery = `?wpml_language=${language}`;
 
-        let currentCartToken = cartToken;
-        let currentNonce = '';
+    // ── Session state ──────────────────────────────────────────────────────
+    let currentCartToken = cartToken;
+    let currentNonce = "";
 
-        const getHeaders = () => {
-            const h: Record<string, string> = {
-                'Content-Type': 'application/json',
-            };
-            if (currentCartToken) h['Cart-Token'] = currentCartToken;
-            if (currentNonce) h['Nonce'] = currentNonce;
-            if (authToken) h['Authorization'] = `Bearer ${authToken}`;
-            return h;
-        };
+    // ── Helpers ────────────────────────────────────────────────────────────
 
-        const updateFromResponse = (res: Response) => {
-            const token = res.headers.get('cart-token');
-            if (token) currentCartToken = token;
-            const nonce = res.headers.get('nonce');
-            if (nonce) currentNonce = nonce;
-        };
+    /** Build request headers, injecting the latest token / nonce each time. */
+    const getHeaders = (): Record<string, string> => {
+      const h: Record<string, string> = { "Content-Type": "application/json" };
+      if (currentCartToken) h["Cart-Token"] = currentCartToken;
+      if (currentNonce) h["Nonce"] = currentNonce;
+      if (authToken) h["Authorization"] = `Bearer ${authToken}`;
+      return h;
+    };
 
-        // 1. Initial request to establish session/get token & nonce
-        const initialRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { 
-            headers: getHeaders(), 
-            cache: 'no-store' 
+    /** Capture updated token / nonce from every response. */
+    const updateFromResponse = (res: Response) => {
+      const token = res.headers.get("cart-token");
+      if (token) currentCartToken = token;
+      const nonce = res.headers.get("nonce");
+      if (nonce) currentNonce = nonce;
+    };
+
+    // ✅ URL builder — avoids repetitive template literals
+    const url = (path: string) =>
+      `${WP_URL}/wp-json/wc/store/v1${path}${langQuery}`;
+
+    // ── Step 1: Establish session (get token + nonce) ──────────────────────
+    const initialRes = await fetch(url("/cart"), {
+      headers: getHeaders(),
+      cache: "no-store",
+    });
+    if (!initialRes.ok) {
+      const err = await initialRes.json().catch(() => ({}));
+      return {
+        success: false,
+        data: null,
+        error: err?.message || "Failed to initialise cart session.",
+      };
+    }
+    updateFromResponse(initialRes);
+
+    // ── Step 2: Fetch current WooCommerce session items ────────────────────
+    const currentCartRes = await fetch(url("/cart/items"), {
+      headers: getHeaders(),
+      cache: "no-store",
+    });
+    updateFromResponse(currentCartRes);
+    const currentItems: WooCartItem[] = currentCartRes.ok
+      ? await currentCartRes.json()
+      : [];
+
+    // Track which Zustand items have been matched to existing WooCommerce items
+    const matchedZustandIds = new Set<string>();
+
+    // ── Step 3: Reconcile session cart with Zustand cart ──────────────────
+
+    for (const cItem of currentItems) {
+      // ✅ Match by variation_id first, then fall back to product_id / id
+      const match = items.find(
+        (i) =>
+          (cItem.variation_id && Number(i.id) === cItem.variation_id) ||
+          Number(i.id) === cItem.product_id ||
+          Number(i.id) === cItem.id
+          ? !matchedZustandIds.has(i.id)
+          : false
+      );
+
+      if (!match) {
+        // Item no longer in Zustand cart — remove from WooCommerce session
+        const delRes = await fetch(url(`/cart/items/${cItem.key}`), {
+          method: "DELETE",
+          headers: getHeaders(),
         });
-        updateFromResponse(initialRes);
+        updateFromResponse(delRes);
 
-        // 2. Add / Sync Items
-        const currentCartRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items${langQuery}`, { 
-            headers: getHeaders(), 
-            cache: 'no-store' 
-        });
-        updateFromResponse(currentCartRes);
-        const currentItems = currentCartRes.ok ? await currentCartRes.json() : [];
+        // ✅ Log but don't abort — a stale item failing to delete is non-fatal
+        if (!delRes.ok) {
+          const err = await delRes.json().catch(() => ({}));
+          console.error(`Failed to remove cart item [key=${cItem.key}]:`, err);
+        }
+      } else {
+        matchedZustandIds.add(match.id);
 
-        // Track which Zustand items have been matched to existing WooCommerce items
-        const matchedZustandIds = new Set<string>();
+        // Update quantity if it has changed
+        if (match.quantity !== cItem.quantity) {
+          const putRes = await fetch(url(`/cart/items/${cItem.key}`), {
+            method: "PUT",
+            headers: getHeaders(),
+            body: JSON.stringify({ quantity: match.quantity }),
+          });
+          updateFromResponse(putRes);
 
-        // Remove existing items that aren't in our Zustand cart or are duplicates
-        for (const cItem of currentItems) {
-            // Match against Zustand items. Match by item ID (could be product or variation ID)
-            const match = items.find(i => 
-                (Number(i.id) === cItem.id || Number(i.id) === cItem.product_id) && 
-                !matchedZustandIds.has(i.id)
+          // ✅ Warn but continue — quantity mismatch isn't checkout-blocking
+          if (!putRes.ok) {
+            const err = await putRes.json().catch(() => ({}));
+            console.error(
+              `Failed to update quantity for item [key=${cItem.key}]:`,
+              err
             );
-
-            if (!match) {
-                // Not in Zustand store OR we already matched this product (duplicate in session)
-                const delRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, { 
-                    method: 'DELETE', 
-                    headers: getHeaders() 
-                });
-                updateFromResponse(delRes);
-            } else {
-                matchedZustandIds.add(match.id);
-                // Update quantity if discrepancy exists
-                if (match.quantity !== cItem.quantity) {
-                    const putRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/items/${cItem.key}${langQuery}`, {
-                        method: 'PUT',
-                        headers: getHeaders(),
-                        body: JSON.stringify({ quantity: match.quantity })
-                    });
-                    updateFromResponse(putRes);
-                }
-            }
+          }
         }
+      }
+    }
 
-        // Add NEW items from Zustand that weren't found in WooCommerce
-        for (const item of items) {
-            if (!matchedZustandIds.has(item.id)) {
-                const addRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/add-item${langQuery}`, {
-                    method: 'POST',
-                    headers: getHeaders(),
-                    body: JSON.stringify({
-                        id: item.id,
-                        quantity: item.quantity
-                    })
-                });
-                updateFromResponse(addRes);
-            }
-        }
-
-        // 3. Update Addresses
-        if (billingAddress || shippingAddress) {
-            const updateRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/update-customer${langQuery}`, {
-                method: 'POST',
-                headers: getHeaders(),
-                body: JSON.stringify({
-                    billing_address: billingAddress || {},
-                    shipping_address: shippingAddress || {}
-                })
-            });
-            updateFromResponse(updateRes);
-            if (!updateRes.ok) {
-                const err = await updateRes.json();
-                console.error("Update customer error:", err);
-                // Extract detailed field-specific errors if available (e.g., "The provided postcode / ZIP is not valid")
-                let fieldErrors: Record<string, string> = {};
-                if (err.data?.params) {
-                    Object.entries(err.data.params).forEach(([key, val]) => {
-                        if (typeof val === 'string') fieldErrors[key] = val;
-                    });
-                }
-                return { 
-                    success: false, 
-                    data: null, 
-                    error: err?.message || 'Failed to update address.',
-                    errors: Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined
-                };
-            }
-        }
-
-        // 4. Select Shipping Method
-        if (shippingMethod) {
-            const selectRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart/select-shipping-rate${langQuery}`, {
-                method: 'POST',
-                headers: getHeaders(),
-                body: JSON.stringify({
-                    package_id: 0,
-                    rate_id: shippingMethod
-                })
-            });
-            updateFromResponse(selectRes);
-            if (!selectRes.ok) {
-                const err = await selectRes.json();
-                console.error("Select shipping rate error:", err);
-            }
-        }
-
-        // 5. Fetch Final State
-        const finalRes = await fetch(`${WP_URL}/wp-json/wc/store/v1/cart${langQuery}`, { 
-            headers: getHeaders(), 
-            cache: 'no-store' 
+    // ── Step 4: Add NEW items that weren't found in the WooCommerce session ─
+    for (const item of items) {
+      if (!matchedZustandIds.has(item.id)) {
+        const addRes = await fetch(url("/cart/add-item"), {
+          method: "POST",
+          headers: getHeaders(),
+          body: JSON.stringify({ id: item.id, quantity: item.quantity }),
         });
-        updateFromResponse(finalRes);
-        const finalData = await finalRes.json();
+        updateFromResponse(addRes);
 
-        // Check for shipping issues in final response
-        if (finalData.shipping_rates && finalData.shipping_rates.length > 0) {
-            const rates = finalData.shipping_rates[0].shipping_rates;
-            if (rates.length === 0) {
-                console.warn("WooCommerce returned zero shipping rates for address:", shippingAddress);
-            }
-        } else {
-            console.warn("No shipping rates object in WooCommerce response");
+        // ✅ Adding an item can legitimately fail (out of stock, invalid ID)
+        // Return early so the user gets clear feedback instead of a broken cart.
+        if (!addRes.ok) {
+          const err = await addRes.json().catch(() => ({}));
+          console.error(`Failed to add item [id=${item.id}]:`, err);
+          return {
+            success: false,
+            data: null,
+            cartToken: currentCartToken,
+            error:
+              err?.message ||
+              `Failed to add item "${item.id}" to cart. It may be out of stock.`,
+          };
+        }
+      }
+    }
+
+    // ── Step 5: Update billing / shipping addresses ────────────────────────
+    if (billingAddress || shippingAddress) {
+      const updateRes = await fetch(url("/cart/update-customer"), {
+        method: "POST",
+        headers: getHeaders(),
+        body: JSON.stringify({
+          billing_address: billingAddress || {},
+          shipping_address: shippingAddress || {},
+        }),
+      });
+      updateFromResponse(updateRes);
+
+      if (!updateRes.ok) {
+        const err = await updateRes.json().catch(() => ({}));
+        console.error("Update customer error:", err);
+
+        // Extract per-field validation messages when available
+        const fieldErrors: Record<string, string> = {};
+        if (err?.data?.params) {
+          Object.entries(err.data.params).forEach(([key, val]) => {
+            if (typeof val === "string") fieldErrors[key] = val;
+          });
         }
 
         return {
-            cartToken: currentCartToken,
-            nonce: currentNonce,
-            data: finalData,
-            success: true
+          success: false,
+          data: null,
+          cartToken: currentCartToken,
+          error: err?.message || "Failed to update address.",
+          errors:
+            Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined,
         };
-
-    } catch (e) {
-        console.error("Cart API Error", e);
-        return { success: false, data: null, error: String(e) };
+      }
     }
+
+    // ── Step 6: Select shipping rate ───────────────────────────────────────
+    if (shippingMethod) {
+      // ✅ Fetch current cart state to know which packages exist
+      const preShipRes = await fetch(url("/cart"), {
+        headers: getHeaders(),
+        cache: "no-store",
+      });
+      updateFromResponse(preShipRes);
+
+      if (preShipRes.ok) {
+        const preShipData = await preShipRes.json();
+        const packages: Array<{ package_id: number }> =
+          preShipData?.shipping_rates || [];
+
+        // ✅ Iterate all packages instead of hardcoding package_id: 0
+        for (const pkg of packages) {
+          const selectRes = await fetch(url("/cart/select-shipping-rate"), {
+            method: "POST",
+            headers: getHeaders(),
+            body: JSON.stringify({
+              package_id: pkg.package_id,
+              rate_id: shippingMethod,
+            }),
+          });
+          updateFromResponse(selectRes);
+
+          if (!selectRes.ok) {
+            const err = await selectRes.json().catch(() => ({}));
+            console.error(
+              `Failed to select shipping rate for package [id=${pkg.package_id}]:`,
+              err
+            );
+            // Non-fatal — continue to next package
+          }
+        }
+      }
+    }
+
+    // ── Step 7: Fetch final cart state ────────────────────────────────────
+    const finalRes = await fetch(url("/cart"), {
+      headers: getHeaders(),
+      cache: "no-store",
+    });
+    updateFromResponse(finalRes);
+
+    if (!finalRes.ok) {
+      const err = await finalRes.json().catch(() => ({}));
+      return {
+        success: false,
+        data: null,
+        cartToken: currentCartToken,
+        error: err?.message || "Failed to fetch final cart state.",
+      };
+    }
+
+    const finalData = await finalRes.json();
+
+    // Diagnostics — warn in server logs if no shipping rates came back
+    if (shippingAddress) {
+      const rates = finalData?.shipping_rates ?? [];
+      if (rates.length === 0) {
+        console.warn(
+          "WooCommerce returned no shipping rate packages for address:",
+          shippingAddress
+        );
+      } else if (rates[0]?.shipping_rates?.length === 0) {
+        console.warn(
+          "WooCommerce returned zero shipping rates for package 0. Address:",
+          shippingAddress
+        );
+      }
+    }
+
+    return {
+      success: true,
+      cartToken: currentCartToken,
+      nonce: currentNonce,
+      data: finalData,
+    };
+  } catch (e) {
+    console.error("fetchLiveCart unexpected error:", e);
+    return { success: false, data: null, error: String(e) };
+  }
 }
