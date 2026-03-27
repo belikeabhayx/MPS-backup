@@ -330,6 +330,9 @@
         "totalExcl": "Total (sin IVA)",
         "totalIncl": "Total (con IVA)",
         "shipping": "Envío",
+        "discount": "Descuento",
+        "fees": "Tasas",
+        "calculating": "Calculando...",
         "free": "Gratis / No establecido",
         "stockLimit": "No puede agregar más de {maxStock} artículos a su carrito."
     },

@@ -330,6 +330,9 @@
         "totalExcl": "Total (excl btw)",
         "totalIncl": "Total (inc BTW)",
         "shipping": "Shipping",
+        "discount": "Discount",
+        "fees": "Fees",
+        "calculating": "Calculating...",
         "free": "Free / Not set",
         "stockLimit": "You cannot add more than {maxStock} items to your cart."
     },

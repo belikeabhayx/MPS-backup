@@ -330,6 +330,9 @@
         "totalExcl": "Gesamt (exkl. MwSt)",
         "totalIncl": "Gesamt (inkl. MwSt)",
         "shipping": "Versand",
+        "discount": "Rabatt",
+        "fees": "Gebühren",
+        "calculating": "Berechnung...",
         "free": "Kostenlos / Nicht festgelegt",
         "stockLimit": "Sie können nicht mehr als {maxStock} Artikel in Ihren Warenkorb legen."
     },
