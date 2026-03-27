@@ -6,7 +6,7 @@ import { createOrder, CreateOrderPayload } from "./api/orders";
 import { getAuthSession } from "./auth";
 import { getCustomer } from "./api/customers";
 import { Customer } from "./api/types";
-import { fetchLiveCart } from "./api/cart";
+import { fetchLiveCart, SyncResult } from "./api/cart";
 import { fetchSubCategories } from "./api/categories";
 import { fetchProducts } from "./api/products";
 import { resolveLanguage } from "./api/language";
@@ -50,7 +50,7 @@ export async function fetchLiveCartAction(
     shippingAddress?: Record<string, string>,
     shippingMethod?: string,
     lang?: string
-) {
+): Promise<SyncResult> {
     const session = await getAuthSession();
     const authToken = session?.token;
     return fetchLiveCart(items, cartToken, billingAddress, shippingAddress, shippingMethod, lang, authToken);

@@ -11,6 +11,7 @@ import { subscribeToNewsletter } from "@/components/updates/actions";
 import { formatPostcode } from "@/lib/utils";
 import { toast } from "sonner";
 import { WcCountry } from "@/lib/api/locations";
+import { WooCartData } from "@/lib/api/cart";
 
 interface Dictionary {
     checkout?: {
@@ -243,7 +244,7 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
         }
         return '';
     });
-    const [apiCartData, setApiCartData] = useState<any>(null);
+    const [apiCartData, setApiCartData] = useState<WooCartData | null>(null);
     const [isCartLoading, setIsCartLoading] = useState(false);
     const [shippingMethod, setShippingMethod] = useState("");
     const [paymentMethod, setPaymentMethod] = useState("");

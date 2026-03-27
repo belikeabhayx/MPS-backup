@@ -16,7 +16,7 @@ const WP_URL = process.env.WOOCOMMERCE_URL || "https://mps.digital-monkey.in";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-interface WooCartItem {
+export interface WooCartItem {
   key: string;
   id: number;
   product_id: number;
@@ -24,9 +24,66 @@ interface WooCartItem {
   quantity: number;
 }
 
-interface SyncResult {
+export interface WooCartData {
+  items: any[];
+  coupons: any[];
+  fees: any[];
+  items_count: number;
+  items_weight: number;
+  needs_shipping: boolean;
+  needs_payment: boolean;
+  shipping_rates: Array<{
+    package_id: number;
+    shipping_rates: Array<{
+      rate_id: string;
+      name: string;
+      description: string;
+      delivery_time: string;
+      price: string;
+      taxes: string;
+      instance_id: number;
+      method_id: string;
+      meta_data: any[];
+      selected: boolean;
+      currency_code: string;
+      currency_symbol: string;
+      currency_minor_unit: number;
+      currency_decimal_separator: string;
+      currency_thousand_separator: string;
+      currency_prefix: string;
+      currency_suffix: string;
+    }>;
+  }>;
+  shipping_address: Record<string, any>;
+  billing_address: Record<string, any>;
+  totals: {
+    total_items: string;
+    total_items_tax: string;
+    total_fees: string;
+    total_fees_tax: string;
+    total_discount: string;
+    total_discount_tax: string;
+    total_shipping: string;
+    total_shipping_tax: string;
+    total_price: string;
+    total_tax: string;
+    tax_lines: any[];
+    currency_code: string;
+    currency_symbol: string;
+    currency_minor_unit: number;
+    currency_decimal_separator: string;
+    currency_thousand_separator: string;
+    currency_prefix: string;
+    currency_suffix: string;
+  };
+  payment_methods: string[];
+  errors: any[];
+  extensions: Record<string, any>;
+}
+
+export interface SyncResult {
   success: boolean;
-  data: Record<string, unknown> | null;
+  data: WooCartData | null;
   cartToken?: string;
   nonce?: string;
   error?: string;
