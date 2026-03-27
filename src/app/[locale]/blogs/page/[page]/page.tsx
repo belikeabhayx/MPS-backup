@@ -6,8 +6,57 @@ import Footer from '@/components/footer/homeFooter';
 import { fetchBlogs } from '@/lib/api/blogs';
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
 import { getLanguage } from '@/lib/api/language';
+import type { Metadata } from 'next';
+import { getDictionary } from '@/lib/i18n/getDictionary';
 
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
+export async function generateStaticParams() {
+    const locales = ['en', 'de', 'es', 'nl'];
+    const params: { locale: string; page: string }[] = [];
+
+    for (const locale of locales) {
+        const { totalPages } = await fetchBlogs(1, 9, locale);
+        // Page 1 is handled by /blogs, so we pre-render from page 2 up to totalPages
+        for (let i = 2; i <= totalPages; i++) {
+            params.push({ locale, page: i.toString() });
+        }
+    }
+
+    return params;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; page: string }> }): Promise<Metadata> {
+    const { locale, page } = await params;
+    const dict = await getDictionary(locale);
+
+    return {
+        title: `${dict.seo.blogs.title} - Page ${page}`,
+        description: dict.seo.blogs.description,
+        keywords: ['marine blog', 'marine industry news', 'engine maintenance guide', 'marine spare parts articles'],
+        alternates: {
+            canonical: `${BASE_URL}/${locale}/blogs/page/${page}`,
+            languages: {
+                'en': `${BASE_URL}/en/blogs/page/${page}`,
+                'de': `${BASE_URL}/de/blogs/page/${page}`,
+                'nl': `${BASE_URL}/nl/blogs/page/${page}`,
+                'es': `${BASE_URL}/es/blogs/page/${page}`,
+            }
+        },
+        openGraph: {
+            title: `${dict.seo.blogs.title} - Page ${page} | MarineSpareParts.com`,
+            description: dict.seo.blogs.description,
+            url: `${BASE_URL}/${locale}/blogs/page/${page}`,
+            type: 'website',
+            images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'MarineSpareParts.com Blog' }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${dict.seo.blogs.title} - Page ${page} | MarineSpareParts.com`,
+            description: dict.seo.blogs.description,
+        },
+    };
+}
 
 interface PageProps {
     params: Promise<{ page: string; locale: string }>;

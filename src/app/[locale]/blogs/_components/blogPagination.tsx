@@ -1,3 +1,5 @@
+"use client";
+
 import React from 'react'
 import {
     Pagination,
@@ -8,14 +10,43 @@ import {
     PaginationNext,
     PaginationPrevious,
 } from "@/components/ui/pagination"
+import { usePathname, useSearchParams } from 'next/navigation';
 
 interface BlogPaginationProps {
     currentPage: number;
     totalPages: number;
-    onPageChange: (page: number) => void;
 }
 
-const BlogPagination: React.FC<BlogPaginationProps> = ({ currentPage, totalPages, onPageChange }) => {
+const BlogPagination: React.FC<BlogPaginationProps> = ({ currentPage, totalPages }) => {
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+
+    const createPageURL = (pageNumber: number | string) => {
+        const segments = pathname.split('/');
+        // Find 'blogs' in segments to determine the base blogs path
+        const blogsIndex = segments.indexOf('blogs');
+        
+        if (blogsIndex === -1) {
+            // Fallback to query params if 'blogs' is not in the path (shouldn't happen here)
+            const params = new URLSearchParams(searchParams);
+            params.set('page', pageNumber.toString());
+            return `${pathname}?${params.toString()}`;
+        }
+
+        const basePath = segments.slice(0, blogsIndex + 1).join('/');
+        let newPath = basePath;
+        
+        if (Number(pageNumber) > 1) {
+            newPath = `${basePath}/page/${pageNumber}`;
+        }
+
+        // Preserve other search params but remove 'page' if it exists there
+        const params = new URLSearchParams(searchParams);
+        params.delete('page');
+        
+        const queryString = params.toString();
+        return queryString ? `${newPath}?${queryString}` : newPath;
+    };
 
     // Logic to generate page numbers to display
     const generatePaginationItems = () => {
@@ -58,16 +89,14 @@ const BlogPagination: React.FC<BlogPaginationProps> = ({ currentPage, totalPages
 
     const pages = generatePaginationItems();
 
+    if (totalPages <= 1) return null;
+
     return (
         <Pagination>
             <PaginationContent>
                 <PaginationItem>
                     <PaginationPrevious
-                        href="#"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            if (currentPage > 1) onPageChange(currentPage - 1);
-                        }}
+                        href={currentPage > 1 ? createPageURL(currentPage - 1) : '#'}
                         className={currentPage === 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                     />
                 </PaginationItem>
@@ -84,12 +113,8 @@ const BlogPagination: React.FC<BlogPaginationProps> = ({ currentPage, totalPages
                     return (
                         <PaginationItem key={page}>
                             <PaginationLink
-                                href="#"
+                                href={createPageURL(page)}
                                 isActive={currentPage === page}
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    onPageChange(page as number);
-                                }}
                             >
                                 {page}
                             </PaginationLink>
@@ -99,11 +124,7 @@ const BlogPagination: React.FC<BlogPaginationProps> = ({ currentPage, totalPages
 
                 <PaginationItem>
                     <PaginationNext
-                        href="#"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            if (currentPage < totalPages) onPageChange(currentPage + 1);
-                        }}
+                        href={currentPage < totalPages ? createPageURL(currentPage + 1) : '#'}
                         className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
                     />
                 </PaginationItem>

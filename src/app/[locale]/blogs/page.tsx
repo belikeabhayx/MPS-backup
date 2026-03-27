@@ -11,6 +11,15 @@ import { getDictionary } from '@/lib/i18n/getDictionary';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
+export async function generateStaticParams() {
+    return [
+        { locale: 'en' },
+        { locale: 'de' },
+        { locale: 'nl' },
+        { locale: 'es' },
+    ];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const dict = await getDictionary(locale);

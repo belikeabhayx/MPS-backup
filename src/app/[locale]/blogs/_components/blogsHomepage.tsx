@@ -2,7 +2,7 @@
 import React from 'react'
 import BlogCard from './BlogCard'
 import type { BlogPost } from '@/lib/api/types'
-import Pagination from '@/app/[locale]/product-category/[[...slug]]/_components/Pagination'
+import BlogPagination from './blogPagination'
 
 interface BlogsHomepageProps {
     posts: BlogPost[];
@@ -11,7 +11,7 @@ interface BlogsHomepageProps {
     locale: string;
 }
 
-const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, locale }) => {
+const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, currentPage, locale }) => {
     return (
         <div className="w-full bg-white px-4 py-16 mb-64">
             <div className="max-w-7xl mx-auto">
@@ -38,7 +38,7 @@ const BlogsHomepage: React.FC<BlogsHomepageProps> = ({ posts, totalPages, locale
                 </div>
 
                 {/* Pagination */}
-                <Pagination totalPages={totalPages} />
+                <BlogPagination totalPages={totalPages} currentPage={currentPage} />
             </div>
         </div>
     )

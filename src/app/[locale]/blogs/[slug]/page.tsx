@@ -28,15 +28,15 @@ export const revalidate = 3600;
  */
 export async function generateStaticParams() {
     try {
-        // Fetch all blog post slugs
-        const slugs = await getAllPostSlugs();
-
-        // Generate params for each locale and post combination
         const locales = ['en', 'de', 'es', 'nl'];
         const params: { locale: string; slug: string }[] = [];
 
         for (const locale of locales) {
-            for (const { slug } of slugs.slice(0, 50)) { // Limit to first 50 posts
+            // Fetch blog post slugs for each locale
+            const slugs = await getAllPostSlugs(locale);
+
+            // Generate params for each post in this locale
+            for (const { slug } of slugs.slice(0, 50)) { // Limit to first 50 posts per locale
                 params.push({ locale, slug });
             }
         }
