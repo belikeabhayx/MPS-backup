@@ -12,6 +12,16 @@ import { getLanguage } from '@/lib/api/language';
 import type { Metadata } from 'next';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 
+export async function generateStaticParams() {
+  return [
+    { locale: 'en' },
+    { locale: 'de' },
+    { locale: 'es' },
+    { locale: 'nl' },
+  ];
+}
+
+
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -28,20 +38,22 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-const CookiePolicyPage = async () => {
-  const currentLang = await getLanguage();
+const CookiePolicyPage = async ({ params }: { params: Promise<{ locale: string }> }) => {
+  const { locale: currentLang } = await params;
   const menuItems = await getDynamicNavMenu(currentLang);
   const dict = await getDictionary(currentLang);
+
 
   return (
     <>
       <div className="hidden md:block">
-        <UpperStrip />
+        <UpperStrip lang={currentLang} />
       </div>
-      <Navbar />
+      <Navbar lang={currentLang} />
       <div className="hidden md:block">
         <NavMenu items={menuItems} currentLang={currentLang} />
       </div>
+
 
       <div className="container mx-auto max-w-7xl px-4 py-8">
         {/* Breadcrumb */}
@@ -70,7 +82,7 @@ const CookiePolicyPage = async () => {
       </div>
       <ContactUs productName="our products" />
 
-      <NormalFooter />
+      <NormalFooter lang={currentLang} />
     </>
   );
 };
