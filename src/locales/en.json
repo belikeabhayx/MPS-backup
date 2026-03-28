@@ -95,7 +95,30 @@
             "excellent": "Excellent",
             "veryGood": "Very Good",
             "good": "Good",
-            "verifiedBuyer": "Verified buyer"
+            "verifiedBuyer": "Verified buyer",
+            "fallbackReviews": [
+                {
+                    "id": 1,
+                    "rating": 5,
+                    "content": "Fastest delivery I've ever experienced! Placed my order Thursday lunchtime, had the motor mounts in my hands 10:15. Very fast delivery and clear communication.",
+                    "author": "Patrick",
+                    "date": "Jan 1, 2025"
+                },
+                {
+                    "id": 2,
+                    "rating": 5,
+                    "content": "Great product selection and excellent customer service. The parts arrived quickly and were exactly as described.",
+                    "author": "Sarah",
+                    "date": "Dec 15, 2024"
+                },
+                {
+                    "id": 3,
+                    "rating": 4,
+                    "content": "Really impressed with the quality and the fast shipping. Will definitely order again for my boat.",
+                    "author": "James",
+                    "date": "Nov 20, 2024"
+                }
+            ]
         },
         "inventory": {
             "values": "Our Values",

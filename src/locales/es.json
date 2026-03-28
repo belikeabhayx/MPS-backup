@@ -95,7 +95,30 @@
             "excellent": "Excelente",
             "veryGood": "Muy bueno",
             "good": "Bueno",
-            "verifiedBuyer": "Comprador verificado"
+            "verifiedBuyer": "Comprador verificado",
+            "fallbackReviews": [
+                {
+                    "id": 1,
+                    "rating": 5,
+                    "content": "¡La entrega más rápida que he experimentado! Hice mi pedido el jueves a la hora del almuerzo y tuve los soportes del motor en mis manos a las 10:15. Entrega muy rápida y comunicación clara.",
+                    "author": "Patrick",
+                    "date": "1 de ene. de 2025"
+                },
+                {
+                    "id": 2,
+                    "rating": 5,
+                    "content": "Gran selección de productos y excelente servicio al cliente. Las piezas llegaron rápido y eran exactamente como se describían.",
+                    "author": "Sarah",
+                    "date": "15 de dic. de 2024"
+                },
+                {
+                    "id": 3,
+                    "rating": 4,
+                    "content": "Realmente impresionado con la calidad y el envío rápido. Definitivamente volveré a pedir para mi barco.",
+                    "author": "James",
+                    "date": "20 de nov. de 2024"
+                }
+            ]
         },
         "inventory": {
             "values": "Nuestros Valores",

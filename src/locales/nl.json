@@ -95,7 +95,30 @@
             "excellent": "Uitstekend",
             "veryGood": "Zeer goed",
             "good": "Goed",
-            "verifiedBuyer": "Geverifieerde koper"
+            "verifiedBuyer": "Geverifieerde koper",
+            "fallbackReviews": [
+                {
+                    "id": 1,
+                    "rating": 5,
+                    "content": "Snelste levering die ik ooit heb meegemaakt! Bestelde mijn motorsteunen op donderdagmiddag en had ze om 10:15 in huis. Zeer snelle levering en duidelijke communicatie.",
+                    "author": "Patrick",
+                    "date": "1 jan. 2025"
+                },
+                {
+                    "id": 2,
+                    "rating": 5,
+                    "content": "Grote selectie producten en uitstekende klantenservice. De onderdelen kwamen snel aan en waren precies zoals beschreven.",
+                    "author": "Sarah",
+                    "date": "15 dec. 2024"
+                },
+                {
+                    "id": 3,
+                    "rating": 4,
+                    "content": "Echt onder de indruk van de kwaliteit en de snelle verzending. Zal zeker weer bestellen voor mijn boot.",
+                    "author": "James",
+                    "date": "20 nov. 2024"
+                }
+            ]
         },
         "inventory": {
             "values": "Onze Waarden",

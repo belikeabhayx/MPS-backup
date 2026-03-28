@@ -95,7 +95,30 @@
             "excellent": "Ausgezeichnet",
             "veryGood": "Sehr gut",
             "good": "Gut",
-            "verifiedBuyer": "Verifizierter Käufer"
+            "verifiedBuyer": "Verifizierter Käufer",
+            "fallbackReviews": [
+                {
+                    "id": 1,
+                    "rating": 5,
+                    "content": "Schnellste Lieferung, die ich je erlebt habe! Habe meine Motorlager am Donnerstagmittag bestellt und hatte sie um 10:15 Uhr in den Händen. Sehr schnelle Lieferung und klare Kommunikation.",
+                    "author": "Patrick",
+                    "date": "1. Jan. 2025"
+                },
+                {
+                    "id": 2,
+                    "rating": 5,
+                    "content": "Große Produktauswahl und exzellenter Kundenservice. Die Teile kamen schnell an und waren genau wie beschrieben.",
+                    "author": "Sarah",
+                    "date": "15. Dez. 2024"
+                },
+                {
+                    "id": 3,
+                    "rating": 4,
+                    "content": "Wirklich beeindruckt von der Qualität und dem schnellen Versand. Werde definitiv wieder für mein Boot bestellen.",
+                    "author": "James",
+                    "date": "20. Nov. 2024"
+                }
+            ]
         },
         "inventory": {
             "values": "Unsere Werte",

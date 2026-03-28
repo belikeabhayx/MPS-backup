@@ -1,11 +1,11 @@
 import { ArrowRight } from "lucide-react";
-import { getLanguage } from '@/lib/api/language';
+import { resolveLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import Link from "next/link";
 
-export default async function BrowseCategories() {
-  const lang = await getLanguage();
-  const dict = await getDictionary(lang);
+export default async function BrowseCategories({ lang }: { lang?: string } = {}) {
+  const resolvedLang = await resolveLanguage(lang);
+  const dict = await getDictionary(resolvedLang);
   return (
     <section className="max-w-7xl mx-auto px-4 pb-16">
       <div className="relative w-full overflow-hidden rounded-[7px] bg-[linear-gradient(135deg,#DBEAFE_0%,#BFDBFE_100%)] shadow-[0px_4px_35px_0px_#26358640] flex flex-row items-center justify-between h-auto py-5 md:py-0 md:h-[121px]">
@@ -27,7 +27,7 @@ export default async function BrowseCategories() {
         </div>
 
         <div className="relative z-10 pr-4 pl-2 md:pr-12 h-full flex items-center justify-center md:items-center">
-          <Link href="/category" className="group bg-white text-[#263678] px-4 py-2.5 md:px-6 md:py-3 rounded-lg font-semibold text-xs md:text-sm flex items-center gap-2 md:gap-3 shadow-sm hover:bg-gray-50 transition-all cursor-pointer font-satoshi whitespace-nowrap">
+          <Link href={`/${resolvedLang}/product-category`} className="group bg-white text-[#263678] px-4 py-2.5 md:px-6 md:py-3 rounded-lg font-semibold text-xs md:text-sm flex items-center gap-2 md:gap-3 shadow-sm hover:bg-gray-50 transition-all cursor-pointer font-satoshi whitespace-nowrap">
             {dict.home.browse.button}
             <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 transition-transform group-hover:translate-x-1" />
           </Link>

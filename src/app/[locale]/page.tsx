@@ -137,26 +137,26 @@ export default async function Home(props: { params: Promise<{ locale: string }> 
       <JsonLd data={websiteSchema} />
       <JsonLd data={organizationSchema} />
       <div className="hidden md:block">
-        <UpperStrip />
+        <UpperStrip lang={locale} />
       </div>
-      <Navbar />
+      <Navbar lang={locale} />
       <div className="hidden md:block">
         <NavMenu items={menuItems} currentLang={locale} />
       </div>
       <main>
         <div className="bg-[#F7F8FB]">
-          <Hero />
-          <BrowseCategories />
+          <Hero lang={locale} />
+          <BrowseCategories lang={locale} />
         </div>
-        <TrustCompanies />
+        <TrustCompanies lang={locale} />
         <FeaturedProduct products={products} dict={dict} />
         <PopularCategories dict={dict} lang={locale} />
-        <TestimonialsSection />
-        <Updates />
-        <Inventory dict={dict} />
+        <TestimonialsSection lang={locale} />
+        <Updates lang={locale} />
+        <Inventory dict={dict} lang={locale} />
         <BlogCarousel initialPosts={carouselPosts} dict={dict} />
       </main>
-      <Footer />
+      <Footer lang={locale} />
     </div>
   );
 }

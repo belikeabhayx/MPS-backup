@@ -1,10 +1,10 @@
 import Image from 'next/image'
-import { getLanguage } from '@/lib/api/language'
+import { resolveLanguage } from '@/lib/api/language'
 import { getDictionary } from '@/lib/i18n/getDictionary'
 
-const TrustCompanies = async () => {
-    const lang = await getLanguage();
-    const dict = await getDictionary(lang);
+const TrustCompanies = async ({ lang }: { lang?: string } = {}) => {
+    const resolvedLang = await resolveLanguage(lang);
+    const dict = await getDictionary(resolvedLang);
     const companies = [
         { name: 'Volvo Penta', src: '/trust/volvo.png', width: 150, height: 86 },
         { name: 'Yanmar', src: '/trust/yanmar.png', width: 150, height: 86 },
