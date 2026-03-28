@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
+import DOMPurify from 'isomorphic-dompurify';
+import parse from 'html-react-parser';
 
 interface BreadcrumbItem {
     label: string;
@@ -46,24 +48,28 @@ const Breadcrumb = ({ currentCategory, items, lang: propLang }: BreadcrumbProps)
                         </Link>
                     </li>
                     {items ? (
-                        items.map((item, index) => (
-                            <React.Fragment key={index}>
-                                <li className="mx-2 text-slate-400">/</li>
-                                {item.href ? (
-                                    <li>
-                                        <Link href={item.href} className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
-                                            {item.label}
-                                        </Link>
-                                    </li>
-                                ) : (
-                                    <li
-                                        className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate"
-                                        aria-current="page"
-                                        dangerouslySetInnerHTML={{ __html: item.label }}
-                                    />
-                                )}
-                            </React.Fragment>
-                        ))
+                        items.map((item, index) => {
+                            const labelRendered = parse(DOMPurify.sanitize(item.label));
+                            return (
+                                <React.Fragment key={index}>
+                                    <li className="mx-2 text-slate-400">/</li>
+                                    {item.href ? (
+                                        <li>
+                                            <Link href={item.href} className="hover:text-slate-800 transition-colors pointer-events-auto inline-block py-1">
+                                                {item.label}
+                                            </Link>
+                                        </li>
+                                    ) : (
+                                        <li
+                                            className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate"
+                                            aria-current="page"
+                                        >
+                                            {labelRendered}
+                                        </li>
+                                    )}
+                                </React.Fragment>
+                            );
+                        })
                     ) : (
                         <>
                             <li className="mx-2 text-slate-400">/</li>
@@ -78,8 +84,9 @@ const Breadcrumb = ({ currentCategory, items, lang: propLang }: BreadcrumbProps)
                                     <li
                                         className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate"
                                         aria-current="page"
-                                        dangerouslySetInnerHTML={{ __html: currentCategory.name }}
-                                    />
+                                    >
+                                        {parse(DOMPurify.sanitize(currentCategory.name))}
+                                    </li>
                                 </>
                             ) : (
                                 <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">{t?.productCategory || "Product Category"}</li>

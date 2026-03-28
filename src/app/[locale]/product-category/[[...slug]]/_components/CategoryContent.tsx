@@ -8,6 +8,8 @@ import JsonLd from '@/components/seo/JsonLd';
 import { SidebarSkeleton, ProductGridSkeleton } from './CategoryPageSkeletons';
 import { SidebarFetcher, MobileSidebarFetcher } from './SidebarFetcher';
 import { ProductGridFetcher } from './ProductGridFetcher';
+import DOMPurify from 'isomorphic-dompurify';
+import parse from 'html-react-parser';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
@@ -103,6 +105,16 @@ export async function CategoryContent({
         }
     }
 
+    const categoryName = currentCategory ? currentCategory.name : fallbackCategoryName;
+    const categoryDescription = currentCategory 
+        ? `Browse our selection of ${currentCategory.name}.` 
+        : fallbackCategoryName === 'All Products' 
+            ? 'Browse our comprehensive collection of marine parts and accessories.' 
+            : `Browse our selection of ${fallbackCategoryName}.`;
+
+    const categoryNameRendered = parse(DOMPurify.sanitize(categoryName));
+    const categoryDescriptionRendered = parse(DOMPurify.sanitize(categoryDescription));
+
     const PER_PAGE = 12;
 
     return (
@@ -135,14 +147,12 @@ export async function CategoryContent({
                         <div className="flex-1">
                             {/* Header Section */}
                             <div className="mb-10">
-                                <h1
-                                    className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium"
-                                    dangerouslySetInnerHTML={{ __html: currentCategory ? currentCategory.name : fallbackCategoryName }}
-                                />
-                                <p
-                                    className="text-[#00000099] text-sm md:text-lg leading-relaxed font-medium max-w-3xl font-satoshi"
-                                    dangerouslySetInnerHTML={{ __html: currentCategory ? `Browse our selection of ${currentCategory.name}.` : fallbackCategoryName === 'All Products' ? 'Browse our comprehensive collection of marine parts and accessories.' : `Browse our selection of ${fallbackCategoryName}.` }}
-                                />
+                                <h1 className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium">
+                                    {categoryNameRendered}
+                                </h1>
+                                <p className="text-[#00000099] text-sm md:text-lg leading-relaxed font-medium max-w-3xl font-satoshi">
+                                    {categoryDescriptionRendered}
+                                </p>
                             </div>
 
                             <Suspense fallback={<ProductGridSkeleton />}>

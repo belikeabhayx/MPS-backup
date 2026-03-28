@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button"
 import { translateProductHref } from '@/lib/i18n-utils'
 import { useCartStore } from '@/store/useCartStore'
 import { fetchLiveCartAction, fetchFreeShippingThreshold, applyCouponAction, removeCouponAction } from "@/lib/actions"
+import DOMPurify from 'isomorphic-dompurify';
+import parse from 'html-react-parser';
 
 // Type for translated product info cache
 interface TranslatedProductCache {
@@ -317,12 +319,9 @@ export default function CartClient() {
                                                 href={translateProductHref(`/product/${translatedProducts[item.id]?.slug || item.slug}`, lang)} 
                                                 className="hover:text-[#313f8c] transition-colors"
                                             >
-                                                <h3 
-                                                    className="font-serif text-[19px] text-slate-900 leading-tight" 
-                                                    dangerouslySetInnerHTML={{ 
-                                                        __html: translatedProducts[item.id]?.title || item.title 
-                                                    }} 
-                                                />
+                                                <h3 className="font-serif text-[19px] text-slate-900 leading-tight">
+                                                    {parse(DOMPurify.sanitize(translatedProducts[item.id]?.title || item.title))}
+                                                </h3>
                                             </Link>
                                             <p className="text-[13px] text-slate-500 mt-1">Delivers in 7 days</p>
                                         </div>
@@ -425,8 +424,8 @@ export default function CartClient() {
                             </Button>
                         </div>
                         {/* Coupon feedback messages */}
-                        {couponError && <p className="text-red-500 text-sm mt-2 px-2" dangerouslySetInnerHTML={{ __html: couponError }} />}
-                        {couponSuccess && <p className="text-green-600 text-sm mt-2 px-2" dangerouslySetInnerHTML={{ __html: couponSuccess }} />}
+                        {couponError && <p className="text-red-500 text-sm mt-2 px-2">{parse(DOMPurify.sanitize(couponError))}</p>}
+                        {couponSuccess && <p className="text-green-600 text-sm mt-2 px-2">{parse(DOMPurify.sanitize(couponSuccess))}</p>}
                     </div>
 
                     {/* Right Column: Savings & Totals */}
@@ -444,15 +443,14 @@ export default function CartClient() {
                                     <div className="flex items-center justify-start gap-[8px] mb-[10px] text-[#1b9c4b]">
                                         <Truck size={22} strokeWidth={2.2} className="shrink-0" />
                                         {remaining > 0 ? (
-                                            <span 
-                                                className="text-[16px] translate-y-[1px]"
-                                                dangerouslySetInnerHTML={{
-                                                    __html: t?.spendMore?.replace(
+                                            <span className="text-[16px] translate-y-[1px]">
+                                                {parse(DOMPurify.sanitize(
+                                                    t?.spendMore?.replace(
                                                         '{amount}', 
                                                         `<strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`
                                                     ) || `Spend <strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to unlock <strong>free shipping</strong>`
-                                                }}
-                                            />
+                                                ))}
+                                            </span>
                                         ) : (
                                             <span className="font-bold text-[16px] translate-y-[1px]">{t?.freeShipping || "🎉 You have free shipping!"}</span>
                                         )}

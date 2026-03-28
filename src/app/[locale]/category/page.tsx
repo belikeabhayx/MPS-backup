@@ -3,6 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from "@/components/ui/card"
 import { ArrowRight } from "lucide-react"
+import DOMPurify from 'isomorphic-dompurify';
+import parse from 'html-react-parser';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 import { fetchCategories } from '@/lib/api/categories';
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils';
@@ -93,14 +95,12 @@ export default async function CategoryPage(
                                 <Link href={`/${locale}/${categoryPathSegment}/${category.slug}`} key={category.id} className="group block h-full">
                                     <Card className="h-[232px] md:h-[337px] w-full border border-slate-200 shadow-sm hover:shadow-md transition-shadow duration-300 relative overflow-hidden flex flex-col justify-between group">
                                         <div className="pt-8 md:pt-6 px-4 md:px-6 pb-2 relative z-10">
-                                            <h3
-                                                className="text-[19.55px] md:text-2xl font-serif text-slate-900 mb-2 md:mb-3 group-hover:text-[#2e3b84] transition-colors line-clamp-2"
-                                                dangerouslySetInnerHTML={{ __html: category.name }}
-                                            />
-                                            <div
-                                                className="text-slate-500 text-[9.64px] md:text-sm mb-3 md:mb-4 font-satoshi line-clamp-2 md:line-clamp-3"
-                                                dangerouslySetInnerHTML={{ __html: category.description || `${category.count} items available in this category.` }}
-                                            />
+                                            <h3 className="text-[19.55px] md:text-2xl font-serif text-slate-900 mb-2 md:mb-3 group-hover:text-[#2e3b84] transition-colors line-clamp-2">
+                                                {parse(DOMPurify.sanitize(category.name))}
+                                            </h3>
+                                            <div className="text-slate-500 text-[9.64px] md:text-sm mb-3 md:mb-4 font-satoshi line-clamp-2 md:line-clamp-3">
+                                                {parse(DOMPurify.sanitize(category.description || `${category.count} items available in this category.`))}
+                                            </div>
                                             <div className="inline-flex items-center text-[#3b4b8c] font-medium text-[10px] md:text-sm group-hover:underline group-hover:gap-2 transition-all">
                                                 {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-3 h-3 md:w-4 md:h-4" />
                                             </div>

@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import DOMPurify from "isomorphic-dompurify";
+import parse from "html-react-parser";
 
 interface OverviewProps {
     product: {
@@ -81,10 +83,9 @@ export default function Overview({ product, dict }: OverviewProps) {
                         {activeTab === "Overview" && (
                             <div className="space-y-6 tab-fadein">
                                 <div>
-                                    <h2
-                                        className="text-xl font-bold text-gray-900 mb-2"
-                                        dangerouslySetInnerHTML={{ __html: product.title }}
-                                    />
+                                    <h2 className="text-xl font-bold text-gray-900 mb-2">
+                                        {parse(DOMPurify.sanitize(product.title))}
+                                    </h2>
                                     <p className="font-semibold text-gray-900">
                                         {p?.productInformation || "Product Information"}
                                     </p>
@@ -95,8 +96,8 @@ export default function Overview({ product, dict }: OverviewProps) {
                                         {product.attributes.filter(attr => !isEngineAttr(attr)).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <span className="font-bold mr-1" dangerouslySetInnerHTML={{ __html: `${attr.name}:` }} />
-                                                <span dangerouslySetInnerHTML={{ __html: attr.terms.map(t => t.name).join(", ") }} />
+                                                <span className="font-bold mr-1">{parse(DOMPurify.sanitize(`${attr.name}:`))}</span>
+                                                <span>{parse(DOMPurify.sanitize(attr.terms.map(t => t.name).join(", ")))}</span>
                                             </li>
                                         ))}
                                     </ul>
@@ -107,9 +108,9 @@ export default function Overview({ product, dict }: OverviewProps) {
                         )}
 
                         {activeTab === "Description" && (
-                            <div className="text-gray-600 leading-relaxed tab-fadein">
-                                <div dangerouslySetInnerHTML={{ __html: product.description || `<p>${p?.noDescription || 'No description available.'}</p>` }} />
-                            </div>
+                                <div className="text-gray-600 leading-relaxed tab-fadein">
+                                    {parse(DOMPurify.sanitize(product.description || `<p>${p?.noDescription || 'No description available.'}</p>`))}
+                                </div>
                         )}
 
                         {activeTab === "Compatibility" && (
@@ -119,8 +120,8 @@ export default function Overview({ product, dict }: OverviewProps) {
                                         {product.attributes.filter(isEngineAttr).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <span className="font-bold mr-1" dangerouslySetInnerHTML={{ __html: `${attr.name}:` }} />
-                                                <span dangerouslySetInnerHTML={{ __html: attr.terms.map(t => t.name).join(", ") }} />
+                                                <span className="font-bold mr-1">{parse(DOMPurify.sanitize(`${attr.name}:`))}</span>
+                                                <span>{parse(DOMPurify.sanitize(attr.terms.map(t => t.name).join(", ")))}</span>
                                             </li>
                                         ))}
                                     </ul>
