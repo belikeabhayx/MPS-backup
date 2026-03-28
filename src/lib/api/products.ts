@@ -363,6 +363,16 @@ export async function fetchProducts(
             }
         }
 
+        // 4. Strict Price Filter (in case API ignored it due to complex params or caching)
+        if (minPrice !== undefined || maxPrice !== undefined) {
+            filteredData = filteredData.filter(p => {
+                const price = parseFloat(p.price || '0');
+                if (minPrice !== undefined && (price + 0.001) < minPrice) return false;
+                if (maxPrice !== undefined && (price - 0.001) > maxPrice) return false;
+                return true;
+            });
+        }
+
         const apiTotal = filteredData.length;
         const totalPages = Math.ceil(apiTotal / perPage);
         const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage);

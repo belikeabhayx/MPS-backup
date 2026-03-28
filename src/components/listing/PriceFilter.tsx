@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Slider } from "@/components/ui/slider"
 
 interface PriceFilterProps {
@@ -23,6 +23,11 @@ const PriceFilter = ({
     dict,
 }: PriceFilterProps) => {
     const [priceRange, setPriceRange] = useState([initialMinPrice, initialMaxPrice])
+
+    // Sync state with props when they change (e.g. on navigation or manual URL change)
+    useEffect(() => {
+        setPriceRange([initialMinPrice, initialMaxPrice]);
+    }, [initialMinPrice, initialMaxPrice]);
 
     const handlePriceChange = (value: number[]) => {
         setPriceRange(value)
