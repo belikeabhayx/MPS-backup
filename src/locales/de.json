@@ -151,6 +151,24 @@
         "expertise": {
             "title": "Unsere Expertise mit Volvo Penta",
             "description": "Obwohl wir verschiedene Motorenmarken bedienen, liegt unser starker Fokus auf Volvo Penta Teilen. Bekannt für ihre Zuverlässigkeit und Leistung, sind Volvo Penta Motoren ein Favorit. Wir bieten eine umfangreiche Auswahl an Teilen, um Ihre Bedürfnisse zu erfüllen."
+        },
+        "features": {
+            "globalDelivery": {
+                "title": "Schnelle weltweite Lieferung",
+                "description": "Schneller Versand aus unseren strategischen Lagern"
+            },
+            "oemQuality": {
+                "title": "Teile in OEM-Qualität",
+                "description": "Hochwertige OEM- und alternative Motorenteile"
+            },
+            "worldwideShipping": {
+                "title": "Weltweiter Versand",
+                "description": "Kunden auf der ganzen Welt bedienen"
+            },
+            "expertSupport": {
+                "title": "Fachkundige technische Unterstützung",
+                "description": "Beratung durch erfahrene Schiffsingenieure"
+            }
         }
     },
     "contactUs": {

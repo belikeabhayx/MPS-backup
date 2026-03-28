@@ -6,7 +6,6 @@ import Expertise from "./_components/expertise";
 import Timeline from "./_components/timeline";
 import Footer from "@/components/footer/homeFooter";
 import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
-import { getLanguage } from "@/lib/api/language";
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n/getDictionary";
 import { aboutUsMapping } from "@/lib/i18n-utils";
@@ -44,23 +43,32 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     };
 }
 
-const page = async () => {
-    const currentLang = await getLanguage();
+export async function generateStaticParams() {
+    return [
+        { locale: 'en' },
+        { locale: 'de' },
+        { locale: 'es' },
+        { locale: 'nl' }
+    ];
+}
+
+const page = async ({ params }: { params: Promise<{ locale: string }> }) => {
+    const { locale: currentLang } = await params;
     const menuItems = await getDynamicNavMenu(currentLang);
 
     return (
         <div>
             <div className="hidden md:block">
-                <UpperStrip />
+                <UpperStrip lang={currentLang} />
             </div>
-            <Navbar />
+            <Navbar lang={currentLang} />
             <div className="hidden md:block">
                 <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
-            <Banner />
-            <Timeline />
-            <Expertise />
-            <Footer ctaBackground="#F7F8FB" />
+            <Banner lang={currentLang} />
+            <Timeline lang={currentLang} />
+            <Expertise lang={currentLang} />
+            <Footer ctaBackground="#F7F8FB" lang={currentLang} />
         </div>
     )
 }

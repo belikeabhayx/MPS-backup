@@ -151,6 +151,24 @@
         "expertise": {
             "title": "Our Expertise with Volvo Penta",
             "description": "While we cater to various engine brands, we have a strong focus on Volvo Penta parts. Known for their reliability and performance, Volvo Penta engines are a favorite among marine professionals and enthusiasts alike. We offer an extensive selection of new, used, and refurbished Volvo Penta parts to meet your needs. Even if a specific part isn’t listed in our webshop, our global network of trusted suppliers and partners allows us to source and deliver 99% of requested items quickly and efficiently."
+        },
+        "features": {
+            "globalDelivery": {
+                "title": "Fast global delivery",
+                "description": "Rapid dispatch from our strategic warehouses"
+            },
+            "oemQuality": {
+                "title": "OEM-quality parts",
+                "description": "High-quality OEM and alternative engine parts"
+            },
+            "worldwideShipping": {
+                "title": "Worldwide shipping",
+                "description": "Serving customers across the globe"
+            },
+            "expertSupport": {
+                "title": "Expert technical support",
+                "description": "Guidance from seasoned marine engineers"
+            }
         }
     },
     "contactUs": {

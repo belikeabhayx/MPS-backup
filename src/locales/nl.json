@@ -151,6 +151,24 @@
         "expertise": {
             "title": "Onze Expertise met Volvo Penta",
             "description": "Hoewel wij diverse motormerken bedienen, hebben we een sterke focus op Volvo Penta onderdelen. Bekend om hun betrouwbaarheid en prestaties, zijn Volvo Penta motoren een favoriet. We bieden een uitgebreide selectie onderdelen om aan uw behoeften te voldoen."
+        },
+        "features": {
+            "globalDelivery": {
+                "title": "Snelle wereldwijde levering",
+                "description": "Snelle verzending vanuit onze strategische magazijnen"
+            },
+            "oemQuality": {
+                "title": "Onderdelen van OEM-kwaliteit",
+                "description": "Hoogwaardige OEM en alternatieve motoronderdelen"
+            },
+            "worldwideShipping": {
+                "title": "Wereldwijde verzending",
+                "description": "Klanten over de hele wereld bedienen"
+            },
+            "expertSupport": {
+                "title": "Deskundige technische ondersteuning",
+                "description": "Begeleiding door ervaren maritieme ingenieurs"
+            }
         }
     },
     "contactUs": {

@@ -1,9 +1,7 @@
 import Image from "next/image";
-import { getLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 
-const Timeline = async () => {
-    const lang = await getLanguage();
+const Timeline = async ({ lang }: { lang: string }) => {
     const dict = await getDictionary(lang);
 
     const sections = [

@@ -151,6 +151,24 @@
         "expertise": {
             "title": "Nuestra experiencia con Volvo Penta",
             "description": "Aunque atendemos a varias marcas de motores, tenemos un fuerte enfoque en las piezas Volvo Penta. Conocidos por su fiabilidad y rendimiento, los motores Volvo Penta son los favoritos. Ofrecemos una amplia selección de repuestos para satisfacer sus necesidades."
+        },
+        "features": {
+            "globalDelivery": {
+                "title": "Entrega global rápida",
+                "description": "Envío rápido desde nuestros almacenes estratégicos"
+            },
+            "oemQuality": {
+                "title": "Piezas de calidad OEM",
+                "description": "Piezas de motor alternativas y OEM de alta calidad"
+            },
+            "worldwideShipping": {
+                "title": "Envío a todo el mundo",
+                "description": "Atendiendo a clientes en todo el mundo"
+            },
+            "expertSupport": {
+                "title": "Soporte técnico experto",
+                "description": "Guía de ingenieros marinos experimentados"
+            }
         }
     },
     "contactUs": {

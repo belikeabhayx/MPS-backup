@@ -1,27 +1,29 @@
 import React from "react";
 import { Settings, Anchor, Globe, Headset } from "lucide-react";
+import { getDictionary } from "@/lib/i18n/getDictionary";
 
-export default function FeaturesCard() {
+export default async function FeaturesCard({ lang }: { lang: string }) {
+    const dict = await getDictionary(lang);
     const features = [
         {
             icon: Settings,
-            title: "Fast global delivery",
-            description: "Rapid dispatch from our strategic warehouses",
+            title: dict.aboutUs.features.globalDelivery.title,
+            description: dict.aboutUs.features.globalDelivery.description,
         },
         {
             icon: Anchor,
-            title: "OEM-quality parts",
-            description: "High-quality OEM and alternative engine parts",
+            title: dict.aboutUs.features.oemQuality.title,
+            description: dict.aboutUs.features.oemQuality.description,
         },
         {
             icon: Globe,
-            title: "Worldwide shipping",
-            description: "Serving customers across the globe",
+            title: dict.aboutUs.features.worldwideShipping.title,
+            description: dict.aboutUs.features.worldwideShipping.description,
         },
         {
             icon: Headset,
-            title: "Expert technical support",
-            description: "Guidance from seasoned marine engineers",
+            title: dict.aboutUs.features.expertSupport.title,
+            description: dict.aboutUs.features.expertSupport.description,
         },
     ];
 

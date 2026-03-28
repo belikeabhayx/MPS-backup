@@ -1,9 +1,7 @@
 import Image from "next/image";
-import { getLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 
-export default async function Banner() {
-    const lang = await getLanguage();
+export default async function Banner({ lang }: { lang: string }) {
     const dict = await getDictionary(lang);
     return (
         <section className="relative w-full h-[427px] overflow-hidden bg-[#0a1023] text-white lg:pt-32  ">
