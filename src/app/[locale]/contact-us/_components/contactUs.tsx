@@ -1,10 +1,8 @@
 import ContactForm from "./contactForm";
 import { Phone, MapPin, Clock } from "lucide-react";
-import { getLanguage } from '@/lib/api/language';
 import { getDictionary } from '@/lib/i18n/getDictionary';
 
-export default async function ContactUsPage() {
-    const lang = await getLanguage();
+export default async function ContactUsPage({ lang }: { lang: string }) {
     const dict = await getDictionary(lang);
     return (
         <div className="h-auto md:h-[600px] lg:h-[640px] bg-[#F7F8FB] pt-8 pb-12 md:pb-12 lg:pb-16 mb-12 md:mb-32 lg:mb-56">

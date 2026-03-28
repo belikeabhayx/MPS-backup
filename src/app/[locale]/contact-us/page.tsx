@@ -7,7 +7,6 @@ import UpperStrip from "@/components/navbar/upperStrip";
 import TestiCard from './_components/testiCard'
 import Check from './_components/check'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
-import { getLanguage } from '@/lib/api/language'
 import type { Metadata } from 'next'
 import JsonLd from '@/components/seo/JsonLd'
 import { getDictionary } from '@/lib/i18n/getDictionary'
@@ -61,25 +60,34 @@ const localBusinessSchema = {
     },
 };
 
-const page = async () => {
-    const currentLang = await getLanguage();
+export async function generateStaticParams() {
+    return [
+        { locale: 'en' },
+        { locale: 'de' },
+        { locale: 'es' },
+        { locale: 'nl' },
+    ];
+}
+
+const page = async ({ params }: { params: Promise<{ locale: string }> }) => {
+    const { locale: currentLang } = await params;
     const menuItems = await getDynamicNavMenu(currentLang);
 
     return (
         <div>
             <JsonLd data={localBusinessSchema} />
             <div className="hidden md:block">
-                <UpperStrip />
+                <UpperStrip lang={currentLang} />
             </div>
-            <Navbar />
+            <Navbar lang={currentLang} />
             <div className="hidden md:block">
                 <NavMenu items={menuItems} currentLang={currentLang} />
             </div>
-            <ContactUsPage />
-            <TestiCard />
+            <ContactUsPage lang={currentLang} />
+            <TestiCard lang={currentLang} />
             <div className='bg-[#F7F8FB]'> <MapSection /></div>
-            <Check />
-            <NormalFooter />
+            <Check lang={currentLang} />
+            <NormalFooter lang={currentLang} />
         </div>
     )
 }
