@@ -12,6 +12,7 @@ import type { ProductResult } from "@/lib/api/types";
 import { useCartStore } from "@/store/useCartStore";
 import type SwiperType from "swiper";
 import { SanitizedHTML } from "@/components/common/SanitizedHTML";
+import { toast } from "sonner";
 
 // Dynamically import Swiper to reduce initial bundle
 const loadSwiper = async () => {
@@ -43,6 +44,9 @@ const ProductItem = ({
   const addToCart = useCartStore((state) => state.addToCart);
   const params = useParams();
   const lang = (params?.locale as string) || "en";
+  // Only truly out of stock if stockStatus is 'outofstock' OR availability is 'Out of Stock'
+  // Products on backorder can still be ordered even with stockQuantity === 0
+  const isOutOfStock = product.stockStatus === 'outofstock' || product.availability === 'Out of Stock';
 
   const handleMouseEnter = () => {
     if (images.length > 1) {
@@ -163,9 +167,14 @@ const ProductItem = ({
           {/* FIX 5: Replaced hardcoded w-[272px] with w-full — critical fix for small iPhones */}
           <Button
             type="button"
+            disabled={isOutOfStock}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
+              if (isOutOfStock) {
+                toast.error(dict?.product?.outOfStock || "This product is out of stock.");
+                return;
+              }
               addToCart({
                 id: product.id,
                 title: product.title,
@@ -173,11 +182,12 @@ const ProductItem = ({
                 image: images[0],
                 slug: product.slug,
                 stockQuantity: product.stockQuantity ?? null,
+                isOutOfStock: isOutOfStock,
               });
             }}
-            className="w-full h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"
+            className="w-full h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            + {dict?.common?.addToCart || "Add to cart"}
+            {isOutOfStock ? (dict?.product?.outOfStock || "Out of Stock") : `+ ${dict?.common?.addToCart || "Add to cart"}`}
           </Button>
         </CardContent>
       </Card>

@@ -69,6 +69,8 @@ interface Product {
   images?: string[];
   slug: string;
   stockQuantity?: number | null;
+  stockStatus?: string;
+  availability?: string;
 }
 
 export default function CartSheet() {
@@ -419,8 +421,10 @@ export default function CartSheet() {
                           </span>
                           <button
                             onClick={() => {
+                              // Only check stock limit if stockQuantity > 0 (not for backorder products)
                               if (
                                 item.stockQuantity !== null &&
+                                item.stockQuantity > 0 &&
                                 item.quantity >= item.stockQuantity
                               ) {
                                 const errorMsg =
@@ -469,6 +473,10 @@ export default function CartSheet() {
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
+                            // Check if product is truly out of stock (not on backorder)
+                            const isProductOutOfStock = 
+                              product.stockStatus === 'outofstock' || 
+                              product.availability === 'Out of Stock';
                             const p = {
                               id: product.id.toString(),
                               title: product.title || product.name || "",
@@ -480,18 +488,16 @@ export default function CartSheet() {
                                   : "/placeholder.png"),
                               slug: product.slug,
                               stockQuantity: product.stockQuantity ?? null,
+                              isOutOfStock: isProductOutOfStock,
                             };
-                            if (
-                              p.stockQuantity !== null &&
-                              p.stockQuantity <= 0
-                            ) {
+                            if (isProductOutOfStock) {
                               toast.error("Product is out of stock.");
                               return;
                             }
                             useCartStore.getState().addToCart(p);
                             toast.success("Added to cart");
                           }}
-                          className="absolute top-[5px] left-[78px] bg-[#2e3b84] text-white w-[36px] h-[36px] flex items-center justify-center rounded-bl-[10px] z-10 transition-colors hover:bg-[#232d66] rounded-[8px]"
+                          className="absolute top-[5px] left-[78px] bg-[#2e3b84] text-white w-[36px] h-[36px] flex items-center justify-center rounded-bl-[10px] z-10 transition-colors hover:bg-[#232d66] rounded-[8px] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Plus size={16} />
                         </button>
