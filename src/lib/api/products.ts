@@ -253,10 +253,16 @@ export async function fetchProducts(
         const language = await resolveLanguage(lang);
         const authHeader = getWcAuthHeader();
 
-        // Use the requested perPage directly to ensure the 'page' syncs with the API
+        // Use the requested perPage/page if we don't need manual filtering.
+        // For manual filtering, we'll fetch in 100-item batches.
+        const needsManualFiltering = attributeFilters.length > 1 || 
+                                    (attributeFilters.length > 0 && (brandId || categoryId)) ||
+                                    minPrice !== undefined || 
+                                    maxPrice !== undefined;
+
         const params = new URLSearchParams({
-            per_page: '100', // Fetch more to filter manually
-            page: '1', // Fetch all pages for manual filtering
+            per_page: needsManualFiltering ? '100' : perPage.toString(),
+            page: needsManualFiltering ? '1' : page.toString(),
             orderby: orderBy,
             order,
             wpml_language: language, // Server-side WPML filtering
@@ -313,7 +319,31 @@ export async function fetchProducts(
             return { products: [], total: 0, totalPages: 0 };
         }
 
-        const data: WcV3Product[] = await response.json();
+        const apiTotal = parseInt(response.headers.get('X-WP-Total') || '0', 10);
+        let data: WcV3Product[] = await response.json();
+
+        // If we are doing manual filtering and there are more products, fetch them all (up to a limit)
+        if (needsManualFiltering && apiTotal > data.length) {
+            const totalToFetch = Math.min(apiTotal, 1000); // Cap at 1000 for performance
+            const pagesToFetch = Math.ceil(totalToFetch / 100);
+            
+            const extraFetches = [];
+            for (let p = 2; p <= pagesToFetch; p++) {
+                const pParams = new URLSearchParams(params);
+                pParams.set('page', p.toString());
+                extraFetches.push(
+                    fetch(`${WC_API_BASE}/products?${pParams.toString()}`, {
+                        headers: { Authorization: authHeader },
+                        next: { revalidate: 60 }
+                    }).then(r => r.ok ? r.json() : [])
+                );
+            }
+            
+            if (extraFetches.length > 0) {
+                const extraResults = await Promise.all(extraFetches);
+                data = data.concat(extraResults.flat());
+            }
+        }
 
         // Manual filtering to enforce AND logic for brand, category, and model attribute
         let filteredData = data;
@@ -377,18 +407,25 @@ export async function fetchProducts(
             });
         }
 
-        const apiTotal = filteredData.length;
-        const totalPages = Math.ceil(apiTotal / perPage);
+        // If we didn't do manual filtering, we can just use the API's total and data
+        if (!needsManualFiltering) {
+            const apiTotalCount = parseInt(response.headers.get('X-WP-Total') || '0', 10);
+            const apiTotalPages = parseInt(response.headers.get('X-WP-TotalPages') || '0', 10);
+            return {
+                products: data.map(mapWcV3ProductToResult),
+                total: apiTotalCount,
+                totalPages: apiTotalPages
+            };
+        }
+
+        const finalTotal = filteredData.length;
+        const finalTotalPages = Math.ceil(finalTotal / perPage);
         const paginatedData = filteredData.slice((page - 1) * perPage, page * perPage);
 
-        // Server already filtered by wpml_language.
-        // Map products and ensure uniqueness.
-        const mappedProducts = paginatedData.map(mapWcV3ProductToResult);
-
         return {
-            products: mappedProducts,
-            total: apiTotal,
-            totalPages: totalPages
+            products: paginatedData.map(mapWcV3ProductToResult),
+            total: finalTotal,
+            totalPages: finalTotalPages
         };
     } catch (error) {
         console.error('Error fetching products:', error);
