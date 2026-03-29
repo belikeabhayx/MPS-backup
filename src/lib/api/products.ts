@@ -262,6 +262,10 @@ export async function fetchProducts(
             wpml_language: language, // Server-side WPML filtering
         });
 
+        if (search) {
+            params.set('search', search);
+        }
+
         // If we are filtering by a specific attribute (like a model),
         // we should NOT pass brand and category to the API to avoid the 'OR' issue.
         // We will fetch all products for the model and filter brand/category manually.
