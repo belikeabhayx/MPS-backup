@@ -4,8 +4,7 @@ import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import { fetchCategories, fetchSubCategories } from '@/lib/api/categories';
 import { fetchCategoryAttributeCounts, fetchCollectionData } from '@/lib/api/products';
 import { SidebarSkeleton } from './CategoryPageSkeletons';
-
-export const getSidebarData = cache(async (categoryId: number | undefined, lang: string) => {
+export const getSidebarData = cache(async (categoryId: number | undefined, lang: string, enCategoryIdProp?: number) => {
     let categories: any[];
     let categoryData: { attributes: Record<string, any[]>; brands: any[] };
     let subcategories: any[];
@@ -22,8 +21,8 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
         subcategories = results[2] as any[];
 
         // Find English category ID to fix WooCommerce WPML orderby=price bug
-        let enCategoryId = categoryId;
-        if (categoryId && lang !== 'en' && categories) {
+        let enCategoryId = enCategoryIdProp || categoryId;
+        if (!enCategoryIdProp && categoryId && lang !== 'en' && categories) {
             const currentCat = categories.find(c => c.id === categoryId);
             if (currentCat?.translations?.en) {
                 enCategoryId = currentCat.translations.en;
@@ -45,23 +44,22 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
 
     return { categories, subcategories, conditionTerms, modelTerms, oemTerms, brands, priceRange };
 });
-
-export async function SidebarFetcher({ categoryId, lang, dict }: { categoryId?: number, lang: string, /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ dict: any }) {
-    const data = await getSidebarData(categoryId, lang);
+export async function SidebarFetcher({ categoryId, lang, dict, enCategoryId }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number }) {
+    const data = await getSidebarData(categoryId, lang, enCategoryId);
     return <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />;
 }
 
-export function MobileSidebarFetcher({ categoryId, lang, dict }: { categoryId?: number, lang: string, /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ dict: any }) {
+export function MobileSidebarFetcher({ categoryId, lang, dict, enCategoryId }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number }) {
     return (
         <MobileFilterBar dict={dict}>
             <Suspense fallback={<SidebarSkeleton />}>
-                <MobileSidebarContent categoryId={categoryId} lang={lang} dict={dict} />
+                <MobileSidebarContent categoryId={categoryId} lang={lang} dict={dict} enCategoryId={enCategoryId} />
             </Suspense>
         </MobileFilterBar>
     );
 }
 
-async function MobileSidebarContent({ categoryId, lang, dict }: { categoryId?: number, lang: string, dict: any }) {
-    const data = await getSidebarData(categoryId, lang);
+async function MobileSidebarContent({ categoryId, lang, dict, enCategoryId }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number }) {
+    const data = await getSidebarData(categoryId, lang, enCategoryId);
     return <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />;
 }

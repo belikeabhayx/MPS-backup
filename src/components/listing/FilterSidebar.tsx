@@ -33,6 +33,7 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
 
     // Selected filter states
     const selectedCategory = searchParams.get('category') ? parseInt(searchParams.get('category')!) : null;
+    const selectedSubCat = searchParams.get('subcat') ? parseInt(searchParams.get('subcat')!) : null;
     const selectedBrand = searchParams.get('brand') ? parseInt(searchParams.get('brand')!) : null;
     const selectedCondition = searchParams.get('attr_pa_condition') || null;
     const selectedModel = searchParams.get('attr_pa_model') || null;
@@ -100,8 +101,8 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                 <FilterCheckboxGroup
                     title={dict?.productListing?.filters?.subcategories || "Subcategories"}
                     items={subcategories.map(s => ({ id: s.id, name: s.name, slug: s.slug, count: s.count }))}
-                    selectedValue={selectedCategory}
-                    onSelect={(value) => updateFilter('category', value)}
+                    selectedValue={selectedSubCat}
+                    onSelect={(value) => updateFilter('subcat', value)}
                     idPrefix="subcat"
                     scrollable
                     valueField="id"

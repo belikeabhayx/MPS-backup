@@ -31,7 +31,12 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
     let actualSlug = resolvedParams.slug;
     if (resolvedParams.slug && resolvedParams.slug.length > 0) {
         const lastSegment = resolvedParams.slug[resolvedParams.slug.length - 1];
-        if (lastSegment === 'page' && resolvedParams.slug.length >= 2) {
+        const secondLastSegment = resolvedParams.slug.length >= 2 ? resolvedParams.slug[resolvedParams.slug.length - 2] : null;
+
+        if (lastSegment === 'page' && secondLastSegment) {
+            // Pattern: /product-category/some-category/2/page
+            actualSlug = resolvedParams.slug.slice(0, -2);
+        } else if (secondLastSegment === 'page' && lastSegment.match(/^\\d+$/)) {
             // Pattern: /product-category/some-category/page/2
             actualSlug = resolvedParams.slug.slice(0, -2);
         }
@@ -42,10 +47,10 @@ export async function generateMetadata(props: CategoryPageProps): Promise<Metada
         categorySlug = actualSlug[actualSlug.length - 1];
         const category = await fetchCategoryBySlug(categorySlug, lang);
         if (category) {
-            categoryName = category.name;
+            categoryName = category.name.replace(/<[^>]*>?/gm, '');
             categoryDescription = category.description
                 ? category.description.replace(/<[^>]*>?/gm, '').slice(0, 160)
-                : `Shop ${category.name} — premium marine spare parts and components at MarineSpareParts.com.`;
+                : `Shop ${categoryName} — premium marine spare parts and components at MarineSpareParts.com.`;
         } else {
             categoryName = categorySlug.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
             categoryDescription = `Shop ${categoryName} — premium marine spare parts and components at MarineSpareParts.com.`;
