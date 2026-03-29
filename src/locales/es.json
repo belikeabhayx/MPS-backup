@@ -452,6 +452,15 @@
         "retryPayment": "Reintentar pago",
         "backToCheckout": "Volver al pago"
     },
+    "lostPassword": {
+        "title": "Contraseña perdida",
+        "description": "¿Perdió su contraseña? Por favor, introduzca su nombre de usuario o dirección de correo electrónico. Recibirá un enlace para crear una nueva contraseña por correo electrónico.",
+        "userLogin": "Usuario o correo electrónico",
+        "resetButton": "Restablecer contraseña",
+        "backToLogin": "Volver al inicio de sesión",
+        "successMessage": "Se ha enviado el correo electrónico de restablecimiento de contraseña.",
+        "errorMessage": "No se pudo enviar el correo electrónico de restablecimiento. Por favor, inténtelo de nuevo o contacte con el soporte."
+    },
     "partsFinder": {
         "findPartsQuickly": "Encuentra piezas rápidamente",
         "partsFinder": "Buscador de piezas",

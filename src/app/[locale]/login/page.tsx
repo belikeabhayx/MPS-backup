@@ -143,7 +143,7 @@ export default function LoginPage() {
 
                         <div className="flex justify-end">
                             <Link
-                                href="/forgot-password"
+                                href={`/${lang}/my-account/lost-password`}
                                 className="text-sm font-medium text-primary hover:underline underline-offset-4"
                             >
                                 {t?.forgotPassword || "Forgot password?"}

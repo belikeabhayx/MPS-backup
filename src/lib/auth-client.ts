@@ -89,3 +89,23 @@ export async function register(
 export async function logout(): Promise<void> {
     await fetch("/api/auth/logout", { method: "POST" });
 }
+
+export async function lostPassword(
+    userLogin: string
+): Promise<{ success: boolean; message: string }> {
+    try {
+        const res = await fetch("/api/auth/lost-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userLogin }),
+        });
+
+        const data = await res.json();
+        return {
+            success: res.ok,
+            message: data.message || (res.ok ? "Success" : "Failed")
+        };
+    } catch {
+        return { success: false, message: "Something went wrong" };
+    }
+}

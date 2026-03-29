@@ -452,6 +452,15 @@
         "retryPayment": "Opnieuw betalen",
         "backToCheckout": "Terug naar afrekenen"
     },
+    "lostPassword": {
+        "title": "Wachtwoord vergeten",
+        "description": "Wachtwoord vergeten? Voer je gebruikersnaam of e-mailadres in. Je ontvangt een link om een nieuw wachtwoord aan te maken via e-mail.",
+        "userLogin": "Gebruikersnaam of e-mail",
+        "resetButton": "Wachtwoord resetten",
+        "backToLogin": "Terug naar inloggen",
+        "successMessage": "E-mail voor wachtwoordreset is verzonden.",
+        "errorMessage": "Kon wachtwoordreset e-mail niet verzenden. Probeer het opnieuw of neem contact op met ondersteuning."
+    },
     "partsFinder": {
         "findPartsQuickly": "Vind onderdelen snel",
         "partsFinder": "Onderdelenzoeker",

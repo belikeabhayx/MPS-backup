@@ -27,13 +27,15 @@ export default async function SearchResultPage() {
                 <SearchResultsClient />
             </Suspense>
 
+            {/* desktop */}
             <div className='hidden md:block'>
                 <ContactUs productName="our products" />
             </div>
             <div className="hidden md:block">
                 <NormalFooter />
             </div>
-            <div className="block md:hidden">
+            {/* mobile */}
+            <div className="block md:hidden mt-80">
                 <Footer />
             </div>
         </>

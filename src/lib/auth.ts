@@ -114,6 +114,46 @@ export async function registerWithWP(
 }
 
 /**
+ * Trigger lost password email in WordPress
+ */
+export async function lostPasswordWithWP(
+    userLogin: string
+): Promise<{ success: true; message: string } | { success: false; error: string }> {
+    try {
+        const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
+        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+        if (!key || !secret) {
+            return { success: false, error: "Server configuration error" };
+        }
+
+        const auth = Buffer.from(`${key}:${secret}`).toString('base64');
+
+        const response = await fetch(`${WP_URL}/wp-json/wp/v2/users/lostpassword`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Basic ${auth}`
+            },
+            body: JSON.stringify({ user_login: userLogin }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return {
+                success: false,
+                error: data.message || "Could not process password reset request",
+            };
+        }
+
+        return { success: true, message: data.message || "Reset link sent successfully" };
+    } catch {
+        return { success: false, error: "Failed to connect to authentication server" };
+    }
+}
+
+/**
  * Validate an existing JWT token with WordPress
  */
 export async function validateToken(token: string): Promise<boolean> {

@@ -452,6 +452,15 @@
         "retryPayment": "Retry Payment",
         "backToCheckout": "Back to Checkout"
     },
+    "lostPassword": {
+        "title": "Lost Password",
+        "description": "Lost your password? Please enter your username or email address. You will receive a link to create a new password via email.",
+        "userLogin": "Username or email",
+        "resetButton": "Reset Password",
+        "backToLogin": "Back to Login",
+        "successMessage": "Password reset email has been sent.",
+        "errorMessage": "Could not send password reset email. Please try again or contact support."
+    },
     "partsFinder": {
         "findPartsQuickly": "Find parts quickly",
         "partsFinder": "Parts Finder",
