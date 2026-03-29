@@ -13,8 +13,7 @@ import Breadcrumb from '@/components/listing/Breadcrumb';
 import TableOfContents from '../_components/TableOfContents';
 import type { Metadata } from 'next';
 import JsonLd from '@/components/seo/JsonLd';
-import DOMPurify from 'isomorphic-dompurify';
-import parse from 'html-react-parser';
+import { SanitizedHTML } from '@/components/common/SanitizedHTML';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
@@ -108,9 +107,8 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string; locale: st
     const postUrl = `${BASE_URL}/blogs/${slug}`;
     const cleanExcerpt = post.excerpt.rendered.replace(/<[^>]*>?/gm, '').slice(0, 160);
 
-    // Sanitize and parse the post content for safe rendering
-    const sanitizedContent = DOMPurify.sanitize(post.content.rendered);
-    const postContentRendered = parse(sanitizedContent);
+    // We'll pass the raw content to SanitizedHTML
+    const content = post.content.rendered;
 
     const articleSchema = {
         '@context': 'https://schema.org',
@@ -183,9 +181,11 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string; locale: st
 
                     {/* Main Content */}
                     <main className="prose md:prose-lg max-w-none text-gray-700">
-                        <h1 className="text-3xl md:text-5xl font-serif text-black xl:ml-[52px] mb-6 leading-tight">
-                            {post.title.rendered}
-                        </h1>
+                        <SanitizedHTML 
+                            tag="h1"
+                            className="text-3xl md:text-5xl font-serif text-black xl:ml-[52px] mb-6 leading-tight"
+                            content={post.title.rendered}
+                        />
 
                         <div className="flex items-center gap-4 mb-8 text-sm text-gray-500 xl:ml-[52px]">
                             <span>{date}</span>
@@ -193,9 +193,10 @@ const BlogPage = async ({ params }: { params: Promise<{ slug: string; locale: st
                             <span>By {authorName}</span>
                         </div>
 
-                        <div className="text-lg leading-relaxed mb-8 blog-content">
-                            {postContentRendered}
-                        </div>
+                        <SanitizedHTML 
+                            className="text-lg leading-relaxed mb-8 blog-content"
+                            content={content}
+                        />
 
 
                         <ShareButtons title={post.title.rendered} slug={post.slug} />

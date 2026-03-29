@@ -8,8 +8,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { SidebarSkeleton, ProductGridSkeleton } from './CategoryPageSkeletons';
 import { SidebarFetcher, MobileSidebarFetcher } from './SidebarFetcher';
 import { ProductGridFetcher } from './ProductGridFetcher';
-import DOMPurify from 'isomorphic-dompurify';
-import parse from 'html-react-parser';
+import { SanitizedHTML } from '@/components/common/SanitizedHTML';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
@@ -25,7 +24,7 @@ export async function CategoryContent({
 }: {
     props: CategoryPageProps,
     lang: string,
-    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */ dict: any
+    dict: Record<string, any>
 }) {
     const resolvedParams = await props.params;
     const resolvedSearchParams = await props.searchParams;
@@ -57,13 +56,22 @@ export async function CategoryContent({
         }
     }
 
+    const parseNumber = (val: string | string[] | undefined) => {
+        if (typeof val === 'string') {
+            const parsed = parseInt(val, 10);
+            return isNaN(parsed) ? undefined : parsed;
+        }
+        return undefined;
+    };
+
     // Use path-based page first, then fallback to query param
-    const page = pathPage !== 1 ? pathPage : (typeof resolvedSearchParams.page === 'string' ? parseInt(resolvedSearchParams.page) : 1);
+    const page = pathPage !== 1 ? pathPage : (parseNumber(resolvedSearchParams.page) || 1);
     const search = typeof resolvedSearchParams.search === 'string' ? resolvedSearchParams.search : '';
-    let categoryId = typeof resolvedSearchParams.category === 'string' ? parseInt(resolvedSearchParams.category) : undefined;
-    const brandId = typeof resolvedSearchParams.brand === 'string' ? parseInt(resolvedSearchParams.brand) : undefined;
-    const minPrice = typeof resolvedSearchParams.min_price === 'string' ? parseInt(resolvedSearchParams.min_price) : undefined;
-    const maxPrice = typeof resolvedSearchParams.max_price === 'string' ? parseInt(resolvedSearchParams.max_price) : undefined;
+    let queryCategoryId = parseNumber(resolvedSearchParams.category);
+    let querySubcatId = parseNumber(resolvedSearchParams.subcat);
+    const brandId = parseNumber(resolvedSearchParams.brand);
+    const minPrice = parseNumber(resolvedSearchParams.min_price);
+    const maxPrice = parseNumber(resolvedSearchParams.max_price);
     const orderBy = (typeof resolvedSearchParams.orderby === 'string' && ['date', 'price', 'popularity', 'rating'].includes(resolvedSearchParams.orderby))
         ? resolvedSearchParams.orderby as 'date' | 'price' | 'popularity' | 'rating'
         : 'date';
@@ -98,22 +106,29 @@ export async function CategoryContent({
 
         currentCategory = await fetchCategoryBySlug(categorySlug, lang);
 
-        if (currentCategory) {
-            categoryId = currentCategory.id;
-        } else {
+        if (!currentCategory) {
             isInvalidSlug = true;
         }
     }
 
-    const categoryName = currentCategory ? currentCategory.name : fallbackCategoryName;
-    const categoryDescription = currentCategory 
-        ? `Browse our selection of ${currentCategory.name}.` 
-        : fallbackCategoryName === 'All Products' 
-            ? 'Browse our comprehensive collection of marine parts and accessories.' 
-            : `Browse our selection of ${fallbackCategoryName}.`;
+    let effectiveSidebarCategoryId = currentCategory?.id || queryCategoryId;
+    let effectiveGridCategoryId = querySubcatId || queryCategoryId || currentCategory?.id;
 
-    const categoryNameRendered = parse(DOMPurify.sanitize(categoryName));
-    const categoryDescriptionRendered = parse(DOMPurify.sanitize(categoryDescription));
+    const categoryName = currentCategory ? currentCategory.name : fallbackCategoryName;
+    
+    let categoryDescription = '';
+    if (currentCategory && currentCategory.description) {
+        categoryDescription = currentCategory.description;
+    } else {
+        categoryDescription = currentCategory 
+            ? `Browse our selection of ${currentCategory.name}.` 
+            : fallbackCategoryName === 'All Products' 
+                ? 'Browse our comprehensive collection of marine parts and accessories.' 
+                : `Browse our selection of ${fallbackCategoryName}.`;
+    }
+
+    const sanitizedCategoryName = categoryName;
+    const sanitizedCategoryDescription = categoryDescription;
 
     const PER_PAGE = 12;
 
@@ -125,7 +140,7 @@ export async function CategoryContent({
                 itemListElement: [
                     { '@type': 'ListItem', position: 1, name: 'Home', item: BASE_URL },
                     { '@type': 'ListItem', position: 2, name: 'Products', item: `${BASE_URL}/product-category` },
-                    ...(currentCategory ? [{ '@type': 'ListItem', position: 3, name: currentCategory.name, item: `${BASE_URL}/product-category/${currentCategory.slug}` }] : []),
+                    ...(currentCategory ? [{ '@type': 'ListItem', position: 3, name: currentCategory.name.replace(/<[^>]*>?/gm, ''), item: `${BASE_URL}/product-category/${currentCategory.slug}` }] : []),
                 ],
             }} />
 
@@ -139,7 +154,7 @@ export async function CategoryContent({
                                 <Breadcrumb currentCategory={currentCategory} />
                             </div>
                             <Suspense fallback={<SidebarSkeleton />}>
-                                <SidebarFetcher categoryId={categoryId} lang={lang} dict={dict} />
+                                <SidebarFetcher categoryId={effectiveSidebarCategoryId} enCategoryId={(currentCategory as any)?.translations?.en} lang={lang} dict={dict} />
                             </Suspense>
                         </div>
 
@@ -147,31 +162,35 @@ export async function CategoryContent({
                         <div className="flex-1">
                             {/* Header Section */}
                             <div className="mb-10">
-                                <h1 className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium">
-                                    {categoryNameRendered}
-                                </h1>
-                                <p className="text-[#00000099] text-sm md:text-lg leading-relaxed font-medium max-w-3xl font-satoshi">
-                                    {categoryDescriptionRendered}
-                                </p>
+                                <SanitizedHTML 
+                                    tag="h1"
+                                    className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium"
+                                    content={sanitizedCategoryName}
+                                />
+                                <SanitizedHTML 
+                                    tag="p"
+                                    className="text-[#00000099] text-sm md:text-lg leading-relaxed font-medium max-w-3xl font-satoshi"
+                                    content={sanitizedCategoryDescription}
+                                />
                             </div>
 
                             <Suspense fallback={<ProductGridSkeleton />}>
                                 <ProductGridFetcher
-                                    search={search} page={page} PER_PAGE={PER_PAGE} categoryId={categoryId}
+                                    search={search} page={page} PER_PAGE={PER_PAGE} categoryId={effectiveGridCategoryId}
                                     brandId={brandId} minPrice={minPrice} maxPrice={maxPrice} orderBy={orderBy}
                                     order={order} attributeFilters={attributeFilters} lang={lang}
                                     isInvalidSlug={isInvalidSlug} dict={dict}
                                 />
                             </Suspense>
 
-                            <MobileSidebarFetcher categoryId={categoryId} lang={lang} dict={dict} />
+                            <MobileSidebarFetcher categoryId={effectiveSidebarCategoryId} enCategoryId={(currentCategory as any)?.translations?.en} lang={lang} dict={dict} />
                         </div>
                     </div>
                 </div>
             </div>
             <Review />
             <div className='hidden md:block'>
-                <ContactUs productName={currentCategory ? currentCategory.name : 'our products'} />
+                <ContactUs productName={currentCategory ? currentCategory.name.replace(/<[^>]*>?/gm, '') : 'our products'} />
             </div>
         </>
     );

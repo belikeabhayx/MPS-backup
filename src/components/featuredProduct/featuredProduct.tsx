@@ -11,8 +11,7 @@ import { translateProductHref, translateCategoryHref } from "@/lib/i18n-utils";
 import type { ProductResult } from "@/lib/api/types";
 import { useCartStore } from "@/store/useCartStore";
 import type SwiperType from "swiper";
-import DOMPurify from "isomorphic-dompurify";
-import parse from "html-react-parser";
+import { SanitizedHTML } from "@/components/common/SanitizedHTML";
 
 // Dynamically import Swiper to reduce initial bundle
 const loadSwiper = async () => {
@@ -103,7 +102,7 @@ const ProductItem = ({
               alt={product.title}
               fill
               // FIX 4: Added [backface-visibility:hidden] to prevent blurry images on Safari during scale
-              className="object-contain p-4 [backface-visibility:hidden] [-webkit-backface-visibility:hidden]"
+              className="object-contain p-4 backface-hidden [-webkit-backface-visibility:hidden]"
               sizes="(max-width: 375px) 240px, 292px"
             />
           </div>
@@ -131,13 +130,17 @@ const ProductItem = ({
             {product.condition}
           </p>
 
-          <h3 className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 min-h-[44px] mb-1 shrink-0">
-            {parse(DOMPurify.sanitize(product.title))}
-          </h3>
+          <SanitizedHTML 
+            tag="h3"
+            className="text-[15px] font-medium text-[#0f172a] leading-snug line-clamp-2 min-h-[44px] mb-1 shrink-0"
+            content={product.title}
+          />
 
-          <p className="text-[11px] text-gray-600 mb-3">
-            {parse(DOMPurify.sanitize(product.availability || ""))}
-          </p>
+          <SanitizedHTML 
+            tag="p"
+            className="text-[11px] text-gray-600 mb-3"
+            content={product.availability || ""}
+          />
 
           <div className="mt-auto mb-4 flex items-baseline gap-2">
             <span className="text-[17px] font-bold text-[#b45309]">

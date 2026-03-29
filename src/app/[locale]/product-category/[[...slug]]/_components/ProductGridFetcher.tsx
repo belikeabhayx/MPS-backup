@@ -2,8 +2,7 @@ import ProductCard from '@/components/category/ProductCard';
 import Pagination from '@/components/listing/Pagination';
 import SortDropdown from '@/components/listing/SortDropdown';
 import { fetchProducts, AttributeFilter } from '@/lib/api/products';
-import DOMPurify from 'isomorphic-dompurify';
-import parse from 'html-react-parser';
+import { SanitizedHTML } from '@/components/common/SanitizedHTML';
 
 export async function ProductGridFetcher({
     search, page, PER_PAGE, categoryId, brandId, minPrice, maxPrice, orderBy, order, attributeFilters, lang, isInvalidSlug, dict
@@ -28,7 +27,9 @@ export async function ProductGridFetcher({
 
     return (
         <>
-            <div>{parse(DOMPurify.sanitize(`<!-- PRODUCT_GRID_DEBUG: ${debugGridInfo} -->`))}</div>
+            <SanitizedHTML 
+                content={`<!-- PRODUCT_GRID_DEBUG: ${debugGridInfo} -->`} 
+            />
             {/* Sort Controls */}
             <div className="flex flex-col md:flex-row justify-between items-center mb-8">
                 <p className="text-sm text-slate-500 mb-4 md:mb-0 font-satoshi">

@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import DOMPurify from "isomorphic-dompurify";
-import parse from "html-react-parser";
+import { SanitizedHTML } from "@/components/common/SanitizedHTML";
 
 interface OverviewProps {
     product: {
@@ -83,9 +82,11 @@ export default function Overview({ product, dict }: OverviewProps) {
                         {activeTab === "Overview" && (
                             <div className="space-y-6 tab-fadein">
                                 <div>
-                                    <h2 className="text-xl font-bold text-gray-900 mb-2">
-                                        {parse(DOMPurify.sanitize(product.title))}
-                                    </h2>
+                                    <SanitizedHTML 
+                                        tag="h2"
+                                        className="text-xl font-bold text-gray-900 mb-2"
+                                        content={product.title}
+                                    />
                                     <p className="font-semibold text-gray-900">
                                         {p?.productInformation || "Product Information"}
                                     </p>
@@ -96,8 +97,12 @@ export default function Overview({ product, dict }: OverviewProps) {
                                         {product.attributes.filter(attr => !isEngineAttr(attr)).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <span className="font-bold mr-1">{parse(DOMPurify.sanitize(`${attr.name}:`))}</span>
-                                                <span>{parse(DOMPurify.sanitize(attr.terms.map(t => t.name).join(", ")))}</span>
+                                                <SanitizedHTML 
+                                                    tag="span"
+                                                    className="font-bold mr-1" 
+                                                    content={`${attr.name}:`} 
+                                                />
+                                                <SanitizedHTML tag="span" content={attr.terms.map(t => t.name).join(", ")} />
                                             </li>
                                         ))}
                                     </ul>
@@ -108,9 +113,10 @@ export default function Overview({ product, dict }: OverviewProps) {
                         )}
 
                         {activeTab === "Description" && (
-                                <div className="text-gray-600 leading-relaxed tab-fadein">
-                                    {parse(DOMPurify.sanitize(product.description || `<p>${p?.noDescription || 'No description available.'}</p>`))}
-                                </div>
+                                <SanitizedHTML 
+                                    className="text-gray-600 leading-relaxed tab-fadein"
+                                    content={product.description || `<p>${p?.noDescription || 'No description available.'}</p>`}
+                                />
                         )}
 
                         {activeTab === "Compatibility" && (
@@ -120,8 +126,12 @@ export default function Overview({ product, dict }: OverviewProps) {
                                         {product.attributes.filter(isEngineAttr).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <span className="font-bold mr-1">{parse(DOMPurify.sanitize(`${attr.name}:`))}</span>
-                                                <span>{parse(DOMPurify.sanitize(attr.terms.map(t => t.name).join(", ")))}</span>
+                                                <SanitizedHTML 
+                                                    tag="span"
+                                                    className="font-bold mr-1"
+                                                    content={`${attr.name}:`}
+                                                />
+                                                <SanitizedHTML tag="span" content={attr.terms.map(t => t.name).join(", ")} />
                                             </li>
                                         ))}
                                     </ul>

@@ -4,8 +4,7 @@ import React, { useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import DOMPurify from 'isomorphic-dompurify';
-import parse from 'html-react-parser';
+import { SanitizedHTML } from '@/components/common/SanitizedHTML';
 import { Card, CardContent } from "@/components/ui/card"
 import { translateProductHref } from '@/lib/i18n-utils'
 import { Button } from "@/components/ui/button"
@@ -53,8 +52,7 @@ const ProductCard = ({
     const lang = (params?.locale as string) || 'en'
     const productUrl = translateProductHref(`/product/${slug}`, lang)
     
-    // Sanitize and parse the availability for safe rendering
-    const availabilityRendered = parse(DOMPurify.sanitize(availability));
+
 
     const handleMouseEnter = () => {
         if (images.length > 1) {
@@ -123,9 +121,11 @@ const ProductCard = ({
                     </h3>
                 </Link>
 
-                <p className="text-[7.28px] md:text-[11px] text-gray-500 font-medium mb-3">
-                    {availabilityRendered}
-                </p>
+                <SanitizedHTML 
+                    tag="p"
+                    className="text-[7.28px] md:text-[11px] text-gray-500 font-medium mb-3"
+                    content={availability}
+                />
 
                 <div className="mt-auto mb-4 flex items-baseline gap-2">
                     <span className="text-[17px] font-bold text-[#b45309]">

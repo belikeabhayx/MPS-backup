@@ -3,8 +3,7 @@
 import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import DOMPurify from 'isomorphic-dompurify';
-import parse from 'html-react-parser';
+import { SanitizedHTML } from '@/components/common/SanitizedHTML';
 
 interface BreadcrumbItem {
     label: string;
@@ -49,7 +48,6 @@ const Breadcrumb = ({ currentCategory, items, lang: propLang }: BreadcrumbProps)
                     </li>
                     {items ? (
                         items.map((item, index) => {
-                            const labelRendered = parse(DOMPurify.sanitize(item.label));
                             return (
                                 <React.Fragment key={index}>
                                     <li className="mx-2 text-slate-400">/</li>
@@ -60,12 +58,12 @@ const Breadcrumb = ({ currentCategory, items, lang: propLang }: BreadcrumbProps)
                                             </Link>
                                         </li>
                                     ) : (
-                                        <li
+                                        <SanitizedHTML
+                                            tag="li"
                                             className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate"
                                             aria-current="page"
-                                        >
-                                            {labelRendered}
-                                        </li>
+                                            content={item.label}
+                                        />
                                     )}
                                 </React.Fragment>
                             );
@@ -81,12 +79,12 @@ const Breadcrumb = ({ currentCategory, items, lang: propLang }: BreadcrumbProps)
                                         </Link>
                                     </li>
                                     <li className="mx-2 text-slate-400">/</li>
-                                    <li
+                                    <SanitizedHTML
+                                        tag="li"
                                         className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate"
                                         aria-current="page"
-                                    >
-                                        {parse(DOMPurify.sanitize(currentCategory.name))}
-                                    </li>
+                                        content={currentCategory.name}
+                                    />
                                 </>
                             ) : (
                                 <li className="text-slate-800 font-medium max-w-[200px] md:max-w-full truncate" aria-current="page">{t?.productCategory || "Product Category"}</li>

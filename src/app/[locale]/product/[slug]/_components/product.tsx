@@ -15,8 +15,7 @@ import { useCartStore } from "@/store/useCartStore";
 import { useRouter, useParams } from "next/navigation";
 import Breadcrumb from "@/components/listing/Breadcrumb";
 import { toast } from "sonner";
-import DOMPurify from "isomorphic-dompurify";
-import parse from "html-react-parser";
+import { SanitizedHTML } from "@/components/common/SanitizedHTML";
 
 interface ProductPageProps {
     product: ProductResult;
@@ -128,13 +127,18 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                     </div>
 
                     {/* Title */}
-                    <h1 className="text-2xl md:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold text-gray-900 leading-tight">
-                        {parse(DOMPurify.sanitize(product.title))}
-                    </h1>
+                    <SanitizedHTML 
+                        tag="h1"
+                        className="text-2xl md:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold text-gray-900 leading-tight"
+                        content={product.title}
+                    />
 
                     {/* Description */}
                     <div className="text-gray-600 leading-6 text-md">
-                        <div className="mb-3 font-satoshi line-clamp-3">{parse(DOMPurify.sanitize(product.description || ''))}</div>
+                        <SanitizedHTML 
+                            className="mb-3 font-satoshi line-clamp-3"
+                            content={product.description || ''}
+                        />
                         <a href="#overview-description" className="text-xs font-bold text-black underline hover:text-blue-900 transition-colors uppercase tracking-wide">
                             {p?.knowMore || 'Know more'}
                         </a>
@@ -155,9 +159,11 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                     {/* Stock Status */}
                     <div className="flex items-center gap-2 text-sm">
                         <div className={`w-3 h-3 rounded-full ${isOutOfStock ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                        <span className={`${isOutOfStock ? 'text-red-600' : 'text-green-600'} font-medium`}>
-                            {parse(DOMPurify.sanitize(getAvailabilityText(product.availability)))}
-                        </span>
+                        <SanitizedHTML 
+                            tag="span"
+                            className={`${isOutOfStock ? 'text-red-600' : 'text-green-600'} font-medium`}
+                            content={getAvailabilityText(product.availability)}
+                        />
                     </div>
 
                     {/* Actions */}

@@ -3,8 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Trash2, Minus, Plus, ShoppingCart, Loader2 } from "lucide-react";
-import DOMPurify from "isomorphic-dompurify";
-import parse from "html-react-parser";
+import { SanitizedHTML } from "@/components/common/SanitizedHTML";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -298,7 +297,7 @@ export default function CartSheet() {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && closeCart()}>
-      <SheetContent className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0 border-l border-slate-200 shadow-2xl z-[90]">
+      <SheetContent className="w-full sm:max-w-md flex flex-col h-full p-0 gap-0 border-l border-slate-200 shadow-2xl z-90">
         {/* Header */}
         <SheetHeader className="px-6 py-5 border-b border-slate-100 flex flex-row items-center justify-between space-y-0">
           <SheetTitle className="font-serif text-3xl font-normal text-slate-900">
@@ -320,21 +319,23 @@ export default function CartSheet() {
                   const text =
                     t?.spendMore || "Spend {amount} to unlock free shipping";
                   const parts = text.split("{amount}");
-                  const part0Rendered = parse(DOMPurify.sanitize(parts[0]));
-                  const part1Rendered = parse(DOMPurify.sanitize(parts[1]));
+                  const part0 = parts[0];
+                  const part1 = parts[1];
                   return (
                     <>
-                      <span>{part0Rendered}</span>
+                      <SanitizedHTML tag="span" content={part0} />
                       <strong>{amount}</strong>
-                      <span>{part1Rendered}</span>
+                      <SanitizedHTML tag="span" content={part1} />
                     </>
                   );
                 })()}
               </span>
             ) : (
-              <span className="leading-snug text-center">
-                {parse(DOMPurify.sanitize(t?.freeShipping || "<strong>You have unlocked free shipping!</strong>"))}
-              </span>
+              <SanitizedHTML 
+                 tag="span"
+                 className="leading-snug text-center"
+                 content={t?.freeShipping || "<strong>You have unlocked free shipping!</strong>"}
+              />
             )}
           </div>
         )}
@@ -389,9 +390,11 @@ export default function CartSheet() {
                       {" "}
                       {/* Padding right for delete button */}
                       <div className="mb-1">
-                        <h4 className="font-serif text-[15px] text-slate-900 leading-tight mb-1">
-                          {parse(DOMPurify.sanitize(item.title))}
-                        </h4>
+                        <SanitizedHTML 
+                          tag="h4"
+                          className="font-serif text-[15px] text-slate-900 leading-tight mb-1"
+                          content={item.title}
+                        />
                         <div className="text-lg font-medium text-slate-700">
                           €{item.price.toFixed(2)}
                         </div>
