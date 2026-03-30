@@ -30,7 +30,12 @@ const SortDropdownContent = ({ dict }: { dict?: any }) => {
             params.delete('order')
         }
 
-        router.push(`${pathname}?${params.toString()}`)
+        params.set('page', '1')
+        
+        // Remove page segments from pathname to go back to page 1
+        const cleanPathname = pathname.replace(/\/page\/\d+\/?$/, '').replace(/\/\d+\/page\/?$/, '')
+
+        router.push(`${cleanPathname}?${params.toString()}`)
     }
 
     return (

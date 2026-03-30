@@ -36,7 +36,11 @@ const ModelFilterSidebarContent = ({ models, brands, dict }: ModelFilterSidebarP
             params.set(key, value.toString())
         }
         params.set('page', '1')
-        router.push(`${pathname}?${params.toString()}`, { scroll: false })
+        
+        // Remove page segments from pathname to go back to page 1
+        const cleanPathname = pathname.replace(/\/page\/\d+\/?$/, '').replace(/\/\d+\/page\/?$/, '')
+
+        router.push(`${cleanPathname}?${params.toString()}`, { scroll: false })
     }
 
     // Navigate to a model slug
@@ -55,7 +59,11 @@ const ModelFilterSidebarContent = ({ models, brands, dict }: ModelFilterSidebarP
         params.set('min_price', min.toString())
         params.set('max_price', max.toString())
         params.set('page', '1')
-        router.push(`${pathname}?${params.toString()}`, { scroll: false })
+        
+        // Remove page segments from pathname to go back to page 1
+        const cleanPathname = pathname.replace(/\/page\/\d+\/?$/, '').replace(/\/\d+\/page\/?$/, '')
+
+        router.push(`${cleanPathname}?${params.toString()}`, { scroll: false })
     }
 
     return (

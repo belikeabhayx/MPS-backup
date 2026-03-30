@@ -47,8 +47,12 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
             params.set(key, value.toString())
         }
         params.set('page', '1')
+        
+        // Remove page segments from pathname to go back to page 1
+        const cleanPathname = pathname.replace(/\/page\/\d+\/?$/, '').replace(/\/\d+\/page\/?$/, '')
+
         startTransition(() => {
-            router.push(`${pathname}?${params.toString()}`, { scroll: false })
+            router.push(`${cleanPathname}?${params.toString()}`, { scroll: false })
         })
     }
 
@@ -57,8 +61,12 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
         params.set('min_price', min.toString())
         params.set('max_price', max.toString())
         params.set('page', '1')
+        
+        // Remove page segments from pathname to go back to page 1
+        const cleanPathname = pathname.replace(/\/page\/\d+\/?$/, '').replace(/\/\d+\/page\/?$/, '')
+
         startTransition(() => {
-            router.push(`${pathname}?${params.toString()}`, { scroll: false })
+            router.push(`${cleanPathname}?${params.toString()}`, { scroll: false })
         })
     }
 

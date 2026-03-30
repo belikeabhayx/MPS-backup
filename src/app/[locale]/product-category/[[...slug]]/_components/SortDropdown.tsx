@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from 'react'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useRouter, useSearchParams, useParams } from 'next/navigation'
+import { useRouter, useSearchParams, useParams, usePathname } from 'next/navigation'
 
 interface Dictionary {
     productListing?: {
@@ -20,6 +20,7 @@ const SortDropdownContent = () => {
     const router = useRouter()
     const searchParams = useSearchParams()
     const params = useParams()
+    const pathname = usePathname()
     const lang = (params?.locale as string) || 'en'
     const [dict, setDict] = useState<Dictionary>({})
 
@@ -50,7 +51,12 @@ const SortDropdownContent = () => {
             params.delete('order')
         }
 
-        router.push(`?${params.toString()}`)
+        params.set('page', '1')
+        
+        // Remove page segments from pathname to go back to page 1
+        const cleanPathname = pathname.replace(/\/page\/\d+\/?$/, '').replace(/\/\d+\/page\/?$/, '')
+
+        router.push(`${cleanPathname}?${params.toString()}`)
     }
 
     return (
