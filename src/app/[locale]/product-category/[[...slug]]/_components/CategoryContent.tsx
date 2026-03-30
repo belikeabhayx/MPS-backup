@@ -96,6 +96,13 @@ export async function CategoryContent({
         attributeFilters.push({ attribute: 'pa_oem-or-aftermarket', slug: attrOemSlug });
     }
 
+    const appliedFilters = {
+        brandId,
+        attr_pa_condition: attrConditionSlug,
+        attr_pa_model: attrModelSlug,
+        attr_pa_oem_or_aftermarket: attrOemSlug
+    };
+
     let currentCategory = null;
     let isInvalidSlug = false;
     let fallbackCategoryName = 'All Products';
@@ -154,7 +161,7 @@ export async function CategoryContent({
                                 <Breadcrumb currentCategory={currentCategory} />
                             </div>
                             <Suspense fallback={<SidebarSkeleton />}>
-                                <SidebarFetcher categoryId={effectiveSidebarCategoryId} enCategoryId={(currentCategory as any)?.translations?.en} lang={lang} dict={dict} />
+                                <SidebarFetcher categoryId={effectiveSidebarCategoryId} enCategoryId={(currentCategory as any)?.translations?.en} lang={lang} dict={dict} appliedFilters={appliedFilters} />
                             </Suspense>
                         </div>
 
@@ -183,7 +190,7 @@ export async function CategoryContent({
                                 />
                             </Suspense>
 
-                            <MobileSidebarFetcher categoryId={effectiveSidebarCategoryId} enCategoryId={(currentCategory as any)?.translations?.en} lang={lang} dict={dict} />
+                            <MobileSidebarFetcher categoryId={effectiveSidebarCategoryId} enCategoryId={(currentCategory as any)?.translations?.en} lang={lang} dict={dict} appliedFilters={appliedFilters} />
                         </div>
                     </div>
                 </div>

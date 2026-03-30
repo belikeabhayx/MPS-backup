@@ -497,50 +497,28 @@ export const fetchCollectionData = unstable_cache(
 
 // ─── Attribute Counts for Sidebar ─────────────────────────────────────────────
 
-/**
- * Builds a term-ID → slug lookup from wc/v3 attribute terms API.
- * Used to resolve option_ids from product attributes to URL-usable slugs.
- */
-async function buildTermSlugMap(attrId: number, authHeader: string): Promise<Map<number, { name: string; slug: string }>> {
-    const map = new Map<number, { name: string; slug: string }>();
-    try {
-        // Fetch without wpml_language to get universal slugs (shared across WPML translations)
-        const res = await fetch(
-            `${WC_API_BASE}/products/attributes/${attrId}/terms?per_page=100`,
-            { headers: { Authorization: authHeader }, next: { revalidate: 86400 } }
-        );
-        if (!res.ok) return map;
-        const terms: Array<{ id: number; name: string; slug: string }> = await res.json();
-        for (const t of terms) map.set(t.id, { name: t.name, slug: t.slug });
-    } catch { /* non-fatal */ }
-    return map;
+// ─── Minimal Cached Category Products ─────────────────────────────────────────
+
+export interface MinimalProduct {
+    id: number;
+    price: number;
+    brands: Array<{ id: number; name: string; slug: string }>;
+    attributes: Array<{
+        id: number;
+        slug: string;
+        options: string[];
+        option_ids: number[];
+    }>;
 }
 
-/**
- * Fetches accurate attribute term counts and brand counts for the sidebar filter.
- *
- * Uses wc/v3 API to paginate all products, filters by language via category tree,
- * and counts attribute terms. Term slugs are resolved from the terms API (universal,
- * not language-specific — WPML shares slugs across translations).
- */
-export const fetchCategoryAttributeCounts = unstable_cache(
-    async (
-        categoryId?: number,
-        lang?: string
-    ): Promise<{
-        attributes: Record<string, import('./types').AttributeTerm[]>;
-        brands: import('./types').Brand[];
-    }> => {
-        const emptyResult = {
-            attributes: {} as Record<string, import('./types').AttributeTerm[]>,
-            brands: [] as import('./types').Brand[],
-        };
-
+const fetchCategoryProductsMinimalRaw = unstable_cache(
+    async (categoryIdStr: string, langStr: string): Promise<MinimalProduct[]> => {
         try {
+            const categoryId = categoryIdStr === 'all' ? undefined : parseInt(categoryIdStr, 10);
+            const lang = langStr === 'any' ? undefined : langStr;
             const language = await resolveLanguage(lang);
             const authHeader = getWcAuthHeader();
 
-            // Fetch page 1 to get total, then all remaining pages in parallel
             const baseParams = new URLSearchParams({ per_page: '100', page: '1', wpml_language: language });
             if (categoryId) baseParams.set('category', categoryId.toString());
 
@@ -548,13 +526,12 @@ export const fetchCategoryAttributeCounts = unstable_cache(
                 headers: { Authorization: authHeader },
                 next: { revalidate: 3600 },
             });
-            if (!firstRes.ok) return emptyResult;
+            if (!firstRes.ok) return [];
 
             const apiTotal = parseInt(firstRes.headers.get('X-WP-Total') || '0', 10);
             const firstBatch: WcV3Product[] = await firstRes.json();
             const totalPages = Math.ceil(apiTotal / 100);
 
-            // Fetch remaining pages AND term slug maps in parallel
             const remainingFetches = [];
             for (let p = 2; p <= totalPages; p++) {
                 const params = new URLSearchParams({ per_page: '100', page: p.toString(), wpml_language: language });
@@ -567,36 +544,186 @@ export const fetchCategoryAttributeCounts = unstable_cache(
                 );
             }
 
-            // Build term ID → {name, slug} maps for each sidebar attribute
-            const termMapFetches = SIDEBAR_ATTR_IDS.map(id => buildTermSlugMap(id, authHeader));
+            const remainingBatches = await Promise.all(remainingFetches);
+            const allRaw = [firstBatch, ...remainingBatches].flat();
 
-            const [remainingBatches, ...termMaps] = await Promise.all([
-                Promise.all(remainingFetches),
-                ...termMapFetches,
-            ]);
+            return allRaw.map(p => ({
+                id: p.id,
+                price: parseFloat(p.price || '0'),
+                brands: p.brands?.map(b => ({ id: b.id, name: b.name, slug: b.slug })) || [],
+                attributes: p.attributes.map(a => ({
+                    id: a.id,
+                    slug: a.slug || '',
+                    options: a.options || [],
+                    option_ids: a.option_ids || [],
+                }))
+            }));
+        } catch (error) {
+            console.error('Error fetching minimal products:', error);
+            return [];
+        }
+    },
+    ['category-products-minimal-v2'],
+    { revalidate: 3600, tags: ['products'] }
+);
 
-            const allRaw: WcV3Product[] = [firstBatch, ...remainingBatches].flat();
+export const fetchCategoryProductsMinimal = async (categoryId?: number, lang?: string) => {
+    return fetchCategoryProductsMinimalRaw(String(categoryId ?? 'all'), String(lang ?? 'any'));
+};
 
-            const products = allRaw;
+const getTermSlugMaps = unstable_cache(
+    async () => {
+        const authHeader = getWcAuthHeader();
+        const mapFetches = SIDEBAR_ATTR_IDS.map(async id => {
+            const map: Record<number, { name: string; slug: string }> = {};
+            try {
+                const res = await fetch(
+                    `${WC_API_BASE}/products/attributes/${id}/terms?per_page=100`,
+                    { headers: { Authorization: authHeader }, next: { revalidate: 86400 } }
+                );
+                if (res.ok) {
+                    const terms: Array<{ id: number; name: string; slug: string }> = await res.json();
+                    for (const t of terms) {
+                        map[t.id] = { name: t.name, slug: t.slug };
+                    }
+                }
+            } catch { /* ignore */ }
+            return { id, map };
+        });
+        const results = await Promise.all(mapFetches);
+        const finalMap: Record<number, Record<number, { name: string; slug: string }>> = {};
+        for (const r of results) {
+            finalMap[r.id] = r.map;
+        }
+        return finalMap;
+    },
+    ['global-term-slug-maps-v1'],
+    { revalidate: 86400, tags: ['attributes'] }
+);
 
-            // Count attribute terms and brands
-            const attrCountMaps: Array<Map<string, { id: number; name: string; slug: string; count: number }>> =
-                SIDEBAR_ATTR_IDS.map(() => new Map());
-            const brandCountMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
+export interface AppliedSidebarFilters {
+    brandId?: number;
+    attr_pa_condition?: string;
+    attr_pa_model?: string;
+    attr_pa_oem_or_aftermarket?: string;
+}
 
-            for (const product of products) {
-                // Attributes
-                for (let attrIdx = 0; attrIdx < SIDEBAR_ATTR_IDS.length; attrIdx++) {
-                    const attrId = SIDEBAR_ATTR_IDS[attrIdx];
+export async function fetchCategoryAttributeCounts(
+    categoryId?: number,
+    lang?: string,
+    appliedFilters: AppliedSidebarFilters = {}
+): Promise<{
+    attributes: Record<string, import('./types').AttributeTerm[]>;
+    brands: import('./types').Brand[];
+}> {
+    const emptyResult = {
+        attributes: {},
+        brands: [],
+    };
+
+    try {
+        const products = await fetchCategoryProductsMinimal(categoryId, lang);
+        if (products.length === 0) return emptyResult;
+
+        const termMaps = await getTermSlugMaps();
+
+        // Faceted counting logic
+        const attrCountMaps: Array<Map<string, { id: number; name: string; slug: string; count: number }>> = SIDEBAR_ATTR_IDS.map(() => new Map());
+        const brandCountMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
+
+        // Pre-resolve target filter term IDs based on applied slugs using termMaps
+        let filterBrandId = appliedFilters.brandId ? Number(appliedFilters.brandId) : undefined;
+        let filterConditionTid: number | undefined;
+        let filterModelTid: number | undefined;
+        let filterOemTid: number | undefined;
+
+        if (appliedFilters.attr_pa_condition) {
+            const map = termMaps[14];
+            for (const [tid, info] of Object.entries(map || {})) {
+                if (info.slug === appliedFilters.attr_pa_condition) { filterConditionTid = Number(tid); break; }
+            }
+        }
+        if (appliedFilters.attr_pa_model) {
+            const map = termMaps[22];
+            for (const [tid, info] of Object.entries(map || {})) {
+                if (info.slug === appliedFilters.attr_pa_model) { filterModelTid = Number(tid); break; }
+            }
+        }
+        if (appliedFilters.attr_pa_oem_or_aftermarket) {
+            const map = termMaps[24];
+            for (const [tid, info] of Object.entries(map || {})) {
+                if (info.slug === appliedFilters.attr_pa_oem_or_aftermarket) { filterOemTid = Number(tid); break; }
+            }
+        }
+
+        for (const product of products) {
+            const matchesBrand = filterBrandId ? product.brands.some(b => b.id === filterBrandId) : true;
+            
+            let matchesCondition = true;
+            if (appliedFilters.attr_pa_condition) {
+                const attr = product.attributes.find(a => a.id === 14);
+                matchesCondition = !!attr && attr.options.some((optName, i) => {
+                    const tid = attr.option_ids[i];
+                    const termInfo = tid ? termMaps[14]?.[tid] : undefined;
+                    const slug = termInfo?.slug ?? optName.toLowerCase().replace(/\s+/g, '-');
+                    return slug === appliedFilters.attr_pa_condition;
+                });
+            }
+
+            let matchesModel = true;
+            if (appliedFilters.attr_pa_model) {
+                const attr = product.attributes.find(a => a.id === 22);
+                matchesModel = !!attr && attr.options.some((optName, i) => {
+                    const tid = attr.option_ids[i];
+                    const termInfo = tid ? termMaps[22]?.[tid] : undefined;
+                    const slug = termInfo?.slug ?? optName.toLowerCase().replace(/\s+/g, '-');
+                    return slug === appliedFilters.attr_pa_model;
+                });
+            }
+
+            let matchesOem = true;
+            if (appliedFilters.attr_pa_oem_or_aftermarket) {
+                const attr = product.attributes.find(a => a.id === 24);
+                matchesOem = !!attr && attr.options.some((optName, i) => {
+                    const tid = attr.option_ids[i];
+                    const termInfo = tid ? termMaps[24]?.[tid] : undefined;
+                    const slug = termInfo?.slug ?? optName.toLowerCase().replace(/\s+/g, '-');
+                    return slug === appliedFilters.attr_pa_oem_or_aftermarket;
+                });
+            }
+
+            // A product contributes to Brand counts if it matches all non-Brand filters
+            if (matchesCondition && matchesModel && matchesOem) {
+                for (const brand of product.brands) {
+                    if (brandCountMap.has(brand.id)) {
+                        brandCountMap.get(brand.id)!.count++;
+                    } else {
+                        brandCountMap.set(brand.id, { id: brand.id, name: brand.name, slug: brand.slug, count: 1 });
+                    }
+                }
+            }
+
+            // A product contributes to attributes if it matches all OTHER filters
+            for (let attrIdx = 0; attrIdx < SIDEBAR_ATTR_IDS.length; attrIdx++) {
+                const attrId = SIDEBAR_ATTR_IDS[attrIdx];
+                
+                let matchesOthersForThisAttr = false;
+                if (attrId === 14) { 
+                    matchesOthersForThisAttr = matchesBrand && matchesModel && matchesOem;
+                } else if (attrId === 22) { 
+                    matchesOthersForThisAttr = matchesBrand && matchesCondition && matchesOem;
+                } else if (attrId === 24) { 
+                    matchesOthersForThisAttr = matchesBrand && matchesCondition && matchesModel;
+                }
+
+                if (matchesOthersForThisAttr) {
                     const attr = product.attributes.find(a => a.id === attrId);
                     if (!attr) continue;
 
-                    const termMap = termMaps[attrIdx]; // Map<termId, {name, slug}>
                     const countMap = attrCountMaps[attrIdx];
-
                     attr.options.forEach((optName, i) => {
                         const termId = attr.option_ids?.[i];
-                        const termInfo = termId ? termMap.get(termId) : undefined;
+                        const termInfo = termId ? termMaps[attrId]?.[termId] : undefined;
                         const slug = termInfo?.slug ?? optName.toLowerCase().replace(/\s+/g, '-');
                         const displayName = termInfo?.name ?? optName;
 
@@ -607,41 +734,28 @@ export const fetchCategoryAttributeCounts = unstable_cache(
                         }
                     });
                 }
-
-                // Brands
-                for (const brand of product.brands ?? []) {
-                    if (brandCountMap.has(brand.id)) {
-                        brandCountMap.get(brand.id)!.count++;
-                    } else {
-                        brandCountMap.set(brand.id, { id: brand.id, name: brand.name, slug: brand.slug, count: 1 });
-                    }
-                }
             }
-
-            // Build result
-            const attributes: Record<string, import('./types').AttributeTerm[]> = {};
-            SIDEBAR_ATTR_IDS.forEach((attrId, i) => {
-                // Use the taxonomy slug from wc/v3 (we know these are "pa_condition" etc.)
-                // Derive from attr data in any product, or fall back to hardcoded known values
-                const knownTaxonomy: Record<number, string> = {
-                    14: 'pa_condition',
-                    22: 'pa_model',
-                    24: 'pa_oem-or-aftermarket',
-                };
-                const taxonomy = knownTaxonomy[attrId] ?? `pa_attr_${attrId}`;
-                attributes[taxonomy] = Array.from(attrCountMaps[i].values())
-                    .sort((a, b) => b.count - a.count);
-            });
-
-            const brands: import('./types').Brand[] = Array.from(brandCountMap.values())
-                .sort((a, b) => b.count - a.count);
-
-            return { attributes, brands };
-        } catch (error) {
-            console.error('Error fetching category attribute counts:', error);
-            return emptyResult;
         }
-    },
-    ['category-attribute-counts-v3'],
-    { revalidate: 3600, tags: ['products', 'attributes', 'brands'] }
-);
+        
+        // Build result
+        const attributes: Record<string, import('./types').AttributeTerm[]> = {};
+        SIDEBAR_ATTR_IDS.forEach((attrId, i) => {
+            const knownTaxonomy: Record<number, string> = {
+                14: 'pa_condition',
+                22: 'pa_model',
+                24: 'pa_oem-or-aftermarket',
+            };
+            const taxonomy = knownTaxonomy[attrId] ?? `pa_attr_${attrId}`;
+            attributes[taxonomy] = Array.from(attrCountMaps[i].values())
+                .sort((a, b) => b.count - a.count);
+        });
+
+        const brands: import('./types').Brand[] = Array.from(brandCountMap.values())
+            .sort((a, b) => b.count - a.count);
+
+        return { attributes, brands };
+    } catch (error) {
+        console.error('Error computing faceted counts:', error);
+        return emptyResult;
+    }
+}

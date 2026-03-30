@@ -2,9 +2,10 @@ import { cache, Suspense } from 'react';
 import FilterSidebar from '@/components/listing/FilterSidebar';
 import MobileFilterBar from '@/components/listing/MobileFilterBar';
 import { fetchCategories, fetchSubCategories } from '@/lib/api/categories';
-import { fetchCategoryAttributeCounts, fetchCollectionData } from '@/lib/api/products';
+import { fetchCategoryAttributeCounts, fetchCollectionData, AppliedSidebarFilters } from '@/lib/api/products';
 import { SidebarSkeleton } from './CategoryPageSkeletons';
-export const getSidebarData = cache(async (categoryId: number | undefined, lang: string, enCategoryIdProp?: number) => {
+
+export const getSidebarData = cache(async (categoryId: number | undefined, lang: string, enCategoryIdProp?: number, appliedFilters?: AppliedSidebarFilters) => {
     let categories: any[];
     let categoryData: { attributes: Record<string, any[]>; brands: any[] };
     let subcategories: any[];
@@ -13,7 +14,7 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
     try {
         const results = await Promise.all([
             fetchCategories(lang),
-            fetchCategoryAttributeCounts(categoryId, lang),
+            fetchCategoryAttributeCounts(categoryId, lang, appliedFilters),
             categoryId ? fetchSubCategories(categoryId, lang) : Promise.resolve([]),
         ]);
         categories = results[0] as any[];
@@ -44,22 +45,24 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
 
     return { categories, subcategories, conditionTerms, modelTerms, oemTerms, brands, priceRange };
 });
-export async function SidebarFetcher({ categoryId, lang, dict, enCategoryId }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number }) {
-    const data = await getSidebarData(categoryId, lang, enCategoryId);
+
+export async function SidebarFetcher({ categoryId, lang, dict, enCategoryId, appliedFilters }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number, appliedFilters?: AppliedSidebarFilters }) {
+    const data = await getSidebarData(categoryId, lang, enCategoryId, appliedFilters);
     return <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />;
 }
 
-export function MobileSidebarFetcher({ categoryId, lang, dict, enCategoryId }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number }) {
+export function MobileSidebarFetcher({ categoryId, lang, dict, enCategoryId, appliedFilters }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number, appliedFilters?: AppliedSidebarFilters }) {
     return (
         <MobileFilterBar dict={dict}>
             <Suspense fallback={<SidebarSkeleton />}>
-                <MobileSidebarContent categoryId={categoryId} lang={lang} dict={dict} enCategoryId={enCategoryId} />
+                <MobileSidebarContent categoryId={categoryId} lang={lang} dict={dict} enCategoryId={enCategoryId} appliedFilters={appliedFilters} />
             </Suspense>
         </MobileFilterBar>
     );
 }
 
-async function MobileSidebarContent({ categoryId, lang, dict, enCategoryId }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number }) {
-    const data = await getSidebarData(categoryId, lang, enCategoryId);
+async function MobileSidebarContent({ categoryId, lang, dict, enCategoryId, appliedFilters }: { categoryId?: number, lang: string, dict: Record<string, any>, enCategoryId?: number, appliedFilters?: AppliedSidebarFilters }) {
+    const data = await getSidebarData(categoryId, lang, enCategoryId, appliedFilters);
     return <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />;
 }
+
