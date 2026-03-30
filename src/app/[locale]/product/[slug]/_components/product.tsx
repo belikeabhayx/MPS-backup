@@ -38,7 +38,11 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
     const currentCartItem = cartItems.find(item => item.id === product.id);
     const currentCartQuantity = currentCartItem?.quantity || 0;
-    const maxStock = product.stockQuantity ?? Infinity;
+    // For backorder products (stockQuantity === 0), allow unlimited quantity
+    // Only apply stock limit if stockQuantity > 0
+    const maxStock = (product.stockQuantity && product.stockQuantity > 0) 
+        ? product.stockQuantity 
+        : Infinity;
     const availableToAdd = Math.max(0, maxStock - currentCartQuantity);
 
     const handleQuantityChange = (type: "inc" | "dec") => {
@@ -196,7 +200,12 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                             {/* Add to Cart */}
                             <Button
                                 type="button"
+                                disabled={isOutOfStock}
                                 onClick={() => {
+                                    if (isOutOfStock) {
+                                        toast.error(p?.outOfStock || 'This product is out of stock.');
+                                        return;
+                                    }
                                     if (quantity + currentCartQuantity > maxStock) {
                                         const errorMsg = t?.stockLimit?.replace('{maxStock}', maxStock.toString())
                                             || `You cannot add more than ${maxStock} items to your cart.`;
@@ -209,18 +218,24 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                         price: product.price,
                                         image: images[0],
                                         slug: product.slug,
-                                        stockQuantity: product.stockQuantity ?? null
+                                        stockQuantity: product.stockQuantity ?? null,
+                                        isOutOfStock: isOutOfStock
                                     }, quantity);
                                 }}
-                                className="w-full md:w-auto md:flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm"
+                                className="w-full md:w-auto md:flex-1 bg-[#263586] hover:bg-[#1f2666] text-white h-[48px] font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {p?.addToCart || '+ Add to cart'}
+                                {isOutOfStock ? (p?.outOfStock || 'Out of Stock') : (p?.addToCart || '+ Add to cart')}
                             </Button>
 
                             {/* Buy Now */}
                             <Button
                                 type="button"
+                                disabled={isOutOfStock}
                                 onClick={() => {
+                                    if (isOutOfStock) {
+                                        toast.error(p?.outOfStock || 'This product is out of stock.');
+                                        return;
+                                    }
                                     if (quantity + currentCartQuantity > maxStock) {
                                         const errorMsg = t?.stockLimit?.replace('{maxStock}', maxStock.toString())
                                             || `You cannot add more than ${maxStock} items to your cart.`;
@@ -233,14 +248,15 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                         price: product.price,
                                         image: images[0],
                                         slug: product.slug,
-                                        stockQuantity: product.stockQuantity ?? null
+                                        stockQuantity: product.stockQuantity ?? null,
+                                        isOutOfStock: isOutOfStock
                                     }, quantity);
                                     router.push('/cart');
                                 }}
                                 variant="outline"
-                                className="w-full md:w-auto md:flex-1 border-[#263586] border-2 text-[#263586] h-[48px] font-medium text-sm hover:bg-blue-50"
+                                className="w-full md:w-auto md:flex-1 border-[#263586] border-2 text-[#263586] h-[48px] font-medium text-sm hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {p?.buyNow || 'Buy Now'}
+                                {isOutOfStock ? (p?.outOfStock || 'Out of Stock') : (p?.buyNow || 'Buy Now')}
                             </Button>
                         </div>
 

@@ -281,10 +281,16 @@ export async function fetchProducts(
             // Resolve termId if missing
             let effectiveTermId = firstFilter.termId;
             if (!effectiveTermId && firstFilter.slug) {
-                // If it's the model attribute (ID 22), we can try to resolve it
-                if (firstFilter.attribute === 'pa_model') {
+                // Map attribute taxonomy slugs to their IDs
+                const attributeIdMap: Record<string, number> = {
+                    'pa_condition': 14,
+                    'pa_model': 22,
+                    'pa_oem-or-aftermarket': 24,
+                };
+                const attrId = attributeIdMap[firstFilter.attribute];
+                if (attrId) {
                     const { fetchAttributeTermBySlug } = await import('@/lib/actions');
-                    const term = await fetchAttributeTermBySlug(22, firstFilter.slug, lang);
+                    const term = await fetchAttributeTermBySlug(attrId, firstFilter.slug, lang);
                     if (term) effectiveTermId = term.id;
                 }
             }

@@ -10,6 +10,7 @@ import { translateProductHref } from '@/lib/i18n-utils'
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { useCartStore } from '@/store/useCartStore'
+import { toast } from 'sonner'
 
 interface ProductCardProps {
     id: string
@@ -25,6 +26,7 @@ interface ProductCardProps {
     brandLogos?: string
     slug: string
     stockQuantity?: number | null
+    stockStatus?: string
 }
 
 const ProductCard = ({
@@ -40,7 +42,8 @@ const ProductCard = ({
     availability = "Available on backorder | Shipped in 3-4 days",
     brandLogos,
     slug,
-    stockQuantity
+    stockQuantity,
+    stockStatus
 }: ProductCardProps) => {
     const currentImageIndexArr = useState(0);
     const currentImageIndex = currentImageIndexArr[0];
@@ -51,6 +54,9 @@ const ProductCard = ({
     const params = useParams()
     const lang = (params?.locale as string) || 'en'
     const productUrl = translateProductHref(`/product/${slug}`, lang)
+    // Only truly out of stock if stockStatus is 'outofstock' OR availability is 'Out of Stock'
+    // Products on backorder can still be ordered even with stockQuantity === 0
+    const isOutOfStock = stockStatus === 'outofstock' || availability === 'Out of Stock';
     
 
 
@@ -147,21 +153,27 @@ const ProductCard = ({
 
                 <Button
                     type="button"
+                    disabled={isOutOfStock}
                     onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
+                        if (isOutOfStock) {
+                            toast.error('This product is out of stock.');
+                            return;
+                        }
                         addToCart({
                             id,
                             title,
                             price,
                             image: images[0],
                             slug,
-                            stockQuantity: stockQuantity ?? null
+                            stockQuantity: stockQuantity ?? null,
+                            isOutOfStock: isOutOfStock
                         })
                     }}
-                    className="w-[158.12px] h-[27.9px] md:w-full md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"
+                    className="w-[158.12px] h-[27.9px] md:w-full md:h-[48px] rounded-md bg-[#2e3b84] text-white text-[10px] md:text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    + Add to cart
+                    {isOutOfStock ? 'Out of Stock' : '+ Add to cart'}
                 </Button>
             </CardContent>
         </Card>

@@ -9,6 +9,7 @@ export interface CartItem {
     slug: string
     quantity: number
     stockQuantity: number | null
+    isOutOfStock?: boolean  // True only for products that are truly out of stock (not backorder)
 }
 
 interface CartStore {
@@ -30,6 +31,11 @@ export const useCartStore = create<CartStore>()(
             items: [],
             isOpen: false,
             addToCart: (product, quantity = 1) => {
+                // Check if product is truly out of stock (not available on backorder)
+                if (product.isOutOfStock) {
+                    return;
+                }
+                
                 set((state) => {
                     const existingItem = state.items.find((item) => item.id === product.id)
                     
@@ -37,8 +43,8 @@ export const useCartStore = create<CartStore>()(
                         // Calculate new quantity
                         const newQuantity = existingItem.quantity + quantity;
                         
-                        // Check if would exceed stock
-                        if (existingItem.stockQuantity !== null && newQuantity > existingItem.stockQuantity) {
+                        // Only cap quantity if product has stock limits (not backorder)
+                        if (existingItem.stockQuantity !== null && existingItem.stockQuantity > 0 && newQuantity > existingItem.stockQuantity) {
                             // Already at max stock - don't add more
                             if (existingItem.quantity >= existingItem.stockQuantity) {
                                 return { ...state, isOpen: true };
@@ -67,10 +73,19 @@ export const useCartStore = create<CartStore>()(
                         };
                     }
                     
-                    // New item - add to cart
+                    // New item - check if truly out of stock
+                    if (product.isOutOfStock) {
+                        return { ...state, isOpen: true };
+                    }
+                    
+                    // Only cap quantity if product has stock limits (stockQuantity > 0)
+                    const actualQuantity = product.stockQuantity !== null && product.stockQuantity > 0
+                        ? Math.min(quantity, product.stockQuantity) 
+                        : quantity;
+                    
                     return {
                         ...state,
-                        items: [...state.items, { ...product, quantity }],
+                        items: [...state.items, { ...product, quantity: actualQuantity }],
                         isOpen: true
                     };
                 })
@@ -87,7 +102,8 @@ export const useCartStore = create<CartStore>()(
                     ...state,
                     items: state.items.map((item) => {
                         if (item.id === productId) {
-                            if (item.stockQuantity !== null && quantity > item.stockQuantity) {
+                            // Only cap quantity if product has stock limits (stockQuantity > 0)
+                            if (item.stockQuantity !== null && item.stockQuantity > 0 && quantity > item.stockQuantity) {
                                 return item;
                             }
                             return { ...item, quantity };
