@@ -97,6 +97,7 @@ export async function CategoryContent({
     }
 
     const appliedFilters = {
+        subcatId: querySubcatId,
         brandId,
         attr_pa_condition: attrConditionSlug,
         attr_pa_model: attrModelSlug,

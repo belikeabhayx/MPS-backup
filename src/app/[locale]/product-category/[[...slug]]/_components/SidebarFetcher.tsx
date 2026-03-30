@@ -7,7 +7,7 @@ import { SidebarSkeleton } from './CategoryPageSkeletons';
 
 export const getSidebarData = cache(async (categoryId: number | undefined, lang: string, enCategoryIdProp?: number, appliedFilters?: AppliedSidebarFilters) => {
     let categories: any[];
-    let categoryData: { attributes: Record<string, any[]>; brands: any[] };
+    let categoryData: { attributes: Record<string, any[]>; brands: any[]; categories?: Record<number, number> };
     let subcategories: any[];
     let priceRange: { minPrice: number; maxPrice: number };
 
@@ -18,8 +18,19 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
             categoryId ? fetchSubCategories(categoryId, lang) : Promise.resolve([]),
         ]);
         categories = results[0] as any[];
-        categoryData = results[1] as { attributes: Record<string, any[]>; brands: any[] };
+        categoryData = results[1] as { attributes: Record<string, any[]>; brands: any[]; categories?: Record<number, number> };
         subcategories = results[2] as any[];
+
+        const validCounts = categoryData.categories;
+        if (validCounts) {
+            subcategories = subcategories
+                .filter(c => validCounts[c.id] && validCounts[c.id] > 0)
+                .map(c => ({ ...c, count: validCounts[c.id] }));
+                
+            categories = categories
+                .filter(c => validCounts[c.id] && validCounts[c.id] > 0)
+                .map(c => ({ ...c, count: validCounts[c.id] }));
+        }
 
         // Find English category ID to fix WooCommerce WPML orderby=price bug
         let enCategoryId = enCategoryIdProp || categoryId;
@@ -33,7 +44,7 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
         priceRange = await fetchCollectionData(enCategoryId, 'en');
     } catch {
         categories = [];
-        categoryData = { attributes: {}, brands: [] };
+        categoryData = { attributes: {}, brands: [], categories: {} };
         subcategories = [];
         priceRange = { minPrice: 0, maxPrice: 2000 };
     }

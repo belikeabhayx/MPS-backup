@@ -503,6 +503,7 @@ export interface MinimalProduct {
     id: number;
     price: number;
     brands: Array<{ id: number; name: string; slug: string }>;
+    categories: Array<{ id: number; name: string; slug: string }>;
     attributes: Array<{
         id: number;
         slug: string;
@@ -551,6 +552,7 @@ const fetchCategoryProductsMinimalRaw = unstable_cache(
                 id: p.id,
                 price: parseFloat(p.price || '0'),
                 brands: p.brands?.map(b => ({ id: b.id, name: b.name, slug: b.slug })) || [],
+                categories: p.categories?.map(c => ({ id: c.id, name: c.name, slug: c.slug })) || [],
                 attributes: p.attributes.map(a => ({
                     id: a.id,
                     slug: a.slug || '',
@@ -602,6 +604,7 @@ const getTermSlugMaps = unstable_cache(
 );
 
 export interface AppliedSidebarFilters {
+    subcatId?: number;
     brandId?: number;
     attr_pa_condition?: string;
     attr_pa_model?: string;
@@ -615,10 +618,12 @@ export async function fetchCategoryAttributeCounts(
 ): Promise<{
     attributes: Record<string, import('./types').AttributeTerm[]>;
     brands: import('./types').Brand[];
+    categories: Record<number, number>;
 }> {
     const emptyResult = {
         attributes: {},
         brands: [],
+        categories: {},
     };
 
     try {
@@ -630,6 +635,7 @@ export async function fetchCategoryAttributeCounts(
         // Faceted counting logic
         const attrCountMaps: Array<Map<string, { id: number; name: string; slug: string; count: number }>> = SIDEBAR_ATTR_IDS.map(() => new Map());
         const brandCountMap = new Map<number, { id: number; name: string; slug: string; count: number }>();
+        const categoryCountMap = new Map<number, number>();
 
         // Pre-resolve target filter term IDs based on applied slugs using termMaps
         let filterBrandId = appliedFilters.brandId ? Number(appliedFilters.brandId) : undefined;
@@ -658,6 +664,7 @@ export async function fetchCategoryAttributeCounts(
 
         for (const product of products) {
             const matchesBrand = filterBrandId ? product.brands.some(b => b.id === filterBrandId) : true;
+            const matchesSubcat = appliedFilters.subcatId ? product.categories.some(c => c.id === appliedFilters.subcatId) : true;
             
             let matchesCondition = true;
             if (appliedFilters.attr_pa_condition) {
@@ -693,7 +700,7 @@ export async function fetchCategoryAttributeCounts(
             }
 
             // A product contributes to Brand counts if it matches all non-Brand filters
-            if (matchesCondition && matchesModel && matchesOem) {
+            if (matchesCondition && matchesModel && matchesOem && matchesSubcat) {
                 for (const brand of product.brands) {
                     if (brandCountMap.has(brand.id)) {
                         brandCountMap.get(brand.id)!.count++;
@@ -703,17 +710,24 @@ export async function fetchCategoryAttributeCounts(
                 }
             }
 
+            // A product contributes to Categories if it matches all attribute/brand filters
+            if (matchesBrand && matchesCondition && matchesModel && matchesOem) {
+                for (const cat of product.categories) {
+                    categoryCountMap.set(cat.id, (categoryCountMap.get(cat.id) || 0) + 1);
+                }
+            }
+
             // A product contributes to attributes if it matches all OTHER filters
             for (let attrIdx = 0; attrIdx < SIDEBAR_ATTR_IDS.length; attrIdx++) {
                 const attrId = SIDEBAR_ATTR_IDS[attrIdx];
                 
                 let matchesOthersForThisAttr = false;
                 if (attrId === 14) { 
-                    matchesOthersForThisAttr = matchesBrand && matchesModel && matchesOem;
+                    matchesOthersForThisAttr = matchesBrand && matchesModel && matchesOem && matchesSubcat;
                 } else if (attrId === 22) { 
-                    matchesOthersForThisAttr = matchesBrand && matchesCondition && matchesOem;
+                    matchesOthersForThisAttr = matchesBrand && matchesCondition && matchesOem && matchesSubcat;
                 } else if (attrId === 24) { 
-                    matchesOthersForThisAttr = matchesBrand && matchesCondition && matchesModel;
+                    matchesOthersForThisAttr = matchesBrand && matchesCondition && matchesModel && matchesSubcat;
                 }
 
                 if (matchesOthersForThisAttr) {
@@ -753,7 +767,7 @@ export async function fetchCategoryAttributeCounts(
         const brands: import('./types').Brand[] = Array.from(brandCountMap.values())
             .sort((a, b) => b.count - a.count);
 
-        return { attributes, brands };
+        return { attributes, brands, categories: Object.fromEntries(categoryCountMap.entries()) };
     } catch (error) {
         console.error('Error computing faceted counts:', error);
         return emptyResult;
