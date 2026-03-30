@@ -228,7 +228,7 @@ export default function CartClient() {
         if (res.success) {
             setCouponSuccess(`Coupon "${couponCode.trim()}" applied!`);
             setCouponCode(""); // Clear input on success
-            
+
             // Capture updated tokens if provided
             if (res.cartToken) {
                 setCartToken(res.cartToken);
@@ -296,7 +296,7 @@ export default function CartClient() {
                             </button>
                         </div>
 
-                        {/* Table Header */}
+                        {/* Table Header (Desktop) */}
                         <div className="hidden md:grid grid-cols-12 gap-4 bg-[#f8f9fa] px-6 py-[18px] rounded-t-[8px] text-sm font-medium text-slate-800 border focus:outline-none border-b-0 border-slate-100">
                             <div className="col-span-6">{t?.product || "Product"}</div>
                             <div className="col-span-2 text-left pl-4">{t?.price || "Price"}</div>
@@ -304,21 +304,26 @@ export default function CartClient() {
                             <div className="col-span-2 text-right">Subtotal</div>
                         </div>
 
-                        {/* Cart Items */}
-                        <div className="border border-slate-100 rounded-b-xl overflow-hidden mb-12">
+                        {/* Mobile Table Header */}
+                        <div className="flex md:hidden justify-between items-center bg-[#f8f9fa] px-6 py-4 rounded-[12px] text-lg font-normal text-slate-900 mb-6 font-serif">
+                            <div>{t?.product || "Product"}</div>
+                            <div>{t?.price || "Price"}</div>
+                        </div>
+
+                        <div className="border border-slate-100 md:rounded-b-xl overflow-hidden mb-8 md:mb-12">
                             {items.map((item) => (
-                                <div key={item.id} className="grid grid-cols-1 md:grid-cols-12 gap-4 px-6 py-6 items-center bg-white border-b border-slate-100 last:border-b-0 relative">
-                                    {/* Product */}
-                                    <div className="col-span-1 md:col-span-6 flex gap-5 pr-0 md:pr-4">
+                                <div key={item.id} className="flex flex-col md:grid md:grid-cols-12 gap-4 px-4 md:px-6 py-6 items-start md:items-center bg-white border-b border-slate-100 last:border-b-0 relative">
+                                    {/* Desktop Product Section (Hidden on Mobile) */}
+                                    <div className="hidden md:flex md:col-span-6 gap-5 pr-4">
                                         <div className="w-[84px] h-[84px] shrink-0 bg-[#f8f9fa] rounded-lg p-2 border border-slate-100 flex items-center justify-center relative">
                                             <Image src={item.image} alt={item.title} fill className="object-contain p-2" />
                                         </div>
                                         <div className="flex flex-col justify-center">
-                                            <Link 
-                                                href={translateProductHref(`/product/${translatedProducts[item.id]?.slug || item.slug}`, lang)} 
+                                            <Link
+                                                href={translateProductHref(`/product/${translatedProducts[item.id]?.slug || item.slug}`, lang)}
                                                 className="hover:text-[#313f8c] transition-colors"
                                             >
-                                                <SanitizedHTML 
+                                                <SanitizedHTML
                                                     tag="h3"
                                                     className="font-serif text-[19px] text-slate-900 leading-tight"
                                                     content={translatedProducts[item.id]?.title || item.title}
@@ -328,20 +333,74 @@ export default function CartClient() {
                                         </div>
                                     </div>
 
-                                    {/* Mobile Labels Only */}
-                                    <div className="grid grid-cols-3 gap-2 md:hidden text-xs text-slate-400 font-medium uppercase mb-2">
-                                        <div className="text-left">Price</div>
-                                        <div className="text-center">Quantity</div>
-                                        <div className="text-right">Subtotal</div>
+                                    {/* Mobile Responsive Layout */}
+                                    <div className="flex md:hidden flex-col w-full">
+                                        <div className="flex justify-between items-start gap-3 w-full">
+                                            <div className="flex gap-4 flex-1">
+                                                <div className="w-[100px] h-[100px] sm:w-[120px] sm:h-[120px] shrink-0 bg-[#f8f9fa] rounded-lg p-2 border border-slate-100 flex items-center justify-center relative">
+                                                    <Image src={item.image} alt={item.title} fill className="object-contain p-2" />
+                                                </div>
+                                                <div className="flex flex-col justify-between py-0.5 flex-1">
+                                                    <div>
+                                                        <Link
+                                                            href={translateProductHref(`/product/${translatedProducts[item.id]?.slug || item.slug}`, lang)}
+                                                            className="hover:text-[#313f8c] transition-colors"
+                                                        >
+                                                            <SanitizedHTML
+                                                                tag="h3"
+                                                                className="font-serif text-[18px] sm:text-[22px] text-slate-900 leading-tight mb-1"
+                                                                content={translatedProducts[item.id]?.title || item.title}
+                                                            />
+                                                        </Link>
+                                                        <p className="text-[13px] text-slate-500">Delivers in 7 days</p>
+                                                    </div>
+
+                                                    <div className="flex items-center gap-4 sm:gap-6 mt-3 sm:mt-4">
+                                                        <div className="flex items-center border border-slate-200 rounded-xl shrink-0 h-[44px] sm:h-[48px] px-1 sm:px-2 bg-white">
+                                                            <button
+                                                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                                                disabled={item.quantity <= 1}
+                                                                className="p-2 sm:p-3 hover:bg-slate-50 text-slate-600 transition-colors"
+                                                            >
+                                                                <Minus size={20} strokeWidth={2.5} />
+                                                            </button>
+                                                            <span className="w-8 sm:w-10 text-center text-[16px] sm:text-[18px] font-medium text-slate-800">{item.quantity}</span>
+                                                            <button
+                                                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                                className="p-2 sm:p-3 hover:bg-slate-50 text-slate-600 transition-colors"
+                                                            >
+                                                                <Plus size={20} strokeWidth={2.5} />
+                                                            </button>
+                                                        </div>
+                                                        <button onClick={() => removeFromCart(item.id)} className="text-[#ced4da] hover:text-red-500 transition-colors">
+                                                            <Trash2 size={24} strokeWidth={1} />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="text-right pt-2 text-[16px] sm:text-[18px] font-serif text-slate-900">
+                                                €{item.price.toFixed(2)}
+                                            </div>
+                                        </div>
+
+                                        {/* Subtotal row: label beneath picture, price beneath unit price */}
+                                        <div className="flex justify-between items-center mt-5 pt-3 border-t border-slate-50">
+                                            <div className="w-[100px] sm:w-[120px] text-center">
+                                                <span className="text-slate-400 text-[13px] font-medium uppercase tracking-tight">{t?.subtotal || "Subtotal"}</span>
+                                            </div>
+                                            <div className="text-right text-slate-900 font-serif font-medium text-[20px]">
+                                                €{(item.price * item.quantity).toFixed(2)}
+                                            </div>
+                                        </div>
                                     </div>
 
-                                    {/* Price */}
-                                    <div className="col-span-1 md:col-span-2 text-left md:text-left pl-0 md:pl-4 text-slate-800 text-[15px] font-medium">
+                                    {/* Desktop Price (Hidden on Mobile) */}
+                                    <div className="hidden md:block md:col-span-2 text-left pl-4 text-slate-800 text-[15px] font-medium">
                                         €{item.price.toFixed(2)}
                                     </div>
 
-                                    {/* Quantity */}
-                                    <div className="col-span-1 md:col-span-2 flex items-center justify-start md:justify-center gap-[14px] ml-0 md:ml-2">
+                                    {/* Desktop Quantity (Hidden on Mobile) */}
+                                    <div className="hidden md:flex md:col-span-2 items-center justify-center gap-[14px] ml-2">
                                         <div className="flex items-center border border-slate-200 rounded-lg shrink-0">
                                             <button onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} className="p-2.5 hover:bg-slate-50 text-slate-600 transition-colors">
                                                 <Minus size={15} />
@@ -351,20 +410,15 @@ export default function CartClient() {
                                                 <Plus size={15} />
                                             </button>
                                         </div>
-                                        <button onClick={() => removeFromCart(item.id)} className="text-[#aeb5c2] hover:text-red-500 transition-colors md:block hidden shrink-0 mt-px">
+                                        <button onClick={() => removeFromCart(item.id)} className="text-[#aeb5c2] hover:text-red-500 transition-colors shrink-0 mt-px">
                                             <Trash2 size={20} strokeWidth={1.5} />
                                         </button>
                                     </div>
 
-                                    {/* Subtotal */}
-                                    <div className="col-span-1 md:col-span-2 text-left md:text-right text-slate-800 text-[15px] font-medium">
+                                    {/* Desktop Subtotal (Hidden on Mobile) */}
+                                    <div className="hidden md:block md:col-span-2 text-right text-slate-800 text-[15px] font-medium">
                                         €{(item.price * item.quantity).toFixed(2)}
                                     </div>
-
-                                    {/* Mobile Trash Icon */}
-                                    <button onClick={() => removeFromCart(item.id)} className="absolute top-6 right-6 text-[#aeb5c2] hover:text-red-500 transition-colors md:hidden">
-                                        <Trash2 size={20} strokeWidth={1.5} />
-                                    </button>
                                 </div>
                             ))}
                         </div>
@@ -392,7 +446,7 @@ export default function CartClient() {
                                 {apiCartData.coupons.map((c: CartCoupon) => (
                                     <div key={c.code} className="bg-green-100 text-green-600 px-4 py-2 rounded-lg flex items-center gap-3 text-[14px] font-medium border border-[#e0e7ff] animate-in fade-in slide-in-from-top-1">
                                         <span className="uppercase tracking-wider font-bold">{c.label || c.code}</span>
-                                        <button 
+                                        <button
                                             onClick={() => handleRemoveCoupon(c.code)}
                                             className="text-green-600 hover:text-red-500 transition-colors ml-1 p-0.5"
                                             disabled={couponLoading}
@@ -406,23 +460,28 @@ export default function CartClient() {
                         )}
 
                         {/* Coupon Code Input */}
-                        <div className="border border-slate-200 rounded-xl p-[7px] flex flex-col md:flex-row items-center gap-4 shadow-sm w-full">
-                            <span className="text-slate-800 font-medium pl-5 shrink-0 text-[15px] w-full md:w-auto mt-2 md:mt-0">{t?.couponCode || "Coupon Code"}</span>
-                            <input
-                                type="text"
-                                placeholder={t?.enterCode || "Enter code"}
-                                value={couponCode}
-                                onChange={(e) => setCouponCode(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
-                                className="flex-1 bg-transparent outline-none px-4 text-[15px] w-full py-2 placeholder:text-slate-400"
-                            />
-                            <Button
-                                onClick={handleApplyCoupon}
-                                disabled={couponLoading || !couponCode.trim()}
-                                className="w-full md:w-auto bg-[#313f8c] hover:bg-[#232d66] rounded-[24px] px-[28px] py-[22px] text-[15px] font-medium shadow-none disabled:opacity-60"
-                            >
-                                {couponLoading ? <Loader2 size={16} className="animate-spin" /> : (t?.applyCoupon || 'Apply Coupon')}
-                            </Button>
+                        <div className="border border-slate-200 rounded-[16px] md:rounded-[8px] p-[20px] flex flex-col gap-3 md:gap-0 md:flex-row md:items-center w-full md:w-[783px]">
+                            <span className="text-[#1A1A1A] font-medium text-[20px] md:text-[16px] font-satoshi text-center md:text-left md:pr-5 md:shrink-0 md:w-auto">
+                                {t?.couponCode || "Coupon Code"}
+                            </span>
+
+                            <div className="flex items-center border border-[#E6E6E6] rounded-full p-1 gap-1 flex-1 w-full md:w-[623px] h-[52px]">
+                                <input
+                                    type="text"
+                                    placeholder={t?.enterCode || "Enter code"}
+                                    value={couponCode}
+                                    onChange={(e) => setCouponCode(e.target.value)}
+                                    onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
+                                    className="flex-1 outline-none px-4 text-[14px] md:text-[15px] placeholder:text-slate-400 min-w-0"
+                                />
+                                <Button
+                                    onClick={handleApplyCoupon}
+                                    disabled={couponLoading || !couponCode.trim()}
+                                    className="bg-[#313f8c] hover:bg-[#232d66] rounded-full px-5 md:px-8 py-2.5 md:py-[14px] text-[16px] md:text-[16px] font-medium shadow-none disabled:opacity-60 h-auto font-satoshi md:-mr-[4px] placeholder:font-satoshi placeholder:text-[#999999]"
+                                >
+                                    {couponLoading ? <Loader2 size={16} className="animate-spin" /> : (t?.applyCoupon || 'Apply Coupon')}
+                                </Button>
+                            </div>
                         </div>
                         {/* Coupon feedback messages */}
                         {couponError && <SanitizedHTML tag="p" className="text-red-500 text-sm mt-2 px-2" content={couponError} />}
@@ -444,12 +503,12 @@ export default function CartClient() {
                                     <div className="flex items-center justify-start gap-[8px] mb-[10px] text-[#1b9c4b]">
                                         <Truck size={22} strokeWidth={2.2} className="shrink-0" />
                                         {remaining > 0 ? (
-                                            <SanitizedHTML 
+                                            <SanitizedHTML
                                                 tag="span"
                                                 className="text-[16px] translate-y-px"
                                                 content={
                                                     t?.spendMore?.replace(
-                                                        '{amount}', 
+                                                        '{amount}',
                                                         `<strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`
                                                     ) || `Spend <strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to unlock <strong>free shipping</strong>`
                                                 }
