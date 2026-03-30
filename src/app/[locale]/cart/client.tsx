@@ -296,6 +296,43 @@ export default function CartClient() {
                             </button>
                         </div>
 
+                        {/* Free Shipping Banner - threshold fetched live from WC shipping zones API */}
+                        {freeShippingThreshold !== null && (() => {
+                            const minorUnit = apiCartData?.totals?.currency_minor_unit ?? 2;
+                            const cartTotal = apiCartData
+                                ? parseInt(apiCartData.totals?.total_items ?? '0', 10) / (10 ** minorUnit)
+                                : items.reduce((acc, i) => acc + i.price * i.quantity, 0);
+                            const remaining = Math.max(0, freeShippingThreshold! - cartTotal);
+                            const progressPct = Math.min(100, (cartTotal / freeShippingThreshold!) * 100);
+                            return (
+                                <div className="mb-[26px] md:hidden">
+                                    <div className="flex items-center justify-start gap-[8px] mb-[10px] text-[#1b9c4b]">
+                                        <Truck size={22} strokeWidth={2.2} className="shrink-0" />
+                                        {remaining > 0 ? (
+                                            <SanitizedHTML
+                                                tag="span"
+                                                className="text-[16px] translate-y-px"
+                                                content={
+                                                    t?.spendMore?.replace(
+                                                        '{amount}',
+                                                        `<strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>`
+                                                    ) || `Spend <strong>${remaining.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> to unlock <strong>free shipping</strong>`
+                                                }
+                                            />
+                                        ) : (
+                                            <span className="font-bold text-[16px] translate-y-px">{t?.freeShipping || "🎉 You have free shipping!"}</span>
+                                        )}
+                                    </div>
+                                    <div className="w-full bg-[#edf7f1] rounded-full h-[10px] overflow-hidden relative">
+                                        <div
+                                            className="bg-[#1b9c4b] h-[10px] rounded-full transition-all duration-500 absolute left-0 top-0 bottom-0"
+                                            style={{ width: `${progressPct}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })()}
+
                         {/* Table Header (Desktop) */}
                         <div className="hidden md:grid grid-cols-12 gap-4 bg-[#f8f9fa] px-6 py-[18px] rounded-t-[8px] text-sm font-medium text-slate-800 border focus:outline-none border-b-0 border-slate-100">
                             <div className="col-span-6">{t?.product || "Product"}</div>
@@ -460,12 +497,12 @@ export default function CartClient() {
                         )}
 
                         {/* Coupon Code Input */}
-                        <div className="border border-slate-200 rounded-[16px] md:rounded-[8px] p-[20px] flex flex-col gap-3 md:gap-0 md:flex-row md:items-center w-full md:w-[783px]">
+                        <div className="border border-slate-200 rounded-[16px] md:rounded-[8px] p-[20px] flex flex-col gap-3 md:gap-0 md:flex-row md:items-center w-full xl:w-[783px]">
                             <span className="text-[#1A1A1A] font-medium text-[20px] md:text-[16px] font-satoshi text-center md:text-left md:pr-5 md:shrink-0 md:w-auto">
                                 {t?.couponCode || "Coupon Code"}
                             </span>
 
-                            <div className="flex items-center border border-[#E6E6E6] rounded-full p-1 gap-1 flex-1 w-full md:w-[623px] h-[52px]">
+                            <div className="flex items-center border border-[#E6E6E6] rounded-full p-1 gap-1 flex-1 w-full xl:w-[623px] h-[52px]">
                                 <input
                                     type="text"
                                     placeholder={t?.enterCode || "Enter code"}
@@ -499,7 +536,7 @@ export default function CartClient() {
                             const remaining = Math.max(0, freeShippingThreshold! - cartTotal);
                             const progressPct = Math.min(100, (cartTotal / freeShippingThreshold!) * 100);
                             return (
-                                <div className="mb-[26px]">
+                                <div className="mb-[26px] hidden md:block">
                                     <div className="flex items-center justify-start gap-[8px] mb-[10px] text-[#1b9c4b]">
                                         <Truck size={22} strokeWidth={2.2} className="shrink-0" />
                                         {remaining > 0 ? (
