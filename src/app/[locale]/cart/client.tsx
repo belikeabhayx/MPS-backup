@@ -284,13 +284,13 @@ export default function CartClient() {
                     {/* Left Column: Cart Items & Coupon */}
                     <div className="flex-1">
                         {/* Header Section */}
-                        <div className="flex justify-between items-end mb-6">
-                            <h1 className="text-4xl md:text-5xl font-serif text-[#313f8c] flex items-baseline gap-3 tracking-tight">
+                        <div className={`flex ${lang === 'nl' || lang === 'de' ? 'flex-col md:flex-row md:justify-between md:items-end gap-4 mb-8 md:mb-6' : 'justify-between items-end mb-6'}`}>
+                            <h1 className={`${lang === 'nl' || lang === 'de' ? 'text-3xl sm:text-4xl md:text-5xl' : 'text-4xl md:text-5xl'} font-serif text-[#313f8c] flex items-baseline gap-3 tracking-tight`}>
                                 {t?.cart || "Cart"} <span className="text-base md:text-[17px] font-sans text-slate-800 font-medium">({productCount} {t?.products || "products"})</span>
                             </h1>
                             <button
                                 onClick={handleClearCart}
-                                className="text-red-500 text-sm flex items-center gap-1 hover:underline font-medium mb-1.5"
+                                className={`text-red-500 text-sm flex items-center gap-1 hover:underline font-medium ${lang === 'nl' || lang === 'de' ? 'md:mb-1.5 self-start md:self-auto' : 'mb-1.5'}`}
                             >
                                 <Trash2 size={16} /> {t?.clearCart || "Clear cart"}
                             </button>
@@ -335,9 +335,9 @@ export default function CartClient() {
 
                         {/* Table Header (Desktop) */}
                         <div className="hidden md:grid grid-cols-12 gap-4 bg-[#f8f9fa] px-6 py-[18px] rounded-t-[8px] text-sm font-medium text-slate-800 border focus:outline-none border-b-0 border-slate-100">
-                            <div className="col-span-6">{t?.product || "Product"}</div>
+                            <div className="col-span-6 lg:col-span-5">{t?.product || "Product"}</div>
                             <div className="col-span-2 text-left pl-4">{t?.price || "Price"}</div>
-                            <div className="col-span-2 text-center ml-2">{t?.quantity || "Quantity"}</div>
+                            <div className="col-span-2 lg:col-span-3 text-center ml-2">{t?.quantity || "Quantity"}</div>
                             <div className="col-span-2 text-right">Subtotal</div>
                         </div>
 
@@ -351,7 +351,7 @@ export default function CartClient() {
                             {items.map((item) => (
                                 <div key={item.id} className="flex flex-col md:grid md:grid-cols-12 gap-4 px-4 md:px-6 py-6 items-start md:items-center bg-white border-b border-slate-100 last:border-b-0 relative">
                                     {/* Desktop Product Section (Hidden on Mobile) */}
-                                    <div className="hidden md:flex md:col-span-6 gap-5 pr-4">
+                                    <div className="hidden md:flex md:col-span-6 lg:col-span-5 gap-5 pr-4">
                                         <div className="w-[84px] h-[84px] shrink-0 bg-[#f8f9fa] rounded-lg p-2 border border-slate-100 flex items-center justify-center relative">
                                             <Image src={item.image} alt={item.title} fill className="object-contain p-2" />
                                         </div>
@@ -437,7 +437,7 @@ export default function CartClient() {
                                     </div>
 
                                     {/* Desktop Quantity (Hidden on Mobile) */}
-                                    <div className="hidden md:flex md:col-span-2 items-center justify-center gap-[14px] ml-2">
+                                    <div className="hidden md:flex md:col-span-2 lg:col-span-3 items-center justify-center gap-[14px] lg:gap-2 ml-2">
                                         <div className="flex items-center border border-slate-200 rounded-lg shrink-0">
                                             <button onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} className="p-2.5 hover:bg-slate-50 text-slate-600 transition-colors">
                                                 <Minus size={15} />
