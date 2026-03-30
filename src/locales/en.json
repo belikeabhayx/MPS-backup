@@ -226,12 +226,12 @@
         "filters": {
             "title": "Filter",
             "price": "Filter by price",
-            "condition": "Filter by condition",
+            "condition": "Condition",
             "subcategories": "Subcategories",
-            "categories": "Filter by categories",
-            "brands": "Filter by brands",
-            "model": "Filter by model",
-            "oem": "Filter by OEM / Aftermarket",
+            "categories": "Parts",
+            "brands": "Brands",
+            "model": "Models",
+            "oem": "OEM / Aftermarket",
             "new": "New",
             "used": "Used"
         }

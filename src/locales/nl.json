@@ -226,12 +226,12 @@
         "filters": {
             "title": "Filter",
             "price": "Filter op prijs",
-            "condition": "Filter op staat",
+            "condition": "Staat",
             "subcategories": "Subcategorieën",
-            "categories": "Filter op categorieën",
-            "brands": "Filter op merken",
-            "model": "Filter op model",
-            "oem": "Filter op OEM / Aftermarket",
+            "categories": "Onderdelen",
+            "brands": "Merken",
+            "model": "Modellen",
+            "oem": "OEM / Aftermarket",
             "new": "Nieuw",
             "used": "Gebruikt"
         }

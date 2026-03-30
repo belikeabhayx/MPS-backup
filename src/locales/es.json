@@ -226,12 +226,12 @@
         "filters": {
             "title": "Filtro",
             "price": "Filtrar por precio",
-            "condition": "Filtrar por condición",
+            "condition": "Condición",
             "subcategories": "Subcategorías",
-            "categories": "Filtrar por categorías",
-            "brands": "Filtrar por marcas",
-            "model": "Filtrar por modelo",
-            "oem": "Filtrar por OEM / mercado de accesorios",
+            "categories": "Piezas",
+            "brands": "Marcas",
+            "model": "Modelos",
+            "oem": "OEM / Mercado de Accesorios",
             "new": "Nuevo",
             "used": "Usado"
         }
