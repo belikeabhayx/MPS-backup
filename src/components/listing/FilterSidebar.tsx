@@ -85,41 +85,6 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                 dict={dict}
             />
 
-            {/* Condition Filter */}
-            {conditions.length > 0 && (
-                <FilterCheckboxGroup
-                    title={dict?.productListing?.filters?.condition || "Filter by condition"}
-                    items={conditions}
-                    selectedValue={selectedCondition}
-                    onSelect={(value) => updateFilter('attr_pa_condition', value)}
-                    idPrefix="condition"
-                />
-            )}
-
-            {/* Subcategories Filter */}
-            {subcategories.length > 0 && (
-                <FilterCheckboxGroup
-                    title={dict?.productListing?.filters?.subcategories || "Subcategories"}
-                    items={subcategories.map(s => ({ id: s.id, name: s.name, slug: s.slug, count: s.count }))}
-                    selectedValue={selectedSubCat}
-                    onSelect={(value) => updateFilter('subcat', value)}
-                    idPrefix="subcat"
-                    scrollable
-                    valueField="id"
-                />
-            )}
-
-            {/* Categories Filter */}
-            <FilterCheckboxGroup
-                title={dict?.productListing?.filters?.categories || "Filter by categories"}
-                items={categories.map(c => ({ id: c.id, name: c.name, slug: c.slug, count: c.count }))}
-                selectedValue={selectedCategory}
-                onSelect={(value) => updateFilter('category', value)}
-                idPrefix="cat"
-                scrollable
-                valueField="id"
-            />
-
             {/* Brands Filter */}
             {brands.length > 0 && (
                 <FilterCheckboxGroup
@@ -142,6 +107,41 @@ const FilterSidebarContent = ({ categories, brands, subcategories = [], conditio
                     onSelect={(value) => updateFilter('attr_pa_model', value)}
                     idPrefix="model"
                     scrollable
+                />
+            )}
+
+            {/* Subcategories Filter (Parts) */}
+            {subcategories.length > 0 && (
+                <FilterCheckboxGroup
+                    title={dict?.productListing?.filters?.subcategories || "Parts"}
+                    items={subcategories.map(s => ({ id: s.id, name: s.name, slug: s.slug, count: s.count }))}
+                    selectedValue={selectedSubCat}
+                    onSelect={(value) => updateFilter('subcat', value)}
+                    idPrefix="subcat"
+                    scrollable
+                    valueField="id"
+                />
+            )}
+
+            {/* Categories Filter */}
+            <FilterCheckboxGroup
+                title={dict?.productListing?.filters?.categories || "Filter by categories"}
+                items={categories.map(c => ({ id: c.id, name: c.name, slug: c.slug, count: c.count }))}
+                selectedValue={selectedCategory}
+                onSelect={(value) => updateFilter('category', value)}
+                idPrefix="cat"
+                scrollable
+                valueField="id"
+            />
+
+            {/* Condition Filter */}
+            {conditions.length > 0 && (
+                <FilterCheckboxGroup
+                    title={dict?.productListing?.filters?.condition || "Filter by condition"}
+                    items={conditions}
+                    selectedValue={selectedCondition}
+                    onSelect={(value) => updateFilter('attr_pa_condition', value)}
+                    idPrefix="condition"
                 />
             )}
 
