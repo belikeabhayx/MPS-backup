@@ -120,20 +120,10 @@ export async function lostPasswordWithWP(
     userLogin: string
 ): Promise<{ success: true; message: string } | { success: false; error: string }> {
     try {
-        const key = process.env.WOOCOMMERCE_CONSUMER_KEY;
-        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
-
-        if (!key || !secret) {
-            return { success: false, error: "Server configuration error" };
-        }
-
-        const auth = Buffer.from(`${key}:${secret}`).toString('base64');
-
         const response = await fetch(`${WP_URL}/wp-json/custom/v1/lostpassword`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Basic ${auth}` // Optional depending on how custom endpoint is configured
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({ user_login: userLogin }),
         });
@@ -162,20 +152,10 @@ export async function resetPasswordWithWP(
     password: string
 ): Promise<{ success: true; message: string } | { success: false; error: string }> {
     try {
-        const consumerKey = process.env.WOOCOMMERCE_CONSUMER_KEY;
-        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
-
-        if (!consumerKey || !secret) {
-            return { success: false, error: "Server configuration error" };
-        }
-
-        const auth = Buffer.from(`${consumerKey}:${secret}`).toString('base64');
-
         const response = await fetch(`${WP_URL}/wp-json/custom/v1/resetpassword`, {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Basic ${auth}`
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({ user_login: userLogin, key, password }),
         });

@@ -67,8 +67,8 @@ function LostPasswordForm({ dict, lang }: { dict: Dictionary, lang: string }) {
                     <h1 className="text-2xl font-bold tracking-tight text-[#2a3b8f]">
                         Check your email
                     </h1>
-                    <p className="text-muted-foreground text-sm leading-relaxed">
-                        {t?.successMessage || "Password reset email has been sent."}
+                    <p className="text-muted-foreground text-sm leading-relaxed mt-4">
+                        {t?.successMessage || "A password reset email has been sent to the email address on file for your account, but may take several minutes to show up in your inbox. Please wait at least 10 minutes before attempting another reset."}
                     </p>
                 </div>
                 <Button
