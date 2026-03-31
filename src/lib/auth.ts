@@ -129,11 +129,11 @@ export async function lostPasswordWithWP(
 
         const auth = Buffer.from(`${key}:${secret}`).toString('base64');
 
-        const response = await fetch(`${WP_URL}/wp-json/wp/v2/users/lostpassword`, {
+        const response = await fetch(`${WP_URL}/wp-json/custom/v1/lostpassword`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                "Authorization": `Basic ${auth}`
+                "Authorization": `Basic ${auth}` // Optional depending on how custom endpoint is configured
             },
             body: JSON.stringify({ user_login: userLogin }),
         });
@@ -150,6 +150,48 @@ export async function lostPasswordWithWP(
         return { success: true, message: data.message || "Reset link sent successfully" };
     } catch {
         return { success: false, error: "Failed to connect to authentication server" };
+    }
+}
+
+/**
+ * Set new password via custom WordPress endpoint
+ */
+export async function resetPasswordWithWP(
+    userLogin: string,
+    key: string,
+    password: string
+): Promise<{ success: true; message: string } | { success: false; error: string }> {
+    try {
+        const consumerKey = process.env.WOOCOMMERCE_CONSUMER_KEY;
+        const secret = process.env.WOOCOMMERCE_CONSUMER_SECRET;
+
+        if (!consumerKey || !secret) {
+            return { success: false, error: "Server configuration error" };
+        }
+
+        const auth = Buffer.from(`${consumerKey}:${secret}`).toString('base64');
+
+        const response = await fetch(`${WP_URL}/wp-json/custom/v1/resetpassword`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Basic ${auth}`
+            },
+            body: JSON.stringify({ user_login: userLogin, key, password }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return {
+                success: false,
+                error: data.message || "Could not reset password. Your link may have expired.",
+            };
+        }
+
+        return { success: true, message: data.message || "Password has been successfully updated" };
+    } catch {
+        return { success: false, error: "Failed to connect to password server" };
     }
 }
 

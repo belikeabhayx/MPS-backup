@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useParams } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { lostPassword } from "@/lib/auth-client";
+import { lostPassword, resetPassword } from "@/lib/auth-client";
 import { Loader2, ArrowLeft, CheckCircle2 } from "lucide-react";
 
 interface Dictionary {
@@ -19,17 +19,21 @@ interface Dictionary {
         successMessage?: string;
         errorMessage?: string;
     };
+    resetPassword?: {
+        title?: string;
+        description?: string;
+        newPassword?: string;
+        confirmPassword?: string;
+        submitButton?: string;
+        backToLogin?: string;
+        successMessage?: string;
+        errorMessage?: string;
+        passwordMismatch?: string;
+        missingParams?: string;
+    };
 }
 
-export default function LostPasswordPage() {
-    const params = useParams();
-    const lang = (params?.locale as string) || 'en';
-    const [dict, setDict] = useState<Dictionary>({});
-
-    useEffect(() => {
-        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
-    }, [lang]);
-
+function LostPasswordForm({ dict, lang }: { dict: Dictionary, lang: string }) {
     const t = dict?.lostPassword;
     const [userLogin, setUserLogin] = useState("");
     const [error, setError] = useState("");
@@ -53,6 +57,253 @@ export default function LostPasswordPage() {
         setLoading(false);
     }
 
+    if (success) {
+        return (
+            <div className="text-center space-y-6 py-8">
+                <div className="flex justify-center">
+                    <CheckCircle2 className="h-16 w-16 text-green-500" />
+                </div>
+                <div className="space-y-2">
+                    <h1 className="text-2xl font-bold tracking-tight text-[#2a3b8f]">
+                        Check your email
+                    </h1>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                        {t?.successMessage || "Password reset email has been sent."}
+                    </p>
+                </div>
+                <Button
+                    className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
+                    asChild
+                >
+                    <Link href={`/${lang}/login`}>
+                        {t?.backToLogin || "Back to Login"}
+                    </Link>
+                </Button>
+            </div>
+        );
+    }
+
+    return (
+        <>
+            <div className="text-center space-y-2">
+                <h1 className="text-2xl font-bold tracking-tight text-[#2a3b8f]">
+                    {t?.title || "Lost Password"}
+                </h1>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                    {t?.description || "Lost your password? Please enter your username or email address. You will receive a link to create a new password via email."}
+                </p>
+            </div>
+
+            {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                    {error}
+                </div>
+            )}
+
+            <form className="space-y-6" onSubmit={handleSubmit}>
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Input
+                            id="userLogin"
+                            placeholder={t?.userLogin || "Username or email"}
+                            type="text"
+                            autoCapitalize="none"
+                            autoComplete="email"
+                            autoCorrect="off"
+                            className="bg-muted/30 border-none h-12"
+                            value={userLogin}
+                            onChange={(e) => setUserLogin(e.target.value)}
+                            disabled={loading}
+                            required
+                        />
+                    </div>
+                </div>
+
+                <Button
+                    className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
+                    type="submit"
+                    disabled={loading}
+                >
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {t?.resetButton || "Reset Password"}
+                        </>
+                    ) : (
+                        t?.resetButton || "Reset Password"
+                    )}
+                </Button>
+
+                <div className="flex justify-center mt-4">
+                    <Link
+                        href={`/${lang}/login`}
+                        className="text-sm font-medium text-primary hover:underline flex items-center gap-2"
+                    >
+                        <ArrowLeft className="h-4 w-4" />
+                        {t?.backToLogin || "Back to Login"}
+                    </Link>
+                </div>
+            </form>
+        </>
+    );
+}
+
+
+function ResetPasswordForm({ dict, lang, resetKey, login }: { dict: Dictionary, lang: string, resetKey: string, login: string }) {
+    const t = dict?.resetPassword;
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    async function handleSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        setError("");
+
+        if (password !== confirmPassword) {
+            setError(t?.passwordMismatch || "Passwords do not match.");
+            return;
+        }
+
+        setLoading(true);
+
+        const result = await resetPassword(login, resetKey, password);
+
+        if (!result.success) {
+            setError(result.message || t?.errorMessage || "Could not reset password. Please try again or request a new link.");
+            setLoading(false);
+            return;
+        }
+
+        setSuccess(true);
+        setLoading(false);
+    }
+
+    if (success) {
+        return (
+            <div className="text-center space-y-6 py-8">
+                <div className="flex justify-center">
+                    <CheckCircle2 className="h-16 w-16 text-green-500" />
+                </div>
+                <div className="space-y-2">
+                    <h1 className="text-2xl font-bold tracking-tight text-[#2a3b8f]">
+                        Password Reset Successfully
+                    </h1>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                        {t?.successMessage || "Your password has been successfully updated. You can now login with your new password."}
+                    </p>
+                </div>
+                <Button
+                    className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
+                    asChild
+                >
+                    <Link href={`/${lang}/login`}>
+                        {t?.backToLogin || "Back to Login"}
+                    </Link>
+                </Button>
+            </div>
+        );
+    }
+
+    return (
+        <>
+            <div className="text-center space-y-2 mb-6">
+                <h1 className="text-2xl font-bold tracking-tight text-[#2a3b8f]">
+                    {t?.title || "Set New Password"}
+                </h1>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                    {t?.description || "Please enter your new password below."}
+                </p>
+            </div>
+
+            {error && (
+                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm mb-6">
+                    {error}
+                </div>
+            )}
+
+            <form className="space-y-6" onSubmit={handleSubmit}>
+                <div className="space-y-4">
+                    <div className="space-y-2">
+                        <Input
+                            id="password"
+                            placeholder={t?.newPassword || "New Password"}
+                            type="password"
+                            className="bg-muted/30 border-none h-12"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            disabled={loading}
+                            required
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Input
+                            id="confirmPassword"
+                            placeholder={t?.confirmPassword || "Confirm New Password"}
+                            type="password"
+                            className="bg-muted/30 border-none h-12"
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            disabled={loading}
+                            required
+                        />
+                    </div>
+                </div>
+
+                <Button
+                    className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
+                    type="submit"
+                    disabled={loading}
+                >
+                    {loading ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            {t?.submitButton || "Reset Password"}
+                        </>
+                    ) : (
+                        t?.submitButton || "Reset Password"
+                    )}
+                </Button>
+
+                <div className="flex justify-center mt-4">
+                    <Link
+                        href={`/${lang}/login`}
+                        className="text-sm font-medium text-primary hover:underline flex items-center gap-2"
+                    >
+                        <ArrowLeft className="h-4 w-4" />
+                        {t?.backToLogin || "Back to Login"}
+                    </Link>
+                </div>
+            </form>
+        </>
+    );
+}
+
+function PasswordFormsContent() {
+    const params = useParams();
+    const searchParams = useSearchParams();
+    const lang = (params?.locale as string) || 'en';
+    const [dict, setDict] = useState<Dictionary>({});
+
+    const key = searchParams.get('key');
+    const login = searchParams.get('login');
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    if (key && login) {
+        return <ResetPasswordForm dict={dict} lang={lang} resetKey={key} login={login} />;
+    }
+
+    return <LostPasswordForm dict={dict} lang={lang} />;
+}
+
+export default function LostPasswordPage() {
+    const params = useParams();
+    const lang = (params?.locale as string) || 'en';
+
     return (
         <div className="grid min-h-screen w-full lg:grid-cols-2">
             {/* Left Column - Form */}
@@ -72,94 +323,10 @@ export default function LostPasswordPage() {
                         </Link>
                     </div>
 
-                    {!success ? (
-                        <>
-                            {/* Intro Text */}
-                            <div className="text-center space-y-2">
-                                <h1 className="text-2xl font-bold tracking-tight text-[#2a3b8f]">
-                                    {t?.title || "Lost Password"}
-                                </h1>
-                                <p className="text-muted-foreground text-sm leading-relaxed">
-                                    {t?.description || "Lost your password? Please enter your username or email address. You will receive a link to create a new password via email."}
-                                </p>
-                            </div>
+                    <Suspense fallback={<div className="flex justify-center py-8"><Loader2 className="h-8 w-8 animate-spin text-[#2a3b8f]" /></div>}>
+                        <PasswordFormsContent />
+                    </Suspense>
 
-                            {/* Error Message */}
-                            {error && (
-                                <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                                    {error}
-                                </div>
-                            )}
-
-                            {/* Form */}
-                            <form className="space-y-6" onSubmit={handleSubmit}>
-                                <div className="space-y-4">
-                                    <div className="space-y-2">
-                                        <Input
-                                            id="userLogin"
-                                            placeholder={t?.userLogin || "Username or email"}
-                                            type="text"
-                                            autoCapitalize="none"
-                                            autoComplete="email"
-                                            autoCorrect="off"
-                                            className="bg-muted/30 border-none h-12"
-                                            value={userLogin}
-                                            onChange={(e) => setUserLogin(e.target.value)}
-                                            disabled={loading}
-                                            required
-                                        />
-                                    </div>
-                                </div>
-
-                                <Button
-                                    className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
-                                    type="submit"
-                                    disabled={loading}
-                                >
-                                    {loading ? (
-                                        <>
-                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            {t?.resetButton || "Reset Password"}
-                                        </>
-                                    ) : (
-                                        t?.resetButton || "Reset Password"
-                                    )}
-                                </Button>
-
-                                <div className="flex justify-center mt-4">
-                                    <Link
-                                        href={`/${lang}/login`}
-                                        className="text-sm font-medium text-primary hover:underline flex items-center gap-2"
-                                    >
-                                        <ArrowLeft className="h-4 w-4" />
-                                        {t?.backToLogin || "Back to Login"}
-                                    </Link>
-                                </div>
-                            </form>
-                        </>
-                    ) : (
-                        <div className="text-center space-y-6 py-8">
-                            <div className="flex justify-center">
-                                <CheckCircle2 className="h-16 w-16 text-green-500" />
-                            </div>
-                            <div className="space-y-2">
-                                <h1 className="text-2xl font-bold tracking-tight text-[#2a3b8f]">
-                                    Check your email
-                                </h1>
-                                <p className="text-muted-foreground text-sm leading-relaxed">
-                                    {t?.successMessage || "Password reset email has been sent."}
-                                </p>
-                            </div>
-                            <Button
-                                className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
-                                asChild
-                            >
-                                <Link href={`/${lang}/login`}>
-                                    {t?.backToLogin || "Back to Login"}
-                                </Link>
-                            </Button>
-                        </div>
-                    )}
                 </div>
             </div>
 

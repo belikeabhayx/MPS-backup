@@ -109,3 +109,25 @@ export async function lostPassword(
         return { success: false, message: "Something went wrong" };
     }
 }
+
+export async function resetPassword(
+    userLogin: string,
+    key: string,
+    password: string
+): Promise<{ success: boolean; message: string }> {
+    try {
+        const res = await fetch("/api/auth/reset-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userLogin, key, password }),
+        });
+
+        const data = await res.json();
+        return {
+            success: res.ok,
+            message: data.message || (res.ok ? "Success" : data.error || "Failed")
+        };
+    } catch {
+        return { success: false, message: "Something went wrong" };
+    }
+}
