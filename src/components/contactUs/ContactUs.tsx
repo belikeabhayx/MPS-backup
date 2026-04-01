@@ -31,7 +31,7 @@ const ContactUs = ({ productName }: ContactUsProps) => {
     const t = dict?.contactUs;
 
     return (
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl mb-16 md:mb-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-6 xl:px-0 max-w-7xl mb-16 md:mb-20">
             
             {/* Main Wrapper */}
             <div className="bg-[#F7F8FB] rounded-2xl md:rounded-[2rem] p-6 sm:p-8 md:p-12 

@@ -303,13 +303,13 @@ const SuggestedProduct = ({ relatedProducts, dict }: SuggestedProductProps) => {
   }
 
   return (
-    <section className="md:py-16 py-10 px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none">
+    <section className="md:py-16 py-10 px-4 md:px-6 lg:px-6 xl:px-0 max-w-7xl mx-auto select-none">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
         <div className="w-full md:w-auto">
-          <h2 className="text-2xl md:text-5xl font-serif text-[#0f172a] mb-3 text-center md:text-left">
+          <h2 className="text-2xl md:text-3xl lg:text-5xl font-serif text-[#0f172a] mb-3 text-center md:text-left">
             {p?.youMayAlsoLike || "you may also like"}
           </h2>
-          <p className="text-muted-foreground text-[14px] md:text-lg font-satoshi text-center md:text-left">
+          <p className="text-muted-foreground text-[14px] md:text-[14px] lg:text-[18px] font-satoshi text-center md:text-left">
             {p?.snapshotDesc ||
               "A snapshot of what ships daily from our warehouse."}
           </p>

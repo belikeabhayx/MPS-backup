@@ -167,15 +167,15 @@ const Feedback = ({ dict }: FeedbackProps) => {
     };
 
     return (
-        <div className="w-full md:py-16 py-10 px-4 font-satoshi bg-white">
+        <div className="w-full md:py-16 py-10 px-4 md:px-6 xl:px-0 font-satoshi bg-white">
             <div className="max-w-7xl mx-auto">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
                     <div>
-                        <h2 className="text-[24px] md:text-5xl font-serif text-black mb-3 leading-tight">
+                        <h2 className="text-[24px] md:text-3xl lg:text-5xl font-serif text-black mb-3 leading-tight">
                             {p?.leaveFeedback || "Leave feedback"}
                         </h2>
-                        <p className="text-gray-500 text-[14px] md:text-lg">
+                        <p className="text-gray-500 text-[14px] md:text-[14px] lg:text-[18px]">
                             {p?.snapshotDesc || "A snapshot of what ships daily from our warehouse."}
                         </p>
                     </div>

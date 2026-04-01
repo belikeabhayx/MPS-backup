@@ -69,7 +69,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
     const isOutOfStock = product.stockStatus === 'outofstock' || product.availability === 'Out of Stock';
 
     return (
-        <div className="min-h-screen bg-white font-sans text-gray-900 pb-[40px]">
+        <div className="min-h-screen bg-white font-sans text-gray-900 pb-[40px] mt-0 lg:mt-[50px] xl:mt-0">
             <div className="max-w-fit mx-auto md:px-6 flex flex-col lg:flex-row">
 
                 {/* Left Column: Image Gallery */}

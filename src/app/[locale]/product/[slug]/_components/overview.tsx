@@ -52,7 +52,7 @@ export default function Overview({ product, dict }: OverviewProps) {
 
     return (
         <section id="overview-description" className="w-full bg-white mb-5">
-            <div className="max-w-7xl mx-auto  md:px-6">
+            <div className="max-w-7xl mx-auto md:px-6 xl:px-0">
                 {/* Tabs Navigation */}
                 <div className="flex justify-start md:justify-center border-b border-gray-200 mb-8 md:mb-12">
                     <div className="flex gap-6 md:gap-8 px-1">
