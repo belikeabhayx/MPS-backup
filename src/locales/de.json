@@ -544,6 +544,13 @@
         "submitFeedback": "Bewertung senden",
         "verifiedOwner": "verifizierter Käufer"
     },
+    "catalogsearch": {
+        "searchResultsFor": "Suchergebnisse für: '{query}'",
+        "itemsRange": "Artikel {start}-{end} von {total}",
+        "loadingProducts": "Produkte werden geladen...",
+        "noProductsFound": "Keine Produkte gefunden, die Ihrer Suche entsprechen.",
+        "tryDifferentKeywords": "Überprüfen Sie die Schreibweise oder verwenden Sie andere Schlüsselwörter."
+    },
     "seo": {
         "home": {
             "title": "Marine Ersatzteile | Weltweiter Versand",

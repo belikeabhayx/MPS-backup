@@ -544,6 +544,13 @@
         "submitFeedback": "Enviar comentario",
         "verifiedOwner": "propietario verificado"
     },
+    "catalogsearch": {
+        "searchResultsFor": "Resultados de búsqueda para: '{query}'",
+        "itemsRange": "Artículos {start}-{end} de {total}",
+        "loadingProducts": "Cargando productos...",
+        "noProductsFound": "No se encontraron productos que coincidan con su búsqueda.",
+        "tryDifferentKeywords": "Intente verificar la ortografía o use palabras clave diferentes."
+    },
     "seo": {
         "home": {
             "title": "Repuestos Marinos | Envío Mundial",

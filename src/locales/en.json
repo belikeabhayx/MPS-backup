@@ -544,6 +544,13 @@
         "submitFeedback": "Submit Feedback",
         "verifiedOwner": "verified owner"
     },
+    "catalogsearch": {
+        "searchResultsFor": "Search results for: '{query}'",
+        "itemsRange": "Items {start}-{end} of {total}",
+        "loadingProducts": "Loading products...",
+        "noProductsFound": "No products found matching your search.",
+        "tryDifferentKeywords": "Try checking your spelling or use different keywords."
+    },
     "seo": {
         "home": {
             "title": "Marine Spare Parts | Worldwide Shipping",

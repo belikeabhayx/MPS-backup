@@ -6,7 +6,7 @@ import { getDictionary } from '@/lib/i18n/getDictionary';
 export default async function Expertise({ lang }: { lang: string }) {
     const dict = await getDictionary(lang);
     return (
-        <section className="relative w-full h-[534px] py-24 bg-[#0a1023] text-white mb-[1000px] md:mb-[650px] lg:mb-[550px] ">
+        <section className="relative w-full h-[534px] py-24 bg-[#0a1023] text-white mb-[950px] md:mb-[650px] lg:mb-[550px] ">
             {/* Background Image Layer */}
             <div className="absolute inset-0 z-0">
                 <Image

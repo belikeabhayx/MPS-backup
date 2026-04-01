@@ -1,23 +1,42 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useParams } from 'next/navigation';
 import ProductCard from '@/components/category/ProductCard';
 import Pagination from '@/components/listing/Pagination';
 import type { ProductResult } from '@/lib/api/types';
 import { fetchProductsAction } from '@/lib/actions';
 
+interface Dictionary {
+    catalogsearch?: {
+        searchResultsFor?: string;
+        itemsRange?: string;
+        loadingProducts?: string;
+        noProductsFound?: string;
+        tryDifferentKeywords?: string;
+    };
+}
+
 export default function SearchResultsClient() {
     const searchParams = useSearchParams();
+    const params = useParams();
     const query = searchParams.get('q') || '';
     const pageParam = searchParams.get('page');
     const currentPage = pageParam ? parseInt(pageParam) : 1;
+    const lang = (params?.locale as string) || 'en';
 
     const [products, setProducts] = useState<ProductResult[]>([]);
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [dict, setDict] = useState<Dictionary>({});
     const perPage = 24;
+
+    useEffect(() => {
+        import(`@/locales/${lang}.json`).then((mod) => setDict(mod.default));
+    }, [lang]);
+
+    const t = dict?.catalogsearch;
 
     useEffect(() => {
         const loadProducts = async () => {
@@ -52,17 +71,17 @@ export default function SearchResultsClient() {
 
 
     return (
-        <div className="bg-white min-h-screen pb-20 mt-10">
+        <div className="bg-white min-h-screen pb-20 mt-10 lg:mt-20 xl:mt-10">
             <div className="container mx-auto px-4 max-w-7xl">
                 <div className="flex flex-col gap-8">
                     {/* Header Section */}
                     <div className="mb-4">
                         <h1 className="text-2xl md:text-5xl font-serif text-[#3b4b8c] mb-4 font-medium">
-                            Search results for: &apos;{query}&apos;
+                            {t?.searchResultsFor?.replace('{query}', query) || `Search results for: '${query}'`}
                         </h1>
                         {!loading && total > 0 && (
                             <p className="text-[#00000099] text-sm md:text-lg font-medium leading-relaxed font-satoshi">
-                                Items {startItem}-{endItem} of {total}
+                                {t?.itemsRange?.replace('{start}', startItem.toString()).replace('{end}', endItem.toString()).replace('{total}', total.toString()) || `Items ${startItem}-${endItem} of ${total}`}
                             </p>
                         )}
                     </div>
@@ -70,7 +89,7 @@ export default function SearchResultsClient() {
                     {/* Product Grid */}
                     {loading ? (
                         <div className="py-20 text-center text-gray-500 font-satoshi">
-                            <p className="text-xl">Loading products...</p>
+                            <p className="text-xl">{t?.loadingProducts || "Loading products..."}</p>
                         </div>
                     ) : products.length > 0 ? (
                         <>
@@ -86,8 +105,8 @@ export default function SearchResultsClient() {
                         </>
                     ) : (
                         <div className="py-20 text-center text-gray-500 font-satoshi">
-                            <p className="text-xl">No products found matching your search.</p>
-                            <p className="mt-2 text-sm">Try checking your spelling or use different keywords.</p>
+                            <p className="text-xl">{t?.noProductsFound || "No products found matching your search."}</p>
+                            <p className="mt-2 text-sm">{t?.tryDifferentKeywords || "Try checking your spelling or use different keywords."}</p>
                         </div>
                     )}
                 </div>

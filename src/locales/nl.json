@@ -544,6 +544,13 @@
         "submitFeedback": "Feedback versturen",
         "verifiedOwner": "geverifieerde eigenaar"
     },
+    "catalogsearch": {
+        "searchResultsFor": "Zoekresultaten voor: '{query}'",
+        "itemsRange": "Artikelen {start}-{end} van {total}",
+        "loadingProducts": "Producten laden...",
+        "noProductsFound": "Geen producten gevonden die overeenkomen met uw zoekopdracht.",
+        "tryDifferentKeywords": "Controleer de spelling of gebruik andere trefwoorden."
+    },
     "seo": {
         "home": {
             "title": "Marine Reserveonderdelen | Wereldwijde Verzending",
