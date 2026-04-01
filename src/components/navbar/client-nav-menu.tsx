@@ -13,7 +13,7 @@ export type MenuItem = {
 
 export default function NavMenu({ currentLang = 'en', items }: { currentLang?: string; items: MenuItem[] }) {
   return (
-    <nav className="hidden lg:block bg-[#2b3a8f] h-[50px]">
+    <nav className="hidden xl:block bg-[#2b3a8f] h-[50px]">
       <div className="mx-auto max-w-7xl px-7 h-full flex items-center">
         <ul className="flex items-center gap-3 text-white text-sm font-medium z-50">
           {items.map((menu) => (

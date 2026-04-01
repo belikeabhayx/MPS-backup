@@ -9,7 +9,7 @@ export default async function Hero({ lang }: { lang?: string } = {}) {
   const resolvedLang = await resolveLanguage(lang);
   const dict = await getDictionary(resolvedLang);
   return (
-    <section className="max-w-7xl mx-auto px-4 py-4 md:py-10">
+    <section className="max-w-7xl mx-auto px-4 py-4 lg:py-16 xl:py-10">
       <div className="flex flex-col lg:flex-row justify-center gap-3">
         {/* Left Cards */}
         <div className="relative rounded-[7px] overflow-hidden shadow-lg w-full min-h-[506px] lg:flex-3 xl:flex-none xl:w-[747px] lg:h-[506px] shrink-0">

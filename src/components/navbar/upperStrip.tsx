@@ -6,7 +6,7 @@ const UpperStrip = async ({ lang }: { lang?: string }) => {
   const dict = await getDictionary(resolvedLang);
 
   return (
-    <div className='hidden lg:flex h-[27px] text-white bg-black justify-center items-center font-normal'>{dict.upperStrip.freeShipping}</div>
+    <div className='hidden xl:flex h-[27px] text-white bg-black justify-center items-center font-normal'>{dict.upperStrip.freeShipping}</div>
   )
 }
 

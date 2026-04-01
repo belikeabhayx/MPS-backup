@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { Menu, ShoppingCart, Search } from "lucide-react";
+import { Menu, Search } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import MobileSidebar from "./MobileSidebar";
@@ -27,7 +27,7 @@ const MobileNavbar = ({ items, currentLang = 'en', dict }: MobileNavbarProps) =>
     const q = searchParams.get('q');
 
     return (
-        <div className="relative z-50 w-full bg-white flex flex-col items-center pb-4 pt-4 lg:hidden">
+        <div className="relative z-50 w-full bg-white flex flex-col items-center pb-4 pt-4 xl:hidden">
             {/* Top Row: Menu | Logo | Language | Cart */}
             <div className="w-full px-4 flex items-center justify-between">
                 {/* Left: Menu & Logo */}
