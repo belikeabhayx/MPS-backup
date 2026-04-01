@@ -70,10 +70,10 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
     return (
         <div className="min-h-screen bg-white font-sans text-gray-900 pb-[40px] mt-0 lg:mt-[50px] xl:mt-0">
-            <div className="max-w-fit mx-auto md:px-6 flex flex-col lg:flex-row">
+            <div className="max-w-fit mx-auto md:px-6 lg:px-0 flex flex-col lg:flex-row">
 
                 {/* Left Column: Image Gallery */}
-                <div className="relative w-full lg:w-[510px] lg:h-[510px] xl:w-[810px] xl:h-[810px] shrink-0">
+                <div className="relative w-full lg:w-[538px] lg:h-[510px] xl:w-[810px] xl:h-[810px] shrink-0">
                     {/* Main Image Container */}
                     <div className="relative w-full h-full bg-white border border-gray-200 overflow-hidden flex items-center justify-center group">
 
@@ -113,7 +113,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                 </div>
 
                 {/* Right Column: Product Details */}
-                <div className="flex flex-col gap-6 w-full lg:w-[435px] xl:w-[635px] xl:min-h-[866px] bg-[#F7F8FB] p-5 shrink-0">
+                <div className="flex flex-col gap-6 w-full lg:w-[485px] xl:w-[635px] xl:min-h-[866px] bg-[#F7F8FB] p-5 shrink-0">
 
                     {/* Breadcrumbs */}
                     <div className="py-2 text-xs text-gray-500">
