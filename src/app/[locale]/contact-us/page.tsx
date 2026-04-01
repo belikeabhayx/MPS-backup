@@ -85,7 +85,7 @@ const page = async ({ params }: { params: Promise<{ locale: string }> }) => {
             </div>
             <ContactUsPage lang={currentLang} />
             <TestiCard lang={currentLang} />
-            <div className='bg-[#F7F8FB]'> <MapSection /></div>
+            <div className='bg-[#F7F8FB]'> <MapSection lang={currentLang} /></div>
             <Check lang={currentLang} />
             <NormalFooter lang={currentLang} />
         </div>

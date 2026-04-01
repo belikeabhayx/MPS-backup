@@ -20,7 +20,7 @@ const TestiCardClient = ({ reviews }: TestiCardClientProps) => {
     };
 
     return (
-        <div className="relative w-full max-w-[350px] md:max-w-[260px] lg:max-w-[442px] h-auto md:h-[180px] lg:h-[232px] mx-auto lg:mx-0 mt-0 md:-top-[100px] lg:-top-[150px] md:left-[-192px] lg:left-[32px] xl:-top-[150px] xl:left-[134px] px-4 md:px-0 hidden md:block md:mb-0 lg:mb-0">
+        <div className="relative w-full max-w-[350px] md:max-w-[260px] lg:max-w-[442px] h-auto md:h-[180px] lg:h-[232px] mx-auto lg:mx-0 mt-0 md:-top-[100px] lg:-top-[150px] md:left-[-230px] lg:left-[32px] xl:-top-[150px] xl:left-[208px] px-4 md:px-0 hidden md:block md:mb-0 lg:mb-0">
             <div className="bg-white border border-gray-200 rounded-xl p-8 md:p-5 lg:p-8 shadow-sm">
                 {/* Rating Section */}
                 <div className="flex items-center gap-2 md:gap-1 lg:gap-2 mb-6 md:mb-3 lg:mb-6">

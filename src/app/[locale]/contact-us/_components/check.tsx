@@ -6,7 +6,7 @@ import { getDictionary } from '@/lib/i18n/getDictionary';
 const Check = async ({ lang }: { lang: string }) => {
     const dict = await getDictionary(lang);
     return (
-        <div className="w-full max-w-7xl mx-auto px-4 md:px-8 mt-16 -mb-24 md:my-16 relative z-10">
+        <div className="w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8 mt-16 -mb-24 md:my-16 relative z-10">
             <div className="w-full md:h-[286px] bg-[#F57C00] rounded-[20px] p-6 md:px-12 md:py-0 flex flex-col md:flex-row items-center gap-8 md:gap-12 overflow-hidden">
                 {/* Image Section */}
                 <div className="relative w-full md:w-auto h-auto md:h-full shrink-0 flex items-center justify-center md:justify-start py-6 md:py-0">

@@ -5,8 +5,8 @@ import { getDictionary } from '@/lib/i18n/getDictionary';
 export default async function ContactUsPage({ lang }: { lang: string }) {
     const dict = await getDictionary(lang);
     return (
-        <div className="h-auto md:h-[600px] lg:h-[640px] bg-[#F7F8FB] pt-8 pb-12 md:pb-12 lg:pb-16 mb-12 md:mb-32 lg:mb-56">
-            <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <div className="h-auto md:h-[600px] lg:h-[640px] bg-[#F7F8FB] pt-8 pb-12 md:pb-12 lg:pb-16 mb-12 md:mb-32 lg:mb-56 lg:mt-10 xl:mt-0">
+            <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
 
                 {/* Breadcrumb */}
                 <div className="text-sm text-muted-foreground mb-4 hidden md:block">
