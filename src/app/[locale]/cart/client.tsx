@@ -4,6 +4,8 @@ import React, { useEffect, useState, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Trash2, Minus, Plus, Truck, Home, Loader2 } from 'lucide-react'
+import { Skeleton } from "@/components/ui/skeleton"
+
 import { useParams } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { translateProductHref } from '@/lib/i18n-utils'
@@ -83,6 +85,39 @@ interface CartData {
     totals: CartTotals;
     coupons: CartCoupon[];
     shipping_rates: ShippingRateGroup[];
+}
+
+function CartSkeleton() {
+    return (
+        <div className="container max-w-7xl mx-auto px-4 py-8 md:py-12 flex-1 animate-in fade-in duration-500">
+            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+                <div className="flex-1">
+                    <div className="flex justify-between items-end mb-6">
+                        <Skeleton className="h-12 w-48" />
+                        <Skeleton className="h-6 w-24" />
+                    </div>
+                    <div className="space-y-4">
+                        {[1, 2, 3].map((i) => (
+                            <div key={i} className="flex gap-4 p-4 border border-slate-100 rounded-xl">
+                                <Skeleton className="h-24 w-24 rounded-lg" />
+                                <div className="flex-1 space-y-2">
+                                    <Skeleton className="h-6 w-2/3" />
+                                    <Skeleton className="h-4 w-1/3" />
+                                    <div className="flex gap-2">
+                                        <Skeleton className="h-10 w-24" />
+                                        <Skeleton className="h-10 w-10" />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+                <div className="w-full lg:w-[380px] xl:w-[410px] space-y-6">
+                    <Skeleton className="h-[400px] w-full rounded-xl" />
+                </div>
+            </div>
+        </div>
+    );
 }
 
 export default function CartClient() {
@@ -268,6 +303,8 @@ export default function CartClient() {
         }
         setCouponLoading(false);
     };
+
+    if (!isMounted) return <CartSkeleton />;
 
     return (
         <div className="container max-w-7xl mx-auto px-4 py-8 md:py-12 flex-1">
@@ -571,7 +608,9 @@ export default function CartClient() {
                             <div className="flex justify-between items-center py-[14px] border-b border-slate-200 text-sm">
                                 <span className="text-slate-800 font-medium">{t?.subtotal || "Subtotal"}</span>
                                 <span className="text-slate-600">
-                                    {apiCartData ? `€${(parseInt(apiCartData.totals?.total_items, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                    {apiCartData ? `€${(parseInt(apiCartData.totals?.total_items, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : (
+                                        isCartLoading ? <Skeleton className="h-5 w-16" /> : '€0.00'
+                                    )}
                                 </span>
                             </div>
 
@@ -705,13 +744,17 @@ export default function CartClient() {
                                 <div className="flex justify-between items-center whitespace-nowrap">
                                     <span className="text-slate-800 font-medium text-[15px]">Total (excl btw)</span>
                                     <span className="text-slate-600 text-[15px]">
-                                        {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                        {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : (
+                                            isCartLoading ? <Skeleton className="h-5 w-16" /> : '€0.00'
+                                        )}
                                     </span>
                                 </div>
                                 <div className="flex justify-between items-center whitespace-nowrap">
                                     <span className="text-slate-800 font-medium text-[15px]">{t?.vat || "VAT"}</span>
                                     <span className="text-slate-600 text-[15px]">
-                                        {apiCartData ? `€${(parseInt(apiCartData.totals?.total_tax, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                        {apiCartData ? `€${(parseInt(apiCartData.totals?.total_tax, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : (
+                                            isCartLoading ? <Skeleton className="h-5 w-16" /> : '€0.00'
+                                        )}
                                     </span>
                                 </div>
                             </div>
@@ -719,7 +762,9 @@ export default function CartClient() {
                             <div className="flex justify-between items-center pt-6 pb-6">
                                 <span className="text-slate-800 font-medium text-[15px]">{t?.totalIncl || "Total (inc BTW)"}</span>
                                 <span className="font-medium text-slate-800 text-[22px]">
-                                    {apiCartData ? `€${(parseInt(apiCartData.totals?.total_price, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
+                                    {apiCartData ? `€${(parseInt(apiCartData.totals?.total_price, 10) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : (
+                                        isCartLoading ? <Skeleton className="h-8 w-24" /> : '€0.00'
+                                    )}
                                 </span>
                             </div>
 
