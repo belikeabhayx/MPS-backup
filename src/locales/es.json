@@ -222,6 +222,9 @@
         "filterBy": "Filtrar por",
         "category": "Categoría",
         "price": "Precio",
+        "allProducts": "Todos los productos",
+        "defaultDescription": "Explore nuestra amplia colección de piezas y accesorios marinos.",
+        "categoryDescription": "Explore nuestra selección de {{category}}.",
         "sort": {
             "sortBy": "Ordenar por",
             "default": "Por defecto",

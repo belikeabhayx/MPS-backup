@@ -106,7 +106,7 @@ export async function CategoryContent({
 
     let currentCategory = null;
     let isInvalidSlug = false;
-    let fallbackCategoryName = 'All Products';
+    let fallbackCategoryName = dict?.productListing?.allProducts || 'All Products';
 
     if (actualSlug && actualSlug.length > 0) {
         const categorySlug = actualSlug[actualSlug.length - 1];
@@ -124,15 +124,20 @@ export async function CategoryContent({
 
     const categoryName = currentCategory ? currentCategory.name : fallbackCategoryName;
     
+    // Use translated strings from dict
+    const allProductsLabel = dict?.productListing?.allProducts || "All Products";
+    const defaultDescription = dict?.productListing?.defaultDescription || "Browse our comprehensive collection of marine parts and accessories.";
+    const categoryDescriptionTemplate = dict?.productListing?.categoryDescription || "Browse our selection of {{category}}.";
+    
     let categoryDescription = '';
     if (currentCategory && currentCategory.description) {
         categoryDescription = currentCategory.description;
     } else {
         categoryDescription = currentCategory 
-            ? `Browse our selection of ${currentCategory.name}.` 
-            : fallbackCategoryName === 'All Products' 
-                ? 'Browse our comprehensive collection of marine parts and accessories.' 
-                : `Browse our selection of ${fallbackCategoryName}.`;
+            ? categoryDescriptionTemplate.replace('{{category}}', currentCategory.name)
+            : fallbackCategoryName === allProductsLabel
+                ? defaultDescription
+                : categoryDescriptionTemplate.replace('{{category}}', fallbackCategoryName);
     }
 
     const sanitizedCategoryName = categoryName;
@@ -152,7 +157,7 @@ export async function CategoryContent({
                 ],
             }} />
 
-            <div className="bg-white min-h-screen pb-20 mt-10 mb-[350px] md:mb-0">
+            <div className="bg-white min-h-screen pb-20 mt-10 lg:mt-12 xl:mt-10 mb-[350px] md:mb-0">
                 <div className="container mx-auto px-4 max-w-7xl">
                     <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
 

@@ -222,6 +222,9 @@
         "filterBy": "Filter by",
         "category": "Category",
         "price": "Price",
+        "allProducts": "All Products",
+        "defaultDescription": "Browse our comprehensive collection of marine parts and accessories.",
+        "categoryDescription": "Browse our selection of {{category}}.",
         "sort": {
             "sortBy": "Sort by",
             "default": "Default",

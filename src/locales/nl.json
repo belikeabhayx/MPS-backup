@@ -222,6 +222,9 @@
         "filterBy": "Filter op",
         "category": "Categorie",
         "price": "Prijs",
+        "allProducts": "Alle producten",
+        "defaultDescription": "Blader door onze uitgebreide collectie onderdelen en accessoires voor de scheepvaart.",
+        "categoryDescription": "Blader door onze selectie van {{category}}.",
         "sort": {
             "sortBy": "Sorteer op",
             "default": "Standaard",
