@@ -62,7 +62,7 @@ const EditAccountPage = async () => {
         <>
             <StaticHeader />
             <NavMenuSection />
-            <div className="container max-w-7xl mx-auto px-4 py-8 mb-72">
+            <div className="container max-w-7xl mx-auto px-4 py-8 lg:py-14 xl:py-8 mb-72">
                 <div className="flex flex-col md:flex-row gap-8">
                     <div className="w-full md:w-64 shrink-0">
                         <AccountSidebar />

@@ -55,7 +55,7 @@ const TermsConditionsPage = async ({ params }: { params: Promise<{ locale: strin
       </div>
 
 
-      <div className="container mx-auto max-w-7xl px-4 py-8">
+      <div className="container mx-auto max-w-7xl px-4 py-8 lg:py-14 xl:py-8">
         {/* Breadcrumb */}
         <div className="text-sm text-gray-500 mb-8 hidden md:block">
           <Link href="/" className="hover:text-blue-600">Home</Link>

@@ -523,7 +523,7 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
 
     return (
         <div className="flex-1 w-full min-h-screen bg-white">
-            <div className="container max-w-7xl mx-auto px-4 py-8 md:py-10">
+            <div className="container max-w-7xl mx-auto px-4 py-8 md:py-10 lg:py-14 xl:py-10">
 
                 {/* ── Guest / Login Banner ── */}
                 {!isLoggedIn && (

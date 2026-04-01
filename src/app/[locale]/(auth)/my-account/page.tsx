@@ -42,7 +42,7 @@ const NavMenuSection = async () => {
 // Main content area wrapper
 const AccountMainContent = () => {
     return (
-        <div className="container mx-auto max-w-7xl px-4 py-8 mb-72">
+        <div className="container mx-auto max-w-7xl px-4 py-8 lg:py-14 xl:py-8 mb-72">
             <div className="flex flex-col md:flex-row gap-8">
                 {/* Sidebar */}
                 <div className="w-full md:w-64 shrink-0">
