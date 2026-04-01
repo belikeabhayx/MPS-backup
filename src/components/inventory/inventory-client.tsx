@@ -76,7 +76,7 @@ export default function InventoryClient({ values, dict }: InventoryClientProps) 
           <span className="text-sm font-bold text-neutral-900 mb-2 block">
             {values[activeIndex]?.id}
           </span>
-          <h3 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal mb-8 leading-tight">
+          <h3 className="text-3xl lg:text-4xl xl:text-5xl font-serif font-normal mb-8 leading-tight">
             {currentTitle}
           </h3>
           <p className="text-[#00000099] text-lg md:text-2xl font-satoshi">

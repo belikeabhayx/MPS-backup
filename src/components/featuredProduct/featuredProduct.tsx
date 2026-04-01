@@ -316,10 +316,10 @@ const FeaturedProduct = ({ products = [], dict }: FeaturedProductProps) => {
     <section className="px-4 md:px-6 lg:px-8 max-w-7xl mx-auto select-none mt-10 md:mt-28">
       <div className="flex flex-col md:flex-row justify-between items-center md:items-end mb-10 gap-5 md:gap-4">
         <div className="w-full md:w-auto flex flex-col items-center md:items-start">
-          <h2 className="text-center md:text-left text-2xl md:text-5xl font-serif text-[#0f172a] mb-3">
+          <h2 className="text-center md:text-left text-2xl md:text-3xl lg:text-5xl font-serif text-[#0f172a] mb-3">
             {dict?.home?.featured || "Featured Products"}
           </h2>
-          <p className="text-center md:text-left text-sm md:text-lg font-satoshi">
+          <p className="text-center md:text-left text-sm md:text-md lg:text-xl font-satoshi">
             {dict?.home?.featuredDesc ||
               "A snapshot of what ships daily from our warehouse."}
           </p>
