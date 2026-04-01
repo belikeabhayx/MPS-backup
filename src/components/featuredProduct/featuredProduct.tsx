@@ -332,7 +332,7 @@ const FeaturedProduct = ({ products = [], dict }: FeaturedProductProps) => {
             variant="outline"
             className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi"
           >
-            Browse all products{" "}
+            {dict?.product?.browseAll || "Browse all products"}{" "}
             <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
           </Button>
         </Link>
