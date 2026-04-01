@@ -1,6 +1,6 @@
 import InventoryClient from "./inventory-client";
 
-const VALUES = [
+const DEFAULT_VALUES = [
   {
     id: "01",
     title: "Extensive Inventory",
@@ -33,16 +33,24 @@ interface InventoryProps {
       inventory?: {
         values?: string;
         titles?: string[];
+        descriptions?: string[];
       };
     };
   };
 }
 
 export default async function Inventory({ dict, lang }: InventoryProps & { lang?: string }) {
+  // Use dictionary titles/descriptions if available, otherwise fallback to DEFAULT_VALUES
+  const values = DEFAULT_VALUES.map((item, index) => ({
+    ...item,
+    title: dict?.home?.inventory?.titles?.[index] || item.title,
+    description: dict?.home?.inventory?.descriptions?.[index] || item.description,
+  }));
+
   return (
     <section className="bg-white max-w-7xl mx-auto mb-0 md:mb-36">
       <div className="flex flex-col lg:flex-row w-full mx-auto lg:items-center lg:gap-8">
-        <InventoryClient values={VALUES} dict={dict} />
+        <InventoryClient values={values} dict={dict} />
       </div>
     </section>
   );

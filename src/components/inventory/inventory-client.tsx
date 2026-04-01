@@ -11,12 +11,13 @@ interface ValueItem {
 }
 
 interface InventoryClientProps {
-  values: ValueItem[];
+  values: (ValueItem & { id: string })[];
   dict?: {
     home?: {
       inventory?: {
         values?: string;
         titles?: string[];
+        descriptions?: string[];
       };
     };
   };
@@ -24,6 +25,9 @@ interface InventoryClientProps {
 
 export default function InventoryClient({ values, dict }: InventoryClientProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+
+  const currentTitle = dict?.home?.inventory?.titles?.[activeIndex] || values[activeIndex]?.title;
+  const currentDescription = dict?.home?.inventory?.descriptions?.[activeIndex] || values[activeIndex]?.description;
 
   return (
     <div className="flex flex-col lg:flex-row w-full mx-auto lg:items-center lg:gap-16 p-4 xl:p-0">
@@ -70,13 +74,13 @@ export default function InventoryClient({ values, dict }: InventoryClientProps) 
       <div className="w-full lg:flex-1 bg-white flex flex-col justify-center py-16 lg:py-0 lg:h-[492px]">
         <div className="max-w-3xl">
           <span className="text-sm font-bold text-neutral-900 mb-2 block">
-            {values[activeIndex].id}
+            {values[activeIndex]?.id}
           </span>
           <h3 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal mb-8 leading-tight">
-            {dict?.home?.inventory?.titles?.[activeIndex] || values[activeIndex].title}
+            {currentTitle}
           </h3>
           <p className="text-[#00000099] text-lg md:text-2xl font-satoshi">
-            {values[activeIndex].description}
+            {currentDescription}
           </p>
         </div>
       </div>
