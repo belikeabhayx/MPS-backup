@@ -264,6 +264,40 @@ export default function CartSheet() {
     setCouponLoading(false);
   };
 
+  const getShippingMessage = useCallback(
+    (item: any) => {
+      if (!isMounted) return "Delivers in 7 days";
+
+      // Check if item is on backorder
+      const isBackorder =
+        item.stockStatus === "onbackorder" ||
+        (item.availability &&
+          item.availability.toLowerCase().includes("backorder"));
+
+      if (isBackorder) {
+        return "Ships in 2 - 3 working days";
+      }
+
+      // Get current time in Amsterdam
+      const now = new Date();
+      const amsterdamTime = new Date(
+        now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" }),
+      );
+      const currentHour = amsterdamTime.getHours();
+      const currentMinutes = amsterdamTime.getMinutes();
+      const currentTimeInMinutes = currentHour * 60 + currentMinutes;
+      const cutoffTimeInMinutes = 16 * 60; // 16:00 in minutes
+
+      // Check if before 16:00 Amsterdam time
+      if (currentTimeInMinutes < cutoffTimeInMinutes) {
+        return "Ships today";
+      } else {
+        return "Ships tomorrow";
+      }
+    },
+    [isMounted],
+  );
+
   const baseSubtotal = items.reduce(
     (acc, item) => acc + item.price * item.quantity,
     0,
@@ -333,10 +367,10 @@ export default function CartSheet() {
                 })()}
               </span>
             ) : (
-              <SanitizedHTML 
-                 tag="span"
-                 className="leading-snug text-center"
-                 content={t?.freeShipping || "<strong>You have unlocked free shipping!</strong>"}
+              <SanitizedHTML
+                tag="span"
+                className="leading-snug text-center"
+                content={t?.freeShipping || "<strong>You have unlocked free shipping!</strong>"}
               />
             )}
           </div>
@@ -392,7 +426,7 @@ export default function CartSheet() {
                       {" "}
                       {/* Padding right for delete button */}
                       <div className="mb-1">
-                        <SanitizedHTML 
+                        <SanitizedHTML
                           tag="h4"
                           className="font-serif text-[15px] text-slate-900 leading-tight mb-1"
                           content={item.title}
@@ -400,9 +434,9 @@ export default function CartSheet() {
                         <div className="text-lg font-medium text-slate-700">
                           €{item.price.toFixed(2)}
                         </div>
-                        {/* <p className="text-xs text-slate-400 mt-1">
-                                                    {t?.deliveryIn || "Delivery in 2 days"}
-                                                </p> */}
+                        <p className="text-xs text-slate-400 mt-1">
+                          {getShippingMessage(item)}
+                        </p>
                       </div>
                       {/* Quantity Control */}
                       <div className="flex items-center mt-3">
@@ -474,8 +508,8 @@ export default function CartSheet() {
                             e.preventDefault();
                             e.stopPropagation();
                             // Check if product is truly out of stock (not on backorder)
-                            const isProductOutOfStock = 
-                              product.stockStatus === 'outofstock' || 
+                            const isProductOutOfStock =
+                              product.stockStatus === 'outofstock' ||
                               product.availability === 'Out of Stock';
                             const p = {
                               id: product.id.toString(),
