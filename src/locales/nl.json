@@ -384,7 +384,19 @@
         "fees": "Kosten",
         "calculating": "Berekenen...",
         "free": "Gratis / Niet ingesteld",
-        "stockLimit": "Je kunt niet meer dan {maxStock} items aan je winkelwagen toevoegen."
+        "stockLimit": "Je kunt niet meer dan {maxStock} items aan je winkelwagen toevoegen.",
+        "youMayAlsoLike": "Misschien vind je dit ook leuk",
+        "enterCouponCode": "Voer kortingscode in",
+        "apply": "Toepassen",
+        "outOfStock": "Product is niet op voorraad.",
+        "addedToCart": "Toegevoegd aan winkelwagen",
+        "cartSessionNotReady": "Winkelmand sessie nog niet gereed. Wacht even.",
+        "couponApplied": "Kortingscode \"{code}\" toegepast!",
+        "invalidCoupon": "Ongeldige kortingscode.",
+        "shipsIn7Days": "Geleverd binnen 7 dagen",
+        "shipsIn2to3Days": "Verzonden in 2 - 3 werkdagen",
+        "shipsToday": "Vandaag verzonden",
+        "shipsTomorrow": "Morgen verzonden"
     },
     "checkout": {
         "yourCheckout": "Uw afrekenen",

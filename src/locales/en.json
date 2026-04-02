@@ -384,7 +384,19 @@
         "fees": "Fees",
         "calculating": "Calculating...",
         "free": "Free / Not set",
-        "stockLimit": "You cannot add more than {maxStock} items to your cart."
+        "stockLimit": "You cannot add more than {maxStock} items to your cart.",
+        "youMayAlsoLike": "You may also like",
+        "enterCouponCode": "Enter coupon code",
+        "apply": "Apply",
+        "outOfStock": "Product is out of stock.",
+        "addedToCart": "Added to cart",
+        "cartSessionNotReady": "Cart session not ready. Please wait.",
+        "couponApplied": "Coupon \"{code}\" applied!",
+        "invalidCoupon": "Invalid coupon code.",
+        "shipsIn7Days": "Delivers in 7 days",
+        "shipsIn2to3Days": "Ships in 2 - 3 working days",
+        "shipsToday": "Ships today",
+        "shipsTomorrow": "Ships tomorrow"
     },
     "checkout": {
         "yourCheckout": "Your Checkout",

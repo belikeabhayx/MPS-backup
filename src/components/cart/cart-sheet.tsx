@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/sheet";
 import { useCartStore } from "@/store/useCartStore";
 import { useEffect, useState, useRef, useCallback } from "react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "../ui/input";
 import {
@@ -43,6 +43,18 @@ interface Dictionary {
     discount?: string;
     fees?: string;
     calculating?: string;
+    youMayAlsoLike?: string;
+    enterCouponCode?: string;
+    apply?: string;
+    outOfStock?: string;
+    addedToCart?: string;
+    cartSessionNotReady?: string;
+    couponApplied?: string;
+    invalidCoupon?: string;
+    shipsIn7Days?: string;
+    shipsIn2to3Days?: string;
+    shipsToday?: string;
+    shipsTomorrow?: string;
   };
 }
 
@@ -79,7 +91,10 @@ export default function CartSheet() {
   const [isMounted, setIsMounted] = useState(false);
   const [couponCode, setCouponCode] = useState("");
   const params = useParams();
-  const lang = (params?.locale as string) || "en";
+  const pathname = usePathname();
+  // Derive locale from the pathname so this component re-renders (and reloads
+  // the dictionary) whenever the WPML language switcher navigates to a new locale.
+  const lang = (pathname?.split("/")[1] as string) || (params?.locale as string) || "en";
   const [dict, setDict] = useState<Dictionary>({});
 
   const [apiCartData, setApiCartData] = useState<CartData | null>(null);
@@ -90,6 +105,8 @@ export default function CartSheet() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
   const [upsellProducts, setUpsellProducts] = useState<Product[]>([]);
+  const [localizedTitles, setLocalizedTitles] = useState<Record<string, string>>({});
+  const lastUpsellLang = useRef<string>("");
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -203,7 +220,8 @@ export default function CartSheet() {
 
   useEffect(() => {
     async function loadUpsell() {
-      if (upsellProducts.length > 0) return; // Only load once
+      // Reload when the language changes
+      if (upsellProducts.length > 0 && lastUpsellLang.current === lang) return;
 
       try {
         const res = await fetchProductsAction(
@@ -220,6 +238,7 @@ export default function CartSheet() {
         );
         if (res?.products && res.products.length > 0) {
           setUpsellProducts(res.products);
+          lastUpsellLang.current = lang;
         }
       } catch (e) {
         console.error(e);
@@ -230,10 +249,45 @@ export default function CartSheet() {
     }
   }, [lang, isOpen, upsellProducts.length]);
 
+  // Fetch localized product titles via the existing /api/translated-product-slug route.
+  // This uses WPML's `translations` field — the correct way to resolve per-language product names.
+  // We store items keyed by item.id so the render doesn't need to change.
+  useEffect(() => {
+    if (!items.length) {
+      setLocalizedTitles({});
+      return;
+    }
+    // Skip if already on the same language (lang === fromLang defaults to 'en' in the route,
+    // so we always call it and let the route return the original title when lang === 'en').
+    Promise.all(
+      items.map(async (item) => {
+        try {
+          const res = await fetch(
+            `/api/translated-product-slug?slug=${encodeURIComponent(item.slug)}&lang=${lang}`
+          );
+          if (res.ok) {
+            const data: { slug?: string; title?: string | null } = await res.json();
+            if (data.title) return [item.id, data.title] as [string, string];
+          }
+        } catch {
+          // silently fall back to stored title
+        }
+        return [item.id, item.title] as [string, string];
+      })
+    ).then((entries) => {
+      const map: Record<string, string> = {};
+      for (const [id, title] of entries) {
+        if (title) map[id] = title;
+      }
+      setLocalizedTitles(map);
+    });
+  }, [lang, items]);
+
+
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
     if (!cartTokenRef.current || !nonceRef.current) {
-      setCouponError("Cart session not ready. Please wait.");
+      setCouponError(t?.cartSessionNotReady || "Cart session not ready. Please wait.");
       return;
     }
     setCouponLoading(true);
@@ -246,7 +300,9 @@ export default function CartSheet() {
       lang,
     );
     if (res.success) {
-      setCouponSuccess(`Coupon "${couponCode.trim()}" applied!`);
+      setCouponSuccess(
+        (t?.couponApplied || 'Coupon "{code}" applied!').replace("{code}", couponCode.trim())
+      );
       setCouponCode("");
       if (res.cartToken) {
         setCartToken(res.cartToken);
@@ -259,14 +315,14 @@ export default function CartSheet() {
       }
       await loadApiCart(res.cartToken);
     } else {
-      setCouponError(res.error || "Invalid coupon code.");
+      setCouponError(res.error || t?.invalidCoupon || "Invalid coupon code.");
     }
     setCouponLoading(false);
   };
 
   const getShippingMessage = useCallback(
     (item: any) => {
-      if (!isMounted) return "Delivers in 7 days";
+      if (!isMounted) return t?.shipsIn7Days || "Delivers in 7 days";
 
       // Check if item is on backorder
       const isBackorder =
@@ -275,7 +331,7 @@ export default function CartSheet() {
           item.availability.toLowerCase().includes("backorder"));
 
       if (isBackorder) {
-        return "Ships in 2 - 3 working days";
+        return t?.shipsIn2to3Days || "Ships in 2 - 3 working days";
       }
 
       // Get current time in Amsterdam
@@ -290,12 +346,12 @@ export default function CartSheet() {
 
       // Check if before 16:00 Amsterdam time
       if (currentTimeInMinutes < cutoffTimeInMinutes) {
-        return "Ships today";
+        return t?.shipsToday || "Ships today";
       } else {
-        return "Ships tomorrow";
+        return t?.shipsTomorrow || "Ships tomorrow";
       }
     },
-    [isMounted],
+    [isMounted, t],
   );
 
   const baseSubtotal = items.reduce(
@@ -429,7 +485,7 @@ export default function CartSheet() {
                         <SanitizedHTML
                           tag="h4"
                           className="font-serif text-[15px] text-slate-900 leading-tight mb-1"
-                          content={item.title}
+                          content={localizedTitles[item.id] || item.title}
                         />
                         <div className="text-lg font-medium text-slate-700">
                           €{item.price.toFixed(2)}
@@ -486,7 +542,7 @@ export default function CartSheet() {
               {/* Upsell Section */}
               <div className="pt-4">
                 <h3 className="font-medium text-slate-900 mb-4 font-satoshi text-[18px]">
-                  You may also like
+                  {t?.youMayAlsoLike || "You may also like"}
                 </h3>
                 <div
                   ref={scrollContainerRef}
@@ -525,11 +581,11 @@ export default function CartSheet() {
                               isOutOfStock: isProductOutOfStock,
                             };
                             if (isProductOutOfStock) {
-                              toast.error("Product is out of stock.");
+                              toast.error(t?.outOfStock || "Product is out of stock.");
                               return;
                             }
                             useCartStore.getState().addToCart(p);
-                            toast.success("Added to cart");
+                            toast.success(t?.addedToCart || "Added to cart");
                           }}
                           className="absolute top-[5px] left-[78px] bg-[#2e3b84] text-white w-[36px] h-[36px] flex items-center justify-center rounded-bl-[10px] z-10 transition-colors hover:bg-[#232d66] rounded-[8px] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
@@ -552,7 +608,7 @@ export default function CartSheet() {
                       </div>
                       <div>
                         <p className="text-[11px] leading-[1.3] text-slate-800 font-medium line-clamp-2">
-                          {product.title}
+                          {localizedTitles[String(product.id)] || product.title}
                         </p>
                       </div>
                     </div>
@@ -564,7 +620,7 @@ export default function CartSheet() {
               <div className="bg-[#F7F8FB] p-4 rounded-[8px] flex flex-col justify-center items-start gap-2 w-full min-h-[61px]">
                 <div className="flex w-full gap-2">
                   <Input
-                    placeholder="Enter coupon code"
+                    placeholder={t?.enterCouponCode || "Enter coupon code"}
                     className="bg-white border-dashed border border-black/5 h-9 text-sm rounded-[8px] flex-1"
                     value={couponCode}
                     onChange={(e) => setCouponCode(e.target.value)}
@@ -583,7 +639,7 @@ export default function CartSheet() {
                     {couponLoading ? (
                       <Loader2 size={16} className="animate-spin" />
                     ) : (
-                      "Apply"
+                      t?.apply || "Apply"
                     )}
                   </Button>
                 </div>

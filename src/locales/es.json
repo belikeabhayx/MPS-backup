@@ -384,7 +384,19 @@
         "fees": "Tasas",
         "calculating": "Calculando...",
         "free": "Gratis / No establecido",
-        "stockLimit": "No puede agregar más de {maxStock} artículos a su carrito."
+        "stockLimit": "No puede agregar más de {maxStock} artículos a su carrito.",
+        "youMayAlsoLike": "También te puede gustar",
+        "enterCouponCode": "Introduce el código de cupón",
+        "apply": "Aplicar",
+        "outOfStock": "El producto está agotado.",
+        "addedToCart": "Añadido al carrito",
+        "cartSessionNotReady": "Sesión del carrito no lista. Por favor, espera.",
+        "couponApplied": "Cupón \"{code}\" aplicado!",
+        "invalidCoupon": "Código de cupón no válido.",
+        "shipsIn7Days": "Entrega en 7 días",
+        "shipsIn2to3Days": "Envío en 2 - 3 días laborables",
+        "shipsToday": "Envío hoy",
+        "shipsTomorrow": "Envío mañana"
     },
     "checkout": {
         "yourCheckout": "Tu compra",

@@ -384,7 +384,19 @@
         "fees": "Gebühren",
         "calculating": "Berechnung...",
         "free": "Kostenlos / Nicht festgelegt",
-        "stockLimit": "Sie können nicht mehr als {maxStock} Artikel in Ihren Warenkorb legen."
+        "stockLimit": "Sie können nicht mehr als {maxStock} Artikel in Ihren Warenkorb legen.",
+        "youMayAlsoLike": "Das könnte Ihnen auch gefallen",
+        "enterCouponCode": "Gutscheincode eingeben",
+        "apply": "Anwenden",
+        "outOfStock": "Produkt ist nicht auf Lager.",
+        "addedToCart": "In den Warenkorb gelegt",
+        "cartSessionNotReady": "Warenkorb-Sitzung noch nicht bereit. Bitte warten.",
+        "couponApplied": "Gutschein \"{code}\" angewendet!",
+        "invalidCoupon": "Ungültiger Gutscheincode.",
+        "shipsIn7Days": "Lieferung in 7 Tagen",
+        "shipsIn2to3Days": "Versand in 2 - 3 Werktagen",
+        "shipsToday": "Heute versandt",
+        "shipsTomorrow": "Morgen versandt"
     },
     "checkout": {
         "yourCheckout": "Ihre Kasse",
