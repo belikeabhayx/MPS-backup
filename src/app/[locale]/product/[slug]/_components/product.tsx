@@ -261,16 +261,23 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                         </div>
 
                         {/* Shipping Info */}
-                        <div className="flex items-start gap-2 text-[#16A34A] text-xs p-3 w-full max-w-[512px] h-auto min-h-[42px] bg-white rounded-2xl">
+                        <div className="flex items-start gap-2 text-xs p-3 w-full h-auto min-h-[42px] bg-white rounded-2xl" style={{ color: isOutOfStock ? '#DC2626' : '#16A34A' }}>
                             <Truck className="w-5 h-5 shrink-0 mt-0.5" />
                             <span className="leading-relaxed">{(() => {
-                                const now = new Date();
-                                const day = now.getDay(); // 0 = Sun, 1 = Mon...
-                                const hour = now.getHours();
-
-                                if (day === 0 || day === 6) return p?.shipsMonday || "Ships Monday (Benelux and most EU destinations).";
-                                if (day === 5 && hour >= 16) return p?.shipsMonday || "Ships Monday (Benelux and most EU destinations).";
-                                if (hour >= 16) return p?.shipsTomorrow || "Ships Tomorrow (Benelux and most EU destinations).";
+                                // Check if product is out of stock
+                                if (isOutOfStock) {
+                                    return p?.outOfStock || "Out of Stock";
+                                }
+                                
+                                // Check if product is backordered
+                                const isBackordered = product.stockStatus === 'backorder' || 
+                                    product.availability?.includes('Available on backorder');
+                                
+                                if (isBackordered) {
+                                    return p?.backorderShipping || "Back-ordered items typically ship within 2–3 business days, but may take longer. Contact us for an accurate delivery estimate";
+                                }
+                                
+                                // For in-stock products
                                 return p?.shipsToday || "Ships Today if ordered before 16:00 (Benelux and most EU destinations).";
                             })()}</span>
                         </div>
