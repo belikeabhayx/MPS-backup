@@ -168,6 +168,8 @@ const ProductCard = ({
                             image: images[0],
                             slug,
                             stockQuantity: stockQuantity ?? null,
+                            stockStatus: stockStatus,
+                            availability: availability,
                             isOutOfStock: isOutOfStock
                         })
                     }}

@@ -174,6 +174,8 @@ const ProductItem = ({
                 image: images[0],
                 slug: product.slug,
                 stockQuantity: product.stockQuantity ?? null,
+                stockStatus: product.stockStatus,
+                availability: product.availability,
               });
             }}
             className="w-full h-[48px] rounded-md bg-[#2e3b84] text-white text-sm font-medium shadow-sm transition-all hover:bg-[#232d66] hover:-translate-y-0.5"

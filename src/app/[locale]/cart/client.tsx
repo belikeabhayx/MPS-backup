@@ -206,6 +206,35 @@ export default function CartClient() {
         fetchFreeShippingThreshold().then(setFreeShippingThreshold);
     }, [])
 
+    // Get shipping message based on stock status and Amsterdam time
+    const getShippingMessage = useCallback((item: any) => {
+        if (!isMounted) return "Delivers in 7 days";
+        
+        // Check if item is on backorder
+        const isBackorder = 
+            item.stockStatus === 'onbackorder' || 
+            (item.availability && item.availability.toLowerCase().includes('backorder'));
+        
+        if (isBackorder) {
+            return "Ships in 2 - 3 working days";
+        }
+        
+        // Get current time in Amsterdam
+        const now = new Date();
+        const amsterdamTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" }));
+        const currentHour = amsterdamTime.getHours();
+        const currentMinutes = amsterdamTime.getMinutes();
+        const currentTimeInMinutes = currentHour * 60 + currentMinutes;
+        const cutoffTimeInMinutes = 16 * 60; // 16:00 in minutes
+        
+        // Check if before 16:00 Amsterdam time
+        if (currentTimeInMinutes < cutoffTimeInMinutes) {
+            return "Ships today";
+        } else {
+            return "Ships tomorrow";
+        }
+    }, [isMounted]);
+
     const loadApiCart = useCallback(async (tokenOverride?: string) => {
         if (items.length === 0) return;
         setIsCartLoading(true);
@@ -403,7 +432,7 @@ export default function CartClient() {
                                                     content={translatedProducts[item.id]?.title || item.title}
                                                 />
                                             </Link>
-                                            <p className="text-[13px] text-slate-500 mt-1">Delivers in 7 days</p>
+                                            <p className="text-[13px] text-slate-500 mt-1">{getShippingMessage(item)}</p>
                                         </div>
                                     </div>
 
@@ -426,7 +455,7 @@ export default function CartClient() {
                                                                 content={translatedProducts[item.id]?.title || item.title}
                                                             />
                                                         </Link>
-                                                        <p className="text-[13px] text-slate-500">Delivers in 7 days</p>
+                                                        <p className="text-[13px] text-slate-500">{getShippingMessage(item)}</p>
                                                     </div>
 
                                                     <div className="flex items-center gap-4 sm:gap-6 mt-3 sm:mt-4">

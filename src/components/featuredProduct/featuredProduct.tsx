@@ -182,6 +182,8 @@ const ProductItem = ({
                 image: images[0],
                 slug: product.slug,
                 stockQuantity: product.stockQuantity ?? null,
+                stockStatus: product.stockStatus,
+                availability: product.availability,
                 isOutOfStock: isOutOfStock,
               });
             }}

@@ -9,6 +9,8 @@ export interface CartItem {
     slug: string
     quantity: number
     stockQuantity: number | null
+    stockStatus?: string  // 'instock', 'outofstock', 'backorder'
+    availability?: string  // e.g., "Available on backorder"
     isOutOfStock?: boolean  // True only for products that are truly out of stock (not backorder)
 }
 
