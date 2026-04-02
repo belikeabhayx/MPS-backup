@@ -60,12 +60,12 @@ export default function Overview({ product, dict }: OverviewProps) {
                             <button
                                 key={tab.name}
                                 onClick={() => setActiveTab(tab.name)}
-                                className={cn(
-                                    "pb-3 md:pb-4 md:text-[28px] font-serif font-bold transition-colors relative hover:text-gray-600 whitespace-nowrap shrink-0",
-                                    activeTab === tab.name
-                                        ? "text-lg text-black border-b-2 border-black -mb-px" // Active state
-                                        : "text-sm text-[#999999]" // Inactive state
-                                )}
+                               className={cn(
+    "pb-3 md:pb-4 md:text-[28px] font-serif font-bold transition-colors relative hover:text-gray-600 md:whitespace-nowrap md:shrink-0",
+    activeTab === tab.name
+        ? "text-lg text-black border-b-2 border-black -mb-px"
+        : "text-sm text-[#999999]"
+)}
                             >
                                 {tab.label}
                             </button>
@@ -82,7 +82,7 @@ export default function Overview({ product, dict }: OverviewProps) {
                         {activeTab === "Overview" && (
                             <div className="space-y-6 tab-fadein">
                                 <div>
-                                    <SanitizedHTML 
+                                    <SanitizedHTML
                                         tag="h2"
                                         className="text-xl font-bold text-gray-900 mb-2"
                                         content={product.title}
@@ -97,10 +97,10 @@ export default function Overview({ product, dict }: OverviewProps) {
                                         {product.attributes.filter(attr => !isEngineAttr(attr)).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <SanitizedHTML 
+                                                <SanitizedHTML
                                                     tag="span"
-                                                    className="font-bold mr-1" 
-                                                    content={`${attr.name}:`} 
+                                                    className="font-bold mr-1"
+                                                    content={`${attr.name}:`}
                                                 />
                                                 <SanitizedHTML tag="span" content={attr.terms.map(t => t.name).join(", ")} />
                                             </li>
@@ -113,10 +113,10 @@ export default function Overview({ product, dict }: OverviewProps) {
                         )}
 
                         {activeTab === "Description" && (
-                                <SanitizedHTML 
-                                    className="text-gray-600 leading-relaxed tab-fadein"
-                                    content={product.description || `<p>${p?.noDescription || 'No description available.'}</p>`}
-                                />
+                            <SanitizedHTML
+                                className="text-gray-600 leading-relaxed tab-fadein"
+                                content={product.description || `<p>${p?.noDescription || 'No description available.'}</p>`}
+                            />
                         )}
 
                         {activeTab === "Compatibility" && (
@@ -126,7 +126,7 @@ export default function Overview({ product, dict }: OverviewProps) {
                                         {product.attributes.filter(isEngineAttr).map((attr, i) => (
                                             <li key={i} className="flex items-start gap-3 text-gray-700 text-sm leading-relaxed">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-black mt-2 shrink-0" />
-                                                <SanitizedHTML 
+                                                <SanitizedHTML
                                                     tag="span"
                                                     className="font-bold mr-1"
                                                     content={`${attr.name}:`}

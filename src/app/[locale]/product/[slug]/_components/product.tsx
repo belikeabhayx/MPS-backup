@@ -282,36 +282,36 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                     </div>
 
                     {/* Specs Table */}
-                    <div className="rounded-2xl overflow-hidden grid grid-cols-[240px_1fr] w-full max-w-[510px] h-auto min-h-[133px]">
+                    <div className="rounded-2xl overflow-hidden grid grid-cols-[140px_1fr] sm:grid-cols-[240px_1fr] w-full max-w-[510px] h-auto">
                         {/* Row 1 */}
-                        <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
+                        <div className="bg-gray-200 px-4 sm:px-6 py-3 text-[10px] sm:text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center whitespace-normal">
                             {p?.condition || 'Condition:'}
                         </div>
-                        <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
+                        <div className="bg-white px-4 sm:px-6 py-3 text-sm text-gray-700 flex items-center break-words whitespace-normal">
                             {product.condition}
                         </div>
 
                         {/* Row 2 */}
-                        <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
+                        <div className="bg-gray-200 px-4 sm:px-6 py-3 text-[10px] sm:text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center whitespace-normal">
                             {p?.oemOrAftermarket || 'OEM or Aftermarket:'}
                         </div>
-                        <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
+                        <div className="bg-white px-4 sm:px-6 py-3 text-sm text-gray-700 flex items-center break-words whitespace-normal">
                             {product.attributes?.find(attr => attr.name.toLowerCase().includes('oem') || attr.name.toLowerCase().includes('brand'))?.terms?.[0]?.name || 'Aftermarket'}
                         </div>
 
                         {/* Row 3 */}
-                        <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
+                        <div className="bg-gray-200 px-4 sm:px-6 py-3 text-[10px] sm:text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center whitespace-normal">
                             {p?.brand || 'Brand:'}
                         </div>
-                        <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
+                        <div className="bg-white px-4 sm:px-6 py-3 text-sm text-gray-700 flex items-center break-words whitespace-normal">
                             {product.brands?.[0]?.name || product.attributes?.find(attr => attr.name.toLowerCase() === 'brand' || attr.name.toLowerCase() === 'manufacturer')?.terms?.[0]?.name || 'N/A'}
                         </div>
 
                         {/* Row 4 */}
-                        <div className="bg-gray-200 px-6 py-1 text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center">
+                        <div className="bg-gray-200 px-4 sm:px-6 py-3 text-[10px] sm:text-xs font-bold text-gray-900 uppercase tracking-wide flex items-center whitespace-normal">
                             {p?.partNumber || 'Part Number:'}
                         </div>
-                        <div className="bg-white px-6 py-1 text-sm text-gray-700 flex items-center">
+                        <div className="bg-white px-4 sm:px-6 py-3 text-sm text-gray-700 flex items-center break-words whitespace-normal">
                             {product.sku || 'N/A'}
                         </div>
                     </div>
