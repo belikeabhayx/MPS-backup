@@ -17,6 +17,89 @@ import Breadcrumb from "@/components/listing/Breadcrumb";
 import { toast } from "sonner";
 import { SanitizedHTML } from "@/components/common/SanitizedHTML";
 
+/**
+ * Calculate hours remaining until 16:00 Amsterdam time on the next shipping day (Mon-Fri)
+ * @returns Object with hoursRemaining and shouldShowHours
+ */
+function getHoursUntilSixteenAmsterdam() {
+    try {
+        const now = new Date();
+        
+        // Use Intl to get Amsterdam time parts robustly
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Europe/Amsterdam',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+            hour12: false,
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            weekday: 'long'
+        });
+        
+        const parts = formatter.formatToParts(now);
+        const getPart = (type: string) => parts.find(p => p.type === type)?.value || '';
+        
+        const ams = {
+            weekday: getPart('weekday'),
+            year: parseInt(getPart('year')),
+            month: parseInt(getPart('month')) - 1,
+            day: parseInt(getPart('day')),
+            hour: parseInt(getPart('hour')),
+            minute: parseInt(getPart('minute')),
+            second: parseInt(getPart('second'))
+        };
+        
+        // This is Amsterdam's current date/time mapped to an object we can compare or modify
+        const amsNow = new Date(ams.year, ams.month, ams.day, ams.hour, ams.minute, ams.second);
+        
+        // Default target is 16:00 today in Amsterdam
+        let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
+        
+        // Determine the next shipping day's 16:00
+        const isFriday = ams.weekday === 'Friday';
+        const isSaturday = ams.weekday === 'Saturday';
+        const isSunday = ams.weekday === 'Sunday';
+        const isPastCutoff = ams.hour >= 16;
+        
+        if (isSaturday) {
+            // Saturday -> next is Monday 16:00
+            targetDate.setDate(targetDate.getDate() + 2);
+        } else if (isSunday) {
+            // Sunday -> next is Monday 16:00
+            targetDate.setDate(targetDate.getDate() + 1);
+        } else if (isFriday && isPastCutoff) {
+            // Friday after cutoff -> next is Monday 16:00
+            targetDate.setDate(targetDate.getDate() + 3);
+        } else if (isPastCutoff) {
+            // Mon-Thu after cutoff -> next is Tomorrow 16:00
+            targetDate.setDate(targetDate.getDate() + 1);
+        }
+        
+        // Calculate difference in milliseconds
+        // Since both dates use the same local clock reference (amsNow and targetDate), 
+        // their difference correctly represents the real hour difference.
+        const diffMs = targetDate.getTime() - amsNow.getTime();
+        const totalMinutesRemaining = Math.floor(diffMs / (1000 * 60));
+        const hoursRemaining = Math.floor(totalMinutesRemaining / 60);
+        const minutesRemaining = totalMinutesRemaining % 60;
+        
+        return {
+            hoursRemaining,
+            minutesRemaining,
+            shouldShowHours: hoursRemaining > 0 || minutesRemaining > 0
+        };
+    } catch (error) {
+        console.error('Error calculating Amsterdam time:', error);
+        return {
+            hoursRemaining: 0,
+            minutesRemaining: 0,
+            shouldShowHours: false
+        };
+    }
+}
+
 interface ProductPageProps {
     product: ProductResult;
     dict?: any;
@@ -279,8 +362,36 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                     return p?.backorderShipping || "Back-ordered items typically ship within 2–3 business days, but may take longer. Contact us for an accurate delivery estimate";
                                 }
                                 
-                                // For in-stock products
-                                return p?.shipsToday || "Ships Today if ordered before 16:00 (Benelux and most EU destinations).";
+                                // For in-stock products, calculate hours until 16:00 Amsterdam time
+                                const { hoursRemaining, minutesRemaining, shouldShowHours } = getHoursUntilSixteenAmsterdam();
+                                
+                                const countries = p?.shippingDestination || "Benelux and most EU destinations";
+                                
+                                if (shouldShowHours && (hoursRemaining > 0 || minutesRemaining > 0)) {
+                                    // Format the time string: "X hours and Y minutes"
+                                    const timeParts = [];
+                                    if (hoursRemaining > 0) {
+                                        const hourText = hoursRemaining === 1 ? (p?.hour || 'hour') : (p?.hours || 'hours');
+                                        timeParts.push(`${hoursRemaining} ${hourText}`);
+                                    }
+                                    if (minutesRemaining > 0) {
+                                        const minuteText = minutesRemaining === 1 ? (p?.minute || 'minute') : (p?.minutes || 'minutes');
+                                        timeParts.push(`${minutesRemaining} ${minuteText}`);
+                                    }
+                                    
+                                    const timeString = timeParts.join(` ${p?.and || 'and'} `);
+                                    
+                                    if (p?.shipsWithin) {
+                                        return p.shipsWithin
+                                            .replace('{time}', timeString)
+                                            .replace('{countries}', countries);
+                                    }
+                                    return `Ships within ${timeString} if ordered before 16:00 (${countries}).`;
+                                }
+                                
+                                // Default message for same-day shipping
+                                return (p?.shipsToday || "Ships Today if ordered before 16:00 ({countries}).")
+                                    .replace('{countries}', countries);
                             })()}</span>
                         </div>
                     </div>
