@@ -354,14 +354,6 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                     return p?.outOfStock || "Out of Stock";
                                 }
                                 
-                                // Check if product is backordered
-                                const isBackordered = product.stockStatus === 'backorder' || 
-                                    product.availability?.includes('Available on backorder');
-                                
-                                if (isBackordered) {
-                                    return p?.backorderShipping || "Back-ordered items typically ship within 2–3 business days, but may take longer. Contact us for an accurate delivery estimate";
-                                }
-                                
                                 // For in-stock products, calculate hours until 16:00 Amsterdam time
                                 const { hoursRemaining, minutesRemaining, shouldShowHours } = getHoursUntilSixteenAmsterdam();
                                 
