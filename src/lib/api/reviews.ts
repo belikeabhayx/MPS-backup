@@ -101,3 +101,54 @@ export async function fetchReviews(
         return [];
     }
 }
+
+/**
+ * Fetch approved reviews for a specific product by its numeric WC product ID.
+ * Server-side only.
+ */
+export async function fetchReviewsByProductId(
+    productId: number,
+    perPage: number = 20,
+    page: number = 1
+): Promise<ReviewResult[]> {
+    try {
+        const params = new URLSearchParams({
+            product: productId.toString(),
+            per_page: perPage.toString(),
+            page: page.toString(),
+            status: 'approved',
+        });
+
+        const response = await fetch(
+            `${WP_URL}/wp-json/wc/v3/products/reviews?${params.toString()}`,
+            {
+                headers: getAuthHeaders(),
+                next: { revalidate: 300 }, // cache for 5 minutes
+            }
+        );
+
+        if (!response.ok) {
+            console.error('fetchReviewsByProductId failed:', response.status);
+            return [];
+        }
+
+        const data: WCReview[] = await response.json();
+
+        return data.map((review) => ({
+            id: review.id,
+            rating: review.rating,
+            content: stripHtml(review.review),
+            author: review.reviewer,
+            avatar: review.reviewer_avatar_urls?.['96'] || '',
+            verified: review.verified,
+            date: new Date(review.date_created).toLocaleDateString('en-IE', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+            }),
+        }));
+    } catch (error) {
+        console.error('Error fetching product reviews:', error);
+        return [];
+    }
+}

@@ -7,6 +7,7 @@ import SuggestedProduct from './_components/suggestedProduct'
 import Navbar from '@/components/navbar/navbar'
 import NavMenu from '@/components/navbar/client-nav-menu'
 import { fetchProductBySlug, fetchProducts, fetchFeaturedProducts } from '@/lib/api/products'
+import { fetchReviewsByProductId } from '@/lib/api/reviews'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 import { getDictionary } from '@/lib/i18n/getDictionary'
 import { notFound } from 'next/navigation'
@@ -159,6 +160,10 @@ const Page = async (props: PageProps) => {
         relatedProducts = products.filter(p => p.id !== product.id).slice(0, 5);
     }
 
+    // Fetch product reviews (numeric id comes from ProductResult.id which is a string)
+    const productNumericId = parseInt(product.id, 10);
+    const reviews = isNaN(productNumericId) ? [] : await fetchReviewsByProductId(productNumericId);
+
     return (
         <div>
             <JsonLd data={productSchema} />
@@ -169,7 +174,7 @@ const Page = async (props: PageProps) => {
             <ProductPage product={product} dict={dict} />
             <Overview product={product} dict={dict} />
             {relatedProducts.length > 0 && <SuggestedProduct relatedProducts={relatedProducts} dict={dict} />}
-            <Feedback dict={dict} />
+            <Feedback dict={dict} reviews={reviews} productId={productNumericId} locale={params.locale} />
             <ContactUs productName={product.title} />
             <NormalFooter lang={params.locale} />
         </div>
