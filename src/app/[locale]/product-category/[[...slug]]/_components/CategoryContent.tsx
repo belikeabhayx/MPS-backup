@@ -201,7 +201,7 @@ export async function CategoryContent({
                     </div>
                 </div>
             </div>
-            <Review />
+            <Review extraDescription={currentCategory?.extra_category_description} />
             <div className='hidden md:block'>
                 <ContactUs productName={currentCategory ? currentCategory.name.replace(/<[^>]*>?/gm, '') : 'our products'} />
             </div>

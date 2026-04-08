@@ -1,6 +1,13 @@
 import { Star } from 'lucide-react';
+import { SanitizedHTML } from '@/components/common/SanitizedHTML';
 
-const Review = () => {
+interface ReviewProps {
+    extraDescription?: string;
+}
+
+const Review = ({ extraDescription }: ReviewProps) => {
+    if (!extraDescription) return null;
+
     return (
         <div className="w-full bg-white py-12 hidden md:block">
             <div className="container mx-auto px-4 max-w-7xl">
@@ -26,36 +33,10 @@ const Review = () => {
 
                     {/* Right Column: Review Text */}
                     <div className="flex-1 text-[#00000099] text-base font-satoshi font-medium max-w-[892px]">
-                        <p className="mb-6">
-                            Lorem ipsum dolor sit amet consectetur. Scelerisque ultricies sit mattis augue velit enim mauris cras.
-                            Ut augue magna egestas metus malesuada mauris tellus. Vitae nec dui non mollis quisque egestas massa lorem.
-                            Rhoncus nunc vel pretium mattis. Lacus diam dui pellentesque scelerisque gravida leo massa enim orci.
-                            Feugiat non sit viverra vestibulum pellentesque lacus. Velit id nibh aliquam malesuada enim s
-                        </p>
-                        <p className="mb-6">
-                            ed semper. Pellentesque eu orci elit rhoncus. Quis sed tempor lectus amet duis purus vestibulum morbi facilisi.
-                            Placerat augue et vestibulum at ullamcorper. Id nulla consectetur malesuada id in tristique enim a.
-                            A nec lacus ultricies consectetur diam amet lacus elementum imperdiet. Quis tincidunt aliquet nunc sit enim ut.
-                            Fusce cursus quam turpis nibh aliquam. Enim ut vitae duis nisi sed in ultricies in.
-                        </p>
-                        <p className="mb-6">
-                            Enim purus tempus curabitur suspendisse fringilla vel. Faucibus sit arcu eu bibendum at non ridiculus mauris nulla.
-                            Quam commodo urna vitae et quis. Duis tellus lo
-                        </p>
-                        <p className="mb-6">
-                            bortis vestibulum quis odio tortor. Vestibulum massa venenatis nisi pul
-                            vinar nisl tellus malesuada lorem. Convallis senectus commodo posuere vitae egestas dignissim in massa. Egestas ipsum
-                            accumsan quam tempor velit quis aenean bla
-                            ndit sit.
-                        </p>
-                        <p>
-                            Vitae tincidunt est id fringilla suspendisse amet. Amet sagittis quis magna quam neque arcu congue cursus aenean. Senectus sit
-                            ut sagittis et sed aliquam elementum.Lorem ipsum dolor sit amet consectetur. Scelerisque ultricies sit mattis augue velit enim
-                            mauris cras. Ut augue magna egestas metus malesuada mauris tellus. Vitae nec dui non mollis quisque egestas massa lorem.
-                            Rhoncus nunc vel pretium mattis. Lacus diam dui pellentesque scelerisque gravida leo massa enim orci. Feugiat non sit viverra
-                            vestibulum pellentesque lacus.
-                            Velit id nibh aliquam malesuada
-                        </p>
+                        <SanitizedHTML 
+                            content={extraDescription} 
+                            className="space-y-6"
+                        />
                     </div>
 
                 </div>

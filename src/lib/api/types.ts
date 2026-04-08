@@ -137,6 +137,7 @@ export interface Category {
     count: number;
     parent: number;
     description?: string;
+    extra_category_description?: string;
     link?: string;
 }
 
