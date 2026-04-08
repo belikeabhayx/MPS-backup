@@ -35,9 +35,12 @@ export function PartNotFoundCTA({ className }: PartNotFoundCTAProps) {
                 {t?.description || "Can't find a part? We are happy to help you!"}
             </p>
             <Button
+                asChild
                 className="w-full bg-[#263586] hover:bg-[#2D3748] text-white rounded-md py-6 text-base font-medium font-satoshi"
             >
-                {t?.getInTouch || "Get in touch"}
+                <a href="tel:+31682439981">
+                    {t?.getInTouch || "Get in touch"}
+                </a>
             </Button>
         </div>
     );
