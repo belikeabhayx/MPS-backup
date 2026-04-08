@@ -27,7 +27,7 @@ export default async function BrowseCategories({ lang }: { lang?: string } = {})
         </div>
 
         <div className="relative z-10 pr-4 pl-2 md:pr-12 h-full flex items-center justify-center md:items-center">
-          <Link href={`/${resolvedLang}/product-category`} className="group bg-white text-[#263678] px-4 py-2.5 md:px-6 md:py-3 rounded-lg font-semibold text-xs md:text-sm flex items-center gap-2 md:gap-3 shadow-sm hover:bg-gray-50 transition-all cursor-pointer font-satoshi whitespace-nowrap">
+          <Link href={"/category"} className="group bg-white text-[#263678] px-4 py-2.5 md:px-6 md:py-3 rounded-lg font-semibold text-xs md:text-sm flex items-center gap-2 md:gap-3 shadow-sm hover:bg-gray-50 transition-all cursor-pointer font-satoshi whitespace-nowrap">
             {dict.home.browse.button}
             <ArrowRight className="w-3.5 h-3.5 md:w-4 md:h-4 transition-transform group-hover:translate-x-1" />
           </Link>
