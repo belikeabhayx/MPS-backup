@@ -139,6 +139,12 @@ export interface Category {
     description?: string;
     extra_category_description?: string;
     link?: string;
+    image?: {
+        id: number;
+        src: string;
+        name: string;
+        alt: string;
+    } | null;
 }
 
 export interface Brand {

@@ -99,11 +99,11 @@ export default async function CategoryPage(
                                                 className="text-[19.55px] md:text-2xl font-serif text-slate-900 mb-2 md:mb-3 group-hover:text-[#2e3b84] transition-colors line-clamp-2"
                                                 content={category.name}
                                             />
-                                            <SanitizedHTML 
-                                                tag="div"
+                                            <div 
                                                 className="text-slate-500 text-[9.64px] md:text-sm mb-3 md:mb-4 font-satoshi line-clamp-2 md:line-clamp-3"
-                                                content={category.description || `${category.count} items available in this category.`}
-                                            />
+                                            >
+                                                {category.description ? category.description.replace(/<[^>]*>?/gm, ' ').trim() : `${category.count} items available in this category.`}
+                                            </div>
                                             <div className="inline-flex items-center text-[#3b4b8c] font-medium text-[10px] md:text-sm group-hover:underline group-hover:gap-2 transition-all">
                                                 {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-3 h-3 md:w-4 md:h-4" />
                                             </div>
@@ -113,19 +113,19 @@ export default async function CategoryPage(
                                             <div className="w-full h-full relative flex justify-center items-end">
                                                 {index === 0 ? (
                                                     <Image
-                                                        src="/category/engine.png"
-                                                        alt="Engine Parts"
-                                                        width={360}
+                                                        src={category.image?.src || "/category/engine.png"}
+                                                        alt={category.image?.alt || category.name}
+                                                        width={320}
                                                         height={200}
-                                                        className="absolute bottom-[-92px] right-[-96px] md:bottom-[-90px] md:right-[-140px] max-w-none w-[248px] md:w-[360px] h-auto"
+                                                        className="absolute bottom-[-120px] right-[-96px] md:bottom-[-90px] md:right-[-140px] max-w-none w-[208px] md:w-[320px] h-[300px] object-contain"
                                                     />
                                                 ) : (
                                                     <Image
-                                                        src="/category/oil.png"
-                                                        alt="Category Parts"
+                                                        src={category.image?.src || "/category/oil.png"}
+                                                        alt={category.image?.alt || category.name}
                                                         width={240}
                                                         height={200}
-                                                        className="absolute bottom-[-48px]"
+                                                        className="absolute bottom-[-48px] object-contain"
                                                     />
                                                 )}
                                             </div>
