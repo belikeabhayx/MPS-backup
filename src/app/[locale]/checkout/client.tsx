@@ -979,7 +979,7 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
                                         </div>
                                     )}
                                     <div className="flex justify-between text-slate-600">
-                                        <span>{t?.totalExcl || "Total (excl btw)"}</span>
+                                        <span>{t?.totalExcl || "Total (excl VAT)"}</span>
                                         <span>
                                             {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : '€0.00'}
                                         </span>

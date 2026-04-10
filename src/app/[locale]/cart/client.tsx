@@ -805,7 +805,7 @@ export default function CartClient() {
                                     </div>
                                 )}
                                 <div className="flex justify-between items-center whitespace-nowrap">
-                                    <span className="text-slate-800 font-medium text-[15px]">Total (excl btw)</span>
+                                    <span className="text-slate-800 font-medium text-[15px]">Total (excl VAT)</span>
                                     <span className="text-slate-600 text-[15px]">
                                         {apiCartData ? `€${((parseInt(apiCartData.totals?.total_price, 10) - parseInt(apiCartData.totals?.total_tax, 10)) / (10 ** apiCartData.totals?.currency_minor_unit)).toFixed(2)}` : (
                                             isCartLoading ? <Skeleton className="h-5 w-16" /> : '€0.00'
