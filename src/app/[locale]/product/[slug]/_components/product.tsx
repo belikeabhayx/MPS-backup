@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { SanitizedHTML } from "@/components/common/SanitizedHTML";
 
 /**
- * Calculate hours remaining until 16:00 Amsterdam time on the next shipping day (Mon-Fri)
+ * Calculate hours remaining until 16:00 Amsterdam time on the next shipping day
  * @returns Object with hoursRemaining and shouldShowHours
  */
 function getHoursUntilSixteenAmsterdam() {
@@ -57,23 +57,11 @@ function getHoursUntilSixteenAmsterdam() {
         // Default target is 16:00 today in Amsterdam
         let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
         
-        // Determine the next shipping day's 16:00
-        const isFriday = ams.weekday === 'Friday';
-        const isSaturday = ams.weekday === 'Saturday';
-        const isSunday = ams.weekday === 'Sunday';
+        // Determine the next shipping day's 16:00 (Every day is a shipping day)
         const isPastCutoff = ams.hour >= 16;
         
-        if (isSaturday) {
-            // Saturday -> next is Monday 16:00
-            targetDate.setDate(targetDate.getDate() + 2);
-        } else if (isSunday) {
-            // Sunday -> next is Monday 16:00
-            targetDate.setDate(targetDate.getDate() + 1);
-        } else if (isFriday && isPastCutoff) {
-            // Friday after cutoff -> next is Monday 16:00
-            targetDate.setDate(targetDate.getDate() + 3);
-        } else if (isPastCutoff) {
-            // Mon-Thu after cutoff -> next is Tomorrow 16:00
+        if (isPastCutoff) {
+            // After cutoff -> next is Tomorrow 16:00
             targetDate.setDate(targetDate.getDate() + 1);
         }
         
@@ -121,11 +109,38 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
     const currentCartItem = cartItems.find(item => item.id === product.id);
     const currentCartQuantity = currentCartItem?.quantity || 0;
-    // For backorder products (stockQuantity === 0), allow unlimited quantity
-    // Only apply stock limit if stockQuantity > 0
-    const maxStock = (product.stockQuantity && product.stockQuantity > 0) 
-        ? product.stockQuantity 
-        : Infinity;
+
+    // WC Store API uses 9999 as sentinel for unlimited/backorder quantity
+    const WC_UNLIMITED_SENTINEL = 9999;
+    const availabilityStr = product.availability || '';
+    const productAllowsBackorder = availabilityStr.includes('Available on backorder');
+
+    // Try to extract the physical stock count from the availability string.
+    // WC Store API availability text for mixed products looks like:
+    //   "Available on backorder | 1 in stock (can be backordered)"
+    // The numeric stockQuantity (add_to_cart.maximum) is unreliable when backorders are enabled.
+    const stockInAvailabilityStr = availabilityStr.match(/(\d+)\s+in\s+stock/i);
+    const parsedPhysicalStock = stockInAvailabilityStr ? parseInt(stockInAvailabilityStr[1], 10) : null;
+
+    // Physical stock: prefer parsed-from-string over the numeric field,
+    // which WC often leaves at 9999 (sentinel) for backorder-enabled products.
+    const physicalStockCount =
+        parsedPhysicalStock != null
+            ? parsedPhysicalStock
+            : (product.stockQuantity != null &&
+               product.stockQuantity > 0 &&
+               product.stockQuantity < WC_UNLIMITED_SENTINEL
+                ? product.stockQuantity
+                : null);
+
+    const hasRealPhysicalStock = physicalStockCount != null && physicalStockCount > 0;
+
+    // If product allows backorder (pure or mixed), never cap quantity
+    // For pure in-stock with no backorder, cap at stockQuantity
+    const maxStock = productAllowsBackorder
+        ? Infinity
+        : (product.stockQuantity && product.stockQuantity > 0 ? product.stockQuantity : Infinity);
+
     const availableToAdd = Math.max(0, maxStock - currentCartQuantity);
 
     const handleQuantityChange = (type: "inc" | "dec") => {
@@ -346,46 +361,75 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                         </div>
 
                         {/* Shipping Info */}
-                        <div className="flex items-start gap-2 text-xs p-3 w-full h-auto min-h-[42px] bg-white rounded-2xl" style={{ color: isOutOfStock ? '#DC2626' : '#16A34A' }}>
-                            <Truck className="w-5 h-5 shrink-0 mt-0.5" />
-                            <span className="leading-relaxed">{(() => {
-                                // Check if product is out of stock
-                                if (isOutOfStock) {
-                                    return p?.outOfStock || "Out of Stock";
-                                }
-                                
-                                // For in-stock products, calculate hours until 16:00 Amsterdam time
-                                const { hoursRemaining, minutesRemaining, shouldShowHours } = getHoursUntilSixteenAmsterdam();
-                                
-                                const countries = p?.shippingDestination || "Benelux and most EU destinations";
-                                
-                                if (shouldShowHours && (hoursRemaining > 0 || minutesRemaining > 0)) {
-                                    // Format the time string: "X hours and Y minutes"
-                                    const timeParts = [];
-                                    if (hoursRemaining > 0) {
-                                        const hourText = hoursRemaining === 1 ? (p?.hour || 'hour') : (p?.hours || 'hours');
-                                        timeParts.push(`${hoursRemaining} ${hourText}`);
-                                    }
-                                    if (minutesRemaining > 0) {
-                                        const minuteText = minutesRemaining === 1 ? (p?.minute || 'minute') : (p?.minutes || 'minutes');
-                                        timeParts.push(`${minutesRemaining} ${minuteText}`);
-                                    }
-                                    
-                                    const timeString = timeParts.join(` ${p?.and || 'and'} `);
-                                    
-                                    if (p?.shipsWithin) {
-                                        return p.shipsWithin
-                                            .replace('{time}', timeString)
+                        {(() => {
+                            // Use component-scope vars: productAllowsBackorder, hasRealPhysicalStock, physicalStockCount
+
+                            // Pure backorder: availability mentions backorder AND no real physical stock
+                            const isBackorderOnly = productAllowsBackorder && !hasRealPhysicalStock;
+
+                            // Mixed: availability mentions backorder AND there IS real physical stock
+                            // e.g. "Available on backorder | 1 in stock (can be backordered)"
+                            const isMixed = !isOutOfStock && productAllowsBackorder && hasRealPhysicalStock;
+
+                            // For mixed: does the selected quantity exceed the real physical stock count?
+                            const exceedsStock = isMixed && quantity > (physicalStockCount ?? 0);
+
+                            // Decide whether to show backorder message or shipping timer
+                            const showBackorderMsg = isBackorderOnly || exceedsStock;
+
+                            const countries = p?.shippingDestination || "Benelux and most EU destinations";
+
+                            if (isOutOfStock) {
+                                return (
+                                    <div className="flex items-start gap-2 text-xs p-3 w-full h-auto min-h-[42px] bg-white rounded-2xl text-red-600">
+                                        <Truck className="w-5 h-5 shrink-0 mt-0.5" />
+                                        <span className="leading-relaxed">{p?.outOfStock || "Out of Stock"}</span>
+                                    </div>
+                                );
+                            }
+
+                            if (showBackorderMsg) {
+                                return (
+                                    <div className="flex items-start gap-2 text-xs p-3 w-full h-auto min-h-[42px] bg-white rounded-2xl text-green-600">
+                                        <Truck className="w-5 h-5 shrink-0 mt-0.5" />
+                                        <span className="leading-relaxed">
+                                            {p?.shipsInDays || "Ships in 2-3 working days"}
+                                        </span>
+                                    </div>
+                                );
+                            }
+
+                            // In-stock path: show countdown timer
+                            const { hoursRemaining, minutesRemaining, shouldShowHours } = getHoursUntilSixteenAmsterdam();
+
+                            return (
+                                <div className="flex items-start gap-2 text-xs p-3 w-full h-auto min-h-[42px] bg-white rounded-2xl text-green-600">
+                                    <Truck className="w-5 h-5 shrink-0 mt-0.5" />
+                                    <span className="leading-relaxed">{(() => {
+                                        if (shouldShowHours && (hoursRemaining > 0 || minutesRemaining > 0)) {
+                                            const timeParts = [];
+                                            if (hoursRemaining > 0) {
+                                                const hourText = hoursRemaining === 1 ? (p?.hour || 'hour') : (p?.hours || 'hours');
+                                                timeParts.push(`${hoursRemaining} ${hourText}`);
+                                            }
+                                            if (minutesRemaining > 0) {
+                                                const minuteText = minutesRemaining === 1 ? (p?.minute || 'minute') : (p?.minutes || 'minutes');
+                                                timeParts.push(`${minutesRemaining} ${minuteText}`);
+                                            }
+                                            const timeString = timeParts.join(` ${p?.and || 'and'} `);
+                                            if (p?.shipsWithin) {
+                                                return p.shipsWithin
+                                                    .replace('{time}', timeString)
+                                                    .replace('{countries}', countries);
+                                            }
+                                            return `Ships within ${timeString} if ordered before 16:00 (${countries}).`;
+                                        }
+                                        return (p?.shipsToday || "Ships Today if ordered before 16:00 ({countries}).")
                                             .replace('{countries}', countries);
-                                    }
-                                    return `Ships within ${timeString} if ordered before 16:00 (${countries}).`;
-                                }
-                                
-                                // Default message for same-day shipping
-                                return (p?.shipsToday || "Ships Today if ordered before 16:00 ({countries}).")
-                                    .replace('{countries}', countries);
-                            })()}</span>
-                        </div>
+                                    })()}</span>
+                                </div>
+                            );
+                        })()}
                     </div>
 
                     {/* Payment Methods */}

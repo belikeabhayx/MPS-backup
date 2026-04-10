@@ -535,6 +535,7 @@
         "addToCart": "+ Add to cart",
         "buyNow": "Buy Now",
         "shippingDestination": "Benelux and most EU destinations",
+        "shipsInDays": "Back-ordered items typically ship within 2–3 business days, but may take longer. Contact us for an accurate delivery estimate",
         "shipsToday": "Ships Today if ordered before 16:00 ({countries}).",
         "shipsTomorrow": "Ships Tomorrow ({countries}).",
         "shipsMonday": "Ships Monday ({countries}).",

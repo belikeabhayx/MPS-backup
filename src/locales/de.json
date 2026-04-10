@@ -535,6 +535,7 @@
         "addToCart": "+ In den Warenkorb",
         "buyNow": "Jetzt kaufen",
         "shippingDestination": "Benelux und die meisten EU-Ziele",
+        "shipsInDays": "Artikel auf Bestellung werden in der Regel innerhalb von 2–3 Werktagen versandt, können aber länger dauern. Kontaktieren Sie uns für eine genaue Lieferschätzung",
         "shipsToday": "Wird heute versendet bei Bestellung vor 16:00 Uhr ({countries}).",
         "shipsTomorrow": "Wird morgen versendet ({countries}).",
         "shipsMonday": "Wird montags versendet ({countries}).",

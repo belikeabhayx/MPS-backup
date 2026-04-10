@@ -535,6 +535,7 @@
         "addToCart": "+ Añadir al carrito",
         "buyNow": "Comprar ahora",
         "shippingDestination": "Benelux y la mayoría de destinos de la UE",
+        "shipsInDays": "Los artículos bajo pedido suelen enviarse en un plazo de 2 a 3 días hábiles, aunque puede tardar más. Contáctenos para obtener una estimación de entrega precisa",
         "shipsToday": "Envío hoy si se ordena antes de las 16:00 ({countries}).",
         "shipsTomorrow": "Envío mañana ({countries}).",
         "shipsMonday": "Envío el lunes ({countries}).",

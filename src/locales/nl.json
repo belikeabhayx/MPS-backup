@@ -535,6 +535,7 @@
         "addToCart": "+ In winkelwagen",
         "buyNow": "Nu kopen",
         "shippingDestination": "Benelux en de meeste EU-bestemmingen",
+        "shipsInDays": "Artikelen op nabestelling worden doorgaans binnen 2–3 werkdagen verzonden, maar het kan langer duren. Neem contact met ons op voor een nauwkeurige leveringsschatting",
         "shipsToday": "Vandaag verzonden indien besteld voor 16:00 ({countries}).",
         "shipsTomorrow": "Morgen verzonden ({countries}).",
         "shipsMonday": "Maandag verzonden ({countries}).",
