@@ -49,6 +49,24 @@ interface Dictionary {
         free?: string;
         freeShipping?: string;
         spendMore?: string;
+        shipsIn7Days?: string;
+        shipsIn2to3Days?: string;
+        shipsToday?: string;
+        shipsTomorrow?: string;
+        outOfStock?: string;
+    };
+    product?: {
+        shipsWithin?: string;
+        shipsToday?: string;
+        shipsTomorrow?: string;
+        shipsInDays?: string;
+        shippingDestination?: string;
+        hour?: string;
+        hours?: string;
+        minute?: string;
+        minutes?: string;
+        and?: string;
+        outOfStock?: string;
     };
 }
 
@@ -177,6 +195,7 @@ export default function CartClient() {
     }, [items, lang])
 
     const t = dict?.cart
+    const p = dict?.product
 
     // --- Dynamic API Data ---
     const [cartToken, setCartToken] = useState<string>(() => {
@@ -208,7 +227,7 @@ export default function CartClient() {
 
     // Get shipping message based on stock status and Amsterdam time
     const getShippingMessage = useCallback((item: any) => {
-        if (!isMounted) return "Delivers in 7 days";
+        if (!isMounted) return t?.shipsIn7Days || "Delivers in 7 days";
 
         const availabilityStr: string = item.availability || '';
         const productAllowsBackorder = availabilityStr.includes('Available on backorder');
@@ -225,15 +244,16 @@ export default function CartClient() {
         if (isMixed) {
             // Show backorder message only when cart quantity exceeds the real physical stock
             if (item.quantity > (parsedPhysicalStock ?? 0)) {
-                return "Ships in 2 - 3 working days";
+                return t?.shipsIn2to3Days || "Ships in 2 - 3 working days";
             }
             // Quantity is within physical stock — fall through to today/tomorrow
         } else if (productAllowsBackorder) {
             // Pure backorder (no physical stock)
-            return "Ships in 2 - 3 working days";
+            return t?.shipsIn2to3Days || "Ships in 2 - 3 working days";
         }
 
         // Get current time in Amsterdam
+        const countries = p?.shippingDestination || "Benelux and most EU destinations";
         const now = new Date();
         const amsterdamTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" }));
         const currentHour = amsterdamTime.getHours();
@@ -243,11 +263,11 @@ export default function CartClient() {
 
         // Check if before 16:00 Amsterdam time
         if (currentTimeInMinutes < cutoffTimeInMinutes) {
-            return "Ships today";
+            return (p?.shipsToday || t?.shipsToday || "Ships today").replace('{countries}', countries);
         } else {
-            return "Ships tomorrow";
+            return (p?.shipsTomorrow || t?.shipsTomorrow || "Ships tomorrow").replace('{countries}', countries);
         }
-    }, [isMounted]);
+    }, [isMounted, t, p]);
 
     const loadApiCart = useCallback(async (tokenOverride?: string) => {
         if (items.length === 0) return;
