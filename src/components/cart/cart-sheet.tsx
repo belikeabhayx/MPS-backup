@@ -1,5 +1,47 @@
 "use client";
 
+/**
+ * Calculate hours and minutes remaining until 16:00 Amsterdam time.
+ * Every day is treated as a shipping day.
+ */
+function getHoursUntilSixteenAmsterdam() {
+    try {
+        const now = new Date();
+        const formatter = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Europe/Amsterdam',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+            hour12: false,
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+        });
+        const parts = formatter.formatToParts(now);
+        const getPart = (type: string) => parts.find(p => p.type === type)?.value || '';
+        const ams = {
+            year: parseInt(getPart('year')),
+            month: parseInt(getPart('month')) - 1,
+            day: parseInt(getPart('day')),
+            hour: parseInt(getPart('hour')),
+            minute: parseInt(getPart('minute')),
+            second: parseInt(getPart('second')),
+        };
+        const amsNow = new Date(ams.year, ams.month, ams.day, ams.hour, ams.minute, ams.second);
+        let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
+        if (ams.hour >= 16) {
+            targetDate.setDate(targetDate.getDate() + 1);
+        }
+        const diffMs = targetDate.getTime() - amsNow.getTime();
+        const totalMinutesRemaining = Math.floor(diffMs / (1000 * 60));
+        const hoursRemaining = Math.floor(totalMinutesRemaining / 60);
+        const minutesRemaining = totalMinutesRemaining % 60;
+        return { hoursRemaining, minutesRemaining, shouldShowHours: hoursRemaining > 0 || minutesRemaining > 0 };
+    } catch {
+        return { hoursRemaining: 0, minutesRemaining: 0, shouldShowHours: false };
+    }
+}
+
 import Image from "next/image";
 import Link from "next/link";
 import { Trash2, Minus, Plus, ShoppingCart, Loader2 } from "lucide-react";
@@ -55,6 +97,19 @@ interface Dictionary {
     shipsIn2to3Days?: string;
     shipsToday?: string;
     shipsTomorrow?: string;
+  };
+  product?: {
+    shipsWithin?: string;
+    shipsToday?: string;
+    shipsTomorrow?: string;
+    shipsInDays?: string;
+    shippingDestination?: string;
+    hour?: string;
+    hours?: string;
+    minute?: string;
+    minutes?: string;
+    and?: string;
+    outOfStock?: string;
   };
 }
 
@@ -324,34 +379,63 @@ export default function CartSheet() {
     (item: any) => {
       if (!isMounted) return t?.shipsIn7Days || "Delivers in 7 days";
 
-      // Check if item is on backorder
-      const isBackorder =
-        item.stockStatus === "onbackorder" ||
-        (item.availability &&
-          item.availability.toLowerCase().includes("backorder"));
+      const p = dict?.product;
+      const WC_UNLIMITED_SENTINEL = 9999;
+      const availabilityStr: string = item.availability || '';
+      const isOutOfStock =
+        item.stockStatus === 'outofstock' || availabilityStr === 'Out of Stock';
 
-      if (isBackorder) {
-        return t?.shipsIn2to3Days || "Ships in 2 - 3 working days";
+      const productAllowsBackorder = availabilityStr.includes('Available on backorder');
+
+      // Parse physical stock count from the availability string
+      // e.g. "Available on backorder | 1 in stock (can be backordered)"
+      const stockInAvailabilityStr = availabilityStr.match(/(\d+)\s+in\s+stock/i);
+      const parsedPhysicalStock = stockInAvailabilityStr ? parseInt(stockInAvailabilityStr[1], 10) : null;
+      const physicalStockCount =
+        parsedPhysicalStock != null
+          ? parsedPhysicalStock
+          : (item.stockQuantity != null &&
+             item.stockQuantity > 0 &&
+             item.stockQuantity < WC_UNLIMITED_SENTINEL
+              ? item.stockQuantity
+              : null);
+      const hasRealPhysicalStock = physicalStockCount != null && physicalStockCount > 0;
+
+      // Pure backorder: no real physical stock
+      const isBackorderOnly = productAllowsBackorder && !hasRealPhysicalStock;
+      // Mixed: has real physical stock but also allows backorder
+      const isMixed = !isOutOfStock && productAllowsBackorder && hasRealPhysicalStock;
+      // For mixed: does selected quantity exceed real stock?
+      const exceedsStock = isMixed && item.quantity > (physicalStockCount ?? 0);
+      const showBackorderMsg = isBackorderOnly || exceedsStock;
+
+      const countries = p?.shippingDestination || "Benelux and most EU destinations";
+
+      if (isOutOfStock) {
+        return p?.outOfStock || t?.outOfStock || "Out of Stock";
       }
 
-      // Get current time in Amsterdam
-      const now = new Date();
-      const amsterdamTime = new Date(
-        now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" }),
+      if (showBackorderMsg) {
+        return p?.shipsInDays || t?.shipsIn2to3Days || "Ships in 2-3 working days";
+      }
+
+      // In-stock path: direct Amsterdam hour check → before 16:00 = Ships Today, after = Ships Tomorrow
+      const amsterdamHour = parseInt(
+        new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Amsterdam', hour: 'numeric', hour12: false })
+          .format(new Date()),
+        10
       );
-      const currentHour = amsterdamTime.getHours();
-      const currentMinutes = amsterdamTime.getMinutes();
-      const currentTimeInMinutes = currentHour * 60 + currentMinutes;
-      const cutoffTimeInMinutes = 16 * 60; // 16:00 in minutes
+      const isPastCutoff = amsterdamHour >= 16;
 
-      // Check if before 16:00 Amsterdam time
-      if (currentTimeInMinutes < cutoffTimeInMinutes) {
-        return t?.shipsToday || "Ships today";
-      } else {
-        return t?.shipsTomorrow || "Ships tomorrow";
+      if (isPastCutoff) {
+        return (p?.shipsTomorrow || t?.shipsTomorrow || "Ships Tomorrow ({countries}).")
+          .replace('{countries}', countries);
       }
+
+      return (p?.shipsToday || t?.shipsToday || "Ships Today if ordered before 16:00 ({countries}).")
+        .replace('{countries}', countries);
     },
-    [isMounted, t],
+    [isMounted, t, dict],
   );
 
   const baseSubtotal = items.reduce(
