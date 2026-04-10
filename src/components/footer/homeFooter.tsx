@@ -99,7 +99,7 @@ const Footer = async ({ ctaBackground, lang }: FooterProps) => {
                         <div className="space-y-4 text-gray-300 text-sm font-satoshi">
                             <div>
                                 <p className="font-semibold text-white mb-1">{dict?.footer?.mainAddress || "Main Address:"}</p>
-                                <p>Secaster 10, 9051 VG Stiens, Friesland, Netherlands.</p>
+                                <p>Seeaster 10, 9051 VG Stiens, Friesland, Netherlands.</p>
                             </div>
                             <div>
                                 <p className="font-semibold text-white mb-1">{dict?.footer?.returnAddress || "Return Goods Address"}</p>

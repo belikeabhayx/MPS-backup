@@ -141,7 +141,7 @@ export default async function CategoryPage(
                     )}
                 </div>
 
-                <div className="bg-slate-50 mt-12 py-8">
+                <div className="mt-12 py-8">
                     <Review />
                 </div>
 
