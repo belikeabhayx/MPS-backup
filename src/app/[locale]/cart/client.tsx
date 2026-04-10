@@ -209,16 +209,30 @@ export default function CartClient() {
     // Get shipping message based on stock status and Amsterdam time
     const getShippingMessage = useCallback((item: any) => {
         if (!isMounted) return "Delivers in 7 days";
-        
-        // Check if item is on backorder
-        const isBackorder = 
-            item.stockStatus === 'onbackorder' || 
-            (item.availability && item.availability.toLowerCase().includes('backorder'));
-        
-        if (isBackorder) {
+
+        const availabilityStr: string = item.availability || '';
+        const productAllowsBackorder = availabilityStr.includes('Available on backorder');
+
+        // Mixed-stock detection: parse physical stock count from WC availability string
+        // e.g. "Available on backorder | 1 in stock (can be backordered)"
+        const stockMatch = availabilityStr.match(/(\d+)\s+in\s+stock/i);
+        const parsedPhysicalStock = stockMatch ? parseInt(stockMatch[1], 10) : null;
+        const hasRealPhysicalStock = parsedPhysicalStock != null && parsedPhysicalStock > 0;
+
+        // Mixed: backorder enabled AND real physical stock exists
+        const isMixed = productAllowsBackorder && hasRealPhysicalStock;
+
+        if (isMixed) {
+            // Show backorder message only when cart quantity exceeds the real physical stock
+            if (item.quantity > (parsedPhysicalStock ?? 0)) {
+                return "Ships in 2 - 3 working days";
+            }
+            // Quantity is within physical stock — fall through to today/tomorrow
+        } else if (productAllowsBackorder) {
+            // Pure backorder (no physical stock)
             return "Ships in 2 - 3 working days";
         }
-        
+
         // Get current time in Amsterdam
         const now = new Date();
         const amsterdamTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" }));
@@ -226,7 +240,7 @@ export default function CartClient() {
         const currentMinutes = amsterdamTime.getMinutes();
         const currentTimeInMinutes = currentHour * 60 + currentMinutes;
         const cutoffTimeInMinutes = 16 * 60; // 16:00 in minutes
-        
+
         // Check if before 16:00 Amsterdam time
         if (currentTimeInMinutes < cutoffTimeInMinutes) {
             return "Ships today";
