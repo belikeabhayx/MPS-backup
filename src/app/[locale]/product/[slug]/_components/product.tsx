@@ -57,11 +57,14 @@ function getHoursUntilSixteenAmsterdam() {
         // Default target is 16:00 today in Amsterdam
         let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
         
-        // Determine the next shipping day's 16:00 (Every day is a shipping day)
+        // Determine the next shipping day's 16:00
         const isPastCutoff = ams.hour >= 16;
+        let isShipsMonday = false;
         
-        if (isPastCutoff) {
-            // After cutoff -> next is Tomorrow 16:00
+        if ((ams.weekday === 'Friday' && isPastCutoff) || ams.weekday === 'Saturday' || ams.weekday === 'Sunday') {
+            isShipsMonday = true;
+        } else if (isPastCutoff) {
+            // After cutoff (Mon-Thu) -> next is Tomorrow 16:00
             targetDate.setDate(targetDate.getDate() + 1);
         }
         
@@ -76,14 +79,16 @@ function getHoursUntilSixteenAmsterdam() {
         return {
             hoursRemaining,
             minutesRemaining,
-            shouldShowHours: hoursRemaining > 0 || minutesRemaining > 0
+            shouldShowHours: !isShipsMonday && (hoursRemaining > 0 || minutesRemaining > 0),
+            isShipsMonday
         };
     } catch (error) {
         console.error('Error calculating Amsterdam time:', error);
         return {
             hoursRemaining: 0,
             minutesRemaining: 0,
-            shouldShowHours: false
+            shouldShowHours: false,
+            isShipsMonday: false
         };
     }
 }
@@ -402,12 +407,16 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                             }
 
                             // In-stock path: show countdown timer
-                            const { hoursRemaining, minutesRemaining, shouldShowHours } = getHoursUntilSixteenAmsterdam();
+                            const { hoursRemaining, minutesRemaining, shouldShowHours, isShipsMonday } = getHoursUntilSixteenAmsterdam();
 
                             return (
                                 <div className="flex items-start gap-2 text-xs p-3 w-full h-auto min-h-[42px] bg-white rounded-2xl text-green-600">
                                     <Truck className="w-5 h-5 shrink-0 mt-0.5" />
                                     <span className="leading-relaxed">{(() => {
+                                        if (isShipsMonday) {
+                                            return (p?.shipsMonday || "Ships Monday ({countries}).")
+                                                .replace('{countries}', countries);
+                                        }
                                         if (shouldShowHours && (hoursRemaining > 0 || minutesRemaining > 0)) {
                                             const timeParts = [];
                                             if (hoursRemaining > 0) {

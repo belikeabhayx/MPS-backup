@@ -53,12 +53,14 @@ interface Dictionary {
         shipsIn2to3Days?: string;
         shipsToday?: string;
         shipsTomorrow?: string;
+        shipsMonday?: string;
         outOfStock?: string;
     };
     product?: {
         shipsWithin?: string;
         shipsToday?: string;
         shipsTomorrow?: string;
+        shipsMonday?: string;
         shipsInDays?: string;
         shippingDestination?: string;
         hour?: string;
@@ -261,8 +263,15 @@ export default function CartClient() {
         const currentTimeInMinutes = currentHour * 60 + currentMinutes;
         const cutoffTimeInMinutes = 16 * 60; // 16:00 in minutes
 
+        const currentDayStr = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Amsterdam", weekday: "long" }).format(now);
+        const isPastCutoff = currentTimeInMinutes >= cutoffTimeInMinutes;
+
+        if ((currentDayStr === "Friday" && isPastCutoff) || currentDayStr === "Saturday" || currentDayStr === "Sunday") {
+            return (p?.shipsMonday || t?.shipsMonday || "Ships on Monday").replace('{countries}', countries);
+        }
+
         // Check if before 16:00 Amsterdam time
-        if (currentTimeInMinutes < cutoffTimeInMinutes) {
+        if (!isPastCutoff) {
             return (p?.shipsToday || t?.shipsToday || "Ships today").replace('{countries}', countries);
         } else {
             return (p?.shipsTomorrow || t?.shipsTomorrow || "Ships tomorrow").replace('{countries}', countries);

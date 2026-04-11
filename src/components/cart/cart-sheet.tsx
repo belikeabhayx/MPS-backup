@@ -97,11 +97,13 @@ interface Dictionary {
     shipsIn2to3Days?: string;
     shipsToday?: string;
     shipsTomorrow?: string;
+    shipsMonday?: string;
   };
   product?: {
     shipsWithin?: string;
     shipsToday?: string;
     shipsTomorrow?: string;
+    shipsMonday?: string;
     shipsInDays?: string;
     shippingDestination?: string;
     hour?: string;
@@ -420,12 +422,19 @@ export default function CartSheet() {
       }
 
       // In-stock path: direct Amsterdam hour check → before 16:00 = Ships Today, after = Ships Tomorrow
-      const amsterdamHour = parseInt(
-        new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Amsterdam', hour: 'numeric', hour12: false })
-          .format(new Date()),
-        10
-      );
-      const isPastCutoff = amsterdamHour >= 16;
+      const now = new Date();
+      const amsterdamTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" }));
+      const currentHour = amsterdamTime.getHours();
+      const currentMinutes = amsterdamTime.getMinutes();
+      const currentTimeInMinutes = currentHour * 60 + currentMinutes;
+      const cutoffTimeInMinutes = 16 * 60; // 16:00 in minutes
+
+      const currentDayStr = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Amsterdam", weekday: "long" }).format(now);
+      const isPastCutoff = currentTimeInMinutes >= cutoffTimeInMinutes;
+
+      if ((currentDayStr === "Friday" && isPastCutoff) || currentDayStr === "Saturday" || currentDayStr === "Sunday") {
+        return (p?.shipsMonday || t?.shipsMonday || "Ships on Monday").replace('{countries}', countries);
+      }
 
       if (isPastCutoff) {
         return (p?.shipsTomorrow || t?.shipsTomorrow || "Ships Tomorrow ({countries}).")
