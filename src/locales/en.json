@@ -225,6 +225,7 @@
         "allProducts": "All Products",
         "defaultDescription": "Browse our comprehensive collection of marine parts and accessories.",
         "categoryDescription": "Browse our selection of {{category}}.",
+        "itemsAvailable": "{count} items available in this category.",
         "sort": {
             "sortBy": "Sort by",
             "default": "Default",
@@ -244,6 +245,10 @@
             "new": "New",
             "used": "Used"
         }
+    },
+    "categoryPage": {
+        "title": "Popular Categories",
+        "description": "Oil filters for Volvo Penta, Yanmar, Vetus, Nanni and other marine diesel engines. Use the filters to quickly find the correct filter for your engine and keep your oil system in top condition."
     },
     "account": {
         "sidebar": {

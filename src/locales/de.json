@@ -225,6 +225,7 @@
         "allProducts": "Alle Produkte",
         "defaultDescription": "Durchsuchen Sie unsere umfassende Sammlung von Schiffsteilen und Zubehör.",
         "categoryDescription": "Durchsuchen Sie unsere Auswahl an {{category}}.",
+        "itemsAvailable": "{count} Artikel in dieser Kategorie verfügbar.",
         "sort": {
             "sortBy": "Sortieren nach",
             "default": "Standard",
@@ -244,6 +245,10 @@
             "new": "Neu",
             "used": "Gebraucht"
         }
+    },
+    "categoryPage": {
+        "title": "Beliebte Kategorien",
+        "description": "Ölfilter für Volvo Penta, Yanmar, Vetus, Nanni und andere Schiffsdieselmotoren. Nutzen Sie die Filter, um schnell den passenden Filter für Ihren Motor zu finden und Ihr Ölsystem in bestem Zustand zu halten."
     },
     "account": {
         "sidebar": {

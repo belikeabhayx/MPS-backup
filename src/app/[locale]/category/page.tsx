@@ -68,13 +68,12 @@ export default async function CategoryPage(
             <main className="grow bg-white">
                 <div className="container mx-auto px-4 max-w-7xl py-8 md:py-12">
                     <h1 className="text-3xl md:text-5xl font-serif text-[#1e2548] mb-4">
-                        {dict?.home?.popular || "Categories"}
+                        {dict?.categoryPage?.title || dict?.home?.popular || "Categories"}
                     </h1>
 
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
                         <p className="text-slate-500 max-w-2xl font-satoshi text-base">
-                            Oil filters for Volvo Penta, Yanmar, Vetus, Nanni and other marine diesel engines.
-                            Use the filters to quickly find the correct filter for your engine and keep your oil system in top condition.
+                            {dict?.categoryPage?.description}
                         </p>
                         <div className="shrink-0">
                             <SortDropdown dict={dict} />
@@ -102,7 +101,7 @@ export default async function CategoryPage(
                                             <div 
                                                 className="text-slate-500 text-[9.64px] md:text-sm mb-3 md:mb-4 font-satoshi line-clamp-2 md:line-clamp-3"
                                             >
-                                                {category.description ? category.description.replace(/<[^>]*>?/gm, ' ').trim() : `${category.count} items available in this category.`}
+                                                {category.description ? category.description.replace(/<[^>]*>?/gm, ' ').trim() : (dict?.productListing?.itemsAvailable?.replace('{count}', category.count.toString()) || `${category.count} items available in this category.`)}
                                             </div>
                                             <div className="inline-flex items-center text-[#3b4b8c] font-medium text-[10px] md:text-sm group-hover:underline group-hover:gap-2 transition-all">
                                                 {dict?.common?.shopNow || "Shop Now"} <ArrowRight className="ml-1 w-3 h-3 md:w-4 md:h-4" />

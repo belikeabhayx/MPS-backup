@@ -225,6 +225,7 @@
         "allProducts": "Alle producten",
         "defaultDescription": "Blader door onze uitgebreide collectie onderdelen en accessoires voor de scheepvaart.",
         "categoryDescription": "Blader door onze selectie van {{category}}.",
+        "itemsAvailable": "{count} artikelen beschikbaar in deze categorie.",
         "sort": {
             "sortBy": "Sorteer op",
             "default": "Standaard",
@@ -244,6 +245,10 @@
             "new": "Nieuw",
             "used": "Gebruikt"
         }
+    },
+    "categoryPage": {
+        "title": "Populaire Categorieën",
+        "description": "Oliefilters voor Volvo Penta, Yanmar, Vetus, Nanni en andere scheepsdieselmotoren. Gebruik de filters om snel het juiste filter voor uw motor te vinden en houd uw oliesysteem in topconditie."
     },
     "account": {
         "sidebar": {

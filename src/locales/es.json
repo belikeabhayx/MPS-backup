@@ -225,6 +225,7 @@
         "allProducts": "Todos los productos",
         "defaultDescription": "Explore nuestra amplia colección de piezas y accesorios marinos.",
         "categoryDescription": "Explore nuestra selección de {{category}}.",
+        "itemsAvailable": "{count} artículos disponibles en esta categoría.",
         "sort": {
             "sortBy": "Ordenar por",
             "default": "Por defecto",
@@ -244,6 +245,10 @@
             "new": "Nuevo",
             "used": "Usado"
         }
+    },
+    "categoryPage": {
+        "title": "Categorías populares",
+        "description": "Filtros de aceite para Volvo Penta, Yanmar, Vetus, Nanni y otros motores diésel marinos. Utilice los filtros para encontrar rápidamente el filtro correcto para su motor y mantener su sistema de aceite en óptimas condiciones."
     },
     "account": {
         "sidebar": {
