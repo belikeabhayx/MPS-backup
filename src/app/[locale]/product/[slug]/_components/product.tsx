@@ -24,7 +24,7 @@ import { SanitizedHTML } from "@/components/common/SanitizedHTML";
 function getHoursUntilSixteenAmsterdam() {
     try {
         const now = new Date();
-        
+
         // Use Intl to get Amsterdam time parts robustly
         const formatter = new Intl.DateTimeFormat('en-US', {
             timeZone: 'Europe/Amsterdam',
@@ -37,10 +37,10 @@ function getHoursUntilSixteenAmsterdam() {
             day: 'numeric',
             weekday: 'long'
         });
-        
+
         const parts = formatter.formatToParts(now);
         const getPart = (type: string) => parts.find(p => p.type === type)?.value || '';
-        
+
         const ams = {
             weekday: getPart('weekday'),
             year: parseInt(getPart('year')),
@@ -50,24 +50,24 @@ function getHoursUntilSixteenAmsterdam() {
             minute: parseInt(getPart('minute')),
             second: parseInt(getPart('second'))
         };
-        
+
         // This is Amsterdam's current date/time mapped to an object we can compare or modify
         const amsNow = new Date(ams.year, ams.month, ams.day, ams.hour, ams.minute, ams.second);
-        
+
         // Default target is 16:00 today in Amsterdam
         let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
-        
+
         // Determine the next shipping day's 16:00
         const isPastCutoff = ams.hour >= 16;
         let isShipsMonday = false;
-        
+
         if ((ams.weekday === 'Friday' && isPastCutoff) || ams.weekday === 'Saturday' || ams.weekday === 'Sunday') {
             isShipsMonday = true;
         } else if (isPastCutoff) {
             // After cutoff (Mon-Thu) -> next is Tomorrow 16:00
             targetDate.setDate(targetDate.getDate() + 1);
         }
-        
+
         // Calculate difference in milliseconds
         // Since both dates use the same local clock reference (amsNow and targetDate), 
         // their difference correctly represents the real hour difference.
@@ -75,7 +75,7 @@ function getHoursUntilSixteenAmsterdam() {
         const totalMinutesRemaining = Math.floor(diffMs / (1000 * 60));
         const hoursRemaining = Math.floor(totalMinutesRemaining / 60);
         const minutesRemaining = totalMinutesRemaining % 60;
-        
+
         return {
             hoursRemaining,
             minutesRemaining,
@@ -133,8 +133,8 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
         parsedPhysicalStock != null
             ? parsedPhysicalStock
             : (product.stockQuantity != null &&
-               product.stockQuantity > 0 &&
-               product.stockQuantity < WC_UNLIMITED_SENTINEL
+                product.stockQuantity > 0 &&
+                product.stockQuantity < WC_UNLIMITED_SENTINEL
                 ? product.stockQuantity
                 : null);
 
@@ -166,7 +166,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
         if (availability.startsWith('Available on backorder | ')) {
             return `${p?.availableOnBackorder || 'Available on backorder'} | ${availability.split(' | ')[1]}`;
         }
-        return availability; 
+        return availability;
     };
 
     const isOutOfStock = product.stockStatus === 'outofstock' || product.availability === 'Out of Stock';
@@ -234,7 +234,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                     </div>
 
                     {/* Title */}
-                    <SanitizedHTML 
+                    <SanitizedHTML
                         tag="h1"
                         className="text-2xl md:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold text-gray-900 leading-tight"
                         content={product.title}
@@ -242,10 +242,11 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
                     {/* Description */}
                     <div className="text-gray-600 leading-6 text-md">
-                        <SanitizedHTML 
+                        <div
                             className="mb-3 font-satoshi line-clamp-3"
-                            content={product.description || ''}
-                        />
+                        >
+                            {product.description ? product.description.replace(/<[^>]*>?/gm, ' ').trim() : ''}
+                        </div>
                         <a href="#overview-description" className="text-xs font-bold text-black underline hover:text-blue-900 transition-colors uppercase tracking-wide">
                             {p?.knowMore || 'Know more'}
                         </a>
@@ -266,7 +267,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                     {/* Stock Status */}
                     <div className="flex items-center gap-2 text-sm">
                         <div className={`w-3 h-3 rounded-full ${isOutOfStock ? 'bg-red-500' : 'bg-green-500'}`}></div>
-                        <SanitizedHTML 
+                        <SanitizedHTML
                             tag="span"
                             className={`${isOutOfStock ? 'text-red-600' : 'text-green-600'} font-medium`}
                             content={getAvailabilityText(product.availability)}

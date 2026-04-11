@@ -23,13 +23,48 @@ export default function Overview({ product, dict }: OverviewProps) {
     const p = dict?.product;
 
     useEffect(() => {
-        if (window.location.hash === "#overview-description") {
+        let timeoutId: NodeJS.Timeout;
+
+        const handleTrigger = () => {
             const el = document.getElementById("overview-description");
-            el?.scrollIntoView({ behavior: "smooth" });
-            // Wait for the scroll to finish before switching the tab
-            const timer = setTimeout(() => setActiveTab("Description"), 700);
-            return () => clearTimeout(timer);
-        }
+            if (el) {
+                el.scrollIntoView({ behavior: "smooth" });
+                // Clear existing timeout if any
+                if (timeoutId) clearTimeout(timeoutId);
+                // Wait for the scroll to finish before switching the tab
+                timeoutId = setTimeout(() => setActiveTab("Description"), 700);
+            }
+        };
+
+        const handleHashChange = () => {
+            if (window.location.hash === "#overview-description") {
+                handleTrigger();
+            }
+        };
+
+        const handleGlobalClick = (e: MouseEvent) => {
+            const target = e.target as HTMLElement;
+            const anchor = target.closest("a");
+            if (anchor && anchor.getAttribute("href") === "#overview-description") {
+                // If it's already the current hash, the hashchange event won't fire,
+                // so we manually trigger the tab switch.
+                handleTrigger();
+            }
+        };
+
+        // Check on initial load
+        handleHashChange();
+
+        // Listen for hash changes
+        window.addEventListener("hashchange", handleHashChange);
+        // Listen for clicks to handle repeated clicks on the same hash
+        window.addEventListener("click", handleGlobalClick);
+
+        return () => {
+            window.removeEventListener("hashchange", handleHashChange);
+            window.removeEventListener("click", handleGlobalClick);
+            if (timeoutId) clearTimeout(timeoutId);
+        };
     }, []);
 
     const isEngineAttr = (attr: { name: string; taxonomy?: string }) => {
