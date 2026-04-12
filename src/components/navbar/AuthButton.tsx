@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth, logout } from "@/lib/auth-client";
 import { User, LogOut, ChevronDown, LayoutDashboard, Package, MapPin, Settings } from "lucide-react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface Dictionary {
@@ -24,6 +24,7 @@ export default function AuthButton() {
     const [open, setOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const params = useParams();
+    const pathname = usePathname();
     const lang = (params?.locale as string) || 'en';
     const [dict, setDict] = useState<Dictionary>({});
 
@@ -55,7 +56,7 @@ export default function AuthButton() {
 
     if (!user) {
         return (
-            <Link href="/login" className="hover:text-blue-600" aria-label="Sign in">
+            <Link href={`/${lang}/login?callbackUrl=${encodeURIComponent(pathname)}`} className="hover:text-blue-600" aria-label="Sign in">
                 <User className="h-5 w-5" />
             </Link>
         );

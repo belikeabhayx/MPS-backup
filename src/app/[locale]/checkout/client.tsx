@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useTransition, useCallback, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, usePathname } from "next/navigation";
 import { Loader2, ShoppingBag, ShoppingCart, Trash2, Minus, Plus, AlertCircle } from "lucide-react";
 import { useCartStore } from "@/store/useCartStore";
 import { placeOrder, fetchCurrentCustomer, fetchLiveCartAction } from "@/lib/actions";
@@ -184,7 +184,8 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
     const { items, updateQuantity, removeFromCart, clearCart } = useCartStore();
     const router = useRouter();
     const params = useParams();
-    const lang = (params?.locale as string) || 'en';
+    const pathname = usePathname();
+    const lang = (params?.locale as string) || "en";
     const [dict, setDict] = useState<Dictionary>({});
     const [isMounted, setIsMounted] = useState(false);
     const [isPending, startTransition] = useTransition();
@@ -529,7 +530,7 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
                 {!isLoggedIn && (
                     <p className="text-center text-slate-600 text-sm mb-8">
                         {t?.haveAccount || "Do you have an account?"}{" "}
-                        <Link href="/login" className="text-[#2e3b84] font-semibold underline underline-offset-2 hover:text-[#232d66]">
+                        <Link href={`/${lang}/login?callbackUrl=${encodeURIComponent(pathname)}`} className="text-[#2e3b84] font-semibold underline underline-offset-2 hover:text-[#232d66]">
                             {t?.loginHere || "Login here"}
                         </Link>{" "}
                         {t?.orGuest || "or Continue as guest"}

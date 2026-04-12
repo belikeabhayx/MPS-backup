@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,8 @@ export default function LoginPage() {
 
     const t = dict?.auth;
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get("callbackUrl") || `/${lang}`;
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -55,7 +57,7 @@ export default function LoginPage() {
             return;
         }
 
-        router.push("/");
+        router.push(callbackUrl);
         router.refresh();
     }
 
@@ -143,7 +145,7 @@ export default function LoginPage() {
 
                         <div className="flex justify-end">
                             <Link
-                                href={`/${lang}/my-account/lost-password`}
+                                href={`/${lang}/my-account/lost-password?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                                 className="text-sm font-medium text-primary hover:underline underline-offset-4"
                             >
                                 {t?.forgotPassword || "Forgot password?"}
@@ -170,7 +172,7 @@ export default function LoginPage() {
                     <div className="text-center text-sm">
                         {t?.noAccount || "Don't have an account?"}{" "}
                         <Link
-                            href="/signup"
+                            href={`/${lang}/signup?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                             className="font-medium text-[#2a3b8f] hover:underline underline-offset-4"
                         >
                             {t?.signupNow || "Signup now"}

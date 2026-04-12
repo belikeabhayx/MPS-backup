@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useRouter, useParams, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,8 @@ export default function SignupPage() {
 
     const t = dict?.auth;
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get("callbackUrl") || `/${lang}`;
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [username, setUsername] = useState("");
@@ -68,7 +70,7 @@ export default function SignupPage() {
         }
 
         // Redirect to home on success (auto-login handled by API)
-        router.push("/");
+        router.push(callbackUrl);
         router.refresh();
     }
 
@@ -215,7 +217,7 @@ export default function SignupPage() {
                     <div className="text-center text-sm">
                         {t?.alreadyHaveAccount || "Already have an account?"}{" "}
                         <Link
-                            href="/login"
+                            href={`/${lang}/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                             className="font-medium text-[#2a3b8f] hover:underline underline-offset-4"
                         >
                             {t?.login || "Login"}

@@ -35,6 +35,8 @@ interface Dictionary {
 
 function LostPasswordForm({ dict, lang }: { dict: Dictionary, lang: string }) {
     const t = dict?.lostPassword;
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get("callbackUrl") || `/${lang}`;
     const [userLogin, setUserLogin] = useState("");
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
@@ -75,7 +77,7 @@ function LostPasswordForm({ dict, lang }: { dict: Dictionary, lang: string }) {
                     className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
                     asChild
                 >
-                    <Link href={`/${lang}/login`}>
+                    <Link href={`/${lang}/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}>
                         {t?.backToLogin || "Back to Login"}
                     </Link>
                 </Button>
@@ -136,7 +138,7 @@ function LostPasswordForm({ dict, lang }: { dict: Dictionary, lang: string }) {
 
                 <div className="flex justify-center mt-4">
                     <Link
-                        href={`/${lang}/login`}
+                        href={`/${lang}/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                         className="text-sm font-medium text-primary hover:underline flex items-center gap-2"
                     >
                         <ArrowLeft className="h-4 w-4" />
@@ -151,6 +153,8 @@ function LostPasswordForm({ dict, lang }: { dict: Dictionary, lang: string }) {
 
 function ResetPasswordForm({ dict, lang, resetKey, login }: { dict: Dictionary, lang: string, resetKey: string, login: string }) {
     const t = dict?.resetPassword;
+    const searchParams = useSearchParams();
+    const callbackUrl = searchParams.get("callbackUrl") || `/${lang}`;
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState("");
@@ -198,7 +202,7 @@ function ResetPasswordForm({ dict, lang, resetKey, login }: { dict: Dictionary, 
                     className="w-full h-12 text-base bg-[#2a3b8f] hover:bg-[#2a3b8f]/90"
                     asChild
                 >
-                    <Link href={`/${lang}/login`}>
+                    <Link href={`/${lang}/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}>
                         {t?.backToLogin || "Back to Login"}
                     </Link>
                 </Button>
@@ -268,7 +272,7 @@ function ResetPasswordForm({ dict, lang, resetKey, login }: { dict: Dictionary, 
 
                 <div className="flex justify-center mt-4">
                     <Link
-                        href={`/${lang}/login`}
+                        href={`/${lang}/login?callbackUrl=${encodeURIComponent(callbackUrl)}`}
                         className="text-sm font-medium text-primary hover:underline flex items-center gap-2"
                     >
                         <ArrowLeft className="h-4 w-4" />
