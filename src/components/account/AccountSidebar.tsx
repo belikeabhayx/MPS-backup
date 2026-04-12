@@ -6,6 +6,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { logout } from "@/lib/auth-client";
 
 interface Dictionary {
     account?: {
@@ -55,7 +56,10 @@ const AccountSidebar = () => {
         // },
         {
             name: t?.logout || "Log-out",
-            href: "/logout",
+            onClick: async () => {
+                await logout();
+                window.location.href = "/";
+            },
             iconSrc: "/admin/Rectangle.png",
         },
     ];
@@ -67,18 +71,10 @@ const AccountSidebar = () => {
             </div>
             <nav className="flex flex-col">
                 {sidebarItems.map((item) => {
-                    const isActive = pathname === item.href;
-                    return (
-                        <Link
-                            key={item.name}
-                            href={item.href}
-                            className={cn(
-                                "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors hover:bg-muted/50",
-                                isActive
-                                    ? "bg-muted text-black border-l-4 border-primary"
-                                    : "text-muted-foreground border-l-4 border-transparent"
-                            )}
-                        >
+                    const isActive = "href" in item && pathname === item.href;
+
+                    const content = (
+                        <>
                             <div className="relative h-5 w-5">
                                 <Image
                                     src={item.iconSrc}
@@ -88,7 +84,36 @@ const AccountSidebar = () => {
                                 />
                             </div>
                             {item.name}
-                        </Link>
+                        </>
+                    );
+
+                    const className = cn(
+                        "flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors hover:bg-muted/50 w-full text-left",
+                        isActive
+                            ? "bg-muted text-black border-l-4 border-primary"
+                            : "text-muted-foreground border-l-4 border-transparent"
+                    );
+
+                    if ("href" in item) {
+                        return (
+                            <Link
+                                key={item.name}
+                                href={item.href}
+                                className={className}
+                            >
+                                {content}
+                            </Link>
+                        );
+                    }
+
+                    return (
+                        <button
+                            key={item.name}
+                            onClick={item.onClick}
+                            className={className}
+                        >
+                            {content}
+                        </button>
                     );
                 })}
             </nav>
