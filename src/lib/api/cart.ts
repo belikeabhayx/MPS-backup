@@ -2,7 +2,7 @@ import { CartItem } from "@/store/useCartStore";
 import { resolveLanguage } from "./language";
 
 // ✅ No NEXT_PUBLIC_ — this runs server-side only (API routes / Server Actions)
-const WP_URL = process.env.WOOCOMMERCE_URL || "https://mps.digital-monkey.in";
+const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || "";
 
 /*
  * Note: The Store API `/wc/store/v1/cart` uses user sessions, not basic auth.

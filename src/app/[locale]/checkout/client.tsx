@@ -506,7 +506,7 @@ export default function CheckoutClient({ countries }: { countries: WcCountry[] }
                         window.location.href = result.paymentUrl;
                     } else if (result.orderKey) {
                         // Fallback: construct from env var if WC didn't return payment_url
-                        const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL ?? 'https://mps.digital-monkey.in';
+                        const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || '';
                         window.location.href = `${WP_URL}/checkout/order-pay/${result.orderId}/?pay_for_order=true&key=${result.orderKey}`;
                     }
                 } else {

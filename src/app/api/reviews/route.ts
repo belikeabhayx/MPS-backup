@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthSession } from '@/lib/auth';
 
-const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+const WP_URL = process.env.NEXT_PUBLIC_WOOCOMMERCE_URL;
 
 // Simple in-memory rate limiting (Note: clears on server restart/redeploy)
 const ipCache = new Map<string, number>();

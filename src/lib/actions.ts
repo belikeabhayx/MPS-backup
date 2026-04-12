@@ -13,7 +13,7 @@ import { resolveLanguage } from "./api/language";
 import { getAuthHeaders, getWooCommerceUrl } from "./api/auth";
 import { CartItem } from "@/store/useCartStore";
 import { formatPostcode } from "./utils";
-const WP_API_URL = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
+const WP_API_URL = `${process.env.NEXT_PUBLIC_WOOCOMMERCE_URL}/wp-json/wp/v2/posts`;
 
 // ─── Payment Method Titles ────────────────────────────────────────────────────
 

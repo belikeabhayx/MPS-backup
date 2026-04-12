@@ -27,7 +27,7 @@ export function getAuthHeaders(): Record<string, string> {
  * Get WooCommerce API URL from environment or fallback
  */
 export function getWooCommerceUrl(): string {
-    return process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || 'https://mps.digital-monkey.in';
+    return process.env.NEXT_PUBLIC_WOOCOMMERCE_URL || '';
 }
 
 /**

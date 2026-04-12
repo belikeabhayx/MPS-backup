@@ -127,8 +127,12 @@ export default async function RootLayout(
         {/* Preconnect to external domains for faster resource loading */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://mps.digital-monkey.in" />
-        <link rel="dns-prefetch" href="https://mps.digital-monkey.in" />
+        {process.env.NEXT_PUBLIC_WOOCOMMERCE_URL && (
+          <>
+            <link rel="preconnect" href={process.env.NEXT_PUBLIC_WOOCOMMERCE_URL} />
+            <link rel="dns-prefetch" href={process.env.NEXT_PUBLIC_WOOCOMMERCE_URL} />
+          </>
+        )}
       </head>
       <body
         className={`${inter.variable} ${notoSerif.variable} ${satoshi.variable} antialiased`}

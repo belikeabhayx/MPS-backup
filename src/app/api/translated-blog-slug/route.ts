@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-const WP_POSTS_API = 'https://mps.digital-monkey.in/wp-json/wp/v2/posts';
+const WP_POSTS_API = `${process.env.NEXT_PUBLIC_WOOCOMMERCE_URL}/wp-json/wp/v2/posts`;
 
 /**
  * GET /api/translated-blog-slug?slug=volvo-penta-d2-series-maintenance&lang=de&fromLang=en
