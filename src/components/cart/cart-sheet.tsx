@@ -4,55 +4,6 @@
  * Calculate hours and minutes remaining until 16:00 Amsterdam time.
  * Every day is treated as a shipping day.
  */
-function getHoursUntilSixteenAmsterdam() {
-  try {
-    const now = new Date();
-    const formatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: "Europe/Amsterdam",
-      hour: "numeric",
-      minute: "numeric",
-      second: "numeric",
-      hour12: false,
-      year: "numeric",
-      month: "numeric",
-      day: "numeric",
-    });
-    const parts = formatter.formatToParts(now);
-    const getPart = (type: string) =>
-      parts.find((p) => p.type === type)?.value || "";
-    const ams = {
-      year: parseInt(getPart("year")),
-      month: parseInt(getPart("month")) - 1,
-      day: parseInt(getPart("day")),
-      hour: parseInt(getPart("hour")),
-      minute: parseInt(getPart("minute")),
-      second: parseInt(getPart("second")),
-    };
-    const amsNow = new Date(
-      ams.year,
-      ams.month,
-      ams.day,
-      ams.hour,
-      ams.minute,
-      ams.second
-    );
-    let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
-    if (ams.hour >= 16) {
-      targetDate.setDate(targetDate.getDate() + 1);
-    }
-    const diffMs = targetDate.getTime() - amsNow.getTime();
-    const totalMinutesRemaining = Math.floor(diffMs / (1000 * 60));
-    const hoursRemaining = Math.floor(totalMinutesRemaining / 60);
-    const minutesRemaining = totalMinutesRemaining % 60;
-    return {
-      hoursRemaining,
-      minutesRemaining,
-      shouldShowHours: hoursRemaining > 0 || minutesRemaining > 0,
-    };
-  } catch {
-    return { hoursRemaining: 0, minutesRemaining: 0, shouldShowHours: false };
-  }
-}
 
 // ─── Option B: Default shipping address ───────────────────────────────────────
 //
@@ -97,6 +48,7 @@ import {
   fetchProductsAction,
   fetchFreeShippingThreshold,
 } from "@/lib/actions";
+import { translateProductHref } from "@/lib/i18n-utils";
 
 interface Dictionary {
   cart?: {
@@ -195,8 +147,8 @@ export default function CartSheet() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
   const [upsellProducts, setUpsellProducts] = useState<Product[]>([]);
-  const [localizedTitles, setLocalizedTitles] = useState<
-    Record<string, string>
+  const [translatedProducts, setTranslatedProducts] = useState<
+    Record<string, { slug: string; title: string | null }>
   >({});
   const lastUpsellLang = useRef<string>("");
 
@@ -347,35 +299,39 @@ export default function CartSheet() {
     }
   }, [lang, isOpen, upsellProducts.length]);
 
-  // Fetch localized product titles
+  // Fetch localized product info
   useEffect(() => {
     if (!items.length) {
-      setLocalizedTitles({});
+      setTranslatedProducts({});
       return;
     }
-    Promise.all(
-      items.map(async (item) => {
-        try {
-          const res = await fetch(
-            `/api/translated-product-slug?slug=${encodeURIComponent(item.slug)}&lang=${lang}`
-          );
-          if (res.ok) {
-            const data: { slug?: string; title?: string | null } =
-              await res.json();
-            if (data.title) return [item.id, data.title] as [string, string];
+    const fetchTranslations = async () => {
+      const newCache: Record<string, { slug: string; title: string | null }> =
+        {};
+      await Promise.all(
+        items.map(async (item) => {
+          try {
+            const res = await fetch(
+              `/api/translated-product-slug?slug=${encodeURIComponent(item.slug)}&lang=${lang}`
+            );
+            if (res.ok) {
+              const data: { slug?: string; title?: string | null } =
+                await res.json();
+              newCache[item.id] = {
+                slug: data.slug || item.slug,
+                title: data.title || item.title,
+              };
+            } else {
+              newCache[item.id] = { slug: item.slug, title: item.title };
+            }
+          } catch {
+            newCache[item.id] = { slug: item.slug, title: item.title };
           }
-        } catch {
-          // silently fall back to stored title
-        }
-        return [item.id, item.title] as [string, string];
-      })
-    ).then((entries) => {
-      const map: Record<string, string> = {};
-      for (const [id, title] of entries) {
-        if (title) map[id] = title;
-      }
-      setLocalizedTitles(map);
-    });
+        })
+      );
+      setTranslatedProducts(newCache);
+    };
+    fetchTranslations();
   }, [lang, items]);
 
   const handleApplyCoupon = async () => {
@@ -638,11 +594,19 @@ export default function CartSheet() {
 
                     <div className="flex-1 pr-6">
                       <div className="mb-1">
-                        <SanitizedHTML
-                          tag="h4"
-                          className="font-serif text-[15px] text-slate-900 leading-tight mb-1"
-                          content={localizedTitles[item.id] || item.title}
-                        />
+                        <Link
+                          href={translateProductHref(
+                            `/product/${translatedProducts[item.id]?.slug || item.slug}`,
+                            lang
+                          )}
+                          className="hover:text-[#313f8c] transition-colors"
+                        >
+                          <SanitizedHTML
+                            tag="h4"
+                            className="font-serif text-[15px] text-slate-900 leading-tight mb-1"
+                            content={translatedProducts[item.id]?.title || item.title}
+                          />
+                        </Link>
                         <div className="text-lg font-medium text-slate-700">
                           €{item.price.toFixed(2)}
                         </div>
@@ -764,9 +728,18 @@ export default function CartSheet() {
                         </div>
                       </div>
                       <div>
-                        <p className="text-[11px] leading-[1.3] text-slate-800 font-medium line-clamp-2">
-                          {localizedTitles[String(product.id)] || product.title}
-                        </p>
+                        <Link
+                          href={translateProductHref(
+                            `/product/${product.slug}`,
+                            lang
+                          )}
+                          className="hover:text-[#313f8c] transition-colors"
+                        >
+                          <p className="text-[11px] leading-[1.3] text-slate-800 font-medium line-clamp-2">
+                            {translatedProducts[String(product.id)]?.title ||
+                              product.title}
+                          </p>
+                        </Link>
                       </div>
                     </div>
                   ))}
