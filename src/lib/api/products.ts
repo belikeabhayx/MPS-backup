@@ -527,7 +527,10 @@ const fetchCategoryProductsMinimalRaw = unstable_cache(
                 headers: { Authorization: authHeader },
                 next: { revalidate: 3600 },
             });
-            if (!firstRes.ok) return [];
+            if (!firstRes.ok) {
+                console.error(`[fetchCategoryProductsMinimalRaw] API error: ${firstRes.status} ${firstRes.statusText}`);
+                throw new Error(`API error: ${firstRes.status}`);
+            }
 
             const apiTotal = parseInt(firstRes.headers.get('X-WP-Total') || '0', 10);
             const firstBatch: WcV3Product[] = await firstRes.json();
@@ -541,7 +544,13 @@ const fetchCategoryProductsMinimalRaw = unstable_cache(
                     fetch(`${WC_API_BASE}/products?${params.toString()}`, {
                         headers: { Authorization: authHeader },
                         next: { revalidate: 3600 },
-                    }).then(r => r.ok ? r.json() as Promise<WcV3Product[]> : Promise.resolve([] as WcV3Product[]))
+                    }).then(r => {
+                        if (!r.ok) {
+                            console.warn(`[fetchCategoryProductsMinimalRaw] Batch fetch error: ${r.status}`);
+                            return [] as WcV3Product[];
+                        }
+                        return r.json() as Promise<WcV3Product[]>;
+                    })
                 );
             }
 

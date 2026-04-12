@@ -6,23 +6,26 @@ import { fetchCategoryAttributeCounts, fetchCollectionData, AppliedSidebarFilter
 import { SidebarSkeleton } from './CategoryPageSkeletons';
 
 export const getSidebarData = cache(async (categoryId: number | undefined, lang: string, enCategoryIdProp?: number, appliedFilters?: AppliedSidebarFilters) => {
-    let categories: any[];
-    let categoryData: { attributes: Record<string, any[]>; brands: any[]; categories?: Record<number, number> };
-    let subcategories: any[];
-    let priceRange: { minPrice: number; maxPrice: number };
+    let categories: any[] = [];
+    let categoryData: { attributes: Record<string, any[]>; brands: any[]; categories?: Record<number, number> } = { attributes: {}, brands: [], categories: {} };
+    let subcategories: any[] = [];
+    let priceRange: { minPrice: number; maxPrice: number } = { minPrice: 0, maxPrice: 2000 };
 
     try {
-        const results = await Promise.all([
+        const results = await Promise.allSettled([
             fetchCategories(lang),
             fetchCategoryAttributeCounts(categoryId, lang, appliedFilters),
             categoryId ? fetchSubCategories(categoryId, lang) : Promise.resolve([]),
         ]);
-        categories = results[0] as any[];
-        categoryData = results[1] as { attributes: Record<string, any[]>; brands: any[]; categories?: Record<number, number> };
-        subcategories = results[2] as any[];
+        
+        categories = results[0].status === 'fulfilled' ? results[0].value as any[] : [];
+        categoryData = results[1].status === 'fulfilled' ? results[1].value as any : { attributes: {}, brands: [], categories: {} };
+        subcategories = results[2].status === 'fulfilled' ? results[2].value as any[] : [];
 
         const validCounts = categoryData.categories;
-        if (validCounts) {
+        const hasValidCounts = validCounts && Object.keys(validCounts).length > 0;
+
+        if (hasValidCounts) {
             subcategories = subcategories
                 .filter(c => validCounts[c.id] && validCounts[c.id] > 0)
                 .map(c => ({ ...c, count: validCounts[c.id] }));
@@ -30,6 +33,12 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
             categories = categories
                 .filter(c => validCounts[c.id] && validCounts[c.id] > 0)
                 .map(c => ({ ...c, count: validCounts[c.id] }));
+        } else {
+            // If we have no counts, we still want to show the category structure 
+            // but without counts. This avoids the "vanishing sidebar" issue.
+            subcategories = subcategories.map(c => ({ ...c, count: 0 }));
+            // Only show top-level categories if we have no counts, to avoid a massive list
+            categories = categories.filter(c => c.parent === 0).map(c => ({ ...c, count: 0 }));
         }
 
         // Find English category ID to fix WooCommerce WPML orderby=price bug
@@ -42,11 +51,9 @@ export const getSidebarData = cache(async (categoryId: number | undefined, lang:
         }
 
         priceRange = await fetchCollectionData(enCategoryId, 'en');
-    } catch {
-        categories = [];
-        categoryData = { attributes: {}, brands: [], categories: {} };
-        subcategories = [];
-        priceRange = { minPrice: 0, maxPrice: 2000 };
+    } catch (error) {
+        console.error('Error in getSidebarData:', error);
+        // Fallback already initialized in the beginning of function
     }
 
     const conditionTerms = categoryData?.attributes?.['pa_condition'] || [];
@@ -76,4 +83,3 @@ async function MobileSidebarContent({ categoryId, lang, dict, enCategoryId, appl
     const data = await getSidebarData(categoryId, lang, enCategoryId, appliedFilters);
     return <FilterSidebar dict={dict} {...data} conditions={data.conditionTerms} models={data.modelTerms} oemTypes={data.oemTerms} />;
 }
-
