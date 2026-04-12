@@ -41,8 +41,8 @@ const NormalFooter = async ({ lang }: { lang?: string } = {}) => {
                         </p>
 
                         <div className="space-y-1 text-sm text-gray-300 font-satoshi">
-                            <p><span className="font-semibold text-white">{dict.footer.phone}</span> +31 6 8243 9981</p>
-                            <p><span className="font-semibold text-white">{dict.footer.email}</span> info@marinepartsystem.com</p>
+                            <p><span className="font-semibold text-white">{dict.footer.phone}</span> <a href="tel:+31682439981" className="hover:text-white transition-colors">+31 6 8243 9981</a></p>
+                            <p><span className="font-semibold text-white">{dict.footer.email}</span> <a href="mailto:info@marinepartsystem.com" className="hover:text-white transition-colors">info@marinepartsystem.com</a></p>
                             <p><span className="font-semibold text-white">{dict.footer.coc}</span> 83128069 | <span className="font-semibold text-white">{dict.footer.vat}</span> NL003779297B32</p>
                         </div>
 

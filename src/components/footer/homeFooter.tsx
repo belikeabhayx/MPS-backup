@@ -49,8 +49,8 @@ const Footer = async ({ ctaBackground, lang }: FooterProps) => {
                         </p>
 
                         <div className="space-y-1 text-sm text-gray-300 font-satoshi">
-                            <p><span className="font-semibold text-white">{dict?.footer?.phone || "Phone:"}</span> +31 6 8243 9981</p>
-                            <p><span className="font-semibold text-white">{dict?.footer?.email || "Email:"}</span> info@marinepartsystem.com</p>
+                            <p><span className="font-semibold text-white">{dict?.footer?.phone || "Phone:"}</span> <a href="tel:+31682439981" className="hover:text-white transition-colors">+31 6 8243 9981</a></p>
+                            <p><span className="font-semibold text-white">{dict?.footer?.email || "Email:"}</span> <a href="mailto:info@marinepartsystem.com" className="hover:text-white transition-colors">info@marinepartsystem.com</a></p>
                             <p><span className="font-semibold text-white">{dict?.footer?.coc || "COC:"}</span> 83128069 | <span className="font-semibold text-white">{dict?.footer?.vat || "VAT:"}</span> NL003779297B32</p>
                         </div>
 
