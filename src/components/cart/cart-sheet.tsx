@@ -5,42 +5,74 @@
  * Every day is treated as a shipping day.
  */
 function getHoursUntilSixteenAmsterdam() {
-    try {
-        const now = new Date();
-        const formatter = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'Europe/Amsterdam',
-            hour: 'numeric',
-            minute: 'numeric',
-            second: 'numeric',
-            hour12: false,
-            year: 'numeric',
-            month: 'numeric',
-            day: 'numeric',
-        });
-        const parts = formatter.formatToParts(now);
-        const getPart = (type: string) => parts.find(p => p.type === type)?.value || '';
-        const ams = {
-            year: parseInt(getPart('year')),
-            month: parseInt(getPart('month')) - 1,
-            day: parseInt(getPart('day')),
-            hour: parseInt(getPart('hour')),
-            minute: parseInt(getPart('minute')),
-            second: parseInt(getPart('second')),
-        };
-        const amsNow = new Date(ams.year, ams.month, ams.day, ams.hour, ams.minute, ams.second);
-        let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
-        if (ams.hour >= 16) {
-            targetDate.setDate(targetDate.getDate() + 1);
-        }
-        const diffMs = targetDate.getTime() - amsNow.getTime();
-        const totalMinutesRemaining = Math.floor(diffMs / (1000 * 60));
-        const hoursRemaining = Math.floor(totalMinutesRemaining / 60);
-        const minutesRemaining = totalMinutesRemaining % 60;
-        return { hoursRemaining, minutesRemaining, shouldShowHours: hoursRemaining > 0 || minutesRemaining > 0 };
-    } catch {
-        return { hoursRemaining: 0, minutesRemaining: 0, shouldShowHours: false };
+  try {
+    const now = new Date();
+    const formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Amsterdam",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+      hour12: false,
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+    });
+    const parts = formatter.formatToParts(now);
+    const getPart = (type: string) =>
+      parts.find((p) => p.type === type)?.value || "";
+    const ams = {
+      year: parseInt(getPart("year")),
+      month: parseInt(getPart("month")) - 1,
+      day: parseInt(getPart("day")),
+      hour: parseInt(getPart("hour")),
+      minute: parseInt(getPart("minute")),
+      second: parseInt(getPart("second")),
+    };
+    const amsNow = new Date(
+      ams.year,
+      ams.month,
+      ams.day,
+      ams.hour,
+      ams.minute,
+      ams.second
+    );
+    let targetDate = new Date(ams.year, ams.month, ams.day, 16, 0, 0);
+    if (ams.hour >= 16) {
+      targetDate.setDate(targetDate.getDate() + 1);
     }
+    const diffMs = targetDate.getTime() - amsNow.getTime();
+    const totalMinutesRemaining = Math.floor(diffMs / (1000 * 60));
+    const hoursRemaining = Math.floor(totalMinutesRemaining / 60);
+    const minutesRemaining = totalMinutesRemaining % 60;
+    return {
+      hoursRemaining,
+      minutesRemaining,
+      shouldShowHours: hoursRemaining > 0 || minutesRemaining > 0,
+    };
+  } catch {
+    return { hoursRemaining: 0, minutesRemaining: 0, shouldShowHours: false };
+  }
 }
+
+// ─── Option B: Default shipping address ───────────────────────────────────────
+//
+// The CartSheet is a preview drawer — it has no address form of its own.
+// WooCommerce requires at least a destination country to match a shipping zone
+// and calculate rates. We pass a minimal address using the store's primary
+// shipping country so rates appear in the cart preview. The user can enter
+// their exact address at checkout.
+//
+// ✅ Change `country` to match your primary WooCommerce shipping zone country.
+
+const DEFAULT_SHIPPING_ADDRESS: Record<string, string> = {
+  first_name: "",
+  last_name: "",
+  address_1: "",
+  city: "",
+  state: "",
+  postcode: "",
+  country: "NL", // ← your primary shipping country (ISO 3166-1 alpha-2)
+};
 
 import Image from "next/image";
 import Link from "next/link";
@@ -149,9 +181,10 @@ export default function CartSheet() {
   const [couponCode, setCouponCode] = useState("");
   const params = useParams();
   const pathname = usePathname();
-  // Derive locale from the pathname so this component re-renders (and reloads
-  // the dictionary) whenever the WPML language switcher navigates to a new locale.
-  const lang = (pathname?.split("/")[1] as string) || (params?.locale as string) || "en";
+  const lang =
+    (pathname?.split("/")[1] as string) ||
+    (params?.locale as string) ||
+    "en";
   const [dict, setDict] = useState<Dictionary>({});
 
   const [apiCartData, setApiCartData] = useState<CartData | null>(null);
@@ -162,7 +195,9 @@ export default function CartSheet() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [couponSuccess, setCouponSuccess] = useState<string | null>(null);
   const [upsellProducts, setUpsellProducts] = useState<Product[]>([]);
-  const [localizedTitles, setLocalizedTitles] = useState<Record<string, string>>({});
+  const [localizedTitles, setLocalizedTitles] = useState<
+    Record<string, string>
+  >({});
   const lastUpsellLang = useRef<string>("");
 
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -172,8 +207,7 @@ export default function CartSheet() {
 
   const lastSyncRef = useRef<string>("");
 
-  // Refs to store current token/nonce for the loadApiCart callback
-  // to avoid it depending on them and causing re-render loops
+  // Refs to store current token/nonce without causing re-render loops
   const cartTokenRef = useRef<string>("");
   const nonceRef = useRef<string>("");
 
@@ -188,13 +222,11 @@ export default function CartSheet() {
   useEffect(() => {
     const el = scrollContainerRef.current;
     if (!el) return;
-
     const onWheel = (e: WheelEvent) => {
       if (e.deltaY === 0) return;
       e.preventDefault();
       el.scrollLeft += e.deltaY;
     };
-
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, [isOpen, isMounted]);
@@ -230,9 +262,15 @@ export default function CartSheet() {
     fetchFreeShippingThreshold().then(setFreeShippingThreshold);
   }, []);
 
+  // ─── Load API Cart ───────────────────────────────────────────────────────────
+  //
+  // ✅ FIX (Option B): Pass DEFAULT_SHIPPING_ADDRESS as both billing and shipping
+  // so WooCommerce has a destination country to match against shipping zones and
+  // return available rates. Without an address, WooCommerce always returns
+  // shipping_rates: [] and the UI shows "Shipping rates not available".
+
   const loadApiCart = useCallback(
     async (tokenOverride?: string) => {
-      // Prevent redundant syncs if items haven't changed since last successful sync
       const currentItemsStr = JSON.stringify(items);
       if (currentItemsStr === lastSyncRef.current && !tokenOverride) {
         return;
@@ -244,6 +282,11 @@ export default function CartSheet() {
         const res = await fetchLiveCartAction(
           items,
           effectiveToken || undefined,
+          DEFAULT_SHIPPING_ADDRESS, // ← billing address (country is all WC needs)
+          DEFAULT_SHIPPING_ADDRESS, // ← shipping address
+          undefined,                // no pre-selected shipping method in preview
+          lang
+          // authToken is injected server-side via getAuthSession() in actions.ts
         );
         if (res.success && res.data) {
           lastSyncRef.current = currentItemsStr;
@@ -263,8 +306,8 @@ export default function CartSheet() {
         setIsCartLoading(false);
       }
     },
-    [items],
-  ); // Only depend on items, not cartToken or nonce
+    [items, lang]
+  );
 
   useEffect(() => {
     if (isMounted && isOpen && items.length > 0) {
@@ -277,9 +320,7 @@ export default function CartSheet() {
 
   useEffect(() => {
     async function loadUpsell() {
-      // Reload when the language changes
       if (upsellProducts.length > 0 && lastUpsellLang.current === lang) return;
-
       try {
         const res = await fetchProductsAction(
           "",
@@ -291,7 +332,7 @@ export default function CartSheet() {
           undefined,
           "popularity",
           "desc",
-          lang,
+          lang
         );
         if (res?.products && res.products.length > 0) {
           setUpsellProducts(res.products);
@@ -306,16 +347,12 @@ export default function CartSheet() {
     }
   }, [lang, isOpen, upsellProducts.length]);
 
-  // Fetch localized product titles via the existing /api/translated-product-slug route.
-  // This uses WPML's `translations` field — the correct way to resolve per-language product names.
-  // We store items keyed by item.id so the render doesn't need to change.
+  // Fetch localized product titles
   useEffect(() => {
     if (!items.length) {
       setLocalizedTitles({});
       return;
     }
-    // Skip if already on the same language (lang === fromLang defaults to 'en' in the route,
-    // so we always call it and let the route return the original title when lang === 'en').
     Promise.all(
       items.map(async (item) => {
         try {
@@ -323,7 +360,8 @@ export default function CartSheet() {
             `/api/translated-product-slug?slug=${encodeURIComponent(item.slug)}&lang=${lang}`
           );
           if (res.ok) {
-            const data: { slug?: string; title?: string | null } = await res.json();
+            const data: { slug?: string; title?: string | null } =
+              await res.json();
             if (data.title) return [item.id, data.title] as [string, string];
           }
         } catch {
@@ -340,11 +378,12 @@ export default function CartSheet() {
     });
   }, [lang, items]);
 
-
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) return;
     if (!cartTokenRef.current || !nonceRef.current) {
-      setCouponError(t?.cartSessionNotReady || "Cart session not ready. Please wait.");
+      setCouponError(
+        t?.cartSessionNotReady || "Cart session not ready. Please wait."
+      );
       return;
     }
     setCouponLoading(true);
@@ -354,11 +393,14 @@ export default function CartSheet() {
       couponCode.trim(),
       cartTokenRef.current,
       nonceRef.current,
-      lang,
+      lang
     );
     if (res.success) {
       setCouponSuccess(
-        (t?.couponApplied || 'Coupon "{code}" applied!').replace("{code}", couponCode.trim())
+        (t?.couponApplied || 'Coupon "{code}" applied!').replace(
+          "{code}",
+          couponCode.trim()
+        )
       );
       setCouponCode("");
       if (res.cartToken) {
@@ -383,73 +425,99 @@ export default function CartSheet() {
 
       const p = dict?.product;
       const WC_UNLIMITED_SENTINEL = 9999;
-      const availabilityStr: string = item.availability || '';
+      const availabilityStr: string = item.availability || "";
       const isOutOfStock =
-        item.stockStatus === 'outofstock' || availabilityStr === 'Out of Stock';
+        item.stockStatus === "outofstock" ||
+        availabilityStr === "Out of Stock";
 
-      const productAllowsBackorder = availabilityStr.includes('Available on backorder');
+      const productAllowsBackorder = availabilityStr.includes(
+        "Available on backorder"
+      );
 
-      // Parse physical stock count from the availability string
-      // e.g. "Available on backorder | 1 in stock (can be backordered)"
-      const stockInAvailabilityStr = availabilityStr.match(/(\d+)\s+in\s+stock/i);
-      const parsedPhysicalStock = stockInAvailabilityStr ? parseInt(stockInAvailabilityStr[1], 10) : null;
+      const stockInAvailabilityStr = availabilityStr.match(
+        /(\d+)\s+in\s+stock/i
+      );
+      const parsedPhysicalStock = stockInAvailabilityStr
+        ? parseInt(stockInAvailabilityStr[1], 10)
+        : null;
       const physicalStockCount =
         parsedPhysicalStock != null
           ? parsedPhysicalStock
-          : (item.stockQuantity != null &&
-             item.stockQuantity > 0 &&
-             item.stockQuantity < WC_UNLIMITED_SENTINEL
-              ? item.stockQuantity
-              : null);
-      const hasRealPhysicalStock = physicalStockCount != null && physicalStockCount > 0;
+          : item.stockQuantity != null &&
+            item.stockQuantity > 0 &&
+            item.stockQuantity < WC_UNLIMITED_SENTINEL
+          ? item.stockQuantity
+          : null;
+      const hasRealPhysicalStock =
+        physicalStockCount != null && physicalStockCount > 0;
 
-      // Pure backorder: no real physical stock
       const isBackorderOnly = productAllowsBackorder && !hasRealPhysicalStock;
-      // Mixed: has real physical stock but also allows backorder
-      const isMixed = !isOutOfStock && productAllowsBackorder && hasRealPhysicalStock;
-      // For mixed: does selected quantity exceed real stock?
-      const exceedsStock = isMixed && item.quantity > (physicalStockCount ?? 0);
+      const isMixed =
+        !isOutOfStock && productAllowsBackorder && hasRealPhysicalStock;
+      const exceedsStock =
+        isMixed && item.quantity > (physicalStockCount ?? 0);
       const showBackorderMsg = isBackorderOnly || exceedsStock;
 
-      const countries = p?.shippingDestination || "Benelux and most EU destinations";
+      const countries =
+        p?.shippingDestination || "Benelux and most EU destinations";
 
       if (isOutOfStock) {
         return p?.outOfStock || t?.outOfStock || "Out of Stock";
       }
 
       if (showBackorderMsg) {
-        return p?.shipsInDays || t?.shipsIn2to3Days || "Ships in 2-3 working days";
+        return (
+          p?.shipsInDays || t?.shipsIn2to3Days || "Ships in 2-3 working days"
+        );
       }
 
-      // In-stock path: direct Amsterdam hour check → before 16:00 = Ships Today, after = Ships Tomorrow
       const now = new Date();
-      const amsterdamTime = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" }));
+      const amsterdamTime = new Date(
+        now.toLocaleString("en-US", { timeZone: "Europe/Amsterdam" })
+      );
       const currentHour = amsterdamTime.getHours();
       const currentMinutes = amsterdamTime.getMinutes();
       const currentTimeInMinutes = currentHour * 60 + currentMinutes;
-      const cutoffTimeInMinutes = 16 * 60; // 16:00 in minutes
+      const cutoffTimeInMinutes = 16 * 60;
 
-      const currentDayStr = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Amsterdam", weekday: "long" }).format(now);
+      const currentDayStr = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Amsterdam",
+        weekday: "long",
+      }).format(now);
       const isPastCutoff = currentTimeInMinutes >= cutoffTimeInMinutes;
 
-      if ((currentDayStr === "Friday" && isPastCutoff) || currentDayStr === "Saturday" || currentDayStr === "Sunday") {
-        return (p?.shipsMonday || t?.shipsMonday || "Ships on Monday").replace('{countries}', countries);
+      if (
+        (currentDayStr === "Friday" && isPastCutoff) ||
+        currentDayStr === "Saturday" ||
+        currentDayStr === "Sunday"
+      ) {
+        return (
+          p?.shipsMonday ||
+          t?.shipsMonday ||
+          "Ships on Monday"
+        ).replace("{countries}", countries);
       }
 
       if (isPastCutoff) {
-        return (p?.shipsTomorrow || t?.shipsTomorrow || "Ships Tomorrow ({countries}).")
-          .replace('{countries}', countries);
+        return (
+          p?.shipsTomorrow ||
+          t?.shipsTomorrow ||
+          "Ships Tomorrow ({countries})."
+        ).replace("{countries}", countries);
       }
 
-      return (p?.shipsToday || t?.shipsToday || "Ships Today if ordered before 16:00 ({countries}).")
-        .replace('{countries}', countries);
+      return (
+        p?.shipsToday ||
+        t?.shipsToday ||
+        "Ships Today if ordered before 16:00 ({countries})."
+      ).replace("{countries}", countries);
     },
-    [isMounted, t, dict],
+    [isMounted, t, dict]
   );
 
   const baseSubtotal = items.reduce(
     (acc, item) => acc + item.price * item.quantity,
-    0,
+    0
   );
   const minorUnit = apiCartData?.totals?.currency_minor_unit ?? 2;
 
@@ -461,7 +529,7 @@ export default function CartSheet() {
   const subtotal = formatPrice(apiCartData?.totals?.total_items, baseSubtotal);
   const calculatedVat = formatPrice(
     apiCartData?.totals?.total_tax,
-    baseSubtotal - baseSubtotal / 1.21,
+    baseSubtotal - baseSubtotal / 1.21
   );
   const discount = formatPrice(apiCartData?.totals?.total_discount, 0);
   const total = formatPrice(apiCartData?.totals?.total_price, baseSubtotal);
@@ -470,7 +538,7 @@ export default function CartSheet() {
 
   const cartTotalForShipping = formatPrice(
     apiCartData?.totals?.total_items,
-    baseSubtotal,
+    baseSubtotal
   );
 
   const remainingForFreeShipping =
@@ -488,7 +556,6 @@ export default function CartSheet() {
           <SheetTitle className="font-serif text-3xl font-normal text-slate-900">
             {t?.myCart || "My Cart"}
           </SheetTitle>
-          {/* Close button is handled by Sheet primitive but we can add a custom one if needed or rely on default X */}
         </SheetHeader>
 
         {/* Free Shipping Banner */}
@@ -499,18 +566,16 @@ export default function CartSheet() {
                 {(() => {
                   const amount = `€${remainingForFreeShipping.toLocaleString(
                     lang === "nl" ? "nl-NL" : "en-US",
-                    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+                    { minimumFractionDigits: 2, maximumFractionDigits: 2 }
                   )}`;
                   const text =
                     t?.spendMore || "Spend {amount} to unlock free shipping";
                   const parts = text.split("{amount}");
-                  const part0 = parts[0];
-                  const part1 = parts[1];
                   return (
                     <>
-                      <SanitizedHTML tag="span" content={part0} />
+                      <SanitizedHTML tag="span" content={parts[0]} />
                       <strong>{amount}</strong>
-                      <SanitizedHTML tag="span" content={part1} />
+                      <SanitizedHTML tag="span" content={parts[1]} />
                     </>
                   );
                 })()}
@@ -519,7 +584,10 @@ export default function CartSheet() {
               <SanitizedHTML
                 tag="span"
                 className="leading-snug text-center"
-                content={t?.freeShipping || "<strong>You have unlocked free shipping!</strong>"}
+                content={
+                  t?.freeShipping ||
+                  "<strong>You have unlocked free shipping!</strong>"
+                }
               />
             )}
           </div>
@@ -552,7 +620,6 @@ export default function CartSheet() {
               <div className="space-y-6">
                 {items.map((item) => (
                   <div key={item.id} className="flex gap-4 relative group">
-                    {/* Remove Button - Absolute top right or aligned */}
                     <button
                       onClick={() => removeFromCart(item.id)}
                       className="absolute top-0 right-0 text-slate-300 hover:text-red-500 transition-colors"
@@ -560,7 +627,6 @@ export default function CartSheet() {
                       <Trash2 size={18} />
                     </button>
 
-                    {/* Image */}
                     <div className="relative w-20 h-20 shrink-0 border border-[#0000001A] rounded-[8px] bg-white p-2">
                       <Image
                         src={item.image}
@@ -570,10 +636,7 @@ export default function CartSheet() {
                       />
                     </div>
 
-                    {/* Content */}
                     <div className="flex-1 pr-6">
-                      {" "}
-                      {/* Padding right for delete button */}
                       <div className="mb-1">
                         <SanitizedHTML
                           tag="h4"
@@ -587,7 +650,6 @@ export default function CartSheet() {
                           {getShippingMessage(item)}
                         </p>
                       </div>
-                      {/* Quantity Control */}
                       <div className="flex items-center mt-3">
                         <div className="flex items-center border border-slate-200 rounded-[8px] text-sm px-1">
                           <button
@@ -604,7 +666,6 @@ export default function CartSheet() {
                           </span>
                           <button
                             onClick={() => {
-                              // Only check stock limit if stockQuantity > 0 (not for backorder products)
                               if (
                                 item.stockQuantity !== null &&
                                 item.stockQuantity > 0 &&
@@ -613,7 +674,7 @@ export default function CartSheet() {
                                 const errorMsg =
                                   t?.stockLimit?.replace(
                                     "{maxStock}",
-                                    item.stockQuantity.toString(),
+                                    item.stockQuantity.toString()
                                   ) ||
                                   `You cannot add more than ${item.stockQuantity} items to your cart.`;
                                 toast.error(errorMsg);
@@ -639,7 +700,9 @@ export default function CartSheet() {
                 </h3>
                 <div
                   ref={scrollContainerRef}
-                  className={`flex gap-3 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide select-none ${isDragging ? "cursor-grabbing" : "cursor-grab"}`}
+                  className={`flex gap-3 overflow-x-auto pb-4 -mx-6 px-6 scrollbar-hide select-none ${
+                    isDragging ? "cursor-grabbing" : "cursor-grab"
+                  }`}
                   onMouseDown={handleMouseDown}
                   onMouseLeave={handleMouseLeave}
                   onMouseUp={handleMouseUp}
@@ -656,10 +719,9 @@ export default function CartSheet() {
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            // Check if product is truly out of stock (not on backorder)
                             const isProductOutOfStock =
-                              product.stockStatus === 'outofstock' ||
-                              product.availability === 'Out of Stock';
+                              product.stockStatus === "outofstock" ||
+                              product.availability === "Out of Stock";
                             const p = {
                               id: product.id.toString(),
                               title: product.title || product.name || "",
@@ -674,7 +736,9 @@ export default function CartSheet() {
                               isOutOfStock: isProductOutOfStock,
                             };
                             if (isProductOutOfStock) {
-                              toast.error(t?.outOfStock || "Product is out of stock.");
+                              toast.error(
+                                t?.outOfStock || "Product is out of stock."
+                              );
                               return;
                             }
                             useCartStore.getState().addToCart(p);

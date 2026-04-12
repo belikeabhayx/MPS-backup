@@ -122,7 +122,11 @@ export async function fetchLiveCart(
     const getHeaders = (): Record<string, string> => {
       const h: Record<string, string> = { "Content-Type": "application/json" };
       if (currentCartToken) h["Cart-Token"] = currentCartToken;
-      if (currentNonce) h["Nonce"] = currentNonce;
+      // ✅ FIX: Use X-WC-Store-API-Nonce (correct header for WooCommerce 8+)
+      if (currentNonce) {
+        h["Nonce"] = currentNonce;
+        h["X-WC-Store-API-Nonce"] = currentNonce;
+      }
       if (authToken) h["Authorization"] = `Bearer ${authToken}`;
       return h;
     };
@@ -131,13 +135,19 @@ export async function fetchLiveCart(
     const updateFromResponse = (res: Response) => {
       const token = res.headers.get("cart-token");
       if (token) currentCartToken = token;
-      const nonce = res.headers.get("nonce");
+      // ✅ FIX: Also check X-WC-Store-API-Nonce in response headers
+      const nonce =
+        res.headers.get("x-wc-store-api-nonce") ||
+        res.headers.get("nonce") ||
+        res.headers.get("X-WC-Store-API-Nonce") ||
+        res.headers.get("Nonce");
       if (nonce) currentNonce = nonce;
     };
 
     // ✅ URL builder — avoids repetitive template literals
+    // Appends a cache buster because LiteSpeed often aggressively caches REST GET requests
     const url = (path: string) =>
-      `${WP_URL}/wp-json/wc/store/v1${path}${langQuery}`;
+      `${WP_URL}/wp-json/wc/store/v1${path}${langQuery}&_cb=${Date.now()}`;
 
     // ── Step 1: Establish session (get token + nonce) ──────────────────────
     const initialRes = await fetch(url("/cart"), {
@@ -168,16 +178,22 @@ export async function fetchLiveCart(
     const matchedZustandIds = new Set<string>();
 
     // ── Step 3: Reconcile session cart with Zustand cart ──────────────────
+    //
+    // ✅ FIX: The original ternary was misplaced — it only applied to the last
+    // condition (`Number(i.id) === cItem.id`), so matchedZustandIds was never
+    // properly checked, causing items to be wrongly deleted/skipped and leaving
+    // WooCommerce with an empty cart (which returns no shipping rates).
+    //
+    // Corrected logic: check !matchedZustandIds FIRST (short-circuit) then
+    // match by variation_id → product_id → id.
 
     for (const cItem of currentItems) {
-      // ✅ Match by variation_id first, then fall back to product_id / id
       const match = items.find(
         (i) =>
-          (cItem.variation_id && Number(i.id) === cItem.variation_id) ||
-          Number(i.id) === cItem.product_id ||
-          Number(i.id) === cItem.id
-          ? !matchedZustandIds.has(i.id)
-          : false
+          !matchedZustandIds.has(i.id) &&
+          ((cItem.variation_id && Number(i.id) === cItem.variation_id) ||
+            Number(i.id) === cItem.product_id ||
+            Number(i.id) === cItem.id)
       );
 
       if (!match) {
@@ -227,10 +243,69 @@ export async function fetchLiveCart(
         });
         updateFromResponse(addRes);
 
-        // ✅ Adding an item can legitimately fail (out of stock, invalid ID)
-        // Return early so the user gets clear feedback instead of a broken cart.
         if (!addRes.ok) {
           const err = await addRes.json().catch(() => ({}));
+
+          // ✅ VARIABLE PRODUCT FIX: Category/featured listings use wc/v3 which
+          // returns the parent product ID. The Store API requires a variation ID.
+          // When we get "missing_attributes", auto-resolve the default variation
+          // via wc/v3 and retry — transparent to the user.
+          if (err?.code === "woocommerce_rest_missing_attributes") {
+            console.warn(
+              `Item [id=${item.id}] is a variable product. Resolving default variation…`
+            );
+            try {
+              const variationRes = await fetch(
+                `${WP_URL}/wp-json/wc/v3/products/${item.id}/variations?per_page=1&status=publish&orderby=menu_order&order=asc`,
+                {
+                  headers: {
+                    Authorization: `Basic ${Buffer.from(
+                      `${process.env.WOOCOMMERCE_CONSUMER_KEY}:${process.env.WOOCOMMERCE_CONSUMER_SECRET}`
+                    ).toString("base64")}`,
+                  },
+                }
+              );
+              if (variationRes.ok) {
+                const variations = await variationRes.json();
+                if (variations?.length > 0) {
+                  const variationId = variations[0].id;
+                  console.log(
+                    `Retrying add-item with variation [id=${variationId}]…`
+                  );
+                  const retryRes = await fetch(url("/cart/add-item"), {
+                    method: "POST",
+                    headers: getHeaders(),
+                    body: JSON.stringify({
+                      id: variationId,
+                      quantity: item.quantity,
+                    }),
+                  });
+                  updateFromResponse(retryRes);
+                  if (retryRes.ok) {
+                    // Success — continue to next item
+                    continue;
+                  }
+                  const retryErr = await retryRes.json().catch(() => ({}));
+                  console.error(
+                    `Variation retry also failed [id=${variationId}]:`,
+                    retryErr
+                  );
+                  return {
+                    success: false,
+                    data: null,
+                    cartToken: currentCartToken,
+                    error:
+                      retryErr?.message ||
+                      `Failed to add variation "${variationId}" to cart.`,
+                  };
+                }
+              }
+            } catch (variationErr) {
+              console.error("Error resolving variation:", variationErr);
+            }
+          }
+
+          // All other errors — surface to the user
           console.error(`Failed to add item [id=${item.id}]:`, err);
           return {
             success: false,
@@ -241,6 +316,35 @@ export async function fetchLiveCart(
               `Failed to add item "${item.id}" to cart. It may be out of stock.`,
           };
         }
+      }
+    }
+
+    // ── Step 4.5: Re-fetch cart after item sync ────────────────────────────
+    //
+    // ✅ FIX: WooCommerce needs a fresh cart state after all items are synced
+    // before it can correctly calculate shipping rates for a given address.
+    // Without this intermediate fetch, the address update in Step 5 can land
+    // on a stale/empty session, causing WooCommerce to return zero rate packages.
+
+    const postSyncRes = await fetch(url("/cart"), {
+      headers: getHeaders(),
+      cache: "no-store",
+    });
+    updateFromResponse(postSyncRes);
+
+    if (!postSyncRes.ok) {
+      const err = await postSyncRes.json().catch(() => ({}));
+      console.error("Post-sync cart fetch failed:", err);
+      // Non-fatal — continue so address update still runs
+    } else {
+      const postSyncData = await postSyncRes.json();
+
+      // ✅ Early diagnostics: if WooCommerce says the cart doesn't need
+      // shipping at this point, rates will never appear regardless of address.
+      if (!postSyncData?.needs_shipping) {
+        console.warn(
+          "Cart does not require shipping — all items may be marked as Virtual in WooCommerce."
+        );
       }
     }
 
@@ -293,6 +397,13 @@ export async function fetchLiveCart(
         const packages: Array<{ package_id: number }> =
           preShipData?.shipping_rates || [];
 
+        if (packages.length === 0) {
+          console.warn(
+            "No shipping packages returned before rate selection. " +
+              "Check WooCommerce shipping zones cover the destination address."
+          );
+        }
+
         // ✅ Iterate all packages instead of hardcoding package_id: 0
         for (const pkg of packages) {
           const selectRes = await fetch(url("/cart/select-shipping-rate"), {
@@ -317,7 +428,7 @@ export async function fetchLiveCart(
       }
     }
 
-    // ── Step 7: Fetch final cart state ────────────────────────────────────
+    // ── Step 7: Fetch final cart state ─────────────────────────────────────
     const finalRes = await fetch(url("/cart"), {
       headers: getHeaders(),
       cache: "no-store",
@@ -334,20 +445,31 @@ export async function fetchLiveCart(
       };
     }
 
-    const finalData = await finalRes.json();
+    const finalData: WooCartData = await finalRes.json();
 
-    // Diagnostics — warn in server logs if no shipping rates came back
+    // ── Diagnostics — warn in server logs if no shipping rates came back ───
     if (shippingAddress) {
       const rates = finalData?.shipping_rates ?? [];
-      if (rates.length === 0) {
+
+      if (!finalData.needs_shipping) {
+        console.warn(
+          "Final cart: needs_shipping=false. " +
+            "All products may be virtual or shipping is disabled."
+        );
+      } else if (rates.length === 0) {
         console.warn(
           "WooCommerce returned no shipping rate packages for address:",
           shippingAddress
         );
       } else if (rates[0]?.shipping_rates?.length === 0) {
         console.warn(
-          "WooCommerce returned zero shipping rates for package 0. Address:",
+          "WooCommerce returned zero shipping rates for package 0. " +
+            "Check that a shipping method is enabled in the matching zone. Address:",
           shippingAddress
+        );
+      } else {
+        console.log(
+          `Shipping rates resolved: ${rates[0].shipping_rates.length} rate(s) available.`
         );
       }
     }
