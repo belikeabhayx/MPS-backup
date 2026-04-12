@@ -387,7 +387,7 @@ const Feedback = ({ dict, reviews, productId, locale = 'en' }: FeedbackProps) =>
                                 {p?.submitFeedback || 'Submit Feedback'} <ArrowRight className="ml-2 w-3 h-3 md:w-4 md:h-4" />
                             </Button>
                         ) : (
-                            <Link href={`/${locale}/auth/login`}>
+                            <Link href={`/${locale}/login`}>
                                 <Button
                                     variant="outline"
                                     className="w-full md:w-auto rounded-md border-gray-300 text-gray-600 hover:bg-gray-50 px-6 py-5 flex items-center justify-center gap-2"
@@ -420,7 +420,7 @@ const Feedback = ({ dict, reviews, productId, locale = 'en' }: FeedbackProps) =>
                                     {p?.writeReview || 'Write a Review'} <ArrowRight className="ml-2 w-4 h-4" />
                                 </Button>
                             ) : (
-                                <Link href={`/${locale}/auth/login`}>
+                                <Link href={`/${locale}/login`}>
                                     <Button
                                         className="bg-gray-800 hover:bg-black text-white px-6 py-2.5 rounded-lg text-sm flex items-center gap-2"
                                     >
