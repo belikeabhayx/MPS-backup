@@ -98,7 +98,7 @@ const AccountSidebar = () => {
                         return (
                             <Link
                                 key={item.name}
-                                href={item.href}
+                                href={item.href || ""}
                                 className={className}
                             >
                                 {content}
