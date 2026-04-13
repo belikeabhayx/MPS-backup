@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { translateProductHref } from "@/lib/i18n-utils";
+import { translateProductHref, translateCategoryHref } from "@/lib/i18n-utils";
 import type { ProductResult } from "@/lib/api/types";
 import { useCartStore } from "@/store/useCartStore";
 import type SwiperType from "swiper";
@@ -190,6 +190,8 @@ const ProductItem = ({
 
 const SuggestedProduct = ({ relatedProducts, dict }: SuggestedProductProps) => {
   const p = dict?.product;
+  const params = useParams();
+  const lang = (params?.locale as string) || "en";
   const swiperRef = useRef<HTMLDivElement>(null);
   const sliderTrackRef = useRef<HTMLDivElement>(null);
   const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
@@ -316,7 +318,7 @@ const SuggestedProduct = ({ relatedProducts, dict }: SuggestedProductProps) => {
               "A snapshot of what ships daily from our warehouse."}
           </p>
         </div>
-        <Link href="/category" className="mt-2 md:mt-0 hidden md:block">
+        <Link href={translateCategoryHref("/product-category", lang)} className="mt-2 md:mt-0 hidden md:block">
           <Button
             variant="outline"
             className="text-[#2e3b84] border-[#2e3b84]/30 hover:bg-[#2e3b84] hover:text-white transition-colors group rounded-md px-6 py-5 font-satoshi hidden md:inline-flex items-center"
