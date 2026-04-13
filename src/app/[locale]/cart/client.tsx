@@ -512,7 +512,19 @@ export default function CartClient() {
                                                             </button>
                                                             <span className="w-8 sm:w-10 text-center text-[16px] sm:text-[18px] font-medium text-slate-800">{item.quantity}</span>
                                                             <button
-                                                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                                                onClick={() => {
+                                                                    if (
+                                                                        item.stockQuantity !== null &&
+                                                                        item.stockQuantity > 0 &&
+                                                                        item.quantity >= item.stockQuantity
+                                                                    ) {
+                                                                        const errorMsg = t?.outOfStock?.replace('{maxStock}', item.stockQuantity.toString())
+                                                                            || `You cannot add more than ${item.stockQuantity} items to your cart.`;
+                                                                        // alert(errorMsg);
+                                                                        return;
+                                                                    }
+                                                                    updateQuantity(item.id, item.quantity + 1);
+                                                                }}
                                                                 className="p-2 sm:p-3 hover:bg-slate-50 text-slate-600 transition-colors"
                                                             >
                                                                 <Plus size={20} strokeWidth={2.5} />
@@ -552,7 +564,22 @@ export default function CartClient() {
                                                 <Minus size={15} />
                                             </button>
                                             <span className="w-8 text-center text-[15px] font-medium text-slate-800">{item.quantity}</span>
-                                            <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="p-2.5 hover:bg-slate-50 text-slate-600 transition-colors">
+                                            <button 
+                                                onClick={() => {
+                                                    if (
+                                                        item.stockQuantity !== null &&
+                                                        item.stockQuantity > 0 &&
+                                                        item.quantity >= item.stockQuantity
+                                                    ) {
+                                                        const errorMsg = t?.outOfStock?.replace('{maxStock}', item.stockQuantity.toString())
+                                                            || `You cannot add more than ${item.stockQuantity} items to your cart.`;
+                                                        // alert(errorMsg);
+                                                        return;
+                                                    }
+                                                    updateQuantity(item.id, item.quantity + 1);
+                                                }} 
+                                                className="p-2.5 hover:bg-slate-50 text-slate-600 transition-colors"
+                                            >
                                                 <Plus size={15} />
                                             </button>
                                         </div>

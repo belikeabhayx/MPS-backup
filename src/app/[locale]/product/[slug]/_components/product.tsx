@@ -140,11 +140,11 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
 
     const hasRealPhysicalStock = physicalStockCount != null && physicalStockCount > 0;
 
-    // If product allows backorder (pure or mixed), never cap quantity
-    // For pure in-stock with no backorder, cap at stockQuantity
+    // If product allows backorder (pure or mixed), never cap quantity (or cap at 9999)
+    // For pure in-stock with no backorder, cap at physicalStockCount
     const maxStock = productAllowsBackorder
-        ? Infinity
-        : (product.stockQuantity && product.stockQuantity > 0 ? product.stockQuantity : Infinity);
+        ? WC_UNLIMITED_SENTINEL
+        : (physicalStockCount ?? WC_UNLIMITED_SENTINEL);
 
     const availableToAdd = Math.max(0, maxStock - currentCartQuantity);
 
@@ -322,7 +322,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                         price: product.price,
                                         image: images[0],
                                         slug: product.slug,
-                                        stockQuantity: product.stockQuantity ?? null,
+                                        stockQuantity: maxStock,
                                         stockStatus: product.stockStatus,
                                         availability: product.availability,
                                         isOutOfStock: isOutOfStock
@@ -354,7 +354,7 @@ export default function ProductPage({ product, dict }: ProductPageProps) {
                                         price: product.price,
                                         image: images[0],
                                         slug: product.slug,
-                                        stockQuantity: product.stockQuantity ?? null,
+                                        stockQuantity: maxStock,
                                         stockStatus: product.stockStatus,
                                         availability: product.availability,
                                         isOutOfStock: isOutOfStock

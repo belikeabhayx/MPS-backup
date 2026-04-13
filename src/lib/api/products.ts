@@ -78,6 +78,12 @@ function mapWcV3ProductToResult(product: WcV3Product): ProductResult {
         })),
     }));
 
+    const WC_UNLIMITED_SENTINEL = 9999;
+    let stockQuantity = product.stock_quantity ?? null;
+    if (product.stock_status === 'onbackorder') {
+        stockQuantity = WC_UNLIMITED_SENTINEL;
+    }
+
     return {
         id: product.id.toString(),
         title: product.name,
@@ -93,7 +99,7 @@ function mapWcV3ProductToResult(product: WcV3Product): ProductResult {
         shortDescription: product.short_description || '',
         sku: product.sku || '',
         stockStatus: product.stock_status || '',
-        stockQuantity: product.stock_quantity ?? null,
+        stockQuantity,
         slug: product.slug,
         attributes: mappedAttributes,
         brands: product.brands?.map(b => ({ id: b.id, name: b.name, slug: b.slug, link: b.link || '' })) || [],
@@ -137,6 +143,24 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
     const isOnSale = price < regularPrice;
     const salePercentage = isOnSale ? Math.round(((regularPrice - price) / regularPrice) * 100) : undefined;
 
+    // Extract physical stock count from availability text if possible
+    const stockMatch = product.stock_availability?.text?.match(/(\d+)\s+in\s+stock/i);
+    const parsedPhysicalStock = stockMatch ? parseInt(stockMatch[1], 10) : null;
+
+    // WC Store API often leaves add_to_cart.maximum at 9999 for backorder-enabled products.
+    // We prefer the parsed physical stock if backorders are NOT allowed.
+    const WC_UNLIMITED_SENTINEL = 9999;
+    const allowsBackorder = product.is_on_backorder || (product.stock_availability?.text?.toLowerCase().includes('backorder') ?? false);
+    
+    let stockQuantity = product.add_to_cart?.maximum ?? null;
+    if (!allowsBackorder && parsedPhysicalStock !== null) {
+        stockQuantity = parsedPhysicalStock;
+    } else if (stockQuantity === WC_UNLIMITED_SENTINEL && !allowsBackorder) {
+        // If it's 9999 but doesn't allow backorder, it might be a default value.
+        // If we have a parsed stock, use it. Otherwise, keep 9999.
+        if (parsedPhysicalStock !== null) stockQuantity = parsedPhysicalStock;
+    }
+
     return {
         id: product.id.toString(),
         title: product.name,
@@ -152,7 +176,7 @@ function mapStoreProductToResult(product: StoreProduct): ProductResult {
         shortDescription: product.short_description || '',
         sku: product.sku || '',
         stockStatus: product.stock_status || '',
-        stockQuantity: product.add_to_cart?.maximum ?? null,
+        stockQuantity,
         slug: product.slug,
         attributes: product.attributes || [],
         brands: product.brands || [],
