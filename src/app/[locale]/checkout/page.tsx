@@ -7,6 +7,10 @@ import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { getLanguage } from "@/lib/api/language";
 import { fetchCountries } from "@/lib/api/locations";
 
+// Force dynamic rendering for checkout
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function CheckoutPage() {
     const currentLang = await getLanguage();
     const [menuItems, countries] = await Promise.all([

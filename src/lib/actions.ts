@@ -1,6 +1,5 @@
 "use server";
 
-import { unstable_cache } from "next/cache";
 import { Brand, AttributeTerm } from "./api/types";
 import { createOrder, CreateOrderPayload } from "./api/orders";
 import { getAuthSession } from "./auth";
@@ -225,7 +224,6 @@ export async function removeCouponAction(
  * Fetch the free shipping minimum order amount from WooCommerce shipping zones.
  * Iterates all zones, finds the first enabled `free_shipping` method, and returns its min_amount.
  * Returns null if no free shipping rule is configured.
- * Cached for 1 hour (revalidate: 3600).
  */
 export async function fetchFreeShippingThreshold(lang?: string): Promise<number | null> {
     try {
@@ -241,7 +239,7 @@ export async function fetchFreeShippingThreshold(lang?: string): Promise<number 
         // 1. Get all shipping zones
         const zonesRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones?wpml_language=${language}`, {
             headers,
-            next: { revalidate: 3600 }, // cache for 1 hour — changes rarely
+            cache: 'no-store', // cache for 1 hour — changes rarely
         });
         if (!zonesRes.ok) return null;
         const zones: Array<{ id: number; name: string }> = await zonesRes.json();
@@ -250,7 +248,7 @@ export async function fetchFreeShippingThreshold(lang?: string): Promise<number 
         for (const zone of zones) {
             const methodsRes = await fetch(`${WP_URL}/wp-json/wc/v3/shipping/zones/${zone.id}/methods?wpml_language=${language}`, {
                 headers,
-                next: { revalidate: 3600 },
+                cache: 'no-store',
             });
             if (!methodsRes.ok) continue;
             const methods: Array<{
@@ -330,7 +328,7 @@ export async function fetchAttributeTermBySlug(attributeId: number, slug: string
         const language = await resolveLanguage(lang);
         const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?slug=${slug}&wpml_language=${language}`, {
             headers: getAuthHeaders(),
-            next: { revalidate: 86400 }
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -346,32 +344,27 @@ export async function fetchAttributeTermBySlug(attributeId: number, slug: string
 }
 
 /**
- * Cached version of fetchAttributeTerms using unstable_cache
- * Cache for 24 hours (86400 seconds) with attribute and language-specific keys
+ * Fetches attribute terms for a given attribute ID.
  */
-export const fetchAttributeTerms = unstable_cache(
-    async (attributeId: number, lang?: string): Promise<AttributeTerm[]> => {
-        try {
-            const language = await resolveLanguage(lang);
-            const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true&wpml_language=${language}`, {
-                headers: getAuthHeaders(),
-                next: { revalidate: 86400 }
-            });
+export async function fetchAttributeTerms(attributeId: number, lang?: string): Promise<AttributeTerm[]> {
+    try {
+        const language = await resolveLanguage(lang);
+        const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', `wc/v3/products/attributes/${attributeId}/terms`)}?per_page=100&hide_empty=true&wpml_language=${language}`, {
+            headers: getAuthHeaders(),
+            cache: 'no-store'
+        });
 
-            if (!response.ok) {
-                throw new Error('Failed to fetch attribute terms');
-            }
-
-            const terms: AttributeTerm[] = await response.json();
-            return terms;
-        } catch (error) {
-            console.error(`Error fetching terms for attribute ${attributeId}:`, error);
-            return [];
+        if (!response.ok) {
+            throw new Error('Failed to fetch attribute terms');
         }
-    },
-    ['attribute-terms-cache'],
-    { revalidate: 86400, tags: ['attributes'] }
-);
+
+        const terms: AttributeTerm[] = await response.json();
+        return terms;
+    } catch (error) {
+        console.error(`Error fetching terms for attribute ${attributeId}:`, error);
+        return [];
+    }
+}
 
 export async function fetchSubCategoriesAction(parentId: number, lang?: string) {
     return fetchSubCategories(parentId, lang);
@@ -397,7 +390,7 @@ export async function fetchProductAttributes(lang?: string): Promise<{ id: numbe
         const language = await resolveLanguage(lang);
         const response = await fetch(`${WP_API_URL.replace('wp/v2/posts', 'wc/v3/products/attributes')}?per_page=100&wpml_language=${language}`, {
             headers: getAuthHeaders(),
-            next: { revalidate: 86400 }
+            cache: 'no-store'
         });
 
         if (!response.ok) {

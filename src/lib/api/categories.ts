@@ -39,7 +39,7 @@ async function fetchAttributeTerms(attributeId: number, lang?: string, include?:
         const url = `${WC_API_BASE}/products/attributes/${attributeId}/terms?${params.toString()}`;
         const response = await fetch(url, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 86400 }
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -70,7 +70,7 @@ export async function fetchCategories(lang?: string): Promise<Category[]> {
         const url = `${WC_API_BASE}/products/categories?${params.toString()}`;
         const response = await fetch(url, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 3600, tags: [`categories-${language}`] }
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -99,7 +99,7 @@ export async function fetchCategoryBySlug(slug: string, lang?: string): Promise<
 
         const response = await fetch(url, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 3600, tags: [`category-${slug}-${language}`] }
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -146,7 +146,7 @@ export async function fetchSubCategories(parentId: number, lang?: string): Promi
         const url = `${WC_API_BASE}/products/categories?${params.toString()}`;
         const response = await fetch(url, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 3600, tags: [`subcategories-${parentId}-${language}`] }
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -180,7 +180,7 @@ export async function fetchCategoriesByBrand(brandId: number, lang?: string): Pr
         const url = `${WC_API_BASE}/products?${params.toString()}`;
         const response = await fetch(url, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 3600, tags: [`brand-categories-${brandId}-${language}`] }
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -234,7 +234,7 @@ export async function fetchModelsByBrandAndCategory(brandId: number, categoryId:
         const url = `${WC_API_BASE}/products?${params.toString()}`;
         const response = await fetch(url, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 3600, tags: [`brand-category-models-${brandId}-${categoryId}-${language}`] }
+            cache: 'no-store'
         });
 
         if (!response.ok) {

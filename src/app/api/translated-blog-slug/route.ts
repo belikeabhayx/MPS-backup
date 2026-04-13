@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
             const params = new URLSearchParams({ slug: slug!, per_page: '1', _fields: 'id,slug,date' });
             if (langParam) params.set('lang', langParam);
             const res = await fetch(`${WP_POSTS_API}?${params}`, {
-                next: { revalidate: 3600 },
+                cache: 'no-store',
             });
             if (!res.ok) return null;
             const posts = await res.json();
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
         // we must match the exact publish date among all English posts.
         if (lang === 'en') {
             const enRes = await fetch(`${WP_POSTS_API}?per_page=100&_fields=id,slug,date`, {
-                next: { revalidate: 3600 },
+                cache: 'no-store',
             });
             if (enRes.ok) {
                 const enPosts: Array<{ id: number; slug: string; date: string }> = await enRes.json();
@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
         // WPML automatically returns the translated post for that trid group.
         const translatedRes = await fetch(
             `${WP_POSTS_API}?lang=${lang}&include[]=${sourcePost.id}&per_page=1&_fields=id,slug`,
-            { next: { revalidate: 3600 } }
+            { cache: 'no-store' }
         );
 
         if (translatedRes.ok) {

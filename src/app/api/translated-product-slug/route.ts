@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
             if (langParam) params.set('wpml_language', langParam);
             const res = await fetch(`${WC_API_BASE}/products?${params}`, {
                 headers: { Authorization: authHeader },
-                next: { revalidate: 3600 },
+                cache: 'no-store',
             });
             if (!res.ok) return [];
             return res.json() as Promise<Array<{ id: number; slug: string; name: string; translations?: Record<string, string> }>>;
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
             // Step 3: Fetch the translated product by its ID
             const translatedRes = await fetch(`${WC_API_BASE}/products/${translatedId}`, {
                 headers: { Authorization: authHeader },
-                next: { revalidate: 3600 },
+                cache: 'no-store',
             });
 
             if (translatedRes.ok) {

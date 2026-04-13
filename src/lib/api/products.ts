@@ -1,4 +1,3 @@
-import { unstable_cache } from 'next/cache';
 import { StoreProduct, ProductResult, ProductResponse } from './types';
 import { WC_STORE_URL, WC_API_BASE, getWcAuthHeader } from './config';
 import { resolveLanguage } from './language';
@@ -183,7 +182,7 @@ export async function fetchFeaturedProducts(
             });
             const response = await fetch(`${WC_API_BASE}/products?${params.toString()}`, {
                 headers: { Authorization: authHeader },
-                next: { revalidate: 60 },
+                cache: 'no-store',
             });
             if (!response.ok) return { products: [] as WcV3Product[], total: 0, totalPages: 0 };
             const total = parseInt(response.headers.get('X-WP-Total') || '0', 10);
@@ -318,7 +317,7 @@ export async function fetchProducts(
 
         const response = await fetch(`${WC_API_BASE}/products?${params.toString()}`, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 60 }
+            cache: 'no-store'
         });
 
         if (!response.ok) {
@@ -340,7 +339,7 @@ export async function fetchProducts(
                 extraFetches.push(
                     fetch(`${WC_API_BASE}/products?${pParams.toString()}`, {
                         headers: { Authorization: authHeader },
-                        next: { revalidate: 60 }
+                        cache: 'no-store'
                     }).then(r => r.ok ? r.json() : [])
                 );
             }
@@ -446,7 +445,7 @@ export async function fetchProductBySlug(slug: string, lang?: string): Promise<P
         const language = await resolveLanguage(lang);
         // Use wpml_language parameter for WPML server-side filtering
         const url = `${WC_STORE_URL}?slug=${slug}&wpml_language=${language}`;
-        const response = await fetch(url, { next: { revalidate: 60 } });
+        const response = await fetch(url, { cache: 'no-store' });
         if (!response.ok) return null;
         const data: StoreProduct[] = await response.json();
         if (data && data.length > 0) return mapStoreProductToResult(data[0]);
@@ -459,41 +458,38 @@ export async function fetchProductBySlug(slug: string, lang?: string): Promise<P
 
 // ─── Price Range ──────────────────────────────────────────────────────────────
 
-export const fetchCollectionData = unstable_cache(
-    async (categoryId?: number, lang?: string): Promise<{ minPrice: number; maxPrice: number }> => {
-        try {
-            const language = await resolveLanguage(lang);
-            const authHeader = getWcAuthHeader();
-            const params = new URLSearchParams({ per_page: '1', orderby: 'price', wpml_language: language });
-            if (categoryId) params.set('category', categoryId.toString());
+export async function fetchCollectionData(categoryId?: number, lang?: string): Promise<{ minPrice: number; maxPrice: number }> {
+    try {
+        const language = await resolveLanguage(lang);
+        const authHeader = getWcAuthHeader();
+        const params = new URLSearchParams({ per_page: '1', orderby: 'price', wpml_language: language });
+        if (categoryId) params.set('category', categoryId.toString());
 
-            const [cheapestRes, expensiveRes] = await Promise.all([
-                fetch(`${WC_API_BASE}/products?${params.toString()}&order=asc`, {
-                    headers: { Authorization: authHeader }, next: { revalidate: 86400 },
-                }),
-                fetch(`${WC_API_BASE}/products?${params.toString()}&order=desc`, {
-                    headers: { Authorization: authHeader }, next: { revalidate: 86400 },
-                }),
-            ]);
+        const [cheapestRes, expensiveRes] = await Promise.all([
+            fetch(`${WC_API_BASE}/products?${params.toString()}&order=asc`, {
+                headers: { Authorization: authHeader }, cache: 'no-store',
+            }),
+            fetch(`${WC_API_BASE}/products?${params.toString()}&order=desc`, {
+                headers: { Authorization: authHeader }, cache: 'no-store', 
+            }),
+        ]);
 
-            if (!cheapestRes.ok || !expensiveRes.ok) throw new Error('Failed to fetch price range');
+        if (!cheapestRes.ok || !expensiveRes.ok) throw new Error('Failed to fetch price range');
 
-            const cheapest: WcV3Product[] = await cheapestRes.json();
-            const expensive: WcV3Product[] = await expensiveRes.json();
+        const [cheapest, expensive] = await Promise.all([
+            cheapestRes.json(),
+            expensiveRes.json()
+        ]);
 
-            // wc/v3 prices are already in actual currency (euros), not minor units
-            const minPrice = cheapest.length > 0 ? Math.floor(parseFloat(cheapest[0].price)) : 0;
-            const maxPrice = expensive.length > 0 ? Math.ceil(parseFloat(expensive[0].price)) : 2000;
+        const minPrice = cheapest?.[0]?.price ? parseFloat(cheapest[0].price) : 0;
+        const maxPrice = expensive?.[0]?.price ? parseFloat(expensive[0].price) : 1000;
 
-            return { minPrice, maxPrice };
-        } catch (error) {
-            console.error('Error fetching price range:', error);
-            return { minPrice: 0, maxPrice: 2000 };
-        }
-    },
-    ['collection-data-v3-cache'],
-    { revalidate: 86400, tags: ['products', 'prices'] }
-);
+        return { minPrice, maxPrice };
+    } catch (error) {
+        console.error('Error fetching price range:', error);
+        return { minPrice: 0, maxPrice: 1000 };
+    }
+}
 
 // ─── Attribute Counts for Sidebar ─────────────────────────────────────────────
 
@@ -512,105 +508,97 @@ export interface MinimalProduct {
     }>;
 }
 
-const fetchCategoryProductsMinimalRaw = unstable_cache(
-    async (categoryIdStr: string, langStr: string): Promise<MinimalProduct[]> => {
-        try {
-            const categoryId = categoryIdStr === 'all' ? undefined : parseInt(categoryIdStr, 10);
-            const lang = langStr === 'any' ? undefined : langStr;
-            const language = await resolveLanguage(lang);
-            const authHeader = getWcAuthHeader();
+async function fetchCategoryProductsMinimalRaw(categoryIdStr: string, langStr: string): Promise<MinimalProduct[]> {
+    try {
+        const categoryId = categoryIdStr === 'all' ? undefined : parseInt(categoryIdStr, 10);
+        const lang = langStr === 'any' ? undefined : langStr;
+        const language = await resolveLanguage(lang);
+        const authHeader = getWcAuthHeader();
 
-            const baseParams = new URLSearchParams({ per_page: '100', page: '1', wpml_language: language });
-            if (categoryId) baseParams.set('category', categoryId.toString());
+        const baseParams = new URLSearchParams({ per_page: '100', page: '1', wpml_language: language });
+        if (categoryId) baseParams.set('category', categoryId.toString());
 
-            const firstRes = await fetch(`${WC_API_BASE}/products?${baseParams.toString()}`, {
-                headers: { Authorization: authHeader },
-                next: { revalidate: 3600 },
-            });
-            if (!firstRes.ok) {
-                console.error(`[fetchCategoryProductsMinimalRaw] API error: ${firstRes.status} ${firstRes.statusText}`);
-                throw new Error(`API error: ${firstRes.status}`);
-            }
-
-            const apiTotal = parseInt(firstRes.headers.get('X-WP-Total') || '0', 10);
-            const firstBatch: WcV3Product[] = await firstRes.json();
-            const totalPages = Math.ceil(apiTotal / 100);
-
-            const remainingFetches = [];
-            for (let p = 2; p <= totalPages; p++) {
-                const params = new URLSearchParams({ per_page: '100', page: p.toString(), wpml_language: language });
-                if (categoryId) params.set('category', categoryId.toString());
-                remainingFetches.push(
-                    fetch(`${WC_API_BASE}/products?${params.toString()}`, {
-                        headers: { Authorization: authHeader },
-                        next: { revalidate: 3600 },
-                    }).then(r => {
-                        if (!r.ok) {
-                            console.warn(`[fetchCategoryProductsMinimalRaw] Batch fetch error: ${r.status}`);
-                            return [] as WcV3Product[];
-                        }
-                        return r.json() as Promise<WcV3Product[]>;
-                    })
-                );
-            }
-
-            const remainingBatches = await Promise.all(remainingFetches);
-            const allRaw = [firstBatch, ...remainingBatches].flat();
-
-            return allRaw.map(p => ({
-                id: p.id,
-                price: parseFloat(p.price || '0'),
-                brands: p.brands?.map(b => ({ id: b.id, name: b.name, slug: b.slug })) || [],
-                categories: p.categories?.map(c => ({ id: c.id, name: c.name, slug: c.slug })) || [],
-                attributes: p.attributes.map(a => ({
-                    id: a.id,
-                    slug: a.slug || '',
-                    options: a.options || [],
-                    option_ids: a.option_ids || [],
-                }))
-            }));
-        } catch (error) {
-            console.error('Error fetching minimal products:', error);
-            return [];
+        const firstRes = await fetch(`${WC_API_BASE}/products?${baseParams.toString()}`, {
+            headers: { Authorization: authHeader },
+            cache: 'no-store',
+        });
+        if (!firstRes.ok) {
+            console.error(`[fetchCategoryProductsMinimalRaw] API error: ${firstRes.status} ${firstRes.statusText}`);
+            throw new Error(`API error: ${firstRes.status}`);
         }
-    },
-    ['category-products-minimal-v2'],
-    { revalidate: 3600, tags: ['products'] }
-);
+
+        const apiTotal = parseInt(firstRes.headers.get('X-WP-Total') || '0', 10);
+        const firstBatch: WcV3Product[] = await firstRes.json();
+        const totalPages = Math.ceil(apiTotal / 100);
+
+        const remainingFetches = [];
+        for (let p = 2; p <= totalPages; p++) {
+            const params = new URLSearchParams({ per_page: '100', page: p.toString(), wpml_language: language });
+            if (categoryId) params.set('category', categoryId.toString());
+            remainingFetches.push(
+                fetch(`${WC_API_BASE}/products?${params.toString()}`, {
+                    headers: { Authorization: authHeader },
+                    cache: 'no-store',
+                }).then(r => {
+                    if (!r.ok) {
+                        console.warn(`[fetchCategoryProductsMinimalRaw] Batch fetch error: ${r.status}`);
+                        return [] as WcV3Product[];
+                    }
+                    return r.json() as Promise<WcV3Product[]>;
+                })
+            );
+        }
+
+        const remainingBatches = await Promise.all(remainingFetches);
+        const allRaw = [firstBatch, ...remainingBatches].flat();
+
+        return allRaw.map(p => ({
+            id: p.id,
+            price: parseFloat(p.price || '0'),
+            brands: p.brands?.map(b => ({ id: b.id, name: b.name, slug: b.slug })) || [],
+            categories: p.categories?.map(c => ({ id: c.id, name: c.name, slug: c.slug })) || [],
+            attributes: p.attributes.map(a => ({
+                id: a.id,
+                slug: a.slug || '',
+                options: a.options || [],
+                option_ids: a.option_ids || [],
+            }))
+        }));
+    } catch (error) {
+        console.error('Error fetching minimal products:', error);
+        return [];
+    }
+}
 
 export const fetchCategoryProductsMinimal = async (categoryId?: number, lang?: string) => {
     return fetchCategoryProductsMinimalRaw(String(categoryId ?? 'all'), String(lang ?? 'any'));
 };
 
-const getTermSlugMaps = unstable_cache(
-    async () => {
-        const authHeader = getWcAuthHeader();
-        const mapFetches = SIDEBAR_ATTR_IDS.map(async id => {
-            const map: Record<number, { name: string; slug: string }> = {};
-            try {
-                const res = await fetch(
-                    `${WC_API_BASE}/products/attributes/${id}/terms?per_page=100`,
-                    { headers: { Authorization: authHeader }, next: { revalidate: 86400 } }
-                );
-                if (res.ok) {
-                    const terms: Array<{ id: number; name: string; slug: string }> = await res.json();
-                    for (const t of terms) {
-                        map[t.id] = { name: t.name, slug: t.slug };
-                    }
+async function getTermSlugMaps() {
+    const authHeader = getWcAuthHeader();
+    const mapFetches = SIDEBAR_ATTR_IDS.map(async id => {
+        const map: Record<number, { name: string; slug: string }> = {};
+        try {
+            const res = await fetch(
+                `${WC_API_BASE}/products/attributes/${id}/terms?per_page=100`,
+                { headers: { Authorization: authHeader }, cache: 'no-store' }
+            );
+            if (res.ok) {
+                const terms: Array<{ id: number; name: string; slug: string }> = await res.json();
+                for (const t of terms) {
+                    map[t.id] = { name: t.name, slug: t.slug };
                 }
-            } catch { /* ignore */ }
-            return { id, map };
-        });
-        const results = await Promise.all(mapFetches);
-        const finalMap: Record<number, Record<number, { name: string; slug: string }>> = {};
-        for (const r of results) {
-            finalMap[r.id] = r.map;
-        }
-        return finalMap;
-    },
-    ['global-term-slug-maps-v1'],
-    { revalidate: 86400, tags: ['attributes'] }
-);
+            }
+        } catch { /* ignore */ }
+        return { id, map };
+    });
+    const results = await Promise.all(mapFetches);
+    const finalMap: Record<number, Record<number, { name: string; slug: string }>> = {};
+    for (const r of results) {
+        finalMap[r.id] = r.map;
+    }
+    return finalMap;
+}
 
 export interface AppliedSidebarFilters {
     subcatId?: number;

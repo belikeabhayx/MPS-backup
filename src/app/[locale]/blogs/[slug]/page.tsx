@@ -17,37 +17,11 @@ import { SanitizedHTML } from '@/components/common/SanitizedHTML';
 
 const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.marinesparepartssystem.com';
 
-// Enable dynamic params for ISR fallback
-export const dynamicParams = true;
+// Force dynamic rendering for blog posts
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
-// Revalidate every hour for ISR
-export const revalidate = 3600;
 
-/**
- * Generate static params for blog posts at build time
- * This improves initial page load and SEO
- */
-export async function generateStaticParams() {
-    try {
-        const locales = ['en', 'de', 'es', 'nl'];
-        const params: { locale: string; slug: string }[] = [];
-
-        for (const locale of locales) {
-            // Fetch blog post slugs for each locale
-            const slugs = await getAllPostSlugs(locale);
-
-            // Generate params for each post in this locale
-            for (const { slug } of slugs.slice(0, 50)) { // Limit to first 50 posts per locale
-                params.push({ locale, slug });
-            }
-        }
-
-        return params;
-    } catch (error) {
-        console.error('Error generating static params for blogs:', error);
-        return [];
-    }
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
     const { slug } = await params;

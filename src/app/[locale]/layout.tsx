@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, Noto_Serif } from "next/font/google";
 import localFont from "next/font/local";
 import "../globals.css";
-import Providers from "./providers";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "@/components/ui/sonner";
 import NextTopLoader from 'nextjs-toploader';
@@ -138,9 +137,7 @@ export default async function RootLayout(
         className={`${inter.variable} ${notoSerif.variable} ${satoshi.variable} antialiased`}
       >
         <NextTopLoader showSpinner={false} color="#263586" />
-        <Providers>
-          {children}
-        </Providers>
+        {children}
         <Toaster />
         <SpeedInsights />
       </body>

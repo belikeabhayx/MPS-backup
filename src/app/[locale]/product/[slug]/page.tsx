@@ -23,39 +23,11 @@ interface PageProps {
     }>
 }
 
-// Enable dynamic params for ISR fallback
-export const dynamicParams = true;
+// Force dynamic rendering for all product pages to ensure fresh stock and pricing
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
-// Revalidate every hour for ISR
-export const revalidate = 3600;
 
-/**
- * Generate static params for popular products at build time
- * This improves initial page load and SEO
- */
-export async function generateStaticParams() {
-    try {
-        // Fetch top products for static generation - default to 'en' for static generation
-        const { products } = await fetchProducts('', 1, 50, undefined, undefined, undefined, undefined, 'date', 'desc', [], 'en');
-
-        // Generate params for each locale and product combination
-        const locales = ['en', 'de', 'es', 'nl'];
-        const params: { locale: string; slug: string }[] = [];
-
-        for (const locale of locales) {
-            for (const product of products) {
-                if (product.slug) {
-                    params.push({ locale, slug: product.slug });
-                }
-            }
-        }
-
-        return params;
-    } catch (error) {
-        console.error('Error generating static params for products:', error);
-        return [];
-    }
-}
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
     const params = await props.params;

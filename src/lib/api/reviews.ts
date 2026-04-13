@@ -72,7 +72,7 @@ export async function fetchReviews(
             `${WP_URL}/wp-json/wc/v3/products/reviews?${params.toString()}`,
             {
                 headers: getAuthHeaders(),
-                next: { revalidate: 3600 }, // cache for 1 hour
+                cache: 'no-store',
             }
         );
 
@@ -123,7 +123,7 @@ export async function fetchReviewsByProductId(
             `${WP_URL}/wp-json/wc/v3/products/reviews?${params.toString()}`,
             {
                 headers: getAuthHeaders(),
-                next: { revalidate: 300 }, // cache for 5 minutes
+                cache: 'no-store',
             }
         );
 

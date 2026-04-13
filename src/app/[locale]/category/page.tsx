@@ -15,6 +15,10 @@ import SortDropdown from '@/components/listing/SortDropdown';
 import Pagination from '@/components/listing/Pagination';
 import Review from '@/components/listing/Review';
 
+// Force dynamic rendering for category listing
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function CategoryPage(
     props: {
         params: Promise<{ locale: string }>;

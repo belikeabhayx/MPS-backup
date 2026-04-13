@@ -16,6 +16,10 @@ import { fetchBrands, fetchAttributeTerms, fetchAttributeTermBySlug } from '@/li
 import { getDictionary } from '@/lib/i18n/getDictionary'
 import { getDynamicNavMenu } from '@/components/navbar/nav-utils'
 
+// Force dynamic rendering for model pages to ensure fresh data
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 // Model attribute ID in WooCommerce
 const MODEL_ATTRIBUTE_ID = 22;
 const MODEL_TAXONOMY = 'pa_model';

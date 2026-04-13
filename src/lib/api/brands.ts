@@ -24,7 +24,7 @@ async function fetchAllBrandsRaw(lang?: string): Promise<Brand[]> {
 
         const response = await fetch(`${WC_API_BASE}/products/brands?${params.toString()}`, {
             headers: { Authorization: authHeader },
-            next: { revalidate: 3600, tags: ['brands-raw'] }
+            cache: 'no-store'
         });
 
         if (!response.ok) {

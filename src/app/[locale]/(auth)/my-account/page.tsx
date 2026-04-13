@@ -1,3 +1,7 @@
+// Force dynamic rendering for my-account
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 import React, { Suspense } from "react";
 import AccountSidebar from "@/components/account/AccountSidebar";
 import ProfileCard from "@/components/account/ProfileCard";

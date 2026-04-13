@@ -6,6 +6,10 @@ import NavMenu from "@/components/navbar/client-nav-menu";
 import { getDynamicNavMenu } from "@/components/navbar/nav-utils";
 import { getLanguage } from "@/lib/api/language";
 
+// Force dynamic rendering for cart
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
 export default async function CartPage() {
     const currentLang = await getLanguage();
     const menuItems = await getDynamicNavMenu(currentLang);
